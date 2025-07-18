@@ -1,0 +1,124 @@
+<!-- <div id="dato" class="page-layout carded fullwidth inner-scroll">
+
+
+    <div class="top-bg accent"></div>
+    <div class="center">
+
+
+        <div class="header accent" fxLayout="row" fxLayoutAlign="space-between center">
+
+            <div fxLayout="row" fxLayoutAlign="start center">
+
+                 <button mat-icon-button class="mr-0 mr-sm-16" (click)="retornaPagAnterior()">
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
+
+                <div fxLayout="column" fxLayoutAlign="start start"
+                     [@animate]="{value:'*',params:{delay:'100ms',x:'-25px'}}">
+                    <div class="h2" *ngIf="pagTipo ==='edita'">
+                        {{dato.nombre}}
+                    </div>
+                    <div class="h2" *ngIf="pagTipo ==='nuevo'">
+                        Nuevo Producto
+                    </div>
+                    <div class="subtitle secondary-text">
+                        <span>Detalle</span>
+                    </div>
+                </div>
+            </div>
+
+            <div fxLayout="column" fxLayoutAlign="space-between center">
+
+                <button mat-raised-button
+                        class="save-dato-button"
+                        [disabled]="datoForm.invalid"
+                        *ngIf="pagTipo ==='nuevo'" (click)="sumaDato()">
+                    <span>AGREGAR</span>
+                </button>
+
+                <button mat-icon-button 
+                        class="borra-dato-button"
+                        matTooltip="Borrar"
+                        [disabled]="datoForm.invalid"
+                        *ngIf="pagTipo ==='edita'" (click)="borraDato()">
+                    <mat-icon>delete</mat-icon>
+                </button>
+
+                <button mat-raised-button
+                        class="save-dato-button"
+                        [disabled]="datoForm.invalid || datoForm.pristine"
+                        *ngIf="pagTipo ==='edita'" (click)="salvaDato()">
+                    <span>SALVAR</span>
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="content-card">
+
+            <div class="content">
+                
+
+                <form name="datoForm" [formGroup]="datoForm" class="product w-100-p" fxLayout="column" fxFlex>
+
+                    <mat-tab-group>
+
+                        <mat-tab label="Información Basica">
+
+                            <div class="tab-content p-24" dipsPerfectScrollbar>
+
+                                <mat-form-field appearance="outline" floatLabel="always" class="w-100-p">
+                                    <mat-label>Nombre</mat-label>
+                                    <input matInput placeholder="Nombre"
+                                           formControlName="nombre"
+                                           required>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" floatLabel="always" class="w-100-p">
+                                    <mat-label>Apellido</mat-label>
+                                    <input matInput placeholder="apellido"
+                                           
+                                           formControlName="apellido"
+                                           required>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" floatLabel="always" class="w-100-p">
+                                    <mat-label>EMail</mat-label>
+                                    <input matInput placeholder="email"
+                                           
+                                           formControlName="email"
+                                           required>
+                                </mat-form-field>
+
+                            </div>
+
+                        </mat-tab>
+
+                        <mat-tab label="Product Images">
+
+                        </mat-tab> 
+
+                        <mat-tab label="Precio">
+
+                        </mat-tab>
+
+                        <mat-tab label="Inventory">
+
+                        </mat-tab>
+
+                        <mat-tab label="Shipping">
+
+                        </mat-tab>
+
+                    </mat-tab-group>
+
+                </form> 
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div> -->

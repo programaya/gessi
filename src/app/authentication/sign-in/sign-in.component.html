@@ -1,0 +1,105 @@
+<div class="sign-in-area">
+    <div class="d-table">
+        <div class="d-table-cell">
+            <div
+                class="daxa-form ml-auto mr-auto border-radius bg-white"
+                [class.card-borderd-theme]="themeService.isCardBorder()"
+                [class.component-dark-theme]="themeService.isDark()"
+                [class.rtl-enabled]="themeService.isRTLEnabled()"
+            >
+                <div class="title text-center">
+                    <img src="images/logo-icon.svg" alt="logo-icon">
+                    <h1>Gessi</h1>
+
+                    <h3>
+                        Acceder a su Cuenta
+                    </h3>
+                    <p class="text-black">
+                        ¿No tienes cuenta aún? <a routerLink="/sesion/sign-up" class="text-daxa">Crea una</a>
+                    </p>
+                </div>
+                <form [formGroup]="authForm" (ngSubmit)="onSubmit()">
+                    <div class="form-group">
+                        <label class="main-label d-block lh-1 text-black">
+                            Email
+                        </label>
+                        <mat-form-field>
+                            <mat-label>
+                                Entre su correo
+                            </mat-label>
+                            <input matInput type="email" id="email" formControlName="email">
+                        </mat-form-field>
+                        <div class="error text-danger" *ngIf="authForm.get('email')!.hasError('required') && authForm.get('email')!.touched">
+                            Por favor, ingresa tu correo.
+                        </div>
+                        <div class="error text-danger" *ngIf="authForm.get('email')!.hasError('email') && authForm.get('email')!.touched">
+                            El correo que ingresaste no es válido
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="main-label d-block lh-1 text-black">
+                            Contraseña
+                        </label>
+                        <mat-form-field>
+                            <mat-label>
+                                Escribe tu clave
+                            </mat-label>
+                            <input matInput [type]="hide ? 'password' : 'text'" id="password" formControlName="password">
+                            <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
+                                <span class="material-symbols-outlined">
+                                    {{hide ? 'visibility_off' : 'visibility'}}
+                                </span>
+                            </button>
+                        </mat-form-field>
+                        <div class="error text-danger" *ngIf="authForm.get('password')!.hasError('required') && authForm.get('password')!.touched">
+                            Por favor, escribe tu contraseña.
+                        </div>
+                        <div class="error text-danger" *ngIf="authForm.get('password')!.hasError('minlength') && authForm.get('password')!.touched">
+                            Tu clave necesita mínimo 8 letras o números.
+                        </div>
+                    </div>
+
+                    <div class="error  text-danger">
+                        <mat-error *ngIf="errorRegistro != ''">
+                            {{ errorRegistro }}
+                        </mat-error>
+    
+                    </div>
+                    
+                    <div class="info d-flex justify-content-between align-items-center">
+                        <mat-checkbox formControlName="recuerda">
+                            Iniciar automáticamente
+                        </mat-checkbox>
+                        <a routerLink="/sesion/forgot-password" class="d-inline-block text-daxa">
+                            ¿No recuerdas tu clave?
+                        </a>
+                    </div>
+                    <button mat-button class="btn" type="submit" [disabled]="authForm.invalid">
+                        Ingresar
+                    </button>
+                    <!-- <div class="signin-with-socials text-center">
+                        <div class="or position-relative">
+                            <span class="d-inline-block">
+                                or sign in with
+                            </span>
+                        </div>
+                        <div class="socials">
+                            <button mat-button type="button" class="facebook">
+                                <i class="ri-facebook-fill"></i>
+                            </button>
+                            <button mat-button type="button" class="twitter">
+                                <i class="ri-twitter-x-fill"></i>
+                            </button>
+                            <button mat-button type="button" class="google">
+                                <i class="ri-google-fill"></i>
+                            </button>
+                            <button mat-button type="button" class="linkedin">
+                                <i class="ri-linkedin-fill"></i>
+                            </button>
+                        </div>
+                    </div> -->
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

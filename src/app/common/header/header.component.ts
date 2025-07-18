@@ -1,0 +1,497 @@
+import { NgClass } from '@angular/common';
+import { MatMenuModule } from '@angular/material/menu';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ToggleService } from '../sidebar/toggle.service';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
+
+import { SyncService, SyncResult } from '@dbSync/sync.service'
+import { SYNC_COLLECTIONS } from  '@dbSync/sync.coleccion'
+import { forkJoin, map, Observable, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
+//import { AutentificacionService } from '../../authentication/autentificacion.service';
+import { NgIf } from '@angular/common';
+import { Cuentas, Usuarios } from '@dbTabla/cuenta.model';
+import { doc, Firestore, onSnapshot } from '@angular/fire/firestore';
+import { DipsUsuarioService } from '@serv/usuario/usuario.service'
+import { AutentificacionService } from '@base/src/app/authentication/autentificacion.service'
+import { onValue } from '@angular/fire/database';
+import { AvatarFotoComponent } from '@comun/avatar-foto/avatar-foto.component';
+
+// Dialogo
+import { DipsDialog } from '@comun/dialogo/dips-dialog.component';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+
+@Component({
+    selector: 'app-header',
+    imports: [
+        NgClass, 
+        NgIf,
+        MatMenuModule, 
+        MatButtonModule, 
+        RouterLink,
+        AvatarFotoComponent
+    ],
+    templateUrl: './header.component.html',
+    styleUrl: './header.component.scss',
+})
+export class HeaderComponent implements OnInit, OnDestroy {
+
+    // isSidebarToggled
+    isSidebarToggled = false;
+
+    // isToggled
+    isToggled = false;
+
+    // Sincronizacion
+    private _syncSubscripcion!: Subscription
+    private _estaSincronizando = false
+    private _syncResults: { 
+        collectionName: string; 
+        lastSyncTime: string; 
+        uploaded: number; 
+        downloaded: number; 
+        conflicts: number }[] = [];
+
+    private _errorMessages: string[] = [];    
+
+    // Usuario y cuenta
+    usuarioDatos?: Usuarios;
+    cuentaDatos?: Cuentas;
+
+    private destroy$ = new Subject<void>();
+
+    //avatar
+    avatarFoto: any
+    avatarNombre: any
+
+    // Perfil
+    perfilRol: any
+
+    atencionDialogoRef?: MatDialogRef<DipsDialog>
+
+    constructor(
+        private toggleService: ToggleService,
+        public themeService: CustomizerSettingsService,
+        private _syncService: SyncService,
+        private _authService: AutentificacionService,
+        private _db: Firestore,
+        private _dipsUsuarioService: DipsUsuarioService,
+        private _matDialog: MatDialog,
+    ) {
+
+        this.toggleService.isSidebarToggled$.subscribe(isSidebarToggled => {
+            this.isSidebarToggled = isSidebarToggled;
+        });
+        this.themeService.isToggled$.subscribe(isToggled => {
+            this.isToggled = isToggled;
+        });
+
+        // Datos Usuario 
+        this._dipsUsuarioService.usuarioUID$.subscribe((userUID: any) => {
+
+            if (userUID != '') {
+                const userRef = doc(this._db, this._dipsUsuarioService.coleccionUsuarios, userUID!);
+
+                onSnapshot(userRef, ((datoUser: any) => {
+                    this.usuarioDatos = datoUser.data()
+                    console.log("****** USUARIO ", this.usuarioDatos)
+
+                    this._cambioUsuario()
+
+                    // acceso a Perfil
+                    if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
+                        this.avatarNombre = this.usuarioDatos?.nombre
+                    } else {
+                        this.avatarFoto = this.usuarioDatos?.foto  
+                    }
+
+                    if (this.usuarioDatos?.tipoAdmin) {
+                        this.perfilRol = 'Administrador'
+                    } else {
+                        this.perfilRol = this.usuarioDatos?.rol
+                    }
+
+                }))
+            }
+        })
+    }
+
+    // ====================================================
+    // ciclo de vida
+    // ====================================================
+
+    ngOnInit(): void {
+
+        // Datos de cuenta
+        this._dipsUsuarioService.cuenta$.subscribe((cuenta) => {
+            this.cuentaDatos = cuenta
+        })
+        
+
+        this._syncSubscripcion = this._syncService.cambio$.subscribe(() => {
+          console.log('Cambio detectado → Sincronizando...');
+          this.syncTodo()
+        //   this._syncService.performFullSync('items').subscribe(result => {
+        //     console.log('Sincronización terminada:', result);
+        //     // Aquí puedes mostrar un mensaje de éxito/error
+        //   });
+        });
+    }
+    
+    ngOnDestroy(): void {
+        this._syncSubscripcion?.unsubscribe();
+
+    }
+
+    // Burger Menu Toggle
+    toggle() {
+        this.toggleService.toggle();
+    }
+
+    // Header Sticky
+    isSticky: boolean = false;
+    @HostListener('window:scroll', ['$event'])
+    checkScroll() {
+        const scrollPosition = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        if (scrollPosition >= 50) {
+            this.isSticky = true;
+        } else {
+            this.isSticky = false;
+        }
+    }
+
+    // Dark Mode
+    toggleTheme() {
+        this.themeService.toggleTheme();
+    }
+
+    // ====================================================
+    // Lanzadores de Sincronizacion
+    // ====================================================
+    syncTodo() {
+        // No ejecuta si esta sincronizando
+        if (this._estaSincronizando) {return} 
+
+        this._estaSincronizando = true;
+
+        this._syncTodasColecciones().subscribe(result => {
+          this._syncResults = result.results.map(r => ({
+            collectionName: r.collectionName,
+            lastSyncTime:   r.lastSyncTime,
+            uploaded:       r.uploaded,
+            downloaded:     r.downloaded,
+            conflicts:      r.conflicts
+          }));
+
+          this._errorMessages = result.errors;
+          this._estaSincronizando = false;
+
+          console.log('✅ Sincronización masiva completada:', result);
+        });
+    }
+    
+    // syncGlobalOnly() {
+    //     this.isSyncing = true;
+    //     this.syncManager.syncGlobalCollections().subscribe(result => {
+    //       this.syncResults = result.results.map(r => ({
+    //         collectionName: r.collectionName,
+    //         lastSyncTime: r.lastSyncTime,
+    //         uploaded: r.uploaded,
+    //         downloaded: r.downloaded,
+    //         conflicts: r.conflicts
+    //       }));
+    //       this.errorMessages = result.errors;
+    //       this.isSyncing = false;
+    //       console.log('✅ Solo colecciones globales sincronizadas:', result);
+    //     });
+    // }
+    
+    // syncLocalOnly() {
+    //     this.isSyncing = true;
+    //     this.syncManager.syncLocalCollections().subscribe(result => {
+    //       this.syncResults = result.results.map(r => ({
+    //         collectionName: r.collectionName,
+    //         lastSyncTime: r.lastSyncTime,
+    //         uploaded: r.uploaded,
+    //         downloaded: r.downloaded,
+    //         conflicts: r.conflicts
+    //       }));
+    //       this.errorMessages = result.errors;
+    //       this.isSyncing = false;
+    //       console.log('✅ Solo colecciones locales sincronizadas:', result);
+    //     });
+    // }
+
+    // ====================================================
+    // Metodos de Sincronizacion
+    // ====================================================
+
+    /**
+     * Sincroniza todas las colecciones definidas en SYNC_COLLECTIONS
+     */
+    private _syncTodasColecciones(): Observable<{ results: SyncResult[], errors: string[] }> {
+
+        const observables = SYNC_COLLECTIONS.map(config => 
+            
+            this._syncService.performFullSync(config.name, config.options)//.pipe(
+                // map(result => ({
+                //     ...result,
+                //     collectionName: config.name
+                // }))
+            //)
+            
+        );
+    
+        return forkJoin(observables).pipe(
+            map(results => {
+                const errors = results
+                    .filter(r => r.errors?.length > 0)
+                    .flatMap(r => r.errors);
+    
+                return {
+                    results,
+                    errors
+                };
+            })
+        );
+    }
+
+    // private _syncTodasColecciones(): Observable<{ results: SyncResult[], errors: string[] }> {
+    //     const observables = SYNC_COLLECTIONS.map(config => {
+    //         this._syncService.performFullSync(config.name, config.options)
+    //     });
+
+    //     return forkJoin(observables).pipe(
+    //     map(results => {
+    //         const allResults = results.map(r => ({
+    //             collectionName: SYNC_COLLECTIONS.find(c => c.name === r.lastSyncTime)?.name || '',
+    //             ...r
+    //         }));
+
+    //         const errors = results
+    //         .filter(r => r.errors.length > 0)
+    //         .flatMap(r => r.errors);
+
+    //         return {
+    //         results: allResults,
+    //         errors
+    //         };
+    //     })
+    //     );
+    // }
+
+    /**
+     * Sincroniza solo colecciones globales
+     */
+    // public syncGlobalCollections(): Observable<{ results: SyncResult[], errors: string[] }> {
+    //     const globalCollections = SYNC_COLLECTIONS.filter(c => c.options.isGlobal);
+    //     const observables = globalCollections.map(config =>
+    //     this.syncService.performFullSync(config.name, config.options)
+    //     );
+
+    //     return forkJoin(observables).pipe(
+    //     map(results => {
+    //         const allResults = results.map(r => ({
+    //         collectionName: SYNC_COLLECTIONS.find(c => c.name === r.lastSyncedAt)?.name || '',
+    //         ...r
+    //         }));
+    //         const errors = results.flatMap(r => r.errors);
+    //         return { results: allResults, errors };
+    //     })
+    //     );
+    // }
+
+    /**
+     * Sincroniza solo colecciones locales a una sucursal
+     */
+    // public syncLocalCollections(): Observable<{ results: SyncResult[], errors: string[] }> {
+    //     const localCollections = SYNC_COLLECTIONS.filter(c => !c.options.isGlobal);
+    //     const observables = localCollections.map(config =>
+    //     this.syncService.performFullSync(config.name, config.options)
+    //     );
+
+    //     return forkJoin(observables).pipe(
+    //     map(results => {
+    //         const allResults = results.map(r => ({
+    //         collectionName: SYNC_COLLECTIONS.find(c => c.name === r.lastSyncedAt)?.name || '',
+    //         ...r
+    //         }));
+    //         const errors = results.flatMap(r => r.errors);
+    //         return { results: allResults, errors };
+    //     })
+    //     );
+    // }
+
+    // -----------------------------------------------------------------------------------------------------
+    // @ ACCESO A SISTEMA
+    // -----------------------------------------------------------------------------------------------------
+
+    //? Datos Usuario dinamico
+    private _cambioUsuario() {
+
+        // Actualiza id Cuenta
+        this._syncService.cuentaUID = this.usuarioDatos?.idCuenta
+
+        //todo terminar
+        
+        // Analisis de Estado de Usuario
+        if(this.usuarioDatos?.estado != "") {
+            this.usuarioEstado();
+        }
+
+        // Analisis de Sesion de Usuario
+        if(this.usuarioDatos?.sesion != "") {
+            this.usuarioSesion();
+        }        
+    }
+
+    // ESTADO ==============================================================================================
+    private usuarioEstado(){
+
+        if (this.usuarioDatos?.estado != 'Activo' && 
+            !this._dipsUsuarioService.dialogoAbierto) {
+
+            this._dipsUsuarioService.dialogoAbierto = true; // flag que permite no abrir mas de 1 vez el dialogo
+
+            switch (this.usuarioDatos?.estado) {
+                case 'Pendiente':
+                    this.estadoPendiente();
+                    break;
+                
+                case 'Rechazado':
+                    this.estadoRechazado();
+                    break;
+            }
+
+        }
+
+    }
+
+    private estadoPendiente(){
+
+        // arma mensaje
+        this.atencionDialogoRef = this._matDialog.open(DipsDialog, {
+            width: '250px',
+            enterAnimationDuration: '3000ms', 
+            exitAnimationDuration: '1500ms',      
+
+            data      : {
+                titulo: 'Sin acceso a Cuenta',
+                linea1: 'La cuenta ' + this.usuarioDatos?.emailCuenta + ' aún no autoriza su acceso.',
+                linea2: '¿Desea Esperar o Reactivar su cuenta personal?',
+                linea3: '',
+                btnAceptar: 'Esperar aceptación',
+                btnCancela: 'Volver a mi cuenta'
+            }
+    
+        });
+
+        // cuando cierra mensaje
+        this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
+   
+            if ( !respuesta ) {
+
+                console.log("respuesta NO", respuesta)
+    
+                // const dato = {
+                //     idCuenta: this.usuarioDatos?.uid,
+                //     emailCuenta: this.usuarioDatos?.email,
+                //     tipoAdmin: true,
+                //     estado: 'Activo',
+                // }
+                // this._authService.actualizaDato(this.usuario.uid, dato);
+
+            } else {
+
+                console.log("respuesta OK", respuesta)
+               // this.saleApp();
+            }
+
+           // this.atencionDialogoRef = null;
+            this._dipsUsuarioService.dialogoAbierto = false;  // permite nuevos dialogos
+        });                
+    }
+
+    private estadoRechazado(){
+
+        // // arma mensaje
+        // this.atencionDialogoRef = this._matDialog.open(DipsAtencionDialogComponent, {
+        //     panelClass: 'atencion-dialog',
+        //     disableClose: true,
+        //     data      : {
+        //         titulo: 'Acceso Rechazado',
+        //         linea1: 'La cuenta ' + this.usuario.emailCuenta + ' rechaza su acceso.',
+        //         linea2: 'No podra seguir ingresando a esta cuenta',
+        //         linea3: 'Si tiene dudas comuniquese con el Administrador.',
+        //         botonAceptar: 'Entendido',
+        //         botonCancela: ''
+        //     }
+    
+        // });
+
+        // // cuando cierra mensaje
+        // this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
+   
+        //     const dato = {
+        //         idCuenta: this.usuario.uid,
+        //         emailCuenta: this.usuario.email,
+        //         tipoAdmin: true,
+        //         estado: 'Activo',
+        //     }
+        //     this._authService.actualizaDato(this.usuario.uid, dato);
+
+        //     this.saleApp();
+
+        //     this.atencionDialogoRef = null;
+        //     this._dipsUsuarioService.dialogoAbierto = false;  // permite nuevos dialogos
+        // });                
+    }
+
+   // SESION ==============================================================================================
+   private usuarioSesion(){
+
+        // if (this._dipsUsuarioService.sesion !== undefined) {
+
+        //     // Cuando Inicia suele ser mas rapida la respuesta y trae datos viejos
+        //     // asi durante el login no ve datos viejos
+        //     if (this._dipsUsuarioService.login) {       
+        //         if (this.usuario.sesion == this._dipsUsuarioService.sesion) { //si es igual finaliza login
+        //             this._dipsUsuarioService.login = false;
+        //         }    
+
+        //     } else {    // analiza sesion
+
+        //         if (this.usuario.sesion !== this._dipsUsuarioService.sesion && !this._dipsUsuarioService.dialogoAbierto) {
+        
+        //             this._dipsUsuarioService.dialogoAbierto = true; 
+        
+        //             // arma mensaje
+        //             this.atencionDialogoRef = this._matDialog.open(DipsAtencionDialogComponent, {
+        //                 panelClass: 'atencion-dialog',
+        //                 disableClose: true,
+        //                 data      : {
+        //                     titulo: 'Acceso Denegado',
+        //                     linea1: '',
+        //                     linea2: 'Ha iniciado su cuenta en otro dispositivo.',
+        //                     linea3: '',
+        //                     botonAceptar: 'Entendido',
+        //                     botonCancela: ''
+        //                 }
+                
+        //             });
+        
+        //             // cuando cierra mensaje
+        //             this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
+            
+        //                 this.saleApp();
+        
+        //                 this.atencionDialogoRef = null;
+        //                 this._dipsUsuarioService.dialogoAbierto = false;  // permite nuevos dialogos
+        //             });                            
+        //         }
+        //     }
+        // }
+    }
+
+}

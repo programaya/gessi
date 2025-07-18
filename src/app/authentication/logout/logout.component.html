@@ -1,0 +1,31 @@
+<div class="logout-area">
+    <div class="d-table">
+        <div class="d-table-cell">
+            <div
+                class="daxa-form ml-auto mr-auto border-radius bg-white"
+                [class.card-borderd-theme]="themeService.isCardBorder()"
+                [class.component-dark-theme]="themeService.isDark()"
+            >
+                <div class="title text-center">
+                    <h3>
+                        Bienvenido a Gessi
+                    </h3>
+                    <p class="ml-auto mr-auto">
+                        Gracias por usar Gessi administrativo.
+                    </p>
+                </div>
+                <div class="admin text-center">
+                    <div class="logo position-relative rounded-circle">
+                        <img src="images/logo-icon.svg" alt="logo">
+                    </div>
+                    <span class="d-block fw-medium">
+                        Para continuar debes inciar sesión
+                    </span>
+                </div>
+                <a routerLink="/sesion" mat-button class="btn" (click)="btnInicio()">
+                    Iniciar sesión
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

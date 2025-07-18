@@ -1,0 +1,33 @@
+<div class="confirm-email-area">
+    <div class="d-table">
+        <div class="d-table-cell">
+            <div
+                class="daxa-form ml-auto mr-auto border-radius bg-white"
+                [class.card-borderd-theme]="themeService.isCardBorder()"
+                [class.component-dark-theme]="themeService.isDark()"
+            >
+                <div class="title text-center">
+                    <h3>
+                        Bienvenido a Daxa
+                    </h3>
+                    <p class="ml-auto mr-auto">
+                        ¡Tu correo ha sido verificado! Tu cuenta ahora está segura frente a actividades no deseadas.
+                    </p>
+                </div>
+                <div class="admin text-center">
+                    <div class="logo position-relative text-success rounded-circle">
+                        <i class="material-symbols-outlined">
+                            done
+                        </i>
+                    </div>
+                    <span class="d-block fw-medium">
+                        Tu correo fue verificado <span class="text-success">¡Éxitosamente!</span>
+                    </span>
+                </div>
+                <a routerLink="/" mat-button class="btn">
+                    Volver al Inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
