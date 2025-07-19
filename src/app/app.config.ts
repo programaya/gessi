@@ -16,6 +16,8 @@ import { getAuth, provideAuth } from '@angular/fire/auth';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
 import { getDatabase, provideDatabase } from '@angular/fire/database';
 import { getMessaging, provideMessaging } from '@angular/fire/messaging';
+import { getStorage, provideStorage } from '@angular/fire/storage'
+
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { environment } from '@envs/environment';
@@ -23,6 +25,9 @@ import { environment } from '@envs/environment';
 // IndexedDB
 import { provideIndexedDb } from 'ngx-indexed-db';
 import { DB_CONFIG } from '@dbIx/db.config'
+
+import { provideHttpClient } from '@angular/common/http';
+
 
 //todo migracion DB
 //import { IndexedDbService } from '@dbIx/migracion/indexedDb.migracion'
@@ -45,11 +50,16 @@ export const appConfig: ApplicationConfig = {
       provideFirestore(() => getFirestore()), 
       provideDatabase(() => getDatabase()), 
       provideMessaging(() => getMessaging()), 
+      provideStorage(() => getStorage()), 
+
+      // Service Worker
       provideServiceWorker('ngsw-worker.js', {
 
         enabled: !isDevMode(),
             registrationStrategy: 'registerWhenStable:30000'
           }),
+
+      provideHttpClient(),
 
       // IndexedDB
       provideIndexedDb(DB_CONFIG),
