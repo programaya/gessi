@@ -205,11 +205,33 @@
                             </li> -->
                         </ul> 
                     </mat-expansion-panel>
+
+                    <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                <i class="material-symbols-outlined">
+                                    shopping_cart
+                                </i>
+                                <span class="title">
+                                    Factura Electronica
+                                </span>
+                            </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <ul class="sidebar-sub-menu">
+                            <li class="sidemenu-item">
+                                <a routerLink="/fe/upload" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    Certificados Upload
+                                </a>
+                            </li>
+                        </ul> 
+                    </mat-expansion-panel>
+
+
                     <a routerLink="/authentication/logout" class="sidebar-menu-link" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
                         <i class="material-symbols-outlined">
                             logout
                         </i>
-                        <span class="title">Logout</span>
+                        <span class="title">Cerrar Sesion</span>
                     </a>
                 </mat-accordion>
             </div>

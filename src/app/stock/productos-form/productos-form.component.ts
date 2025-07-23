@@ -14,7 +14,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 
 import { RouterLink, ActivatedRoute } from '@angular/router';
-import { FileUploadModule } from '@iplab/ngx-file-upload';
+import { FileUploadModule, FileUploadValidators } from '@iplab/ngx-file-upload';
 import { NgxEditorModule, Editor, Toolbar } from 'ngx-editor';
 
 //Datos

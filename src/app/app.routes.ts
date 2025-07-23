@@ -19,6 +19,10 @@ import { StockPageComponent } from './stock/stock-page.component';
 import { ProductosListComponent } from './stock/productos-list/productos-list.component';
 import { ProductosFormComponent } from './stock/productos-form/productos-form.component';
 
+// Factura Electronica
+import { FacElecPageComponent } from './facturaElectronica/fe-page.component';
+import { CertUploadComponent } from './facturaElectronica/certUpload/certUpload.component';
+
 
 export const routes: Routes = [
 
@@ -51,26 +55,19 @@ export const routes: Routes = [
             // {path: 'product-details', component: EProductDetailsComponent},
             // {path: 'create-product', component: ECreateProductComponent},
             {path: 'edita-producto/:id', component: ProductosFormComponent},
-            // {path: 'orders', component: EOrdersComponent},
-            // {path: 'order-details', component: EOrderDetailsComponent},
-            // {path: 'create-order', component: ECreateOrderComponent},
-            // {path: 'order-tracking', component: EOrderTrackingComponent},
-            // {path: 'customers', component: ECustomersComponent},
-            // {path: 'customer-details', component: ECustomerDetailsComponent},
-            // {path: 'cart', component: ECartComponent},
-            // {path: 'checkout', component: ECheckoutComponent},
-            // {path: 'sellers', component: ESellersComponent},
-            // {path: 'seller-details', component: ESellerDetailsComponent},
-            // {path: 'create-seller', component: ECreateSellerComponent},
-            // {path: 'refunds', component: ERefundsComponent},
-            // {path: 'categories', component: ECategoriesComponent},
-            // {path: 'create-category', component: ECreateCategoryComponent},
-            // {path: 'edit-category', component: EEditCategoryComponent},
-            // {path: 'reviews', component: EReviewsComponent}
+ 
         ]
     },
-    
 
+    // Factura Electronica
+    {
+        path: 'fe',
+        component: FacElecPageComponent,
+        children: [
+            {path: 'upload', component: CertUploadComponent},
+        ]
+    },        
+    
     //? Agregar aca nuevas paginas componentes
 
     {path: '**', component: NotFoundComponent} // This line will remain down from the whole pages component list
