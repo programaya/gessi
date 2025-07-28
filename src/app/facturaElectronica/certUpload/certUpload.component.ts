@@ -13,6 +13,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
+import { ArcaService } from '../services/arca.service';
 
 
 //todo incorportar ngx-translate para que se pueda traducir el modulo de upload. leer traduccion.md
@@ -59,6 +60,7 @@ export class CertUploadComponent {
     private _firebaseStorage: FirebaseStorageService,
     private _formBuilder: FormBuilder,
     private _usuarioService: DipsUsuarioService,
+    private _arcaService: ArcaService
   ) {
 
     // Datos de cuenta
@@ -68,6 +70,20 @@ export class CertUploadComponent {
 
     this.inicializaForm()
     this.construyeForm()
+
+    //! esta aca solo por prueba
+
+    const pathCertificado = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/`
+
+    // this.afipService.getTicketAcceso(pathCertificado).subscribe({
+    //   next: (ta) => {
+    //     console.log('Token:', ta.token);
+    //     console.log('Sign:', ta.sign);
+    //   },
+    //   error: (err) => {
+    //     console.error('Error obteniendo TA:', err);
+    //   }
+    // });
   }
 
 
@@ -113,6 +129,8 @@ export class CertUploadComponent {
   //     }
   //   });
   // }
+
+
 
   onFileCRT() {
     const info = this.datoGroup.controls['filesCRT'].value

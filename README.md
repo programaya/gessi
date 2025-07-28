@@ -18,7 +18,7 @@ Bitbucket contraseña de aplicacion qSXXatNA6XWj2Dm598v5
 
         FIREBASE EMULATORS
 
-        - npm firebase emulators:start
+        - firebase emulators:start
 
             Esto levanta:
 

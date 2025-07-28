@@ -33,7 +33,8 @@
             "@tema/*": ["src/app/customizer-settings/*"],
             "@comun/*": ["src/app/common/*"],
             "@serv/*": ["src/app/common/service/*"],
-            "@fe/*": ["src/app/facturaElectronica/*"]
+            "@fe/*": ["src/app/facturaElectronica/*"],
+            "@cf/*": ["functions/src/*"]
         },
     },
     "angularCompilerOptions": {
