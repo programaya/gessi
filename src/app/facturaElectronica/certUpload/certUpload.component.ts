@@ -141,7 +141,6 @@ export class CertUploadComponent {
 
     this.isUploading = true;
 
-
     this._firebaseStorage.uploadFile(filePath, file).subscribe({
       next: (url) => {
         this.downloadURL = url;
@@ -179,7 +178,7 @@ export class CertUploadComponent {
 
  
 
-  onFileChange(event: any) {
+  onFileChange() {
 
     const info = this.datoGroup.controls['filesCRT'].value
     

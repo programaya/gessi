@@ -1,44 +1,147 @@
+// // functions/src/index.ts
+// import { onRequest } from 'firebase-functions/v2/https';
+// // import { logger } from 'firebase-functions';
+// import { createArcaClient, FacturaElectronica, ArcaCredentials } from './arca-client';
+// import * as admin from 'firebase-admin';
+// // import * as functions from 'firebase-functions';
+
+
+
+// // Inicializa Admin SDK
+// admin.initializeApp();
+
+// // Nueva función: probarFactura
+// export const probarFactura = onRequest({ cors: true }, async (req, res) => {
+//   console.log('📩 Llamada recibida a probarFactura', {
+//     tieneCredentials: !!req.body.credentials,
+//     tieneFactura: !!req.body.factura
+//   });
+
+//   const { credentials, demo = false, factura } = req.body;
+
+//   if (!credentials || !factura) {
+//     console.warn('❌ Faltan datos en el cuerpo');
+//     res.status(400).json({ error: 'Faltan credentials o factura' });
+//   }
+
+//   if (!credentials.certUrl || !credentials.keyUrl) {
+//     console.warn('❌ Faltan certUrl o keyUrl', credentials);
+//     res.status(400).json({ error: 'credenciales: faltan certUrl o keyUrl' });
+//   }
+
+//   try {
+    
+//     //? 3. Crear cliente Arca
+//     const arca = await createArcaClient(credentials, true); // true = demo
+
+//     //? 4. Crear Factura
+//     const resultado = await arca.crearFactura(factura);
+
+//     console.log('✅ Factura creada con éxito', resultado);
+
+//     // Respuesta simulada (como si fuera AFIP)
+//     res.status(200).json({
+//       success: true,
+//       cae: '301234567890',
+//       caeFchVto: '20250510',
+//       cbteNro: 1,
+//       mensaje: '✅ Factura emitida con éxito (simulado)',
+//       demo: true,
+//       firmado: true
+//     });
+
+//   } catch (error: any) {
+//     console.error('🔥 Error en probarFactura:', error);
+
+//     // Errores comunes
+//     if (error.code === 'ENOENT') {
+//       console.error('❌ Archivo no encontrado en Storage');
+//     }
+
+//     res.status(500).json({
+//       success: false,
+//       error: 'Error al procesar la factura',
+//       message: error.message,
+//       code: error.code
+//     });
+//   }
+// });
+
 // functions/src/index.ts
 import { onRequest } from 'firebase-functions/v2/https';
-import { logger } from 'firebase-functions';
 import { createArcaClient, FacturaElectronica, ArcaCredentials } from './arca-client';
+import * as admin from 'firebase-admin';
+import { handleArcaError } from './error/errorHandler';
+import { ArcaError } from './error/arcaError';
 
-// Interfaz para la solicitud
-interface ArcaRequest {
-  credentials: ArcaCredentials;
-  demo?: boolean;
-  factura: FacturaElectronica;
-}
+admin.initializeApp();
 
-// Cloud Function HTTP
-export const facturacionArca = onRequest(
-  { cors: true }, // Habilita CORS para llamadas desde Angular
-  async (req, res) => {
+export const crearFactura = onRequest({ cors: true }, async (req, res) => {
+  console.log('📩 Llamada recibida a crearFactura', {
+    tieneCredentials: !!req.body.credentials,
+    tieneFactura: !!req.body.factura,
+  });
 
-    try {
+  const { credentials, demo = false, factura } = req.body;
 
-      const { credentials, demo = false, factura } = req.body as ArcaRequest;
+  // Validaciones iniciales
+  if (!credentials || !factura) {
+    console.warn('❌ Faltan datos en el cuerpo');
+    res.status(400).json({
+      success: false,
+      error: true,
+      message: 'Faltan credentials o factura',
+      errorCode: 'MISSING_DATA',
+      demo,
+    });
+  }
 
-      console.log("credentials", credentials)
-      console.log("demo", demo)
-      console.log("factura", factura)
+  if (!credentials.certUrl || !credentials.keyUrl) {
+    console.warn('❌ Faltan certUrl o keyUrl', credentials);
+    res.status(400).json({
+      success: false,
+      error: true,
+      message: 'Las credenciales deben incluir certUrl y keyUrl',
+      errorCode: 'MISSING_CERT_OR_KEY',
+      demo,
+    });
+  }
 
-      // if (!credentials || !factura) {
-      //   res.status(400).send({ error: 'Faltan credenciales o datos de factura.' });
-      //   return;
-      // }
+  try {
+    // Crear cliente Arca
+    const arca = await createArcaClient(credentials, true); // true = demo
 
-      // const arca = await createArcaClient(credentials, demo);
-      // const resultado = await arca.crearFactura(factura);
+    // Crear factura
+    const resultado = await arca.crearFactura(factura);
 
-      const resultado = { error: 'prueba'}
+    console.log('✅ Factura creada con éxito', resultado);
 
-      res.status(200).send(resultado);
+    // Simulación temporal (luego usarás el resultado real)
+    res.status(200).json({
+      success: true,
+      cae: '301234567890',
+      caeFchVto: '20250510',
+      cbteNro: 1,
+      mensaje: '✅ Factura emitida con éxito (simulado)',
+      demo: true,
+      firmado: true,
+    });
 
-    } catch (error: any) {
-      logger.error('Error en Cloud Function:', error);
-      res.status(500).send({ error: 'Error interno del servidor', message: error.message });
+  } catch (error: any) {
+    // ✅ Usa el manejador centralizado
+    if (error instanceof ArcaError) {
+      handleArcaError(error, res, demo);
+    } else {
+      console.error('❌ Error no esperado:', error);
+      handleArcaError(
+        new ArcaError(
+          'Error interno del servidor',
+          'INTERNAL_SERVER_ERROR',
+          'Error sin manejar'
+        ),
+        res,
+        demo
+      );
     }
   }
-);
-
+});

@@ -3,6 +3,11 @@ import { FacturaElectronica,
          ArcaCredentials } from '@cf/arca-client';
 import { ArcaService } from '@fe/services/arca.service'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
+
+// Dialogo
+import { DipsDialog } from '@comun/dialogo/dips-dialog.component';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-fe',
@@ -12,9 +17,14 @@ export class FEComponent {
 
   cuentaDatos: any
 
+  atencionDialogoRef?: MatDialogRef<DipsDialog>
+
+  pathCertificado: any
+
   constructor(
     private _arcaService: ArcaService,
     private _usuarioService: DipsUsuarioService,
+    private _matDialog: MatDialog,
   ) {
 
     // Datos de cuenta
@@ -23,16 +33,17 @@ export class FEComponent {
         })
     
     
-    const pathCertificado = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/`
-      
+    this.pathCertificado = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/`
+
   }
 
-  emitirFactura() {
+  async emitirFactura() {
+    const certUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.crt');
+    const keyUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.key');
 
     const credenciales: ArcaCredentials = {
-
-        certUrl: `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/arca.crt`,
-        keyUrl:  `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/arca.key`,
+        certUrl: certUrl,
+        keyUrl:  keyUrl,
         cuit: 20123456789,
         puntoVenta: 1
     }      
@@ -58,7 +69,69 @@ export class FEComponent {
 
     this._arcaService.enviarFactura(credenciales, factura).subscribe({
       next: (response) => console.log('Factura emitida:', response),
-      error: (error) => console.error('Error:', error)
+      error: (err) => {
+        const msg  = err.error?.message || 'Error desconocido';
+        const msg2 = err.error?.details.split(':') || '';
+
+        // arma mensaje
+        this.atencionDialogoRef = this._matDialog.open(DipsDialog, {
+          width: '250px',
+          enterAnimationDuration: '3000ms', 
+          exitAnimationDuration: '1500ms',      
+
+          data      : {
+              titulo: 'ARCA Informa',
+              linea1: msg,
+              linea2: msg2[3],
+              linea3: '',
+              btnAceptar: 'Entendido',
+              btnCancela: '',
+              unBoton: true
+          }
+  
+        });
+
+        // cuando cierra mensaje
+        this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
+  
+            if ( !respuesta ) {
+                console.log("respuesta NO", respuesta)
+
+            } else {
+                console.log("respuesta OK", respuesta)
+            }
+
+        });  
+        
+        // O actuar según el tipo
+        // if (err.error?.errorCode === 'CERTIFICATE_EXPIRED') {
+        //   this.router.navigate(['/admin/certificados']);
+        // }
+      }
     });
   }
+
+
+
+  private async _obtenerUrlDescarga(ruta: string): Promise<string> {
+    try {
+      const storage = getStorage();
+      const fileRef = ref(storage, ruta);
+      const url = await getDownloadURL(fileRef);
+      return url; // Incluye token si el archivo es privado
+    } catch (error: any) {
+      console.error('Error al obtener URL de descarga para la ruta:', ruta, error);
+  
+      if (error.code === 'storage/object-not-found') {
+        throw new Error(`El archivo no existe en la ruta: ${ruta}`);
+      } else if (error.code === 'storage/unauthorized') {
+        throw new Error(`No tienes permisos para acceder al archivo: ${ruta}`);
+      } else if (error.code === 'storage/unknown') {
+        throw new Error(`Error desconocido al acceder al archivo: ${ruta}`);
+      } else {
+        throw new Error(`Error al obtener URL de descarga: ${error.message}`);
+      }
+    }
+  }
 }
+
