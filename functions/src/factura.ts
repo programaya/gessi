@@ -19,7 +19,7 @@
 // /**
 //  * Cliente para interactuar con los servicios web de facturación electrónica de AFIP (WSFE).
 //  */
-// export class ArcaClient {
+// export class ArcaFactura {
 //     private credenciales: ArcaCredentials;
 //     private ticketAcceso: TicketAcceso | null = null;
 //     private wsfeClient: any = null;

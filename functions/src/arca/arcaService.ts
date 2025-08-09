@@ -1,0 +1,515 @@
+// functions/src/afip/index.ts
+
+import { createClient } from 'soap';
+import * as admin from 'firebase-admin';
+import * as forge from 'node-forge';
+
+import { ArcaCredentials, FacturaElectronica, ArcaResponse, TicketAcceso } from './modelos';
+import { ArcaError } from './errores';
+
+// Uso de firestore y storage
+// if (!admin.apps.length){
+//   console.log("no longitud")
+admin.initializeApp();
+// }else {
+//   console.log("longitud", admin.apps.length)
+  //admin.app();
+// } 
+
+const db = admin.firestore();
+// const storage = admin.storage().bucket();
+
+// Caché en memoria por CUIT (por instancia de función)
+const memoryCache = {
+  tickets: new Map<string, { ticket: TicketAcceso; expiresAt: number }>(),
+  clients: new Map<string, any>()
+};
+
+
+// Servicios internos (puedes separarlos después)
+export class ArcaService {
+  private readonly WSDL_LOGIN_HOMO = 'https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl';
+  private readonly WSDL_LOGIN_PROD = 'https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl';
+
+  private readonly credenciales: ArcaCredentials;
+  private readonly _demo: boolean;
+
+  constructor(
+      private credentials: ArcaCredentials, 
+      private esDemo: boolean = false
+      )
+       {
+        this.credenciales = this.credentials;
+        this._demo = this.esDemo;
+
+  }
+
+
+  /**
+   * Obtiene el ticket de acceso: primero desde memoria, luego desde Firestore, y si no, genera uno nuevo.
+   */
+  async obtener(): Promise<TicketAcceso> {
+
+    console.log("📩 VERIFICA CACHE ")
+    // 1. Verificar en caché en memoria
+    const memCached = memoryCache.tickets.get(this.cuit.toString());
+    if (memCached && memCached.expiresAt > Date.now()) {
+      return memCached.ticket;
+    }
+
+    console.log("📩 COLECCION FIRESTORE ", this.pathCuenta + 'arca-tickets')
+    // 2. Verificar en Firestore
+    const docRef = db.collection(this.pathCuenta + 'arca-tickets').doc(this.cuit.toString());
+    const snap = await docRef.get();
+
+    if (snap.exists) {
+      console.log("📩 DATO EXISTE ")
+      const data = snap.data();
+      const expTime = data?.expirationTime.toDate();
+
+      if (expTime > new Date()) {
+        console.log("time", expTime, new Date())
+        const ticket: TicketAcceso = {
+          token: data?.token,
+          sign: data?.sign,
+          expirationTime: expTime
+        };
+
+        console.log("antes de cache")
+        // Actualizar caché en memoria
+        memoryCache.tickets.set(this.cuit.toString(), {
+          ticket,
+          expiresAt: expTime.getTime()
+        });
+
+        console.log("despues de cache", ticket)
+
+        return ticket;
+
+      } else {
+        console.log("📩 DATO NO EXISTE ")
+    //     // Borrar ticket expirado
+    //     await docRef.delete();
+      }
+    }
+
+    console.log("📩 GENERAR NUEVO TICKET ")
+    // 3. Generar nuevo ticket
+    const newTicket = await this.generarNuevoTicket();
+
+    console.log("📩 guarda firestore")
+    // 4. Guardar en Firestore
+    await docRef.set({
+      token: newTicket.token,
+      sign: newTicket.sign,
+      expirationTime: new Date(newTicket.expirationTime)
+      //expirationTime: admin.firestore.Timestamp.fromDate(newTicket.expirationTime) 
+
+    });
+
+    console.log("📩 guarda memoria")
+    // 5. Guardar en caché en memoria
+    memoryCache.tickets.set(this.cuit.toString(), {
+      ticket: newTicket,
+      expiresAt: newTicket.expirationTime.getTime()
+    });
+
+    return newTicket;
+  }
+
+
+  // ==========================================================================
+  //  Funciones Privadas
+  // ==========================================================================
+  /**
+   * Genera un nuevo ticket de acceso firmando el CMS con el certificado y clave privada.
+   */
+  private async generarNuevoTicket(): Promise<TicketAcceso> {
+    const [certPem, keyPem] = await Promise.all([
+      this.leerArchivo(this.certUrl),
+      this.leerArchivo(this.keyUrl)
+    ]);
+
+    console.log("se ha ledido archivos")
+
+    return new Promise<TicketAcceso>((resolve, reject) => {
+      console.log("antes de createClient")
+      createClient(this.wsdlLoginUrl, {
+        wsdl_options: { rejectUnauthorized: false }
+      }, (err: any, client: any) => {
+        if (err) return reject(new Error(`Error al crear cliente SOAP: ${err.message}`));
+
+        const uniqueId = Math.floor(Date.now() / (12 * 3600000));
+        const genTime = new Date(Date.now() - 60000).toISOString();
+        const expTime = new Date(Date.now() + 12 * 3600000); // 12 horas
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<loginTicketRequest version="1.0">
+  <header>
+    <uniqueId>${uniqueId}</uniqueId>
+    <generationTime>${genTime}</generationTime>
+    <expirationTime>${expTime.toISOString()}</expirationTime>
+  </header>
+  <service>wsfe</service>
+</loginTicketRequest>`.trim();
+
+        let cert, key;
+        try {
+          cert = forge.pki.certificateFromPem(certPem);
+          key = forge.pki.privateKeyFromPem(keyPem);
+        } catch (e) {
+          return reject(new Error('Error al procesar certificado o clave: ' + (e instanceof Error ? e.message : String(e))));
+        }
+
+        const p7 = forge.pkcs7.createSignedData();
+        p7.content = forge.util.createBuffer(xml, 'utf8');
+        p7.addCertificate(cert);
+        p7.addSigner({
+          key,
+          certificate: cert,
+          digestAlgorithm: forge.pki.oids.sha256,
+          authenticatedAttributes: [
+            { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
+            { type: forge.pki.oids.messageDigest },
+            { type: forge.pki.oids.signingTime, value: this.getSigningTime() }
+          ]
+        });
+        p7.sign({ detached: false });
+
+       const der = forge.asn1.toDer(p7.toAsn1()).getBytes();
+       const cms = forge.util.encode64(der);
+
+        client.loginCms({ in0: cms }, (err: any, res: any) => {
+          if (err) return reject(new Error(`Error en loginCms: ${err.message}`));
+          const taXml = res.loginCmsReturn;
+          const token = taXml.match(/<token>(.*?)<\/token>/s)?.[1]?.trim();
+          const sign = taXml.match(/<sign>(.*?)<\/sign>/s)?.[1]?.trim();
+          if (!token || !sign) return reject(new Error('Respuesta de TA inválida: no se encontraron token o sign'));
+          resolve({ token, sign, expirationTime: expTime });
+        });
+      });
+    });
+  }
+
+  /**
+   * Lee un archivo desde una URL pública (certificado o clave)
+   */
+  private async leerArchivo(url: string): Promise<string> {
+    console.log('📥 Leyendo archivo:', url);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Error al leer archivo ${url}: ${res.status} ${res.statusText}`);
+    return await res.text();
+  }
+
+  /**
+   * Genera el SigningTime para el CMS (formato ASN.1 UTCTime)
+   */
+  private getSigningTime() {
+    const d = new Date();
+    return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}${String(d.getUTCHours()).padStart(2, '0')}${String(d.getUTCMinutes()).padStart(2, '0')}${String(d.getUTCSeconds()).padStart(2, '0')}Z`;
+  }
+
+  // ------------------------------------
+  // Funciones Getter
+  // ------------------------------------
+
+  private get cuit(): number {
+    return this.credenciales.cuit;
+  }
+
+  private get wsdlLoginUrl(): string {
+    return this.demo ? this.WSDL_LOGIN_HOMO : this.WSDL_LOGIN_PROD;
+  }
+
+  private get certUrl(): string {
+    return this.credenciales.certUrl;
+  }
+
+  private get keyUrl(): string {
+    return this.credenciales.keyUrl;
+  }
+
+  private get pathCuenta(): string {
+    return this.credenciales.pathCuenta;
+  }
+
+  private get demo(): boolean {
+    return this._demo;
+  }
+
+}
+
+//     // === MÉTODOS DE FACTURACIÓN ELECTRÓNICA ===
+
+//     /**
+//      * Obtiene el último número de comprobante autorizado para un tipo y punto de venta específico.
+//      * @param tipoComprobante Código del tipo de comprobante.
+//      * @param puntoVenta Punto de venta.
+//      * @returns Promise con la respuesta ArcaResponse conteniendo el último número.
+//      */
+//     // async getUltimoComprobante(tipoComprobante: number, puntoVenta: number): Promise<ArcaResponse> {
+//     //     const params = {
+//     //         PtoVta: puntoVenta,
+//     //         CbteTipo: tipoComprobante
+//     //     };
+//     //     return this.callWsfe('FECompUltimoAutorizado', params);
+//     // }
+
+//     /**
+//      * Crea y autoriza una nueva factura electrónica.
+//      * @param factura Datos de la factura a crear.
+//      * @returns Promise con la respuesta ArcaResponse conteniendo el CAE.
+//      */
+//     async crearFactura(factura: FacturaElectronica): Promise<ArcaResponse> {
+//         const params = {
+//             FeCAEReq: {
+//                 FeCabReq: {
+//                     CantReg: 1,
+//                     PtoVta: factura.puntoVenta,
+//                     CbteTipo: factura.tipoComprobante
+//                 },
+//                 FeDetReq: {
+//                     FECAEDetRequest: {
+//                         Concepto: factura.concepto,
+//                         DocTipo: factura.tipoDocumento,
+//                         DocNro: factura.nroDocumento,
+//                        CbteDesde: factura.cbteDesde,
+//                         CbteHasta: factura.cbteHasta,
+//                         ImpTotal: factura.impTotal,
+//                         ImpTotConc: factura.impTotConc,
+//                         ImpNeto: factura.impNeto,
+//                         ImpOpEx: factura.impOpEx,
+//                         ImpIVA: factura.impIVA,
+//                         ImpTrib: factura.impTrib,
+//                         FchServDesde: factura.fechaServicioDesde,
+//                         FchServHasta: factura.fechaServicioHasta,
+//                         FchVtoPago: factura.fechaVtoPago,
+//                         MonId: factura.monId,
+//                         MonCotiz: factura.monCotiz,
+//                         CbtesAsoc: factura.cbtesAsoc,
+//                         Tributos: factura.tributos,
+//                         Iva: factura.iva
+//                     }
+//                 }
+//             }
+//         };
+//         return this.callWsfe('FECAESolicitar', params);
+
+
+//     }
+
+//     /**
+//      * Consulta los datos de un comprobante previamente autorizado.
+//      * @param tipoComprobante Tipo de comprobante.
+//      * @param puntoVenta Punto de venta.
+//      * @param numeroComprobante Número de comprobante.
+//      * @returns Promise con la respuesta ArcaResponse conteniendo los datos del comprobante.
+//      */
+//     // async consultarComprobante(tipoComprobante: number, puntoVenta: number, numeroComprobante: number): Promise<ArcaResponse> {
+//     //     const params = {
+//     //         FeCompConsReq: {
+//     //             PtoVta: puntoVenta,
+//     //             CbteTipo: tipoComprobante,
+//     //             CbteNro: numeroComprobante
+//     //         }
+//     //     };
+//     //     return this.callWsfe('FECompConsultar', params);
+//     // }
+
+//     // // === MÉTODOS DE CONFIGURACIÓN ===
+
+//     // /**
+//     //  * Obtiene la lista de puntos de venta habilitados para el contribuyente.
+//     //  * @returns Promise con la respuesta ArcaResponse.
+//     //  */
+//     // async getPuntosVenta(): Promise<ArcaResponse> {
+//     //     return this.callWsfe('FEParamGetPtosVenta', {});
+//     // }
+
+//     // /**
+//     //  * Obtiene la lista de tipos de comprobante disponibles.
+//     //  * @returns Promise con la respuesta ArcaResponse.
+//     //  */
+//     // async getTiposComprobante(): Promise<ArcaResponse> {
+//     //     return this.callWsfe('FEParamGetTiposCbte', {});
+//     // }
+
+//     // /**
+//     //  * Obtiene la lista de tipos de documento disponibles.
+//     //  * @returns Promise con la respuesta ArcaResponse.
+//     //  */
+//     // async getTiposDocumento(): Promise<ArcaResponse> {
+//     //     return this.callWsfe('FEParamGetTiposDoc', {});
+//     // }
+
+//     // /**
+//     //  * Obtiene la lista de tipos de concepto disponibles.
+//     //  * @returns Promise con la respuesta ArcaResponse.
+//     //  */
+//     // async getTiposConcepto(): Promise<ArcaResponse> {
+//     //     return this.callWsfe('FEParamGetTiposConcepto', {});
+//     // }
+
+//     // /**
+//     //  * Obtiene la lista de tipos de moneda disponibles.
+//     //  * @returns Promise con la respuesta ArcaResponse.
+//     //  */
+//     // async getTiposMoneda(): Promise<ArcaResponse> {
+//     //     return this.callWsfe('FEParamGetTiposMonedas', {});
+//     // }
+
+//     // /**
+//     //  * Obtiene la lista de tipos de IVA disponibles.
+//     //  * @returns Promise con la respuesta ArcaResponse.
+//     //  */
+//     // async getTiposIVA(): Promise<ArcaResponse> {
+//     //     return this.callWsfe('FEParamGetTiposIva', {});
+//     // }
+
+//     // /**
+//     //  * Obtiene la lista de tipos de tributo disponibles.
+//     //  * @returns Promise con la respuesta ArcaResponse.
+//     //  */
+//     // async getTiposTributo(): Promise<ArcaResponse> {
+//     //     return this.callWsfe('FEParamGetTiposTributos', {});
+//     // }
+
+//     // /**
+//     //  * Obtiene la lista de alícuotas de IVA disponibles.
+//     //  * @returns Promise con la respuesta ArcaResponse.
+//     //  */
+//     // async getAlicuotasIVA(): Promise<ArcaResponse> {
+//     //     return this.callWsfe('FEParamGetTiposIva', {});
+//     // }
+
+//     // === MÉTODOS DE VALIDACIÓN ===
+
+//     /**
+//      * Valida los datos de una factura sin emitirla realmente.
+//      * @param factura Datos de la factura a validar.
+//      * @returns Promise con la respuesta ArcaResponse indicando si los datos son válidos.
+//      */
+//     // async validarFactura(factura: FacturaElectronica): Promise<ArcaResponse> {
+//     //     const params = {
+//     //         FeCAEReq: {
+//     //             FeCabReq: {
+//     //                 CantReg: 1,
+//     //                 PtoVta: factura.puntoVenta,
+//     //                 CbteTipo: factura.tipoComprobante
+//     //             },
+//     //             FeDetReq: {
+//     //                 FECAEDetRequest: {
+//     //                     Concepto: factura.concepto,
+//     //                     DocTipo: factura.tipoDocumento,
+//     //                     DocNro: factura.nroDocumento,
+//     //                     CbteDesde: factura.cbteDesde,
+//     //                     CbteHasta: factura.cbteHasta,
+//     //                     ImpTotal: factura.impTotal,
+//     //                     ImpTotConc: factura.impTotConc,
+//     //                     ImpNeto: factura.impNeto,
+//     //                     ImpOpEx: factura.impOpEx,
+//     //                     ImpIVA: factura.impIVA,
+//     //                     ImpTrib: factura.impTrib,
+//     //                     FchServDesde: factura.fechaServicioDesde,
+//     //                     FchServHasta: factura.fechaServicioHasta,
+//     //                     FchVtoPago: factura.fechaVtoPago,
+//     //                     MonId: factura.monId,
+//     //                     MonCotiz: factura.monCotiz,
+//     //                     CbtesAsoc: factura.cbtesAsoc,
+//     //                     Tributos: factura.tributos,
+//     //                     Iva: factura.iva
+//     //                 }
+//     //             }
+//     //         }
+//     //     };
+//     //     return this.callWsfe('FECAESolicitar', { ...params, soloValidar: true });
+//     // }
+
+//     // === MÉTODOS DE UTILIDAD ===
+
+//     /**
+//      * Formatea un importe a 4 decimales como lo requiere AFIP.
+//      * @param importe Importe a formatear.
+//      * @returns Importe formateado con 4 decimales.
+//      */
+//     static formatImporte(importe: number): number {
+//         return Math.round(importe * 10000) / 10000;
+//     }
+
+//     /**
+//      * Genera el próximo número consecutivo de comprobante disponible.
+//      * @param tipoComprobante Tipo de comprobante.
+//      * @param puntoVenta Punto de venta.
+//      * @returns Promise con el próximo número de comprobante.
+//      */
+//     // async getNextComprobante(tipoComprobante: number, puntoVenta: number): Promise<number> {
+//     //     const response = await this.getUltimoComprobante(tipoComprobante, puntoVenta);
+//     //     if (response.success && response.data?.FECompUltimoAutorizadoResult?.CbteNro) {
+//     //         return response.data.FECompUltimoAutorizadoResult.CbteNro + 1;
+//     //     }
+//     //     throw new Error('No se pudo obtener el próximo número de comprobante');
+//     // }
+// }
+
+// // === FUNCIONES HELPER ===
+
+// /**
+//  * Crea una instancia del cliente Arca.
+//  * @param credentials Credenciales para autenticación con AFIP.
+//  * @param demo Si es true, utiliza los endpoints de homologación; de lo contrario, producción.
+//  * @returns Promise con la instancia del cliente ArcaClient.
+//  */
+// export async function createArcaClient(credentials: ArcaCredentials, demo: boolean = false): Promise<ArcaClient> {
+//     const client = new ArcaClient(credentials, demo);
+//     return client;
+// }
+
+// // === CONSTANTES DE TIPOS ===
+
+// /** Tipos de comprobante reconocidos por AFIP */
+// export const ARCA_TIPOS_COMPROBANTE = {
+//     FACTURA_A: 1,
+//     NOTA_DEBITO_A: 2,
+//     NOTA_CREDITO_A: 3,
+//     FACTURA_B: 6,
+//     NOTA_DEBITO_B: 7,
+//     NOTA_CREDITO_B: 8,
+//     FACTURA_C: 11,
+//     NOTA_DEBITO_C: 12,
+//     NOTA_CREDITO_C: 13
+// };
+
+// /** Tipos de documento reconocidos por AFIP */
+// export const ARCA_TIPOS_DOCUMENTO = {
+//     CUIT: 80,
+//     CUIL: 86,
+//     CDI: 87,
+//     LE: 89,
+//     LC: 90,
+//     CI_EXTRANJERA: 91,
+//     DNI: 96
+// };
+
+// /** Tipos de concepto para facturación */
+// export const ARCA_CONCEPTOS = {
+//     PRODUCTOS: 1,
+//     SERVICIOS: 2,
+//     PRODUCTOS_Y_SERVICIOS: 3
+// };
+
+// /** Códigos de moneda */
+// export const ARCA_MONEDAS = {
+//     PESO_ARGENTINO: 'PES',
+//     DOLAR_ESTADOUNIDENSE: 'DOL'
+// };
+
+// /** Alícuotas de IVA reconocidas por AFIP */
+// export const ARCA_ALICUOTAS_IVA = {
+//     NO_GRAVADO: 1,
+//     EXENTO: 2,
+//     IVA_0: 3,
+//     IVA_10_5: 4,
+//     IVA_21: 5,
+//     IVA_27: 6
+// };
+
