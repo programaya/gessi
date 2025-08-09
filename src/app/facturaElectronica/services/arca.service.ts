@@ -1,7 +1,10 @@
 // arca.service.ts
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { ArcaCredentials, ArcaResponse, FacturaElectronica } from '@cf/arca-client';
+import { ArcaCredentials, 
+         ArcaResponse, 
+         FacturaElectronica } from '@cf/arca/modelos';
+
 import { Observable } from 'rxjs';
 import { environment } from '@base/src/environments/environment';
 import { isPlatformBrowser } from '@angular/common';
@@ -31,21 +34,21 @@ export class ArcaService {
 
     this._functionUrl = this._demo
     ? 'http://localhost:5001/gessi-dips/us-central1'
-    : 'https://us-central1-gessi-dips.cloudfunctions.net'; // ✅ sin espacios
+    : 'https://us-central1-gessi-dips.cloudfunctions.net'; 
 
   }
 
   enviarFactura(
-    credentials: ArcaCredentials,
+    credenciales: ArcaCredentials,
     factura: FacturaElectronica
   ): Observable<ArcaResponse> {
     const functionUrl = this._demo
-      ? 'http://localhost:5001/gessi-dips/us-central1/crearFactura'
-      : 'https://us-central1-gessi-dips.cloudfunctions.net/crearFactura';
+      ? 'http://localhost:5001/gessi-dips/us-central1/emiteFactura'
+      : 'https://us-central1-gessi-dips.cloudfunctions.net/emiteFactura';
   
     const demo = this._demo; //! este demo cambiara mas adelante
   
-    const body = { credentials, demo, factura };
+    const body = { credenciales, factura, demo};
   
     return this._http.post<ArcaResponse>(functionUrl, body);
   }

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FacturaElectronica, 
-         ArcaCredentials } from '@cf/arca-client';
+         ArcaCredentials } from '@cf/arca/modelos';
+
 import { ArcaService } from '@fe/services/arca.service'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
@@ -45,7 +46,8 @@ export class FEComponent {
         certUrl: certUrl,
         keyUrl:  keyUrl,
         cuit: 20123456789,
-        puntoVenta: 1
+        puntoVenta: 1,
+        pathCuenta: `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/`
     }      
 
     const factura: FacturaElectronica = {
@@ -100,7 +102,6 @@ export class FEComponent {
             } else {
                 console.log("respuesta OK", respuesta)
             }
-
         });  
         
         // O actuar según el tipo
