@@ -4,7 +4,7 @@ import { createClient } from 'soap';
 import * as admin from 'firebase-admin';
 import * as forge from 'node-forge';
 
-import { ArcaCredentials, FacturaElectronica, ArcaResponse, TicketAcceso } from './modelos';
+import { ArcaCredentials, TicketAcceso } from './modelos';
 import { ArcaError } from './errores';
 
 // Uso de firestore y storage
@@ -49,145 +49,256 @@ export class ArcaService {
    * Obtiene el ticket de acceso: primero desde memoria, luego desde Firestore, y si no, genera uno nuevo.
    */
   async obtener(): Promise<TicketAcceso> {
-
-    console.log("📩 VERIFICA CACHE ")
-    // 1. Verificar en caché en memoria
-    const memCached = memoryCache.tickets.get(this.cuit.toString());
-    if (memCached && memCached.expiresAt > Date.now()) {
-      return memCached.ticket;
-    }
-
-    console.log("📩 COLECCION FIRESTORE ", this.pathCuenta + 'arca-tickets')
-    // 2. Verificar en Firestore
-    const docRef = db.collection(this.pathCuenta + 'arca-tickets').doc(this.cuit.toString());
-    const snap = await docRef.get();
-
-    if (snap.exists) {
-      console.log("📩 DATO EXISTE ")
-      const data = snap.data();
-      const expTime = data?.expirationTime.toDate();
-
-      if (expTime > new Date()) {
-        console.log("time", expTime, new Date())
-        const ticket: TicketAcceso = {
-          token: data?.token,
-          sign: data?.sign,
-          expirationTime: expTime
-        };
-
-        console.log("antes de cache")
-        // Actualizar caché en memoria
-        memoryCache.tickets.set(this.cuit.toString(), {
-          ticket,
-          expiresAt: expTime.getTime()
-        });
-
-        console.log("despues de cache", ticket)
-
-        return ticket;
-
-      } else {
-        console.log("📩 DATO NO EXISTE ")
-    //     // Borrar ticket expirado
-    //     await docRef.delete();
+    try {
+      console.log("📩 VERIFICA CACHE ")
+      // 1. Verificar en caché en memoria
+      const memCached = memoryCache.tickets.get(this.cuit.toString());
+      if (memCached && memCached.expiresAt > Date.now()) {
+        return memCached.ticket;
       }
+
+      console.log("📩 COLECCION FIRESTORE ", this.pathCuenta + 'arca-tickets')
+      // 2. Verificar en Firestore
+      const docRef = db.collection(this.pathCuenta + 'arca-tickets').doc(this.cuit.toString());
+      const snap = await docRef.get();
+
+      if (snap.exists) {
+        console.log("📩 Ticket EXISTE ")
+        const data = snap.data();
+        const expTime = data?.expirationTime.toDate();
+
+        if (expTime > new Date()) {
+           const ticket: TicketAcceso = {
+            token: data?.token,
+            sign: data?.sign,
+            expirationTime: expTime
+          };
+
+          // Actualizar caché en memoria
+          memoryCache.tickets.set(this.cuit.toString(), {
+            ticket,
+            expiresAt: expTime.getTime()
+          });
+
+          return ticket;
+
+        } else {
+          console.log("📩 Ticket expirado eliminando...")
+          // Borrar ticket expirado
+          await docRef.delete();
+        }
+      }
+
+      console.log("📩 GENERAR NUEVO TICKET ")
+      // 3. Generar nuevo ticket
+      const newTicket = await this.generarNuevoTicket();
+
+      // 4. Guardar en Firestore
+      await docRef.set({
+        token: newTicket.token,
+        sign: newTicket.sign,
+        expirationTime: new Date(newTicket.expirationTime)
+      });
+
+      // 5. Guardar en caché en memoria
+      memoryCache.tickets.set(this.cuit.toString(), {
+        ticket: newTicket,
+        expiresAt: newTicket.expirationTime.getTime()
+      });
+
+      return newTicket;
+    } catch (error) {
+      if (error instanceof ArcaError) throw error;
+      throw new ArcaError(
+        'Error inesperado al obtener el ticket de acceso.',
+        'INTERNAL_ERROR',
+        'Error en obtener()',
+        error
+      )
     }
-
-    console.log("📩 GENERAR NUEVO TICKET ")
-    // 3. Generar nuevo ticket
-    const newTicket = await this.generarNuevoTicket();
-
-    console.log("📩 guarda firestore")
-    // 4. Guardar en Firestore
-    await docRef.set({
-      token: newTicket.token,
-      sign: newTicket.sign,
-      expirationTime: new Date(newTicket.expirationTime)
-      //expirationTime: admin.firestore.Timestamp.fromDate(newTicket.expirationTime) 
-
-    });
-
-    console.log("📩 guarda memoria")
-    // 5. Guardar en caché en memoria
-    memoryCache.tickets.set(this.cuit.toString(), {
-      ticket: newTicket,
-      expiresAt: newTicket.expirationTime.getTime()
-    });
-
-    return newTicket;
   }
 
 
   // ==========================================================================
   //  Funciones Privadas
   // ==========================================================================
+
   /**
    * Genera un nuevo ticket de acceso firmando el CMS con el certificado y clave privada.
    */
   private async generarNuevoTicket(): Promise<TicketAcceso> {
     const [certPem, keyPem] = await Promise.all([
-      this.leerArchivo(this.certUrl),
-      this.leerArchivo(this.keyUrl)
+      this.leerArchivo(this.certUrl).catch(err => {
+        throw new ArcaError(
+          'No se pudo leer el certificado o clave privada.',
+          'FILE_READ_ERROR',
+          `URL: ${this.certUrl} o ${this.keyUrl}`,
+          err
+        );
+      }),
+      this.leerArchivo(this.keyUrl).catch(err => {
+        throw new ArcaError(
+          'No se pudo leer el certificado o clave privada.',
+          'FILE_READ_ERROR',
+          `URL: ${this.keyUrl}`,
+          err
+        );
+      })
     ]);
 
-    console.log("se ha ledido archivos")
+    console.log("Archivos de certificado y clave leídos correctamente");
 
     return new Promise<TicketAcceso>((resolve, reject) => {
-      console.log("antes de createClient")
-      createClient(this.wsdlLoginUrl, {
-        wsdl_options: { rejectUnauthorized: false }
-      }, (err: any, client: any) => {
-        if (err) return reject(new Error(`Error al crear cliente SOAP: ${err.message}`));
+      createClient(
+        this.wsdlLoginUrl,
+        { wsdl_options: { rejectUnauthorized: false } },
+        (err: any, client: any) => {
+          if (err) {
+            const message = err.message || String(err);
+            // Distinguir errores comunes
+            if (message.includes('ECONNREFUSED') || message.includes('ETIMEDOUT')) {
+              return reject(new ArcaError(
+                'No se pudo conectar con el servicio de AFIP.',
+                'AFIP_CONNECTION_ERROR',
+                `WSDL: ${this.wsdlLoginUrl}`,
+                err
+              ));
+            }
+            return reject(new ArcaError(
+              'Error al inicializar el cliente SOAP.',
+              'SOAP_CLIENT_ERROR',
+              message,
+              err
+            ));
+          }
 
-        const uniqueId = Math.floor(Date.now() / (12 * 3600000));
-        const genTime = new Date(Date.now() - 60000).toISOString();
-        const expTime = new Date(Date.now() + 12 * 3600000); // 12 horas
+          const uniqueId = Math.floor(Date.now() / (12 * 3600000));
+          const genTime = new Date(Date.now() - 60000).toISOString();
+          const expTime = new Date(Date.now() + 12 * 3600000); // 12 horas
 
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<loginTicketRequest version="1.0">
-  <header>
-    <uniqueId>${uniqueId}</uniqueId>
-    <generationTime>${genTime}</generationTime>
-    <expirationTime>${expTime.toISOString()}</expirationTime>
-  </header>
-  <service>wsfe</service>
-</loginTicketRequest>`.trim();
+          const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  <loginTicketRequest version="1.0">
+    <header>
+      <uniqueId>${uniqueId}</uniqueId>
+      <generationTime>${genTime}</generationTime>
+      <expirationTime>${expTime.toISOString()}</expirationTime>
+    </header>
+    <service>wsfe</service>
+  </loginTicketRequest>`.trim();
 
-        let cert, key;
-        try {
-          cert = forge.pki.certificateFromPem(certPem);
-          key = forge.pki.privateKeyFromPem(keyPem);
-        } catch (e) {
-          return reject(new Error('Error al procesar certificado o clave: ' + (e instanceof Error ? e.message : String(e))));
+          let cert, key;
+          try {
+            cert = forge.pki.certificateFromPem(certPem);
+            key = forge.pki.privateKeyFromPem(keyPem);
+          } catch (e) {
+            return reject(new ArcaError(
+              'Error al procesar el certificado o la clave privada.',
+              'CERT_INVALID',
+              'Verifique que el certificado y la clave sean válidos (PEM).',
+              e instanceof Error ? e : undefined
+            ));
+          }
+
+          const p7 = forge.pkcs7.createSignedData();
+          p7.content = forge.util.createBuffer(xml, 'utf8');
+          p7.addCertificate(cert);
+          try {
+            p7.addSigner({
+              key,
+              certificate: cert,
+              digestAlgorithm: forge.pki.oids.sha256,
+              authenticatedAttributes: [
+                { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
+                { type: forge.pki.oids.messageDigest },
+                { type: forge.pki.oids.signingTime, value: this.getSigningTime() }
+              ]
+            });
+            p7.sign({ detached: false });
+          } catch (e) {
+            return reject(new ArcaError(
+              'Error al firmar el CMS.',
+              'CMS_SIGN_ERROR',
+              'Posiblemente clave privada incorrecta o formato inválido.',
+              e instanceof Error ? e : undefined
+            ));
+          }
+
+          const der = forge.asn1.toDer(p7.toAsn1()).getBytes();
+          const cms = forge.util.encode64(der);
+
+          console.log("Invocando loginCms...");
+          client.loginCms({ in0: cms }, (err: any, res: any) => {
+            if (err) {
+              const msg = err.message || String(err);
+              // Mapeo de errores comunes de AFIP
+              if (msg.includes('401') || msg.includes('Unauthorized')) {
+                return reject(new ArcaError(
+                  'Acceso denegado. Verifique el certificado y la clave privada.',
+                  'AFIP_AUTH_ERROR',
+                  'Error 401 en loginCms',
+                  err
+                ));
+              }
+              if (msg.includes('500') || msg.includes('Internal Server Error')) {
+                return reject(new ArcaError(
+                  'El servicio de AFIP está temporalmente indisponible.',
+                  'AFIP_SERVICE_UNAVAILABLE',
+                  'Error 500 en loginCms',
+                  err
+                ));
+              }
+              if (msg.includes('ECONNABORTED') || msg.includes('ETIMEDOUT')) {
+                return reject(new ArcaError(
+                  'Tiempo de espera agotado al conectar con AFIP.',
+                  'AFIP_CONNECTION_ERROR',
+                  'Timeout en loginCms',
+                  err
+                ));
+              }
+              return reject(new ArcaError(
+                'Error al comunicarse con AFIP.',
+                'AFIP_CONNECTION_ERROR',
+                msg,
+                err
+              ));
+            }
+
+            const taXml = res?.loginCmsReturn;
+            if (!taXml) {
+              return reject(new ArcaError(
+                'Respuesta vacía del servicio de AFIP.',
+                'AFIP_INVALID_RESPONSE',
+                'No se recibió XML de ticket de acceso'
+              ));
+            }
+
+            const token = taXml.match(/<token>(.*?)<\/token>/s)?.[1]?.trim();
+            const sign = taXml.match(/<sign>(.*?)<\/sign>/s)?.[1]?.trim();
+
+            if (!token || !sign) {
+              // Puede venir un error en el XML
+              const errorCode = taXml.match(/<code>(\d+)<\/code>/)?.[1];
+              const errorMsg = taXml.match(/<description>(.*?)<\/description>/s)?.[1]?.trim();
+
+              if (errorCode || errorMsg) {
+                return reject(new ArcaError(
+                  `AFIP rechazó la solicitud: ${errorMsg || 'Error desconocido'}`,
+                  `AFIP_ERROR_${errorCode || 'UNKNOWN'}`,
+                  `Código: ${errorCode}, Respuesta: ${taXml.substring(0, 500)}...`
+                ));
+              }
+
+              return reject(new ArcaError(
+                'Respuesta de AFIP inválida: no contiene token ni sign.',
+                'AFIP_INVALID_RESPONSE',
+                `XML recibido: ${taXml.substring(0, 500)}...`
+              ));
+            }
+
+            resolve({ token, sign, expirationTime: expTime });
+          });
         }
-
-        const p7 = forge.pkcs7.createSignedData();
-        p7.content = forge.util.createBuffer(xml, 'utf8');
-        p7.addCertificate(cert);
-        p7.addSigner({
-          key,
-          certificate: cert,
-          digestAlgorithm: forge.pki.oids.sha256,
-          authenticatedAttributes: [
-            { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
-            { type: forge.pki.oids.messageDigest },
-            { type: forge.pki.oids.signingTime, value: this.getSigningTime() }
-          ]
-        });
-        p7.sign({ detached: false });
-
-       const der = forge.asn1.toDer(p7.toAsn1()).getBytes();
-       const cms = forge.util.encode64(der);
-
-        client.loginCms({ in0: cms }, (err: any, res: any) => {
-          if (err) return reject(new Error(`Error en loginCms: ${err.message}`));
-          const taXml = res.loginCmsReturn;
-          const token = taXml.match(/<token>(.*?)<\/token>/s)?.[1]?.trim();
-          const sign = taXml.match(/<sign>(.*?)<\/sign>/s)?.[1]?.trim();
-          if (!token || !sign) return reject(new Error('Respuesta de TA inválida: no se encontraron token o sign'));
-          resolve({ token, sign, expirationTime: expTime });
-        });
-      });
+      );
     });
   }
 

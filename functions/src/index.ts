@@ -1,140 +1,68 @@
-// functions/src/index.ts
 import { onRequest } from 'firebase-functions/v2/https';
-// import { logger } from 'firebase-functions';
-//import { createArcaClient, FacturaElectronica, ArcaCredentials } from './arca-client';
-//import * as admin from 'firebase-admin';
-// import * as functions from 'firebase-functions';
+import { Request, Response } from 'express';
+import { ArcaService } from './arca/arcaService'; // Ajusta la ruta según tu proyecto
+import { ArcaError } from './arca/errores'; // Ajusta según tu estructura
 
-//import { ArcaClient } from './arca/ticketAcceso';
-import { TicketAccesoService } from './arca/ticketAcceso'
-
-
-// Inicializa Admin SDK
-//admin.initializeApp();
-
-// Nueva función: probarFactura
-export const emiteFactura = onRequest({ cors: true }, async (req, res) => {
+export const emiteFactura = onRequest({ cors: true }, (req: Request, res: Response) => {
+  // ✅ No uses async en la función principal si no es necesario, o maneja bien el void
   console.log('📩 Llamada recibida a emiteFactura', {
     tieneCredenciales: !!req.body.credenciales,
-    tieneFactura: !!req.body.factura
+    tieneFactura: !!req.body.factura,
+    method: req.method,
+    url: req.url,
   });
+
+  // Validar método HTTP
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Método no permitido' });
+    return; // ✅ return sin valor → Promise<void>
+  }
 
   const { credenciales, factura, demo = false } = req.body;
 
   if (!credenciales || !factura) {
     console.warn('❌ Faltan datos en el cuerpo');
-    res.status(400).json({ error: 'Faltan credentials o factura' });
+    res.status(400).json({ 
+      error: 'Faltan credenciales o factura en el cuerpo de la solicitud' 
+    });
+    return;
   }
 
   if (!credenciales.certUrl || !credenciales.keyUrl) {
     console.warn('❌ Faltan certUrl o keyUrl', credenciales);
-    res.status(400).json({ error: 'credenciales: faltan certUrl o keyUrl' });
+    res.status(400).json({ 
+      error: 'credenciales: faltan certUrl o keyUrl' 
+    });
+    return;
   }
 
-  try {
-    
-    //? 1. Crear cliente Arca
-    const arca = new TicketAccesoService(credenciales, demo);
-    console.log("📩 ARCA ", arca)
-//    const arca = await createArcaClient(credentiales, true); // true = demo
+  // ✅ Manejamos async dentro sin que la función principal devuelva una promesa
+  (async () => {
+    try {
+      const arca = new ArcaService(credenciales, demo);
+      const ticketAcceso = await arca.obtener();
 
-    const ticketAcceso = await arca.obtener();
-
-    // //? 4. Crear Factura
-    const resultado = await arca.crearFactura(factura);
-
-    // console.log('✅ Factura creada con éxito', resultado);
-
-    // Respuesta simulada (como si fuera AFIP)
-    res.status(200).json({
-      success: true,
-      cae: '301234567890',
-      caeFchVto: '20250510',
-      cbteNro: 1,
-      mensaje: '✅ Factura emitida con éxito (simulado)',
-      demo: true,
-      firmado: true
-    });
-
-  } catch (error: any) {
-    console.error('🔥 Error en probarFactura:', error);
-
-    // Errores comunes
-    if (error.code === 'ENOENT') {
-      console.error('❌ Archivo no encontrado en Storage');
+      res.status(200).json({ 
+        success: true, 
+        token: ticketAcceso.token 
+      });
+    } catch (error) {
+      if (error instanceof ArcaError) {
+        console.error('ArcaError:', error.toJSON?.() || error);
+        res.status(500).json({ 
+          success: false, 
+          error: error.toJSON?.() || { message: error.message, code: 'ARCA_ERROR' } 
+        });
+      } else {
+        console.error('Unexpected error:', error);
+        res.status(500).json({ 
+          success: false, 
+          error: { message: 'Error interno del servidor' } 
+        });
+      }
     }
+  })();
 
-    res.status(500).json({
-      success: false,
-      error: 'Error al procesar la factura',
-      message: error.message,
-      code: error.code
-    });
-  }
+  // ✅ Importante: no hagas return de nada
+  return;
 });
-
-//     // 1. Validar que se hayan enviado los datos necesarios
-//     if (!credenciales) {
-//       res.status(400).json({ error: 'Faltan las credenciales de ARCA.' });
-//       return;
-//     }
-
-//     if (!factura) {
-//       res.status(400).json({ error: 'Faltan los datos de la factura.' });
-//       return;
-//     }
-
-//     // 2. Validar campos esenciales de credenciales
-//     if (!credenciales.cuit || !credenciales.puntoVenta || !credenciales.certUrl || !credenciales.keyUrl) {
-//       res.status(400).json({
-//         error: 'Credenciales incompletas: faltan cuit, puntoVenta, certUrl o keyUrl.',
-//       });
-//       return;
-//     }
-
-//     // 3. Validar campos esenciales de factura
-//     if (!factura.tipoComprobante || !factura.puntoVenta || !factura.cbteDesde || !factura.cbteHasta) {
-//       res.status(400).json({
-//         error: 'Factura incompleta: faltan tipoComprobante, puntoVenta o números de comprobante.',
-//       });
-//       return;
-//     }
-
-//     // 4. Autenticación: verificar ID token si es necesario
-//     const authHeader = req.headers.authorization;
-//     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-//       res.status(401).json({ error: 'Requiere autenticación (Bearer token).' });
-//       return;
-//     }
-
-//     const idToken = authHeader.split(' ')[1];
-//     try {
-//       await admin.auth().verifyIdToken(idToken);
-//     } catch (error) {
-//       res.status(401).json({ error: 'Token de autenticación inválido.' });
-//       return;
-//     }
-
-//     // 5. Crear cliente ARCA y emitir
-//     const arca = new ArcaClient(credenciales, demo);
-//     const respuesta = await arca.crearFactura(factura);
-
-//     if (respuesta.success) {
-//       res.status(200).json({
-//         success: true,
-//         data: respuesta.data,
-//       });
-//     } else {
-//       res.status(500).json({
-//         success: false,
-//         error: respuesta.error || 'Error desconocido en AFIP',
-//       });
-//     }
-//   } catch (error: any) {
-//     console.error('Error en emitirFactura:', error);
-//     res.status(500).json({
-//       success: false,
-//       error: 'Error interno del servidor.',
-//     });
-//   }
-// });
