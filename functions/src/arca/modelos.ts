@@ -44,7 +44,17 @@ export interface FacturaElectronica {
     fechaVtoPago?: string; //Fecha de vencimiento de pago (opcional, formato AAAAMMDD)
     monId: string; //Código de moneda (ver ARCA_MONEDAS)
     monCotiz: number; // Cotización en pesos argentinos de la moneda usada
+    importeGravado?: number;     // Si no se pasa, se asume igual a importeTotal
+    importeNoGravado?: number;   // Default: 0
+    importeIva?: number;         // Si no se pasa, se calcula
 
+      fechaComprobante?: Date;     // Default: hoy
+    importeTotal: number;
+     periodoFacturadoDesde?: Date;
+  periodoFacturadoHasta?: Date;
+    moneda: string
+    cotizacion?: number;
+    
     /** Comprobantes asociados (notas de débito/crédito) */
     cbtesAsoc?: Array<{
         tipo: number; // Tipo de comprobante asociado
@@ -53,6 +63,7 @@ export interface FacturaElectronica {
     }>;
 
     /** Otros tributos aplicables */
+
     tributos?: Array<{
         id: number; // Código del tributo (ver getTiposTributo)
         desc: string; //Descripción del tributo 
@@ -73,6 +84,12 @@ export interface FacturaElectronica {
  * Representa la respuesta estandarizada de los métodos del cliente.
  */
 export interface ArcaResponse {
+    cae: string; // CAE otorgado por AFIP
+    caeFechaVencimiento?: Date; // Fecha de vencimiento del CAE
+    numero?: number; // Número de comprobante asignado por AFIP
+    puntoVenta?: number; // Punto de venta del comprobante
+    tipoComprobante?: number; // Tipo de comprobante
+    message?: string; // Mensaje adicional sobre el resultado
     success: boolean; // Indica si la operación fue exitosa
     data?: any; // Datos de la respuesta si fue exitosa
     error?: string; //Mensaje de error si la operación falló
