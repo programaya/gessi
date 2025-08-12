@@ -218,7 +218,7 @@ export class TicketService {
             return reject(new ArcaError(
               'Error al firmar el CMS.',
               'CMS_SIGN_ERROR',
-              'Posiblemente clave privada incorrecta o formato inválido.',
+              'Error:Posiblemente clave privada incorrecta o formato inválido.',
               e instanceof Error ? e : undefined
             ));
           }
@@ -235,28 +235,28 @@ export class TicketService {
                 return reject(new ArcaError(
                   'Acceso denegado. Verifique el certificado y la clave privada.',
                   'AFIP_AUTH_ERROR',
-                  'Error 401 en loginCms',
+                  'Error:Error 401 en loginCms',
                   err
                 ));
               }
               if (msg.includes('500') || msg.includes('Internal Server Error')) {
                 return reject(new ArcaError(
-                  'El servicio de AFIP está temporalmente indisponible.',
+                  'El servicio de ARCA está temporalmente indisponible.',
                   'AFIP_SERVICE_UNAVAILABLE',
-                  'Error 500 en loginCms',
+                  'Error:Error 500 en loginCms',
                   err
                 ));
               }
               if (msg.includes('ECONNABORTED') || msg.includes('ETIMEDOUT')) {
                 return reject(new ArcaError(
-                  'Tiempo de espera agotado al conectar con AFIP.',
+                  'Tiempo de espera agotado al conectar con ARCA.',
                   'AFIP_CONNECTION_ERROR',
-                  'Timeout en loginCms',
+                  'Error:Timeout en loginCms',
                   err
                 ));
               }
               return reject(new ArcaError(
-                'Error al comunicarse con AFIP.',
+                'Error al comunicarse con ARCA.',
                 'AFIP_CONNECTION_ERROR',
                 msg,
                 err
@@ -266,9 +266,9 @@ export class TicketService {
             const taXml = res?.loginCmsReturn;
             if (!taXml) {
               return reject(new ArcaError(
-                'Respuesta vacía del servicio de AFIP.',
+                'Respuesta vacía del servicio de ARCA.',
                 'AFIP_INVALID_RESPONSE',
-                'No se recibió XML de ticket de acceso'
+                'Error:No se recibió XML de ticket de acceso'
               ));
             }
 
@@ -282,15 +282,15 @@ export class TicketService {
 
               if (errorCode || errorMsg) {
                 return reject(new ArcaError(
-                  `AFIP rechazó la solicitud: ${errorMsg || 'Error desconocido'}`,
-                  `AFIP_ERROR_${errorCode || 'UNKNOWN'}`,
-                  `Código: ${errorCode}, Respuesta: ${taXml.substring(0, 500)}...`
+                  `ARCA rechazó la solicitud: ${errorMsg || 'Error desconocido'}`,
+                  `ARCA_ERROR_${errorCode || 'UNKNOWN'}`,
+                  `Respuesta: ${taXml.substring(0, 500)}...`
                 ));
               }
 
               return reject(new ArcaError(
-                'Respuesta de AFIP inválida: no contiene token ni sign.',
-                'AFIP_INVALID_RESPONSE',
+                'Respuesta de ARCA inválida: no contiene token ni sign.',
+                'ARCA',
                 `XML recibido: ${taXml.substring(0, 500)}...`
               ));
             }

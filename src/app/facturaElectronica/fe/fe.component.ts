@@ -45,13 +45,16 @@ export class FEComponent {
     const credenciales: ArcaCredentials = {
         certUrl: certUrl,
         keyUrl:  keyUrl,
-        cuit: 20123456789,
+        cuit: 20164480896,    // cuit del emisor
         puntoVenta: 1,
         pathCuenta: `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/`
     }      
 
+    //! provisorio
+    const fecha = new Date();
+    const fechaStr = fecha.toISOString().split('T')[0].replace(/-/g, '');
+
     const factura: FacturaElectronica = {
-      CantReg:  1, // Fijo  Cantidad de registros
       tipoComprobante: 6,
       puntoVenta: 1,
       concepto: 1,
@@ -59,6 +62,7 @@ export class FEComponent {
       nroDocumento: 12345678,
       cbteDesde: 1,
       cbteHasta: 1,
+      cbteFecha: fechaStr,
       impTotal: 1210.0,
       impTotConc: 0,
       impNeto: 1000.0,
@@ -67,14 +71,13 @@ export class FEComponent {
       impIVA: 210.0,
       monId: 'PES',
       monCotiz: 1,
-      iva: [{ id: 5, baseImp: 1000.0, importe: 210.0 }],
+//      iva: [{ id: 5, baseImp: 1000.0, importe: 210.0 }],
 
-//      cbteFecha?:         Date;   //Fecha del comprobante (por defecto hoy)
       // fchServDesde?:      string; //Fecha de inicio del servicio (opcional, formato AAAAMMDD)
       // fchServHasta?:      string; //Fecha de fin del servicio (opcional, formato AAAAMMDD)
       // fchVtoPago?:        string; //Fecha de vencimiento de pago (opcional, formato AAAAMMDD)
       // CanMisMonExt?:       string; // S o N. Se cancela en misma moneda del comprobante (moneda extranjera).
-      // CondIVAReceptorId?: number; //!Condición Frente al IVA del receptor. método “FEParamGetCondicionIvaReceptor”
+      CondIVAReceptorId: 0 //!Condición Frente al IVA del receptor. método “FEParamGetCondicionIvaReceptor”
   
       /** Comprobantes asociados (notas de débito/crédito) */
       // cbtesAsoc?: Array<{         // Array para informar los comprobantes asociados
@@ -129,7 +132,9 @@ export class FEComponent {
 //        console.error('-----------Error al emitir factura:', err);
 
         const msg  = err.error?.message || 'Error desconocido';
-        const msg2 = err.error?.details.split(':') || '';
+        const msg2 = err.error?.details.split(':') || err.error?.details;
+
+        console.log("array ", msg2, msg2.length)
 
         // arma mensaje
         this.atencionDialogoRef = this._matDialog.open(DipsDialog, {
@@ -140,8 +145,8 @@ export class FEComponent {
           data      : {
               titulo: 'ARCA Informa',
               linea1: msg,
-              linea2: msg2[2],
-              linea3: '',
+              linea2: msg2.length == 1 ? msg2[0] : msg2[2],
+              linea3: msg2.length == 1 ? '' : msg2[1],
               btnAceptar: 'Entendido',
               btnCancela: '',
               unBoton: true

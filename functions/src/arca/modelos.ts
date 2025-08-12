@@ -26,7 +26,6 @@ export interface TicketAcceso {
  */
 export interface FacturaElectronica {
     
-    CantReg:            number; //Cantidad de registros
     tipoComprobante:    number; //Código del tipo de comprobante (ver ARCA_TIPOS_COMPROBANTE)
     puntoVenta:         number; //Punto de venta
     concepto:           number; //Código del concepto (ver ARCA_CONCEPTOS)
@@ -34,7 +33,7 @@ export interface FacturaElectronica {
     nroDocumento:       number; // Número de documento del receptor
     cbteDesde:          number; //Número del primer comprobante del lote
     cbteHasta:          number; //Número del último comprobante del lote
-    cbteFecha?:         Date;   //Fecha del comprobante (por defecto hoy)
+    cbteFecha:          string; //Fecha del comprobante 
     impTotal:           number; //Importe total del comprobante
     impTotConc:         number; //Importe total de conceptos no gravados
     impNeto:            number; //Importe neto no gravado
@@ -48,7 +47,8 @@ export interface FacturaElectronica {
     monCotiz:           number; // Cotización en pesos argentinos de la moneda usada
     CanMisMonExt?:      string; // S o N. Se cancela en misma moneda del comprobante (moneda extranjera).
     CondIVAReceptorId?: number; //!Condición Frente al IVA del receptor. método “FEParamGetCondicionIvaReceptor”
-
+    CondIVAReceptorDesc?: string;
+    
     /** Comprobantes asociados (notas de débito/crédito) */
     cbtesAsoc?: Array<{         // Array para informar los comprobantes asociados
         tipo:     number; // Tipo de comprobante asociado

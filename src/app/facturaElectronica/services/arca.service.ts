@@ -53,12 +53,4 @@ export class ArcaService {
     return this._http.post<ArcaResponse>(functionUrl, body);
   }
 
-  // enviarFactura(
-  //   credentials: ArcaCredentials,
-  //   factura: FacturaElectronica
-  // ): Observable<ArcaResponse> {
-  //   const body: ArcaRequest = { credentials, demo: this._demo, factura };
-
-  //   return this._http.post<ArcaResponse>(`${this._functionUrl}/facturacionArca`, body);
-  // }
 }
