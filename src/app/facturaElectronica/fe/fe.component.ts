@@ -51,6 +51,7 @@ export class FEComponent {
     }      
 
     const factura: FacturaElectronica = {
+      CantReg:  1, // Fijo  Cantidad de registros
       tipoComprobante: 6,
       puntoVenta: 1,
       concepto: 1,
@@ -62,16 +63,71 @@ export class FEComponent {
       impTotConc: 0,
       impNeto: 1000.0,
       impOpEx: 0,
-      impIVA: 210.0,
       impTrib: 0,
+      impIVA: 210.0,
       monId: 'PES',
       monCotiz: 1,
-      iva: [{ id: 5, baseImp: 1000.0, importe: 210.0 }]
+      iva: [{ id: 5, baseImp: 1000.0, importe: 210.0 }],
+
+//      cbteFecha?:         Date;   //Fecha del comprobante (por defecto hoy)
+      // fchServDesde?:      string; //Fecha de inicio del servicio (opcional, formato AAAAMMDD)
+      // fchServHasta?:      string; //Fecha de fin del servicio (opcional, formato AAAAMMDD)
+      // fchVtoPago?:        string; //Fecha de vencimiento de pago (opcional, formato AAAAMMDD)
+      // CanMisMonExt?:       string; // S o N. Se cancela en misma moneda del comprobante (moneda extranjera).
+      // CondIVAReceptorId?: number; //!Condición Frente al IVA del receptor. método “FEParamGetCondicionIvaReceptor”
+  
+      /** Comprobantes asociados (notas de débito/crédito) */
+      // cbtesAsoc?: Array<{         // Array para informar los comprobantes asociados
+      //     tipo:     number; // Tipo de comprobante asociado
+      //     ptoVta:   number; // Punto de venta del comprobante asociado
+      //     nro:      number; // Número del comprobante asociado
+      //     Cuit?:    string; // Cuit emisor del comprobante asociado
+      //     CbteFch?: string; //Fecha del comprobante asociado
+      // }>;
+  
+      /** Otros tributos aplicables */
+      // tributos?: Array<{          //Array para informar los tributos asociados  
+      //     id:       number; // Código del tributo (ver getTiposTributo)
+      //     desc?:    string; //Descripción del tributo 
+      //     baseImp:  number; //Base imponible para el cálculo del tributo
+      //     alic:     number; //Alícuota del tributo
+      //     importe:  number; // Importe del tributo
+      // }>;    
+  
+      /** Detalle de alícuotas de IVA aplicadas */
+      // iva?: Array<{               // Array para informar las alícuotas
+      //     id:      number; // Código de alícuota de IVA (ver ARCA_ALICUOTAS_IVA)
+      //     baseImp: number; // Base imponible para el cálculo del IVA
+      //     importe: number; // Importe del IVA
+      // }>;
+  
+      // opcionales?: Array<{        // Array de campos auxiliares
+      //     id:      number         // id de la opcion
+      //     valor:   string         // valor
+      // }>;
+  
+      // compradores?: Array<{         // Array para informar los múltiples compradores.
+      //     docTipo:    number;  // Tipo de documento del comprador  
+      //     cocNro:     string;  // Número de documento del comprador
+      //     porcentaje: number;  // Porcentaje de titularidad que tiene el comprador
+      // }>;
+  
+      // PeriodoAsoc?: Array<{         // Periodo Asociado
+      //     FchDesde: string    // Fecha de Inicio del perioro
+      //     FchHasta: string    // Fecha del fin del inicio
+      // }>
+  
+      // actividades?: Array <{        // Array para informar las actividades asociadas
+      //     id: number;               // Id de la actividad
+      // }>      
+   
     };
 
     this._arcaService.enviarFactura(credenciales, factura).subscribe({
       next: (response) => console.log('Factura emitida:', response),
       error: (err) => {
+//        console.error('-----------Error al emitir factura:', err);
+
         const msg  = err.error?.message || 'Error desconocido';
         const msg2 = err.error?.details.split(':') || '';
 
@@ -84,7 +140,7 @@ export class FEComponent {
           data      : {
               titulo: 'ARCA Informa',
               linea1: msg,
-              linea2: msg2[3],
+              linea2: msg2[2],
               linea3: '',
               btnAceptar: 'Entendido',
               btnCancela: '',

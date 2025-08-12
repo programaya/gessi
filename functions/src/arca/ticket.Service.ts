@@ -27,7 +27,7 @@ const memoryCache = {
 
 
 // Servicios internos (puedes separarlos después)
-export class ArcaService {
+export class TicketService {
   private readonly WSDL_LOGIN_HOMO = 'https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl';
   private readonly WSDL_LOGIN_PROD = 'https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl';
 

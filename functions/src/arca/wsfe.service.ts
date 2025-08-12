@@ -2,9 +2,9 @@
 
 import { createClient } from 'soap';
 //import * as admin from 'firebase-admin';
-import { FacturaElectronica, ArcaResponse, TicketAcceso } from './modelos';
+import { FacturaElectronica, ArcaResponse } from './modelos';
 import { ArcaError } from './errores';
-import { ArcaService } from './arcaService';
+import { TicketService } from './ticket.Service';
 
 const createClientAsync = (url: string, options: any = {}) => {
   return new Promise<any>((resolve, reject) => {
@@ -20,7 +20,7 @@ export class WsfeService {
   private readonly WSDL_WSFE_PROD = 'https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL';
 
   constructor(
-    private arcaService: ArcaService,
+    private ticketService: TicketService,    
     private esDemo: boolean = false
   ) {}
 
@@ -31,7 +31,7 @@ export class WsfeService {
   async emitir(factura: FacturaElectronica): Promise<ArcaResponse> {
     try {
       // 1. Obtener el TA
-      const ta = await this.arcaService.obtener();
+      const ta = await this.ticketService.obtener();
 
       // 2. Crear cliente SOAP para WSFE
       const client = await createClientAsync(this.wsdlUrl, {
@@ -40,19 +40,17 @@ export class WsfeService {
       });
 
       // 3. Calcular campos faltantes
-      const gravado = factura.importeGravado ?? factura.importeTotal;
-      const noGravado = factura.importeNoGravado ?? 0;
-      const iva = factura.importeIva ?? (gravado * 0.21); // Ajustar según alicuotas reales
-
-      const fecha = factura.fechaComprobante ?? new Date();
-      const fechaStr = this.formatDate(fecha);
+      // const fecha = factura.cbteFecha ?? new Date();
+      // const fechaStr = this.formatDate(fecha);
 
       // 4. Armar auth + request
       const auth = {
         Token: ta.token,
         Sign: ta.sign,
-        Cuit: this.arcaService['cuit']
+        Cuit: this.ticketService['cuit']
       };
+
+      console.log("")
 
       const feCAEReq = {
         FeCabReq: {
@@ -67,26 +65,26 @@ export class WsfeService {
             DocNro: factura.nroDocumento,
             CbteDesde: null, // AFIP lo asigna
             CbteHasta: null,
-            ImpTotal: factura.importeTotal,
-            ImpTotConc: noGravado,
-            ImpNeto: gravado,
-            ImpOpEx: 0,
-            ImpIVA: iva,
-            ImpTrib: 0,
-            FchServDesde: factura.periodoFacturadoDesde ? this.formatDate(factura.periodoFacturadoDesde) : undefined,
-            FchServHasta: factura.periodoFacturadoHasta ? this.formatDate(factura.periodoFacturadoHasta) : undefined,
-            FchVtoPago: fechaStr,
-            MonId: factura.moneda,
-            MonCotiz: factura.cotizacion ?? 1.0,
-
-            // IVA Detalle (ejemplo: 21%)
-            Iva: [
-              {
-                Id: 5, // 21%
-                BaseImp: gravado,
-                Importe: iva
-              }
-            ]
+            ImpTotal: factura.impTotal,
+            ImpTotConc: factura.impTotConc,
+            ImpNeto: factura.impNeto,
+            ImpOpEx: factura.impOpEx,
+            ImpTrib: factura.impTrib,
+            ImpIVA: factura.impIVA,
+            FchServDesde: factura.fchServDesde,
+            FchServHasta: factura.fchServHasta,
+            FchVtoPago: factura.fchVtoPago,
+            MonId: factura.monId,
+            MonCotiz: factura.monCotiz,
+            CanMisMonExt: factura.CanMisMonExt,
+            CondIVAReceptorId: factura.CondIVAReceptorId,
+            CbtesAsoc: factura.cbtesAsoc,
+            Tributos: factura.tributos,
+            Iva: factura.iva,
+            Opcionales: factura.opcionales,
+            Compradores: factura.compradores,
+            PeriodoAsoc: factura.PeriodoAsoc,
+            Actividades: factura.actividades
           }
         }
       };
@@ -162,10 +160,10 @@ export class WsfeService {
     }
   }
 
-  private formatDate(date: Date): string {
-    const d = new Date(date);
-    return d.toISOString().split('T')[0].replace(/-/g, '');
-  }
+  // private formatDate(date: Date): string {
+  //   const d = new Date(date);
+  //   return d.toISOString().split('T')[0].replace(/-/g, '');
+  // }
 
   private parseAFIPDate(afipDate: string): Date {
     const str = afipDate.toString().padStart(8, '0');

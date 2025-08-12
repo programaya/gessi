@@ -1,68 +1,65 @@
+// functions/src/index.ts
 import { onRequest } from 'firebase-functions/v2/https';
+import { TicketService } from './arca/ticket.Service'
 import { Request, Response } from 'express';
-import { ArcaService } from './arca/arcaService'; // Ajusta la ruta según tu proyecto
-import { ArcaError } from './arca/errores'; // Ajusta según tu estructura
+
+import { WsfeService } from './arca/wsfe.service';
+// import { ArcaCredentials } from './arca/modelos';
+// import { ArcaError } from './arca/errores'; // Ajusta según tu estructura
+
 
 export const emiteFactura = onRequest({ cors: true }, (req: Request, res: Response) => {
-  // ✅ No uses async en la función principal si no es necesario, o maneja bien el void
-  console.log('📩 Llamada recibida a emiteFactura', {
-    tieneCredenciales: !!req.body.credenciales,
-    tieneFactura: !!req.body.factura,
-    method: req.method,
-    url: req.url,
-  });
+  console.log('📩 Llamada recibida a emiteFactura');
 
   // Validar método HTTP
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Método no permitido' });
     return; // ✅ return sin valor → Promise<void>
   }
-
+  
   const { credenciales, factura, demo = false } = req.body;
+
 
   if (!credenciales || !factura) {
     console.warn('❌ Faltan datos en el cuerpo');
-    res.status(400).json({ 
-      error: 'Faltan credenciales o factura en el cuerpo de la solicitud' 
-    });
-    return;
+    res.status(400).json({ error: 'Faltan credentials o factura' });
   }
 
   if (!credenciales.certUrl || !credenciales.keyUrl) {
     console.warn('❌ Faltan certUrl o keyUrl', credenciales);
-    res.status(400).json({ 
-      error: 'credenciales: faltan certUrl o keyUrl' 
-    });
-    return;
+    res.status(400).json({ error: 'credenciales: faltan certUrl o keyUrl' });
   }
 
   // ✅ Manejamos async dentro sin que la función principal devuelva una promesa
   (async () => {
+
     try {
-      const arca = new ArcaService(credenciales, demo);
-      const ticketAcceso = await arca.obtener();
+      
+      //? 1. Crear cliente Arca
+      const ticket = new TicketService(credenciales, demo);
+      const wsfe = new WsfeService(ticket, demo);
 
-      res.status(200).json({ 
-        success: true, 
-        token: ticketAcceso.token 
-      });
-    } catch (error) {
-      if (error instanceof ArcaError) {
-        console.error('ArcaError:', error.toJSON?.() || error);
-        res.status(500).json({ 
-          success: false, 
-          error: error.toJSON?.() || { message: error.message, code: 'ARCA_ERROR' } 
-        });
-      } else {
-        console.error('Unexpected error:', error);
-        res.status(500).json({ 
-          success: false, 
-          error: { message: 'Error interno del servidor' } 
-        });
+      const resultado = await wsfe.emitir(factura);
+
+      return resultado;
+
+    } catch (error: any) {
+      console.error('🔥 Error en emitirFactura:', error.details);
+
+      // Errores comunes
+      if (error.code === 'ENOENT') {
+        console.error('❌ Archivo no encontrado en Storage');
       }
-    }
-  })();
 
-  // ✅ Importante: no hagas return de nada
-  return;
+      res.status(500).json({
+        success: false,
+        error: 'Error al procesar la factura',
+        message: error.message,
+        code: error.code,
+        details: error.details
+      });
+
+      return { success: false, error: error.message };
+    }
+  })();  
 });
