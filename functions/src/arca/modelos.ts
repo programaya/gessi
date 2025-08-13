@@ -107,6 +107,8 @@ export interface ArcaResponse {
     puntoVenta?: number; // Punto de venta del comprobante
     tipoComprobante?: number; // Tipo de comprobante
     message?: string; // Mensaje adicional sobre el resultado
+    observaciones?: string[]; // Lista de observaciones
+    eventos?: string[];
     success: boolean; // Indica si la operación fue exitosa
     data?: any; // Datos de la respuesta si fue exitosa
     error?: string; //Mensaje de error si la operación falló
