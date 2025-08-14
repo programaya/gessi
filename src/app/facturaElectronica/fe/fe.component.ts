@@ -9,6 +9,7 @@ import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 // Dialogo
 import { DipsDialog } from '@comun/dialogo/dips-dialog.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { AlertaService } from '@comun/alerta/dips-alerta.service';
 
 @Component({
   selector: 'app-fe',
@@ -26,6 +27,7 @@ export class FEComponent {
     private _arcaService: ArcaService,
     private _usuarioService: DipsUsuarioService,
     private _matDialog: MatDialog,
+    private _alertaService: AlertaService
   ) {
 
     // Datos de cuenta
@@ -39,6 +41,10 @@ export class FEComponent {
   }
 
   async emitirFactura() {
+
+    this._alertaService.info('Emitiendo factura...', "home", 6000)
+
+
     const certUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.crt');
     const keyUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.key');
 
@@ -129,7 +135,8 @@ export class FEComponent {
     this._arcaService.enviarFactura(credenciales, factura).subscribe({
       next: (response) => console.log('Factura emitida:', response),
       error: (err) => {
-//        console.error('-----------Error al emitir factura:', err);
+
+      // this._alertaService.cerrar()
 
         const msg  = err.error?.message || 'Error desconocido';
         const msg2 = err.error?.details.split(':') || err.error?.details;

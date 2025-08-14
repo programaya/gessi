@@ -40,7 +40,6 @@ export class DipsAlertaComponent {
     iconAlerta: string = ''
     textoAlerta: string = ''
 
-
     constructor(
         public dialogRef: MatDialogRef<DipsAlertaComponent>,
         @Inject(MAT_DIALOG_DATA) public data: DipsAlertaDato
@@ -80,7 +79,6 @@ export class DipsAlertaComponent {
         }
 
         this.iconAlerta = data.icon ? data.icon : ''
-
         this.textoAlerta = data.mensaje  
     
       }
