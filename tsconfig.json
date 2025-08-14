@@ -32,7 +32,8 @@
             "@dbSync/*": ["src/app/DBase/sync/*"],
             "@tema/*": ["src/app/customizer-settings/*"],
             "@comun/*": ["src/app/common/*"],
-            "@serv/*": ["src/app/common/service/*"]
+            "@serv/*": ["src/app/common/service/*"],
+            "@fe/*": ["src/app/facturaElectronica/*"]
         },
     },
     "angularCompilerOptions": {

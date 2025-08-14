@@ -26,6 +26,7 @@ import { ProductoService } from '@dbIx/producto.service'
 import { faker } from '@faker-js/faker';
 import { SyncService } from '../../DBase/sync/sync.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { CloudFunctionsService } from '../../common/service/cloudFunctions/cloudFunctions.service';
 
 
 
@@ -88,7 +89,8 @@ export class ProductosListComponent implements OnInit {
     constructor(
         public themeService: CustomizerSettingsService,
         private dbService: ProductoService,
-        private _syncService: SyncService
+        private _syncService: SyncService,
+        private _cloud: CloudFunctionsService
 
     ) {
 
@@ -123,6 +125,10 @@ export class ProductosListComponent implements OnInit {
               this.cargandoDatos = false
             }
           );
+
+        this._cloud.callHelloWorld().subscribe(response => {
+            console.log('Respuesta de Cloud Function:', response);
+            });  
 
         // this.dbService.getAllProductos().subscribe(
         //     (productos: Producto[]) => {
