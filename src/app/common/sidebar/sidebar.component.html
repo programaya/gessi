@@ -86,6 +86,30 @@
                     <span class="sub-title text-body">
                         MODULOS
                     </span>
+
+                    <!-- FACTURA -->
+                    <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                <i class="material-symbols-outlined">
+                                    shopping_cart
+                                </i>
+                                <span class="title">
+                                    Factura
+                                </span>
+                            </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <ul class="sidebar-sub-menu">
+
+                            <li class="sidemenu-item">
+                                <a routerLink="/factura/emitir" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    Emitir Facturas
+                                </a>
+                            </li>
+                        </ul> 
+                    </mat-expansion-panel>
+
+                    <!-- STOCK -->
                     <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">
                         <mat-expansion-panel-header>
                             <mat-panel-title>
@@ -221,6 +245,11 @@
                             <li class="sidemenu-item">
                                 <a routerLink="/fe/upload" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     Certificados Upload
+                                </a>
+                            </li>
+                            <li class="sidemenu-item">
+                                <a routerLink="/fe/accion" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    Datos
                                 </a>
                             </li>
                         </ul> 

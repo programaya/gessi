@@ -18,10 +18,15 @@ Bitbucket contraseña de aplicacion qSXXatNA6XWj2Dm598v5
 
         FIREBASE EMULATORS
 
-        - npm firebase emulators:start
+        - firebase emulators:start
 
             Esto levanta:
 
             - Emulador de Firestore
             - Emulador de Authentication
             - Emulador de Cloud Functions
+
+        EN MODO DE DESARROLLO
+            en una terminal aparte
+            - cd functions
+            - npm run build:watch    

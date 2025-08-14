@@ -22,6 +22,9 @@ import { ProductosFormComponent } from './stock/productos-form/productos-form.co
 // Factura Electronica
 import { FacElecPageComponent } from './facturaElectronica/fe-page.component';
 import { CertUploadComponent } from './facturaElectronica/certUpload/certUpload.component';
+import { FEComponent } from './facturaElectronica/fe/fe.component';
+import { FacturaPageComponent } from './factura/factura-page.component';
+import { FacturacionComponent } from './factura/emitir/factura-emite.component';
 
 
 export const routes: Routes = [
@@ -59,12 +62,22 @@ export const routes: Routes = [
         ]
     },
 
+    // Factura
+    {
+        path: 'factura',
+        component: FacturaPageComponent,
+        children: [
+            {path: 'emitir', component: FacturacionComponent},
+        ]
+    },
+
     // Factura Electronica
     {
         path: 'fe',
         component: FacElecPageComponent,
         children: [
             {path: 'upload', component: CertUploadComponent},
+            {path: 'accion', component: FEComponent}
         ]
     },        
     
