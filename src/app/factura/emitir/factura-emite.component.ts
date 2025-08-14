@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIf } from '@angular/common';
 
@@ -13,6 +13,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
+import { MatFormFieldModule } from '@angular/material/form-field';
 
 import { SelectionModel } from '@angular/cdk/collections';
 import { CustomizerSettingsService } from '@tema/customizer-settings.service'
@@ -27,6 +28,11 @@ import { faker } from '@faker-js/faker';
 import { SyncService } from '../../DBase/sync/sync.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { CloudFunctionsService } from '../../common/service/cloudFunctions/cloudFunctions.service';
+import { Subject } from 'rxjs';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { factItems } from '../services/factura.model';
+import { DipsDialog } from '../../common/dialogo/dips-dialog.component';
+import { MatDialogRef } from '@angular/material/dialog';
 
 
 
@@ -48,6 +54,10 @@ import { CloudFunctionsService } from '../../common/service/cloudFunctions/cloud
         MatProgressSpinnerModule,
         MatIcon,
         MatSort,
+        ReactiveFormsModule, 
+        FormsModule, 
+        MatFormFieldModule
+ 
     ],
     templateUrl: './factura-emite.component.html',
     styleUrl: './factura-emite.component.scss'
@@ -55,8 +65,31 @@ import { CloudFunctionsService } from '../../common/service/cloudFunctions/cloud
 })
 export class FacturacionComponent implements OnInit {
 
+    // Elementos para usar con enter y posicionamiento de campo
+    // @ViewChild("cmpCodigo", {static: true}) cmpCodigo: ElementRef;
+    // @ViewChild("cmpCantidad", {static: true}) cmpCantidad: ElementRef;
+    // @ViewChild("cmpUnitario", {static: true}) cmpUnitario: ElementRef;
+
+    private _unsubscribeAll: Subject<any>;
+
+    // Variables Globales
     cargandoDatos = true
     #dbService = inject(NgxIndexedDBService);
+    
+    productoForm!: FormGroup
+
+    items: factItems;
+
+    // flagLectorBarra: boolean; // activa y desactiva el scanner
+    // flagScanner: boolean;   // el aparato no esta presente
+    // flagServicio: boolean;
+    // flagSeleccionPrecio: boolean = false;
+    // posicionItem: number = -1;
+    // edicion: boolean = false;
+  
+    // confirmaBorrado: MatDialogRef<DipsDialog>;
+  
+
 
     displayedColumns: string[] = [
         //'select', 
@@ -72,107 +105,62 @@ export class FacturacionComponent implements OnInit {
         'action'
     ];
 
-    //filas: Producto[] = []
-
- //   dataSource = new MatTableDataSource<Producto>(this.filas);
- //   dataSource = new MatTableDataSource<Producto>
-    //selection = new SelectionModel<Producto>(true, []);
-
-      // MatTableDataSource gestiona los datos de la tabla, incluyendo filtrado, paginación y ordenamiento
   dataSource = new MatTableDataSource<Producto>();
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
+//  @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-
-   // @ViewChild(MatPaginator) paginator!: MatPaginator;
-
 
     constructor(
         public themeService: CustomizerSettingsService,
+        private _formBuilder: FormBuilder,
         private dbService: ProductoService,
-        private _syncService: SyncService,
+    //    private _syncService: SyncService,
         private _cloud: CloudFunctionsService
 
     ) {
 
-        // this.dbService.getAllProductos().subscribe( datos => {
-        //    // console.log(datos)
-        //     datos.forEach(dato => {
-        //        // console.log(dato)
-        //     this.dataSource.data.push(dato)
-        //     console.log(this.dataSource.data.length)
-        //     })
-        //     //this.filas = datos
-        //     //this.dataSource.data = datos
-
-        // })
-
-        
+        // Configuracion por defecto
+        this.items = new factItems();
+        this._unsubscribeAll = new Subject<undefined>();
+       
     }
 
     ngOnInit(): void {
-        this.cargandoDatos = true
+//        this.cargandoDatos = true
 
-        this.#dbService.getAll<Producto>('productos').subscribe(
-            (productos) => {
-                console.log("listado", productos)
-              this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
-              this.dataSource.paginator = this.paginator; // Asigna el paginador
-              this.dataSource.sort = this.sort;       // Asigna el ordenamiento
-              this.cargandoDatos = false
-            },
-            error => {
-              console.error('Error al cargar productos:', error);
-              this.cargandoDatos = false
-            }
-          );
-
-        this._cloud.callHelloWorld().subscribe(response => {
-            console.log('Respuesta de Cloud Function:', response);
-            });  
-
-        // this.dbService.getAllProductos().subscribe(
-        //     (productos: Producto[]) => {
-        //       this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
-        //       this.dataSource.paginator = this.paginator; // Asigna el paginador
-        //       this.dataSource.sort = this.sort;       // Asigna el ordenamiento
-        //       this.cargandoDatos = false
-        //     },
-        //     error => {
-        //       console.error('Error al cargar productos:', error);
-        //       this.cargandoDatos = false
-        //     }
-        //   );
+        this.inicializaForm();
     }
 
-    // ngAfterViewInit() {
+    ngOnDestroy(): void {
+        // Unsubscribe from all subscriptions
+        this._unsubscribeAll.next(undefined);
+        this._unsubscribeAll.complete();
+    }
 
-    //    this.dataSource.paginator = this.paginator;
-    // }
+    inicializaForm(){
+        this.items = new factItems();
+    
+        this.productoForm = this._formBuilder.group({
+          codigo: ["", {updateOn:'blur'}],
+          cantidad: [""],
+          unitario: [""]
+        });
 
-    /** Whether the number of selected elements matches the total number of rows. */
-    // isAllSelected() {
-    //     const numSelected = this.selection.selected.length;
-    //     const numRows = this.dataSource.data.length;
-    //     return numSelected === numRows;
-    // }
 
-    /** Selects all rows if they are not all selected; otherwise clear selection. */
-    // toggleAllRows() {
-    //     if (this.isAllSelected()) {
-    //         this.selection.clear();
-    //         return;
-    //     }
-    //     this.selection.select(...this.dataSource.data);
-    // }
+    
 
-    /** The label for the checkbox on the passed row */
-    // checkboxLabel(row?: Producto): string {
-    //     if (!row) {
-    //         return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
-    //     }
-    //     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.product + 1}`;
-    // }
+        // this.flagLectorBarra = this._factItemsServ.parametros.facBarra // inicializa parametros lector de barra
+        // this.flagScanner = this._factItemsServ.parametros.facBarra 
+        // this.flagServicio = false;
+        // this.resetCampos();
+        // this.pantallaParametros() // pantalla segun parametros
+    
+    }
+
+    // -----------------------------------------------------------------------------------------------------
+    // @ funciones de Ingreso
+    // -----------------------------------------------------------------------------------------------------
+
 
     // Search Filter
     applyFilter(event: Event) {
@@ -180,27 +168,236 @@ export class FacturacionComponent implements OnInit {
         this.dataSource.filter = filterValue.trim().toLowerCase();
     }
 
-    //? Provisorio de pruebas
-    creaDatosFaker() {
+      // -----------------------------------------------------------------------------------------------------
+  // @ funciones Acciones a realizar
+  // -----------------------------------------------------------------------------------------------------
 
-    //     for (let index = 0; index < 10; index++) {
-    //         let producto: Producto = {
-    //             id: "_prueba" + Math.random().toString(36).substr(2, 11),
-    //             titulo: faker.commerce.productName(),
-    //             descripcion: faker.commerce.productDescription(),
-    //             sku: faker.commerce.isbn(),
-    //             precio: Number(faker.commerce.price()),
-    //         };
+  /**
+   * procesaItem
+   * una vez ingresado los datos decide si los datos ingresados
+   * generaran un nuevo renglon en el listado o modificara uno
+   * existente. 
+   * Luego cerrara la modificacion para esperar una nueva accion
+   */
+  private procesaItem(){
 
-    //         producto = this._syncService.preparaParaSync(producto);
+    // const duplicado = this.posicionItem >= 0? true: false;
+    // const haceDuplicacion = (duplicado && this._factItemsServ.parametros.facItemDuplica)? true: false;
+
+    // if (!duplicado || haceDuplicacion) { // es nuevo o hace dupicacion
+    //   this._factItemsServ.agregaItem(this.items, this.productoForm.get('cantidad').value, this.productoForm.get('unitario').value);
+
+    // } else {
+    //     this._factItemsServ.modificaItem(this.posicionItem, this.productoForm.get('cantidad').value, this.productoForm.get('unitario').value, this.edicion);        
+    // }
+
+    // // terminar
+    // if (this.edicion) {
+    //   this.cierraEditar();      
+    // }
+    // this.resetCampos();
+    // this.cmpCodigo.nativeElement.focus();
+
+  }
+
+  /**
+   * resetCampos
+   * prepara los campos de edicion para una nueva accion
+   */
+  resetCampos(){
+    // this.productoForm.controls['codigo'].setValue('');
+    // this.productoForm.controls['cantidad'].setValue('');    
+    // this.productoForm.controls['unitario'].setValue('');
+
+    // this.flagServicio = false;
+    // this.edicion = false;
+    // this.posicionItem = -1;
+    // this.items = new factItems;
+    // this._factItemsServ.setSeleccionPrecio("")
+
+  }
+
+  /**
+   * onEnter
+   * @param campo 
+   * @param event 
+   * Acciones a realizar cuando se pulsa enter
+   */
+  onEnter(campo: any, event: any){
+
+    // event.stopPropagation();
+    // this.pantallaParametros();
+
+    // // INGRESO
+    // if (!this.edicion) {
+
+    //   switch (campo) {
+    //     case 'codigo':
+    //       if (this.flagLectorBarra){  // lector de barras
+    //         this.cmpCodigo.nativeElement.blur();
+    //       } else {
+    //         this.cmpCantidad.nativeElement.focus();
+
+    //       }
+    //       break;
+
+    //     case 'cantidad':
+    //       if (this.flagServicio) { // es un servicio
+    //         this.cmpUnitario.nativeElement.focus();
+
+    //       } else {  // es un producto
+    //         this.procesaItem()
+    //       }
+    //       break;
+
+    //     case 'unitario':
+    //       this.procesaItem();
+
+    //       break;
+
+    //   }
+
+    // // EDICION
+    // } else {
+
+    //   switch (campo) {
+    //     case 'codigo':
+    //       break;
+
+    //     case 'cantidad':
+    //       if (this.flagServicio) { // es un servicio
+    //         this.cmpUnitario.nativeElement.focus();
+
+    //       } else {  // es un producto
+    //         this.procesaItem()
+    //       }
+    //       break;
+
+    //     case 'unitario':
+    //       this.procesaItem();
+
+    //       break;
+
+    //   }
+
+    // }
 
 
-    //         (this.dbService.addProducto(producto)).subscribe((key) => {
-    // console.log('key: ', key);
-//   });
-            
-            
-//         }
-    }
+  }
+
+  /**
+   * pantallaParametros
+   * segun las opciones en que se encuentre la accion y segun
+   * los parametros fijados en el sistema prepara la disponibilidad
+   * de los campos
+   * 
+   */
+  pantallaParametros(){
+
+    // // INGRESO
+    // if (!this.edicion) {
+    //   // - Codigo
+    //   this.productoForm.controls['codigo'].enable();
+    //   this.cmpCodigo.nativeElement.focus();  // Si no se edita se pone en codigo para ingresar
+
+    //   // - Cantidad
+    //   if (this.flagLectorBarra) { //con scanner
+    //     this.productoForm.controls['cantidad'].disable();
+
+    //   } else {  // sin scanner
+    //     this.productoForm.controls['cantidad'].enable();
+
+    //   }
+
+    //   // - Unitario
+    //   if (!this.flagServicio) {  // es Producto
+    //     this.productoForm.controls['unitario'].disable();
+
+    //   } else {  // es servicio
+    //     this.productoForm.controls['unitario'].enable();
+    //     this.cmpUnitario.nativeElement.focus(); 
+
+
+    //   }
+
+    // // EDICION  
+    // } else {
+
+    //   // - Codigo
+    //   this.productoForm.controls['codigo'].disable();
+
+    //   // - Cantidad
+    //   this.productoForm.controls['cantidad'].enable();
+    //   this.cmpCantidad.nativeElement.focus();   // se ubica en la cantidad cuando edita
+
+    //   // - Unitario
+    //   if (this.flagServicio) { // es servicio
+    //     this.productoForm.controls['unitario'].enable();
+
+    //   } else {  // es un producto
+
+    //     if (this._factItemsServ.parametros.facModificaUnitario){ // se puede modificar
+    //       this.productoForm.controls['unitario'].enable();
+    //     } else {
+    //       this.productoForm.controls['unitario'].disable();
+    //     }  
+    
+    //   }
+    // }
+
+  }
+
+  // -----------------------------------------------------------------------------------------------------
+  // @ funciones durante la Edicion
+  // -----------------------------------------------------------------------------------------------------
+
+  /**
+   * toggleBarra
+   * @param event
+   * activa y desactiva el scanner del lector de barras 
+   */
+//   toggleBarra(event){
+//     // event.stopPropagation();
+
+//     // this.flagLectorBarra = !this.flagLectorBarra;
+//     // this.cmpCodigo.nativeElement.focus();
+//   }
+
+  /**
+   * cierraEditar
+   * cierra la edicion sin modificar ningun renglon
+   */
+  cierraEditar(){
+
+    // this._factItemsServ.setEditaItem(0);
+    // this.edicion = false;
+    
+  }
+
+  /** borraItem
+   * elimina el item seleccionado en la edicion
+   */
+  borraItem(){
+
+    // const posicion = this.posicionItem + 1;
+
+    // this.confirmaBorrado = this._matDialog.open(DipsConfirmDialogComponent, {
+    //   disableClose: false
+    // } );
+
+    // this.confirmaBorrado.componentInstance.confirmMessage = 'Está seguro que quiere borrar?';
+
+    // this.confirmaBorrado.afterClosed().subscribe(respuesta => {
+    //     if ( respuesta ) {
+
+    //       this._factItemsServ.borraItem(posicion);
+    //     }
+
+    //     this.confirmaBorrado = null;
+    //     this.cierraEditar();
+
+    // });
+    
+  }
 
 }

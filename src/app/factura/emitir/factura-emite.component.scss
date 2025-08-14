@@ -1,6 +1,6 @@
 .mat-mdc-card {
     &.daxa-card {
-        &.products-list-card {
+        &.factura-form-card {
             .mat-mdc-card-header {
                 .search-box {
                     width: 300px;
@@ -21,40 +21,11 @@
                 }
             }
             .mat-mdc-card-content {
-                margin: {
-                    left: -20px;
-                    right: -20px;
-                };
-                .products-list-table {
-                    .mat-mdc-table {
-                        .mat-mdc-header-cell {
-                            &:last-child {
-                                text-align: right;
-                            }
-                            &:first-child {
-                                padding-right: 0;
-                            }
-                        }
-                        .mat-mdc-cell {
-                            &:last-child {
-                                text-align: right;
-                            }
-                            &:first-child {
-                                padding-right: 0;
-                            }
-                        }
-                        .info {
-                            .image {
-                                width: 50px;
-                                line-height: .01;
-                                margin-right: 12px;
-
-                                img {
-                                    border-radius: 50%;
-                                }
-                            }
-                        }
-                    }
+                .title {
+                    margin-bottom: 20px;
+                }
+                .main-label {
+                    margin-bottom: 12px;
                 }
             }
             &.rtl-enabled {

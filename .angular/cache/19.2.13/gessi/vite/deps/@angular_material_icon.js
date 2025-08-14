@@ -3,6 +3,9 @@ import {
 } from "./chunk-VBFK6TH6.js";
 import "./chunk-PW3S2M2V.js";
 import {
+  HttpClient
+} from "./chunk-EOHGNILF.js";
+import {
   MatCommonModule
 } from "./chunk-P5QCRGNS.js";
 import "./chunk-L6YCIE73.js";
@@ -10,9 +13,6 @@ import "./chunk-WSK2QDYH.js";
 import "./chunk-O6A4RSTA.js";
 import "./chunk-YUIL7LCG.js";
 import "./chunk-4BYS4D2D.js";
-import {
-  HttpClient
-} from "./chunk-EOHGNILF.js";
 import "./chunk-2C42ZUJN.js";
 import {
   DOCUMENT

@@ -2,6 +2,7 @@ import {
   DomSanitizer
 } from "./chunk-VBFK6TH6.js";
 import "./chunk-PW3S2M2V.js";
+import "./chunk-EOHGNILF.js";
 import {
   CheckboxControlValueAccessor,
   DefaultValueAccessor,
@@ -16,7 +17,6 @@ import {
   Validators,
   ɵNgNoValidate
 } from "./chunk-VHKWIT3J.js";
-import "./chunk-EOHGNILF.js";
 import {
   AsyncPipe,
   CommonModule,
