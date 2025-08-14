@@ -23,6 +23,8 @@ import { ProductosFormComponent } from './stock/productos-form/productos-form.co
 import { FacElecPageComponent } from './facturaElectronica/fe-page.component';
 import { CertUploadComponent } from './facturaElectronica/certUpload/certUpload.component';
 import { FEComponent } from './facturaElectronica/fe/fe.component';
+import { FacturaPageComponent } from './factura/factura-page.component';
+import { FacturacionComponent } from './factura/emitir/factura-emite.component';
 
 
 export const routes: Routes = [
@@ -57,6 +59,15 @@ export const routes: Routes = [
             // {path: 'create-product', component: ECreateProductComponent},
             {path: 'edita-producto/:id', component: ProductosFormComponent},
  
+        ]
+    },
+
+    // Factura
+    {
+        path: 'factura',
+        component: FacturaPageComponent,
+        children: [
+            {path: 'emitir', component: FacturacionComponent},
         ]
     },
 
