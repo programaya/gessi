@@ -1,5 +1,6 @@
 .mat-mdc-card {
     &.daxa-card {
+<<<<<<< HEAD
         &.factura-form-card {
             .mat-mdc-card-header {
                 .search-box {
@@ -26,61 +27,15 @@
                 }
                 .main-label {
                     margin-bottom: 12px;
+=======
+        &.factura.emite-card {
+            .mat-mdc-card-content {
+                .title {
+                    margin-bottom: 20px;
+>>>>>>> e1d6e30ce954aa693160f04f635c0290e9912f20
                 }
-            }
-            &.rtl-enabled {
-                .mat-mdc-card-header {
-                    .info {
-                        margin: {
-                            left: 0;
-                            right: 25px;
-                        };
-                        li {
-                            margin: {
-                                left: 20px;
-                                right: 0;
-                            };
-                            &:last-child {
-                                margin-left: 0;
-                            }
-                        }
-                    }
-                }
-                .mat-mdc-card-content {
-                    .products-list-table {
-                        .mat-mdc-table {
-                            .mat-mdc-header-cell {
-                                &:last-child {
-                                    text-align: left;
-                                }
-                                &:first-child {
-                                    padding: {
-                                        right: 20px;
-                                        left: 0;
-                                    };
-                                }
-                            }
-                            .mat-mdc-cell {
-                                &:last-child {
-                                    text-align: left;
-                                }
-                                &:first-child {
-                                    padding: {
-                                        right: 20px;
-                                        left: 0;
-                                    };
-                                }
-                            }
-                            .info {
-                                .image {
-                                    margin: {
-                                        right: 0;
-                                        left: 12px;
-                                    };
-                                }
-                            }
-                        }
-                    }
+                .main-label {
+                    margin-bottom: 12px;
                 }
             }
         }
@@ -89,23 +44,23 @@
 ::ng-deep {
     .mat-mdc-card {
         &.daxa-card {
-            &.products-list-card {
-                .mat-mdc-card-header {
-                    .mat-mdc-card-header-text {
-                        .mat-mdc-card-title {
-                            display: flex;
-                            align-items: center;
-                        }
-                    }
-                }
+            &.factura-emite-card {
                 .mat-mdc-card-content {
-                    .products-list-table {
-                        .mat-mdc-paginator {
-                            padding: {
-                                top: 15px;
-                                left: 20px;
-                                right: 20px;
-                            };
+                    .btn-box {
+                        .mat-mdc-button {
+                            border: 0;
+                            height: auto;
+                            min-width: auto;
+                            min-height: auto;
+                            padding: 13px 40px;
+                            font-weight: normal;
+                            color: var(--whiteColor);
+                            background-color: var(--daxaColor);
+
+                            &:not(:first-child) {
+                                margin-left: 10px;
+                                background-color: var(--dangerColor);
+                            }
                         }
                     }
                 }
@@ -119,81 +74,13 @@
 
     .mat-mdc-card {
         &.daxa-card {
-            &.products-list-card {
-                .mat-mdc-card-header {
-                    .info {
-                        margin-left: 0;
-    
-                        li {
-                            font-size: 13px;
-                            margin: {
-                                right: 15px;
-                                top: 9px;
-                            };
-                        }
-                    }
-                    .mat-mdc-button {
-                        &.add-new-btn {
-                            margin-top: 12px;
-                        }
-                    }
-                }
+            &.factura-emite-card {
                 .mat-mdc-card-content {
-                    margin: {
-                        left: -15px;
-                        right: -15px;
-                    };
-                    .products-list-table {
-                        .mat-mdc-table {
-                            .info {
-                                .image {
-                                    width: 40px;
-                                    margin-right: 8px;
-                                }
-                            }
-                        }
+                    .title {
+                        margin-bottom: 15px;
                     }
-                }
-                &.rtl-enabled {
-                    .mat-mdc-card-header {
-                        .info {
-                            margin-right: 0;
-        
-                            li {
-                                margin: {
-                                    right: 0;
-                                    left: 15px;
-                                };
-                            }
-                        }
-                    }
-                    .mat-mdc-card-content {
-                        .products-list-table {
-                            .mat-mdc-table {
-                                .mat-mdc-header-cell {
-                                    &:first-child {
-                                        padding: {
-                                            right: 15px;
-                                        };
-                                    }
-                                }
-                                .mat-mdc-cell {
-                                    &:first-child {
-                                        padding: {
-                                            right: 15px;
-                                        };
-                                    }
-                                }
-                                .info {
-                                    .image {
-                                        margin: {
-                                            right: 0;
-                                            left: 8px;
-                                        };
-                                    }
-                                }
-                            }
-                        }
+                    .main-label {
+                        margin-bottom: 10px;
                     }
                 }
             }
@@ -202,24 +89,15 @@
     ::ng-deep {
         .mat-mdc-card {
             &.daxa-card {
-                &.products-list-card {
-                    .mat-mdc-card-header {
-                        .mat-mdc-card-header-text {
-                            display: block;
-                            
-                            .mat-mdc-card-title {
-                                display: block;
-                            }
-                        }
-                    }
+                &.factura-emite-card {
                     .mat-mdc-card-content {
-                        .products-list-table {
-                            .mat-mdc-paginator {
-                                padding: {
-                                    top: 10px;
-                                    left: 15px;
-                                    right: 15px;
-                                };
+                        .btn-box {
+                            .mat-mdc-button {
+                                padding: 13px 18px;
+    
+                                &:not(:first-child) {
+                                    margin-left: 8px;
+                                }
                             }
                         }
                     }
@@ -231,258 +109,16 @@
 }
 
 /* Min width 576px to Max width 767px */
-@media only screen and (min-width : 576px) and (max-width : 767px) {
-
-    .mat-mdc-card {
-        &.daxa-card {
-            &.products-list-card {
-                .mat-mdc-card-content {
-                    margin: {
-                        left: -20px;
-                        right: -20px;
-                    };
-                }
-                &.rtl-enabled {
-                    .mat-mdc-card-content {
-                        .products-list-table {
-                            .mat-mdc-table {
-                                .mat-mdc-header-cell {
-                                    &:first-child {
-                                        padding: {
-                                            right: 20px;
-                                        };
-                                    }
-                                }
-                                .mat-mdc-cell {
-                                    &:first-child {
-                                        padding: {
-                                            right: 20px;
-                                        };
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    ::ng-deep {
-        .mat-mdc-card {
-            &.daxa-card {
-                &.products-list-card {
-                    .mat-mdc-card-content {
-                        .products-list-table {
-                            .mat-mdc-paginator {
-                                padding: {
-                                    left: 20px;
-                                    right: 20px;
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-}
+@media only screen and (min-width : 576px) and (max-width : 767px) {}
 
 /* Min width 768px to Max width 991px */
-@media only screen and (min-width : 768px) and (max-width : 991px) {
-
-    .mat-mdc-card {
-        &.daxa-card {
-            &.products-list-card {
-                .mat-mdc-card-header {
-                    .search-box {
-                        width: 100%;
-                    }
-                    .info {
-                        margin-left: 0;
-    
-                        li {
-                            font-size: 14px;
-                            margin: {
-                                right: 15px;
-                                top: 12px;
-                            };
-                        }
-                    }
-                }
-                &.rtl-enabled {
-                    .mat-mdc-card-header {
-                        .info {
-                            margin-right: 0;
-        
-                            li {
-                                margin: {
-                                    right: 0;
-                                    left: 15px;
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    ::ng-deep {
-        .mat-mdc-card {
-            &.daxa-card {
-                &.products-list-card {
-                    .mat-mdc-card-header {
-                        .mat-mdc-card-header-text {
-                            .mat-mdc-card-title {
-                                display: block;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-}
+@media only screen and (min-width : 768px) and (max-width : 991px) {}
 
 /* Min width 992px to Max width 1199px */
-@media only screen and (min-width : 992px) and (max-width : 1199px) {
-
-    .mat-mdc-card {
-        &.daxa-card {
-            &.products-list-card {
-                .mat-mdc-card-header {
-                    .search-box {
-                        width: 100%;
-                    }
-                    .info {
-                        margin-left: 0;
-    
-                        li {
-                            margin: {
-                                right: 15px;
-                                top: 12px;
-                            };
-                        }
-                    }
-                }
-                &.rtl-enabled {
-                    .mat-mdc-card-header {
-                        .info {
-                            margin-right: 0;
-        
-                            li {
-                                margin: {
-                                    left: 15px;
-                                    right: 0;
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    ::ng-deep {
-        .mat-mdc-card {
-            &.daxa-card {
-                &.products-list-card {
-                    .mat-mdc-card-header {
-                        .mat-mdc-card-header-text {
-                            .mat-mdc-card-title {
-                                display: block;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-}
+@media only screen and (min-width : 992px) and (max-width : 1199px) {}
 
 /* Min width 1200px to Max width 1399px */
-@media only screen and (min-width: 1200px) and (max-width: 1399px) {
-
-    .mat-mdc-card {
-        &.daxa-card {
-            &.products-list-card {
-                .mat-mdc-card-header {
-                    .search-box {
-                        width: 100%;
-                    }
-                    .info {
-                        margin-left: 0;
-    
-                        li {
-                            margin: {
-                                right: 15px;
-                                top: 12px;
-                            };
-                        }
-                    }
-                }
-                &.rtl-enabled {
-                    .mat-mdc-card-header {
-                        .info {
-                            margin-right: 0;
-        
-                            li {
-                                margin: {
-                                    left: 15px;
-                                    right: 0;
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    ::ng-deep {
-        .mat-mdc-card {
-            &.daxa-card {
-                &.products-list-card {
-                    .mat-mdc-card-header {
-                        .mat-mdc-card-header-text {
-                            .mat-mdc-card-title {
-                                display: block;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-}
+@media only screen and (min-width: 1200px) and (max-width: 1399px) {}
 
 /* Min width 1600px */
-@media only screen and (min-width: 1600px) {
-
-    .mat-mdc-card {
-        &.daxa-card {
-            &.products-list-card {
-                .mat-mdc-card-header {
-                    .search-box {
-                        width: 340px;
-                    }
-                    .info {
-                        margin-left: 50px;
-                    }
-                }
-                &.rtl-enabled {
-                    .mat-mdc-card-header {
-                        .info {
-                            margin: {
-                                left: 0;
-                                right: 50px;
-                            };
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-}
+@media only screen and (min-width: 1600px) {}
