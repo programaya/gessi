@@ -16,14 +16,14 @@ import {
   Platform,
   coerceElement
 } from "./chunk-4BYS4D2D.js";
+import {
+  toSignal
+} from "./chunk-KMHXNVMI.js";
 import "./chunk-2C42ZUJN.js";
 import {
   DOCUMENT,
   isPlatformBrowser
 } from "./chunk-G4CCAL74.js";
-import {
-  toSignal
-} from "./chunk-KMHXNVMI.js";
 import {
   ApplicationRef,
   ChangeDetectionStrategy,

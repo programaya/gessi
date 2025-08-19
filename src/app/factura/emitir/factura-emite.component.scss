@@ -1,124 +1,97 @@
-.mat-mdc-card {
-    &.daxa-card {
-<<<<<<< HEAD
-        &.factura-form-card {
-            .mat-mdc-card-header {
-                .search-box {
-                    width: 300px;
-                }
-                .info {
-                    margin-left: 25px;
-                    
-                    li {
-                        margin-right: 20px;
-                        font: {
-                            weight: normal;
-                            size: var(--fontSize);
-                        };
-                        &:last-child {
-                            margin-right: 0;
-                        }
-                    }
-                }
-            }
-            .mat-mdc-card-content {
-                .title {
-                    margin-bottom: 20px;
-                }
-                .main-label {
-                    margin-bottom: 12px;
-=======
-        &.factura.emite-card {
-            .mat-mdc-card-content {
-                .title {
-                    margin-bottom: 20px;
->>>>>>> e1d6e30ce954aa693160f04f635c0290e9912f20
-                }
-                .main-label {
-                    margin-bottom: 12px;
-                }
-            }
-        }
+// factura.component.scss
+:host {
+  .panel {
+    .mat-mdc-card-header {
+      border-bottom: 1px dashed var(--bodyColor);
     }
+
+    .mat-mdc-card-title {
+      font-size: 1.5rem;
+      color: var(--daxaColor);
+      font-weight: 600;
+    }
+
+    .mat-mdc-card-subtitle {
+      .d-flex {
+        gap: 8px;
+      }
+      .mat-mdc-icon-button {
+        --mat-icon-button-state-layer-color: rgba(15, 121, 243, 0.1);
+        --mat-icon-button-hover-state-layer-color: rgba(15, 121, 243, 0.15);
+        i {
+          color: var(--daxaColor);
+          font-size: 18px;
+        }
+      }
+    }
+
+    .mat-mdc-card-content {
+      padding-top: 20px;
+
+      mat-form-field {
+        background-color: #f4f6fc;
+        border-radius: 5px;
+        padding: 5px;
+
+        &::ng-deep .mat-mdc-form-field-infix {
+          padding: 0.5rem 0;
+        }
+
+        &::ng-deep .mat-mdc-form-field-label {
+          color: var(--bodyColor);
+        }
+      }
+    }
+  }
+
+  // Estilos de la tabla
+  table {
+    border-collapse: collapse;
+
+    th, td {
+      padding: 12px 10px;
+      font-size: 14px;
+    }
+
+    .mat-mdc-header-cell {
+      background-color: #e7effd;
+      color: var(--blackColor);
+      font-weight: 500;
+      font-size: 14.5px;
+    }
+
+    .mat-mdc-cell {
+      color: var(--bodyColor);
+      border-bottom: 1px dashed #e0e0e0;
+    }
+
+    .mat-mdc-row:hover {
+      background-color: #f9f9f9;
+    }
+  }
+
+  // Botón de eliminar
+  .mat-mdc-icon-button {
+    --mat-icon-button-state-layer-color: rgba(231, 76, 60, 0.1);
+    --mat-icon-button-hover-state-layer-color: rgba(231, 76, 60, 0.15);
+    i {
+      font-size: 16px;
+      color: var(--dangerColor);
+    }
+  }
+
+  // Botón principal
+  .btn-primary {
+    --mat-mdc-button-container-color: var(--daxaColor);
+    --mat-mdc-button-label-text-color: var(--whiteColor);
+    margin-top: 10px;
+  }
+
+  // Espaciado adicional
+  .mt-25 {
+    margin-top: 25px !important;
+  }
+  .mb-25 {
+    margin-bottom: 25px !important;
+  }
 }
-::ng-deep {
-    .mat-mdc-card {
-        &.daxa-card {
-            &.factura-emite-card {
-                .mat-mdc-card-content {
-                    .btn-box {
-                        .mat-mdc-button {
-                            border: 0;
-                            height: auto;
-                            min-width: auto;
-                            min-height: auto;
-                            padding: 13px 40px;
-                            font-weight: normal;
-                            color: var(--whiteColor);
-                            background-color: var(--daxaColor);
-
-                            &:not(:first-child) {
-                                margin-left: 10px;
-                                background-color: var(--dangerColor);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/* Max width 767px */
-@media only screen and (max-width : 767px) {
-
-    .mat-mdc-card {
-        &.daxa-card {
-            &.factura-emite-card {
-                .mat-mdc-card-content {
-                    .title {
-                        margin-bottom: 15px;
-                    }
-                    .main-label {
-                        margin-bottom: 10px;
-                    }
-                }
-            }
-        }
-    }
-    ::ng-deep {
-        .mat-mdc-card {
-            &.daxa-card {
-                &.factura-emite-card {
-                    .mat-mdc-card-content {
-                        .btn-box {
-                            .mat-mdc-button {
-                                padding: 13px 18px;
-    
-                                &:not(:first-child) {
-                                    margin-left: 8px;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-}
-
-/* Min width 576px to Max width 767px */
-@media only screen and (min-width : 576px) and (max-width : 767px) {}
-
-/* Min width 768px to Max width 991px */
-@media only screen and (min-width : 768px) and (max-width : 991px) {}
-
-/* Min width 992px to Max width 1199px */
-@media only screen and (min-width : 992px) and (max-width : 1199px) {}
-
-/* Min width 1200px to Max width 1399px */
-@media only screen and (min-width: 1200px) and (max-width: 1399px) {}
-
-/* Min width 1600px */
-@media only screen and (min-width: 1600px) {}

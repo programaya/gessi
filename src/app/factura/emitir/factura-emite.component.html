@@ -1,813 +1,185 @@
 <!-- Breadcrumb -->
 <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
-    <h5 class="mb-0">
-        Factura
-    </h5>
-    <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
-        <li class="breadcrumb-item position-relative">
-            <a routerLink="/" class="d-inline-block position-relative">
-                <i class="ri-home-8-line"></i>
-                Inicio
-            </a>
-        </li>
-        <li class="breadcrumb-item position-relative">
-            Factura
-        </li>
-        <li class="breadcrumb-item position-relative">
-            <a routerLink="/factura/emitir" class="d-inline-block position-relative">
-               Emitir 
-            </a>
-            
-        </li>
-    </ol>
+  <h5 class="mb-0">
+      Factura
+  </h5>
+  <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
+      <li class="breadcrumb-item position-relative">
+          <a routerLink="/" class="d-inline-block position-relative">
+              <i class="ri-home-8-line"></i>
+              Inicio
+          </a>
+      </li>
+      <li class="breadcrumb-item position-relative">
+          Factura
+      </li>
+      <li class="breadcrumb-item position-relative">
+          <a routerLink="/factura/emitir" class="d-inline-block position-relative">
+             Emisión 
+          </a>
+          
+      </li>
+  </ol>
 </div>
-<mat-card 
-    class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
-    <mat-card-content>
-        <form [formGroup]="productoForm">
-            <div class="row">
-                <div class="col-lg-8">
-                    <h5 class="title mt-0">
-                        Producto
-                    </h5>
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Nombre
-                                </label>
-                                <mat-form-field>
-                                    <!-- <mat-label>
-                                        Nombre
-                                    </mat-label> -->
-                                    <input matInput 
-                                    formControlName="nombre"
-                                    required>
-                                </mat-form-field>
 
-<<<<<<< HEAD
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Product Type
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Select
-                                    </mat-label>
-                                    <!-- <mat-select [(value)]="productTypeSelected">
-                                        <mat-option value="option1">
-                                            Digital Product
-                                        </mat-option>
-                                        <mat-option value="option2">
-                                            Physical Product
-                                        </mat-option>
-                                    </mat-select> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    SKU
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        SKU
-                                    </mat-label>
-                                    <input matInput value="ABC-12345">
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Brand Name
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Select
-                                    </mat-label>
-                                    <!-- <mat-select [(value)]="brandTypeSelected">
-                                        <mat-option value="option1">
-                                            Emburo
-                                        </mat-option>
-                                        <mat-option value="option2">
-                                            Fediz
-                                        </mat-option>
-                                        <mat-option value="option3">
-                                            Debilop
-                                        </mat-option>
-                                        <mat-option value="option4">
-                                            Canin
-                                        </mat-option>
-                                        <mat-option value="option5">
-                                            Daxa
-                                        </mat-option>
-                                    </mat-select> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Product Description
-                                </label>
-                                <div class="NgxEditor__Wrapper">
-                                    <ng-container *ngIf="editor">
-                                        <!-- <ngx-editor-menu [editor]="editor" [toolbar]="toolbar"></ngx-editor-menu>
-                                        <ngx-editor [editor]="editor"></ngx-editor> -->
-                                    </ng-container>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Regular Price
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Regular price
-                                    </mat-label>
-                                    <input matInput value="$99">
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Sale Price
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Sale price
-                                    </mat-label>
-                                    <input matInput value="$29">
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Publish Schedule
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Choose a date
-                                    </mat-label>
-                                    <!-- <input matInput [matDatepicker]="publishSchedule">
-                                    <mat-datepicker-toggle matIconSuffix [for]="publishSchedule"></mat-datepicker-toggle>
-                                    <mat-datepicker #publishSchedule></mat-datepicker> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Product in Stock
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Product in stock
-                                    </mat-label>
-                                    <input matInput value="17">
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Product ID
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Product ID
-                                    </mat-label>
-                                    <input matInput value="#1342-ABC">
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Discout / Offer
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Discout / offer
-                                    </mat-label>
-                                    <input matInput value="$20">
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Available Date
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Choose a date
-                                    </mat-label>
-                                    <!-- <input matInput [matDatepicker]="availableDate">
-                                    <mat-datepicker-toggle matIconSuffix [for]="availableDate"></mat-datepicker-toggle>
-                                    <mat-datepicker #availableDate></mat-datepicker> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    End Date
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Choose a date
-                                    </mat-label>
-                                    <!-- <input matInput [matDatepicker]="endDate">
-                                    <mat-datepicker-toggle matIconSuffix [for]="endDate"></mat-datepicker-toggle>
-                                    <mat-datepicker #endDate></mat-datepicker> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Upload New Product Images
-                                </label>
-                                <!-- <file-upload class="file-uploader"></file-upload> -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <h5 class="title mt-0">
-                        Product Category & Tags
-                    </h5>
-                    <div class="row">
-                        <div class="col-sm-6 col-lg-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Category
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Select
-                                    </mat-label>
-                                    <!-- <mat-select [(value)]="categorySelected">
-                                        <mat-option value="option1">
-                                            Watch
-                                        </mat-option>
-                                        <mat-option value="option2">
-                                            Mobile
-                                        </mat-option>
-                                        <mat-option value="option3">
-                                            Laptop
-                                        </mat-option>
-                                        <mat-option value="option4">
-                                            Headphone
-                                        </mat-option>
-                                        <mat-option value="option5">
-                                            Shoe
-                                        </mat-option>
-                                    </mat-select> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-lg-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Vendor
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Select
-                                    </mat-label>
-                                    <!-- <mat-select [(value)]="vendorSelected">
-                                        <mat-option value="option1">
-                                            Dennis Matthews
-                                        </mat-option>
-                                        <mat-option value="option2">
-                                            Susan Rader
-                                        </mat-option>
-                                        <mat-option value="option3">
-                                            Douglas Harvey
-                                        </mat-option>
-                                        <mat-option value="option4">
-                                            John Valdez
-                                        </mat-option>
-                                        <mat-option value="option5">
-                                            Kathryn Turner
-                                        </mat-option>
-                                    </mat-select> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-lg-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Collection
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Select
-                                    </mat-label>
-                                    <!-- <mat-select [(value)]="collectionSelected">
-                                        <mat-option value="option1">
-                                            Collection 1
-                                        </mat-option>
-                                        <mat-option value="option2">
-                                            Collection 2
-                                        </mat-option>
-                                        <mat-option value="option3">
-                                            Collection 3
-                                        </mat-option>
-                                        <mat-option value="option4">
-                                            Collection 4
-                                        </mat-option>
-                                        <mat-option value="option5">
-                                            Collection 5
-                                        </mat-option> -->
-                                    <!-- </mat-select> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-lg-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Tags
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Select
-                                    </mat-label>
-                                    <!-- <mat-select multiple>
-                                        <mat-option value="option1">Watch</mat-option>
-                                        <mat-option value="option2">Electronics</mat-option>
-                                        <mat-option value="option3">Sports</mat-option>
-                                        <mat-option value="option4">Fashion</mat-option>
-                                        <mat-option value="option5">Electronics</mat-option>
-                                        <mat-option value="option6">Jewellery</mat-option>
-                                    </mat-select> -->
-                                </mat-form-field>
-                            </div>
-                        </div>
-                    </div>
-                    <h5 class="title mt-0">
-                        Other Option
-                    </h5>
-                    <div class="col-lg-12">
-                        <div class="mb-25">
-                            <label class="main-label d-block lh-1 text-black">
-                                Title
-                            </label>
-                            <mat-form-field>
-                                <mat-label>
-                                    Title
-                                </mat-label>
-                                <input matInput value="Hand Watch">
-                            </mat-form-field>
-                        </div>
-                    </div>
-                    <div class="col-lg-12">
-                        <div class="mb-25">
-                            <label class="main-label d-block lh-1 text-black">
-                                Description
-                            </label>
-                            <mat-form-field class="textarea">
-                                <mat-label>
-                                    Write here....
-                                </mat-label>
-                                <textarea matInput value="It makes me feel..."></textarea>
-                            </mat-form-field>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- <div class="btn-box">
-                <button mat-button>
-                    Update Changes
-                </button>
-            </div> -->
+<!-- Ingreso Item -->
+<mat-card class="daxa-card edit-product-card mb-25 bg-white border-none">
 
-            <!-- <button mat-stroked-button
-                class="daxa"
-                [disabled]="datoGroup.invalid"
-                *ngIf="datoNuevo === true" (click)="sumaDato()">
-                    <span>AGREGAR</span>
-            </button>
+  <mat-card-header>
+    <mat-card-title class="mat-mdc-card-title text-daxa-hover">
+      $ {{ total.toFixed(2) }}
+    </mat-card-title>
+    <mat-card-subtitle class="d-flex align-items-center">
+      <button mat-icon-button color="warn" (click)="agregarItem()" aria-label="Agregar ítem">
+        <mat-icon>playlist_add</mat-icon>
+      </button>
+      <a
+        mat-icon-button
+        matTooltip="Ingresar Nuevo Producto"
+        routerLink="/stock/edita-producto/nuevo"
+        aria-label="Ingresar Nuevo Producto"
+      >
+        <mat-icon>add_circle_outline</mat-icon>
+      </a>
+    </mat-card-subtitle>
+  </mat-card-header>
 
-            <button mat-stroked-button
-                    class="Warn"
-                    color="warn"
-                    [disabled]="datoGroup.invalid"
-                    *ngIf="datoNuevo === false" (click)="borraDato()">
-                        <span>Eliminar</span>
-            </button>
+  <mat-card-content>
+    <form [formGroup]="facturaForm" #formDirective="ngForm" (ngSubmit)="agregarItem()">
+      
+      <!-- Contenedor flex para mantener los inputs en una sola línea -->
+      <div class="d-flex flex-nowrap gap-15 mb-25" style="flex-wrap: wrap;">
 
-            <button mat-stroked-button
-                    class="daxa"
-                    [disabled]="datoGroup.invalid || datoGroup.pristine"
-                    *ngIf="datoNuevo === false" (click)="salvaDato()">
-                        <span>SALVAR</span>
-            </button> -->
-
-        </form>
-    </mat-card-content>
-</mat-card>
-<!-- Ingreso -->
-<mat-card
-    class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block"
-    
-    [class.rtl-enabled]="themeService.isRTLEnabled()"
->
-=======
-<!-- Edit Product -->
-<mat-card 
-    class="daxa-card factura-emite-card  mb-25 border-radius bg-white border-none d-block">
-
->>>>>>> e1d6e30ce954aa693160f04f635c0290e9912f20
-    <mat-card-header>
-        <mat-card-title>
-            $24.340.00
-        </mat-card-title>
-        <mat-card-subtitle>
-<<<<<<< HEAD
-           <!-- <button mat-icon-button color="warn" (click)="creaDatosFaker()">
-                <mat-icon>playlist_add</mat-icon>
-            </button> -->
-            <!-- <button mat-icon-button matTooltip="Warn" color="warn" aria-label="Example icon-button with a heart icon">
-=======
-           <button mat-icon-button color="warn" >
-                <mat-icon>playlist_add</mat-icon>
-            </button>
-             <button mat-icon-button matTooltip="Warn" color="warn" aria-label="Example icon-button with a heart icon">
->>>>>>> e1d6e30ce954aa693160f04f635c0290e9912f20
-                <mat-icon>favorite</mat-icon>
-            </button>
-            <a mat-icon-button matTooltip="Ingresar Nuevo Producto" routerLink="/stock/edita-producto/nuevo" aria-label="Ingresar Nuevo Producto">
-                <mat-icon>add_circle_outline</mat-icon>
-            </a>
-
-        </mat-card-subtitle>
-    </mat-card-header>
-
-    <mat-card-content>
-<<<<<<< HEAD
-        <form name="productoForm" [formGroup]="productoForm" >
-
-            <!-- CODIGO -->
-            <mat-form-field class="search-box position-relative">
-                <mat-label>
-                    Código
-                </mat-label>
-                <input matInput placeholder="Código"
-                        name="codigo"
-                        formControlName="codigo"
-                        autocomplete="off"
-                        #cmpCodigo
-                        (keyup.enter)="onEnter('codigo',$event)" 
-                        (keydown.tab)="onEnter('codigo',$event)" 
-                >
-            </mat-form-field>
-
-            <div class="col-sm-6">
-                <div class="mb-25">
-                    <label class="main-label d-block lh-1 text-black">
-                        SKU
-                    </label>
-                    <mat-form-field>
-                        <mat-label>
-                            SKU
-                        </mat-label>
-                        <input matInput value="ABC-12345">
-                    </mat-form-field>
-                </div>
-            </div>
-    
-            <!-- CANTIDAD -->
-            <!-- <mat-form-field appearance="outline" fxFlex="16" class="pr-4">
-                    <mat-label>Cantidad</mat-label>
-                    <input matInput placeholder="cantidad"
-                            name="cantidad"
-                            formControlName="cantidad"
-                            type="number"
-                            autocomplete="off"
-                            #cmpCantidad
-                            (keyup.enter)="onEnter('cantidad',$event)" 
-                            (keydown.tab)="onEnter('cantidad',$event)"> 
-            </mat-form-field> -->
-
-            <!-- PRECIO UNITARIO -->
-            <!-- <mat-form-field appearance="outline" fxFlex="20" floatLabel="always">
-                    <mat-label>Unitario</mat-label>
-                    <input matInput placeholder="unitario"
-                            name="unitario"
-                            formControlName="unitario"
-                            type="number"
-                            autocomplete="off"
-                            enable="_factItems.parametros.facModificaUnitario"
-                            #cmpUnitario
-                            (keyup.enter)="onEnter('unitario',$event)" 
-                            (keydown.tab)="onEnter('unitario',$event)"> 
-            </mat-form-field> -->
-
-    </form> 
-            <!-- <form class="search-box position-relative">
-                <i class="material-symbols-outlined">
-                    search
-                </i>
-                <input type="text" class="input-search d-block w-100 border-none outline-0" placeholder="Buscar producto..." (keyup)="applyFilter($event)" #input>
-            </form> -->
-=======
-        <form [formGroup]="datoGroup">
-            <div class="row">
-                <div class="col-lg-8 d-md-flex align-items-center justify-content-between ">
-                    <div class="row">
-                        <!-- CODIGO -->
-                        <div class="col-sm-3">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Código
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Código
-                                    </mat-label>
-                                    <input matInput placeholder="Código"
-                                    formControlName="codigo"
-                                    required>
-                                </mat-form-field>
->>>>>>> e1d6e30ce954aa693160f04f635c0290e9912f20
-
-                            </div>
-                        </div>
- 
-                        <!-- CANTIDAD -->
-                        <div class="col-sm-2">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Cantidad
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Cantidad
-                                    </mat-label>
-                                    <input matInput placeholder="Código"
-                                    formControlName="codigo"
-                                    required>
-                                </mat-form-field>
-
-                            </div>
-                        </div>
-
-                        <!-- PRECIO -->
-                        <div class="col-sm-3">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Precio
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Precio
-                                    </mat-label>
-                                    <input matInput placeholder="Código"
-                                    formControlName="codigo"
-                                    required>
-                                </mat-form-field>
-
-                            </div>
-                        </div>
-                    </div> 
-                </div>    
-            </div>    
-        </form>
-    </mat-card-content>
-<<<<<<< HEAD
-
-    <mat-card-footer>
-        PIE
-    </mat-card-footer>
-</mat-card>
-
-<!-- Productos Listado -->
-<mat-card
-    class="daxa-card products-list-card mb-25 border-radius bg-white border-none d-block"
-    [class.rtl-enabled]="themeService.isRTLEnabled()"
->
-    <mat-card-header>
-        <mat-card-title>
-            <form class="search-box position-relative">
-                <i class="material-symbols-outlined">
-                    search
-                </i>
-                <input type="text" class="input-search d-block w-100 border-none outline-0" placeholder="Buscar producto..." (keyup)="applyFilter($event)" #input>
-            </form>
-            <ul class="info pl-0 mb-0 mt-0 list-unstyled text-body">
-                <li class="d-inline-block">
-                    All Products <span class="text-daxa">(48,753)</span>
-                </li>
-                <li class="d-inline-block">
-                    Published Products <span class="text-daxa">(35,921)</span>
-                </li>
-                <li class="d-inline-block">
-                    Drafts Products <span class="text-daxa">(12,832)</span>
-                </li>
-            </ul>
-        </mat-card-title>
-        <mat-card-subtitle>
-            <!-- <button mat-icon-button color="warn" (click)="creaDatosFaker()">
-                <mat-icon>playlist_add</mat-icon>
-            </button> -->
-            <!-- <button mat-icon-button matTooltip="Warn" color="warn" aria-label="Example icon-button with a heart icon">
-                <mat-icon>favorite</mat-icon>
-            </button> -->
-            <a mat-icon-button matTooltip="Ingresar Nuevo Producto" routerLink="/stock/edita-producto/nuevo" aria-label="Ingresar Nuevo Producto">
-                <mat-icon>add_circle_outline</mat-icon>
-            </a>
-        </mat-card-subtitle>
-    </mat-card-header>
-
-    <mat-card-content>
-        <div class="products-list-table">
-            <div class="table-responsive">
-                <!-- <div *ngIf="cargandoDatos">
-                    <mat-spinner></mat-spinner>  
-                </div> -->
-                <!-- <div *ngIf="!cargandoDatos"> -->
-                    <table matSort mat-table [dataSource]="dataSource" >
-
-                        <!-- Checkbox Column -->
-                        <!-- <ng-container matColumnDef="select">
-                            <th mat-header-cell *matHeaderCellDef>
-                                <mat-checkbox
-                                    (change)="$event ? toggleAllRows() : null"
-                                    [checked]="selection.hasValue() && isAllSelected()"
-                                    [indeterminate]="selection.hasValue() && !isAllSelected()"
-                                    [aria-label]="checkboxLabel()"
-                                >
-                                </mat-checkbox>
-                            </th>
-                            <td mat-cell *matCellDef="let row">
-                                <mat-checkbox
-                                    (click)="$event.stopPropagation()"
-                                    (change)="$event ? selection.toggle(row) : null"
-                                    [checked]="selection.isSelected(row)"
-                                    [aria-label]="checkboxLabel(row)"
-                                >
-                                </mat-checkbox>
-                            </td>
-                        </ng-container> -->
-
-                        <!-- Product ID Column -->
-                        <!-- <ng-container matColumnDef="productId">
-                            <th mat-header-cell *matHeaderCellDef>
-                                ID
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.id}}
-                            </td>
-                        </ng-container> -->
-
-                        <!-- Product Column -->
-                        <ng-container matColumnDef="nombre">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                                Nombre
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                <div class="info d-flex align-items-center">
-                                    <!-- <div class="image">
-                                        <img [src]="element.product.img" alt="product-image">
-                                    </div> -->
-                                    <a class="d-block fw-medium">
-                                        {{element.nombre}}
-                                    </a>
-                                </div>
-                            </td>
-                        </ng-container>
-
-                        <!-- Category Column -->
-                        <!-- <ng-container matColumnDef="descripcion">
-                            <th mat-header-cell *matHeaderCellDef>
-                                Descripcion
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.category}}
-                            </td>
-                        </ng-container> -->
-
-                        <!-- Price Column -->
-                        <ng-container matColumnDef="sku">
-                            <th mat-header-cell *matHeaderCellDef>
-                                SKU
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.sku}}
-                            </td>
-                        </ng-container>
-
-                        <!-- Stock Quantity Column -->
-                        <!-- <ng-container matColumnDef="stockQuantity">
-                            <th mat-header-cell *matHeaderCellDef>
-                                Stock Quantity
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.stockQuantity}}
-                            </td>
-                        </ng-container> -->
-
-                        <!-- Date Column -->
-                        <!-- <ng-container matColumnDef="date">
-                            <th mat-header-cell *matHeaderCellDef>
-                                Date
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.date}}
-                            </td>
-                        </ng-container> -->
-
-                        <!-- Precio Column -->
-                        <ng-container matColumnDef="precio">
-                            <th mat-header-cell *matHeaderCellDef>
-                                Precios
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.precio}}
-                            </td>
-                        </ng-container>
-
-                        <!-- Revenue Column -->
-                        <!-- <ng-container matColumnDef="revenue">
-                            <th mat-header-cell *matHeaderCellDef>
-                                Revenue
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.revenue}}
-                            </td>
-                        </ng-container> -->
-
-                        <!-- Rating Column -->
-                        <!-- <ng-container matColumnDef="rating">
-                            <th mat-header-cell *matHeaderCellDef>
-                                Rating
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.rating}}
-                            </td>
-                        </ng-container> -->
-
-                        <!-- Action Column -->
-                        <ng-container matColumnDef="action">
-                            <th mat-header-cell *matHeaderCellDef>
-                                Action
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                <div class="action-info">
-                                    <!-- <a mat-button routerLink="/ecommerce-page/product-details" matTooltip="View Product" matTooltipPosition="above">
-                                        <i class="material-symbols-outlined">
-                                            {{element.action.view}}
-                                        </i>
-                                    </a> -->
-                                    <!-- <a mat-button routerLink="/stock/edita-producto" matTooltip="Editar Producto" matTooltipPosition="above">
-                                        <i class="material-symbols-outlined">
-                                            {{element.action.edit}}
-                                        </i>
-                                    </a>
-                                    <button type="button" mat-button matTooltip="Delete" matTooltipPosition="above">
-                                        <i class="material-symbols-outlined">
-                                            {{element.action.delete}}
-                                        </i>
-                                    </button> -->
-                                </div>
-                            </td>
-                        </ng-container>
-
-                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
-                            [routerLink]="'/stock/edita-producto/'+row.id"
-                            matRipple>
-                        </tr>
-
-                        <!-- Fila que muestra cuando no hay datos. -->
-                        <tr class="mat-row" *matNoDataRow>
-                            <td class="mat-cell" colspan="4">No hay datos encontrados</td>
-                        </tr>
-
-                    </table>
-                <!-- </div>     -->
-            </div>
-            <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons></mat-paginator>
+        <!-- Descripción (toma el ancho restante) -->
+        <div class="flex-grow-1 min-width-200">
+          <label class="main-label d-block lh-1 text-black mb-1">
+            Nombre
+          </label>
+          <mat-form-field class="w-100">
+            <mat-label>Código / Descripción</mat-label>
+            <input
+              matInput
+              name="codigo"
+              formControlName="codigo"
+              placeholder="Ingrese el Código"
+              aria-label="Código o descripción del producto"
+              autocomplete="off"
+              #cmpCodigo
+              (keyup.enter)="onEnter('codigo',$event)" 
+              (keydown.tab)="onEnter('codigo',$event)" 
+            />
+          </mat-form-field>
         </div>
-    </mat-card-content>
 
-    <mat-card-footer>
-        PIE
-    </mat-card-footer>
+        <!-- Cantidad -->
+        <div class="w-25 min-width-120">
+          <label class="main-label d-block lh-1 text-black mb-1">
+            Cantidad
+          </label>
+          <mat-form-field class="w-100">
+            <input
+              matInput
+              type="number"
+              formControlName="cantidad"
+              placeholder="1"
+              aria-label="Cantidad"
+            />
+          </mat-form-field>
+        </div>
+
+        <!-- Importe -->
+        <div class="w-25 min-width-120">
+          <label class="main-label d-block lh-1 text-black mb-1">
+            Importe
+          </label>
+          <mat-form-field class="w-100">
+            <input
+              matInput
+              type="number"
+              step="0.01"
+              formControlName="unitario"
+              placeholder="Precio Unitario"
+              aria-label="Importe unitario"
+              autocomplete="off"
+              #cmpUnitario
+              (keyup.enter)="onEnter('unitario',$event)" 
+              (keydown.tab)="onEnter('unitario',$event)"
+            />
+          </mat-form-field>
+        </div>
+      </div>
+    </form>
+  </mat-card-content>
 </mat-card>
 
-=======
+
+
+<!-- Panel de listado -->
+<mat-card class="daxa-card edit-product-card mb-25 bg-white border-none">
+  <div class="mat-mdc-card-content">
+
+    <!-- Tabla (visible en md+) -->
+    <div class="table-container d-none d-md-block">
+      <table mat-table [dataSource]="dataSource" class="w-100">
+
+        <!-- Cantidad -->
+        <ng-container matColumnDef="cantidad">
+          <th mat-header-cell *matHeaderCellDef>Cantidad</th>
+          <td mat-cell *matCellDef="let item">{{ item.cantidad }}</td>
+        </ng-container>
+
+        <!-- Descripción -->
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let item">{{ item.descripcion }}</td>
+        </ng-container>
+
+        <!-- Importe Unitario -->
+        <ng-container matColumnDef="importeUnitario">
+          <th mat-header-cell *matHeaderCellDef>Importe unit.</th>
+          <td mat-cell *matCellDef="let item">$ {{ item.importeUnitario.toFixed(2) }}</td>
+        </ng-container>
+
+        <!-- Importe Total -->
+        <ng-container matColumnDef="importeTotal">
+          <th mat-header-cell *matHeaderCellDef>Importe total</th>
+          <td mat-cell *matCellDef="let item">$ {{ item.importeTotal.toFixed(2) }}</td>
+        </ng-container>
+
+        <!-- Acciones -->
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="text-center">Acciones</th>
+          <td mat-cell *matCellDef="let item; let i = index" class="d-flex justify-content-center">
+            <button class="mat-mdc-icon-button" aria-label="Eliminar" (click)="eliminarItem(i)">
+              <i class="material-icons">close</i>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <!-- Tarjetas móviles (visible en sm) -->
+    <div class="mobile-cards d-md-none">
+      <div *ngFor="let item of dataSource.data; let i = index" class="mobile-card mb-15 p-15 border-bottom">
+        <div class="d-flex justify-content-between align-items-center mb-10">
+          <strong>{{ item.descripcion }}</strong>
+          <button class="mat-mdc-icon-button btn-sm" (click)="eliminarItem(i)" aria-label="Eliminar">
+            <i class="material-icons">close</i>
+          </button>
+        </div>
+
+        <div class="d-flex justify-content-between small-text">
+          <span>Cant: {{ item.cantidad }}</span>
+          <span>Unit: ${{ item.importeUnitario.toFixed(2) }}</span>
+        </div>
+        <div class="d-flex justify-content-end mt-5">
+          <strong>Total: ${{ item.importeTotal.toFixed(2) }}</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </mat-card>
->>>>>>> e1d6e30ce954aa693160f04f635c0290e9912f20
