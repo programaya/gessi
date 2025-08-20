@@ -24,6 +24,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 
+import { FacturaFormaComponent } from "./forma/factura-forma.component";
+import { FacturaDetalleComponent } from "./detalle/factura-detalle.component";
+
+
 export interface ItemFactura {
   cantidad: number;
   descripcion: string;
@@ -36,33 +40,34 @@ export interface ItemFactura {
   templateUrl: './factura-emite.component.html',
   styleUrls: ['./factura-emite.component.scss'],
   imports: [
-    RouterLink, 
-    ReactiveFormsModule, 
-    FileUploadModule, 
-    NgxEditorModule, 
+    RouterLink,
+    ReactiveFormsModule,
+    FileUploadModule,
+    NgxEditorModule,
     NgIf,
-    
     // Material
-    MatCardModule, 
-    MatMenuModule, 
-    MatButtonModule, 
-    MatTableModule, 
-    MatPaginatorModule, 
+    MatCardModule,
+    MatMenuModule,
+    MatButtonModule,
+    MatTableModule,
+    MatPaginatorModule,
     MatSortModule,
-    MatCheckboxModule, 
+    MatCheckboxModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
     MatIcon,
     MatSort,
-    ReactiveFormsModule, 
-    FormsModule, 
-    FormsModule, 
-    MatFormFieldModule, 
-    MatInputModule, 
-    MatSelectModule, 
-    MatDatepickerModule, 
-    MatNativeDateModule, 
-    MatIcon
+    ReactiveFormsModule,
+    FormsModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatIcon,
+    FacturaFormaComponent,
+    FacturaDetalleComponent
   ],
 })
 export class FacturacionComponent implements OnInit {

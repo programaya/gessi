@@ -3,6 +3,8 @@ import {
   AuthInstances
 } from "./chunk-OJDHLWIQ.js";
 import "./chunk-UUN7EQBL.js";
+import "./chunk-2C42ZUJN.js";
+import "./chunk-G4CCAL74.js";
 import {
   FirebaseApp,
   FirebaseApps,
@@ -55,8 +57,6 @@ import {
   stringify,
   updateEmulatorBanner
 } from "./chunk-HWM6LQNH.js";
-import "./chunk-2C42ZUJN.js";
-import "./chunk-G4CCAL74.js";
 import {
   InjectionToken,
   Injector,
@@ -68,10 +68,10 @@ import {
   ɵɵdefineInjector,
   ɵɵdefineNgModule
 } from "./chunk-NB4G5N7N.js";
+import "./chunk-J64O5EGZ.js";
 import {
   merge
 } from "./chunk-D2ID5PW6.js";
-import "./chunk-J64O5EGZ.js";
 import {
   Observable,
   concatMap,

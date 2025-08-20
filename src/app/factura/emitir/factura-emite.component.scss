@@ -1,97 +1,94 @@
 // factura.component.scss
+// Estilos mínimos para el componente principal
+// Solo aplica al breadcrumb y contenedor
+
 :host {
-  .panel {
-    .mat-mdc-card-header {
-      border-bottom: 1px dashed var(--bodyColor);
-    }
-
-    .mat-mdc-card-title {
-      font-size: 1.5rem;
-      color: var(--daxaColor);
-      font-weight: 600;
-    }
-
-    .mat-mdc-card-subtitle {
-      .d-flex {
-        gap: 8px;
-      }
-      .mat-mdc-icon-button {
-        --mat-icon-button-state-layer-color: rgba(15, 121, 243, 0.1);
-        --mat-icon-button-hover-state-layer-color: rgba(15, 121, 243, 0.15);
-        i {
-          color: var(--daxaColor);
-          font-size: 18px;
-        }
-      }
-    }
-
-    .mat-mdc-card-content {
-      padding-top: 20px;
-
-      mat-form-field {
-        background-color: #f4f6fc;
-        border-radius: 5px;
-        padding: 5px;
-
-        &::ng-deep .mat-mdc-form-field-infix {
-          padding: 0.5rem 0;
-        }
-
-        &::ng-deep .mat-mdc-form-field-label {
-          color: var(--bodyColor);
-        }
-      }
-    }
-  }
-
-  // Estilos de la tabla
-  table {
-    border-collapse: collapse;
-
-    th, td {
-      padding: 12px 10px;
-      font-size: 14px;
-    }
-
-    .mat-mdc-header-cell {
-      background-color: #e7effd;
-      color: var(--blackColor);
-      font-weight: 500;
-      font-size: 14.5px;
-    }
-
-    .mat-mdc-cell {
-      color: var(--bodyColor);
-      border-bottom: 1px dashed #e0e0e0;
-    }
-
-    .mat-mdc-row:hover {
-      background-color: #f9f9f9;
-    }
-  }
-
-  // Botón de eliminar
-  .mat-mdc-icon-button {
-    --mat-icon-button-state-layer-color: rgba(231, 76, 60, 0.1);
-    --mat-icon-button-hover-state-layer-color: rgba(231, 76, 60, 0.15);
-    i {
-      font-size: 16px;
-      color: var(--dangerColor);
-    }
-  }
-
-  // Botón principal
-  .btn-primary {
-    --mat-mdc-button-container-color: var(--daxaColor);
-    --mat-mdc-button-label-text-color: var(--whiteColor);
-    margin-top: 10px;
-  }
-
-  // Espaciado adicional
-  .mt-25 {
-    margin-top: 25px !important;
-  }
+  // Espaciado vertical (usado: mb-25)
   .mb-25 {
     margin-bottom: 25px !important;
+  }
+
+  // Alineación flexible en pantallas medianas+
+  .d-md-flex {
+    display: flex !important;
+  }
+
+  .align-items-center {
+    align-items: center !important;
+  }
+
+  .justify-content-between {
+    justify-content: space-between !important;
+  }
+
+  // Título principal
+  h5 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--blackColor);
+    font-weight: 500;
+  }
+
+  // Breadcrumb
+  .breadcrumb-card {
+    .breadcrumb {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+
+      .breadcrumb-item {
+        color: var(--bodyColor);
+        position: relative;
+
+        a {
+          color: var(--bodyColor);
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: {
+            left: 20px;
+            right: 20px;
+          };
+
+          i {
+            font-size: 16px;
+            color: var(--daxaColor);
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+          }
+
+          &:hover {
+            color: var(--daxaColor);
+          }
+        }
+
+        // Separador visual (flecha implícita con ::before)
+        &::before {
+          content: "/";
+          position: absolute;
+          left: -14px;
+          top: 50%;
+          transform: translateY(-50%);
+          color: var(--bodyColor);
+          font-weight: bold;
+        }
+
+        // Primer elemento: sin separador
+        &:first-child {
+          margin-left: 0;
+          &::before {
+            display: none;
+          }
+        }
+      }
+    }
   }
 }

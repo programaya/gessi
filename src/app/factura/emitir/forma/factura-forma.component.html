@@ -1,0 +1,126 @@
+
+<!-- Ingreso Item -->
+<mat-card class="daxa-card edit-product-card mb-25 bg-white border-none">
+
+  <mat-card-header>
+    <mat-card-title class="mat-mdc-card-title text-daxa-hover">
+      $ {{ total.toFixed(2) }}
+    </mat-card-title>
+    <mat-card-subtitle class="d-flex align-items-center">
+
+      <!-- BOTON CLIENTE -->
+      <button mat-icon-button 
+              aria-label="Cliente">
+              <mat-icon>person</mat-icon>
+      </button>
+
+
+      <!-- BOTON CLIENTE -->
+      <button mat-icon-button 
+              aria-label="Cliente">
+            <mat-icon>percent_discount </mat-icon>
+      </button>
+
+
+      <!-- BOTON SCANNER -->
+      <button mat-icon-button *ngIf="flagScanner" (click)="toggleBarra($event)"
+              aria-label="Scanner">
+              <mat-icon *ngIf="flagLectorBarra">highlight</mat-icon>
+              <mat-icon *ngIf="!flagLectorBarra">highlight</mat-icon>
+      </button>
+
+      <!-- BOTON CANCELAR EDICION -->
+      <button mat-icon-button *ngIf="edicion" (click)="cierraEditar()"
+              aria-label="Editar">
+              <mat-icon>cancel</mat-icon>
+              
+      </button>
+
+      <!-- BOTON BORRAR LINEA -->
+      <button mat-icon-button *ngIf="edicion" (click)="borraItem()"
+              aria-label="Borrar">
+              <mat-icon>delete</mat-icon>
+      </button>
+
+
+      <button mat-icon-button color="warn" (click)="agregarItem()" aria-label="Agregar ítem">
+        <mat-icon>playlist_add</mat-icon>
+      </button>
+      <a
+        mat-icon-button
+        matTooltip="Ingresar Nuevo Producto"
+        routerLink="/stock/edita-producto/nuevo"
+        aria-label="Ingresar Nuevo Producto"
+      >
+        <mat-icon>add_circle_outline</mat-icon>
+      </a>
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="facturaForm" #formDirective="ngForm" (ngSubmit)="agregarItem()">
+      
+      <!-- Contenedor flex para mantener los inputs en una sola línea -->
+      <div class="d-flex flex-nowrap gap-15 mb-25" style="flex-wrap: wrap;">
+
+        <!-- Descripción (toma el ancho restante) -->
+        <div class="flex-grow-1 min-width-200">
+          <label class="main-label d-block lh-1 text-black mb-1">
+            Nombre
+          </label>
+          <mat-form-field class="w-100">
+            <mat-label>Código / Descripción</mat-label>
+            <input
+              matInput
+              name="codigo"
+              formControlName="codigo"
+              placeholder="Ingrese el Código"
+              aria-label="Código o descripción del producto"
+              autocomplete="off"
+              #cmpCodigo
+              (keyup.enter)="onEnter('codigo',$event)" 
+              (keydown.tab)="onEnter('codigo',$event)" 
+            />
+          </mat-form-field>
+        </div>
+
+        <!-- Cantidad -->
+        <div class="w-25 min-width-120">
+          <label class="main-label d-block lh-1 text-black mb-1">
+            Cantidad
+          </label>
+          <mat-form-field class="w-100">
+            <input
+              matInput
+              type="number"
+              formControlName="cantidad"
+              placeholder="1"
+              aria-label="Cantidad"
+            />
+          </mat-form-field>
+        </div>
+
+        <!-- Importe -->
+        <div class="w-25 min-width-120">
+          <label class="main-label d-block lh-1 text-black mb-1">
+            Importe
+          </label>
+          <mat-form-field class="w-100">
+            <input
+              matInput
+              type="number"
+              formControlName="unitario"
+              placeholder="Precio Unitario"
+              aria-label="Importe unitario"
+              autocomplete="off"
+              #cmpUnitario
+              (keyup.enter)="onEnter('unitario',$event)" 
+              (keydown.tab)="onEnter('unitario',$event)"
+            />
+          </mat-form-field>
+        </div>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>
+
