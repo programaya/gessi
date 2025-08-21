@@ -3,7 +3,7 @@
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
 import { Component, inject, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
-import { isPlatformBrowser, NgIf, Location } from '@angular/common';
+import { isPlatformBrowser, NgIf, Location, NgFor } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { RouterLink } from '@angular/router';
@@ -41,6 +41,7 @@ export interface ItemFactura {
     FileUploadModule, 
     NgxEditorModule, 
     NgIf,
+    NgFor,
     
     // Material
     MatCardModule, 

@@ -3,7 +3,7 @@
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
 import { Component, ElementRef, inject, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
-import { isPlatformBrowser, NgIf, Location } from '@angular/common';
+import { isPlatformBrowser, NgIf, Location, CommonModule } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { RouterLink } from '@angular/router';
@@ -17,7 +17,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatIcon } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatSelectModule } from '@angular/material/select';
@@ -62,7 +62,8 @@ export interface ItemFactura {
     MatSelectModule, 
     MatDatepickerModule, 
     MatNativeDateModule, 
-    MatIcon
+    CommonModule,
+    MatIconModule
   ],
 })
 export class FacturaFormaComponent implements OnInit {
@@ -88,11 +89,11 @@ export class FacturaFormaComponent implements OnInit {
 
   constructor(private fb: FormBuilder) {
     this.facturaForm = this.fb.group({
-      descripcion: ['', Validators.required],
+      codigo: ['', Validators.required],
       // cantidad: [1, [Validators.required, Validators.min(1)]],
       // importe: [0, [Validators.required, Validators.  .min(0.01)]]
       cantidad: [1, [Validators.required]],
-      importe: [0, [Validators.required]]
+      unitario: [0, [Validators.required]]
     });
   }
 
