@@ -16,14 +16,14 @@ import {
   Platform,
   coerceElement
 } from "./chunk-4BYS4D2D.js";
-import {
-  toSignal
-} from "./chunk-KMHXNVMI.js";
 import "./chunk-2C42ZUJN.js";
 import {
   DOCUMENT,
   isPlatformBrowser
 } from "./chunk-G4CCAL74.js";
+import {
+  toSignal
+} from "./chunk-KMHXNVMI.js";
 import {
   ApplicationRef,
   ChangeDetectionStrategy,
@@ -77,12 +77,12 @@ import {
   ɵɵtemplate,
   ɵɵviewQuerySignal
 } from "./chunk-NB4G5N7N.js";
+import "./chunk-J64O5EGZ.js";
 import {
   animationFrameScheduler,
   fromEvent,
   merge
 } from "./chunk-D2ID5PW6.js";
-import "./chunk-J64O5EGZ.js";
 import {
   EMPTY,
   Observable,

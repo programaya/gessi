@@ -1,4 +1,8 @@
 import { createRequire } from 'module';const require = createRequire(import.meta.url);
+import "./chunk-7OYSOX6T.js";
+import {
+  isPlatformServer
+} from "./chunk-KI6XBSUM.js";
 import {
   FirebaseApp,
   FirebaseApps,
@@ -24,10 +28,6 @@ import {
   registerVersion,
   validateIndexedDBOpenable
 } from "./chunk-K4XKRXB2.js";
-import "./chunk-7OYSOX6T.js";
-import {
-  isPlatformServer
-} from "./chunk-KI6XBSUM.js";
 import {
   InjectionToken,
   Injector,

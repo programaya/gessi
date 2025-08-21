@@ -122,6 +122,8 @@ import {
 } from "./chunk-LOBMAQVU.js";
 import "./chunk-AOSKPR4T.js";
 import "./chunk-F7QQK3IY.js";
+import "./chunk-7OYSOX6T.js";
+import "./chunk-KI6XBSUM.js";
 import {
   FirebaseApp,
   FirebaseApps,
@@ -135,8 +137,6 @@ import "./chunk-KR5O626F.js";
 import {
   registerVersion
 } from "./chunk-K4XKRXB2.js";
-import "./chunk-7OYSOX6T.js";
-import "./chunk-KI6XBSUM.js";
 import {
   InjectionToken,
   Injector,

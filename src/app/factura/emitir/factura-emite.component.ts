@@ -1,206 +1,209 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { NgIf } from '@angular/common';
+// import { Component, OnInit, ViewChild } from '@angular/core';
+// import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
-// Material
-import { MatButtonModule } from '@angular/material/button';
+import { Component, inject, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { isPlatformBrowser, NgIf, Location } from '@angular/common';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Subject, takeUntil } from 'rxjs';
+import { RouterLink } from '@angular/router';
+import { FileUploadModule } from '@iplab/ngx-file-upload';
+import { NgxEditorModule, Validators } from 'ngx-editor';
 import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatSortModule, MatSort } from '@angular/material/sort'
+import { MatButtonModule } from '@angular/material/button';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
-import { SelectionModel } from '@angular/cdk/collections';
-import { CustomizerSettingsService } from '@tema/customizer-settings.service'
-
-//Datos
-import { Producto } from '@dbTabla/producto.model'
-import { ProductoService } from '@dbIx/producto.service'
-
-
-//? prueba
-import { faker } from '@faker-js/faker';
-import { SyncService } from '../../DBase/sync/sync.service';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
-import { CloudFunctionsService } from '../../common/service/cloudFunctions/cloudFunctions.service';
+import { FacturaFormaComponent } from "./forma/factura-forma.component";
+import { FacturaDetalleComponent } from "./detalle/factura-detalle.component";
 
 
+export interface ItemFactura {
+  cantidad: number;
+  descripcion: string;
+  importeUnitario: number;
+  importeTotal: number;
+}
 
 @Component({
-    selector: 'app-factura',
-    imports: [
-        RouterLink,
-//        NgIf,
-        
-        // Material
-        MatCardModule, 
-        MatMenuModule, 
-        MatButtonModule, 
-        MatTableModule, 
-        MatPaginatorModule, 
-        MatSortModule,
-        MatCheckboxModule, 
-        MatTooltipModule,
-        MatProgressSpinnerModule,
-        MatIcon,
-        MatSort,
-    ],
-    templateUrl: './factura-emite.component.html',
-    styleUrl: './factura-emite.component.scss'
-
+  selector: 'app-factura',
+  templateUrl: './factura-emite.component.html',
+  styleUrls: ['./factura-emite.component.scss'],
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    FileUploadModule,
+    NgxEditorModule,
+    NgIf,
+    // Material
+    MatCardModule,
+    MatMenuModule,
+    MatButtonModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule,
+    MatCheckboxModule,
+    MatTooltipModule,
+    MatProgressSpinnerModule,
+    MatIcon,
+    MatSort,
+    ReactiveFormsModule,
+    FormsModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatIcon,
+    FacturaFormaComponent,
+    FacturaDetalleComponent
+  ],
 })
 export class FacturacionComponent implements OnInit {
+  @ViewChild('formDirective') formDirective: any;
 
-    cargandoDatos = true
-    #dbService = inject(NgxIndexedDBService);
+  facturaForm: FormGroup;
+  displayedColumns: string[] = ['cantidad', 'descripcion', 'importeUnitario', 'importeTotal', 'acciones'];
+  dataSource = new MatTableDataSource<ItemFactura>([]);
 
-    displayedColumns: string[] = [
-        //'select', 
-//        'productId', 
-        'nombre', 
-//        'descripcion', 
-        'sku', 
-        // 'stockQuantity', 
-        // 'date', 
-        'precio', 
-        // 'revenue', 
-        // 'rating', 
-        'action'
-    ];
+  total: number = 0;
 
-    //filas: Producto[] = []
+  constructor(private fb: FormBuilder) {
+    this.facturaForm = this.fb.group({
+      descripcion: ['', Validators.required],
+      // cantidad: [1, [Validators.required, Validators.min(1)]],
+      // importe: [0, [Validators.required, Validators.  .min(0.01)]]
+      cantidad: [1, [Validators.required]],
+      importe: [0, [Validators.required]]
+    });
+  }
 
- //   dataSource = new MatTableDataSource<Producto>(this.filas);
- //   dataSource = new MatTableDataSource<Producto>
-    //selection = new SelectionModel<Producto>(true, []);
+  ngOnInit(): void {
+    this.calcularTotal();
+  }
 
-      // MatTableDataSource gestiona los datos de la tabla, incluyendo filtrado, paginación y ordenamiento
-  dataSource = new MatTableDataSource<Producto>();
+  /**
+   * onEnter
+   * @param campo 
+   * @param event 
+   * Acciones a realizar cuando se pulsa enter
+   */
+  onEnter(campo: any, event: any){
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-  @ViewChild(MatSort) sort!: MatSort;
+    // event.stopPropagation();
+    // this.pantallaParametros();
 
-   // @ViewChild(MatPaginator) paginator!: MatPaginator;
+    // // INGRESO
+    // if (!this.edicion) {
 
+    //   switch (campo) {
+    //     case 'codigo':
+    //       if (this.flagLectorBarra){  // lector de barras
+    //         this.cmpCodigo.nativeElement.blur();
+    //       } else {
+    //         this.cmpCantidad.nativeElement.focus();
 
-    constructor(
-        public themeService: CustomizerSettingsService,
-        private dbService: ProductoService,
-        private _syncService: SyncService,
-        private _cloud: CloudFunctionsService
+    //       }
+    //       break;
 
-    ) {
+    //     case 'cantidad':
+    //       if (this.flagServicio) { // es un servicio
+    //         this.cmpUnitario.nativeElement.focus();
 
-        // this.dbService.getAllProductos().subscribe( datos => {
-        //    // console.log(datos)
-        //     datos.forEach(dato => {
-        //        // console.log(dato)
-        //     this.dataSource.data.push(dato)
-        //     console.log(this.dataSource.data.length)
-        //     })
-        //     //this.filas = datos
-        //     //this.dataSource.data = datos
+    //       } else {  // es un producto
+    //         this.procesaItem()
+    //       }
+    //       break;
 
-        // })
+    //     case 'unitario':
+    //       this.procesaItem();
 
-        
-    }
+    //       break;
 
-    ngOnInit(): void {
-        this.cargandoDatos = true
+    //   }
 
-        this.#dbService.getAll<Producto>('productos').subscribe(
-            (productos) => {
-                console.log("listado", productos)
-              this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
-              this.dataSource.paginator = this.paginator; // Asigna el paginador
-              this.dataSource.sort = this.sort;       // Asigna el ordenamiento
-              this.cargandoDatos = false
-            },
-            error => {
-              console.error('Error al cargar productos:', error);
-              this.cargandoDatos = false
-            }
-          );
+    // // EDICION
+    // } else {
 
-        this._cloud.callHelloWorld().subscribe(response => {
-            console.log('Respuesta de Cloud Function:', response);
-            });  
+    //   switch (campo) {
+    //     case 'codigo':
+    //       break;
 
-        // this.dbService.getAllProductos().subscribe(
-        //     (productos: Producto[]) => {
-        //       this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
-        //       this.dataSource.paginator = this.paginator; // Asigna el paginador
-        //       this.dataSource.sort = this.sort;       // Asigna el ordenamiento
-        //       this.cargandoDatos = false
-        //     },
-        //     error => {
-        //       console.error('Error al cargar productos:', error);
-        //       this.cargandoDatos = false
-        //     }
-        //   );
-    }
+    //     case 'cantidad':
+    //       if (this.flagServicio) { // es un servicio
+    //         this.cmpUnitario.nativeElement.focus();
 
-    // ngAfterViewInit() {
+    //       } else {  // es un producto
+    //         this.procesaItem()
+    //       }
+    //       break;
 
-    //    this.dataSource.paginator = this.paginator;
-    // }
+    //     case 'unitario':
+    //       this.procesaItem();
 
-    /** Whether the number of selected elements matches the total number of rows. */
-    // isAllSelected() {
-    //     const numSelected = this.selection.selected.length;
-    //     const numRows = this.dataSource.data.length;
-    //     return numSelected === numRows;
-    // }
+    //       break;
 
-    /** Selects all rows if they are not all selected; otherwise clear selection. */
-    // toggleAllRows() {
-    //     if (this.isAllSelected()) {
-    //         this.selection.clear();
-    //         return;
-    //     }
-    //     this.selection.select(...this.dataSource.data);
-    // }
+    //   }
 
-    /** The label for the checkbox on the passed row */
-    // checkboxLabel(row?: Producto): string {
-    //     if (!row) {
-    //         return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
-    //     }
-    //     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.product + 1}`;
-    // }
-
-    // Search Filter
-    applyFilter(event: Event) {
-        const filterValue = (event.target as HTMLInputElement).value;
-        this.dataSource.filter = filterValue.trim().toLowerCase();
-    }
-
-    //? Provisorio de pruebas
-    creaDatosFaker() {
-
-    //     for (let index = 0; index < 10; index++) {
-    //         let producto: Producto = {
-    //             id: "_prueba" + Math.random().toString(36).substr(2, 11),
-    //             titulo: faker.commerce.productName(),
-    //             descripcion: faker.commerce.productDescription(),
-    //             sku: faker.commerce.isbn(),
-    //             precio: Number(faker.commerce.price()),
-    //         };
-
-    //         producto = this._syncService.preparaParaSync(producto);
+  }
 
 
-    //         (this.dbService.addProducto(producto)).subscribe((key) => {
-    // console.log('key: ', key);
-//   });
-            
-            
-//         }
-    }
 
+
+
+  // ============================================
+
+  agregarItem(): void {
+    if (this.facturaForm.invalid) return;
+
+    const formValue = this.facturaForm.value;
+    const cantidad = formValue.cantidad;
+    const importe = formValue.importe;
+    const importeTotal = cantidad * importe;
+
+    const nuevoItem: ItemFactura = {
+      cantidad,
+      descripcion: formValue.descripcion,
+      importeUnitario: importe,
+      importeTotal
+    };
+
+    // Agregar al listado
+    const data = this.dataSource.data;
+    data.push(nuevoItem);
+    this.dataSource.data = data;
+
+    // Actualizar total
+    this.calcularTotal();
+
+    // Resetear formulario
+    this.formDirective.resetForm();
+    this.facturaForm.reset({
+      cantidad: 1,
+      importe: 0
+    });
+  }
+
+  eliminarItem(index: number): void {
+    const data = this.dataSource.data;
+    data.splice(index, 1);
+    this.dataSource.data = data;
+    this.calcularTotal();
+  }
+
+  calcularTotal(): void {
+    this.total = this.dataSource.data
+      .reduce((acc, item) => acc + item.importeTotal, 0);
+  }
 }

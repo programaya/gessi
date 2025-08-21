@@ -1,0 +1,57 @@
+<div id=items class="w-100-p p-12">
+        <table mat-table 
+               class="items-table w-100-p mat-elevation-z8"
+               [dataSource]="sourceItems"
+               [@animateStagger]="{value:'50'}"
+               dipsPerfectScrollbar>
+          
+            <!-- Descripcion  -->
+            <ng-container matColumnDef="descripcion">
+                <mat-header-cell *matHeaderCellDef >Descripcion</mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <p class="text-truncate">{{item.descripcion}}</p>
+                </mat-cell>
+            </ng-container>
+
+            <!-- Cantidad    -->
+            <ng-container matColumnDef="cantidad">
+                <mat-header-cell *matHeaderCellDef >Cantidad</mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <p class="text-truncate">{{item.cantidad}}</p>
+                </mat-cell>
+            </ng-container>
+
+            <!-- Unitario    -->
+            <ng-container matColumnDef="unitario">
+                <mat-header-cell *matHeaderCellDef >Unitario</mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <p class="text-truncate">{{item.unitario | number:'1.2-2' }}</p>
+                </mat-cell>
+            </ng-container>
+
+             <!-- Importe    -->
+             <ng-container matColumnDef="importe">
+                <mat-header-cell *matHeaderCellDef >Importe</mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <p class="text-truncate">{{item.importe  | number:'1.2-2' }}</p>
+                </mat-cell>
+            </ng-container>
+    
+            <mat-header-row 
+                    class="primary-100-bg"
+                    *matHeaderRowDef="displayedColumns; sticky:true">
+            </mat-header-row>
+
+            <mat-row *matRowDef="let fila; columns: displayedColumns; let index = index"
+                [ngClass]="{hovered: fila.hovered}" 
+                style="position:relative;" 
+                (mouseover)="fila.hovered = true" 
+                (mouseout)="fila.hovered = false"
+
+                (click)="editaItems(fila, index)"
+                matRipple>
+            </mat-row>
+
+        </table>
+
+</div>

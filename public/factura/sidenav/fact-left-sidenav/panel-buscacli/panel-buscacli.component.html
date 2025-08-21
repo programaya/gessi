@@ -1,0 +1,66 @@
+<!-- SIDENAV HEADER -->
+<div class="sidenav-header">
+    <!-- CHATS TOOLBAR -->
+    <mat-toolbar class="accent">
+
+        <!-- TOOLBAR TOP -->
+        <mat-toolbar-row fxLayout="row" fxLayoutAlign="start center">
+
+            <button mat-icon-button (click)="cambiaLeftSidenavVista('clientes')" aria-label="buscar">
+                <mat-icon>arrow_back</mat-icon>
+            </button>
+
+            <!-- USER AVATAR WRAPPER -->
+            <div>Buscar</div>
+            <!-- / USER AVATAR -->
+
+        </mat-toolbar-row>
+        <!-- / TOOLBAR TOP -->
+
+        <!-- TOOLBAR BOTTOM -->
+        <mat-toolbar-row class="toolbar-bottom" fxLayout="column" fxLayoutAlign="center center">
+
+            <!-- SEARCH -->
+            <div [formGroup]="buscaGroup" 
+                    class="search" 
+                    fxFlex 
+                    fxLayout="row" 
+                    fxLayoutAlign="start center">
+                <mat-icon class="s-16 secondary-text">search</mat-icon>
+                <input formControlName="buscar" placeholder="Cliente a Buscar">
+            </div>
+            <!-- / SEARCH -->
+
+ 
+        </mat-toolbar-row>
+        <!-- / TOOLBAR BOTTOM -->
+
+
+
+    </mat-toolbar>
+    <!-- / CHATS TOOLBAR -->
+
+
+
+</div>
+<!-- / SIDENAV HEADER -->
+
+<!-- SIDENAV CONTENT -->
+<div class="sidenav-content py-12 px-4" fxFlex fxLayout="column" >
+
+    <fact-cliente-list [source]="source" dipsPerfectScrollbar></fact-cliente-list>
+
+    <footer [attr.hidden]="source.total <= source.pageSize ? '' : null"></footer>
+
+    <mat-paginator #paginator
+                   [hidePageSize]="true"
+                   [length]="source.total"
+                   [pageSize]="source.pageSize">
+    </mat-paginator>
+
+
+</div>
+
+
+
+

@@ -11,9 +11,6 @@ import {
   _getOptionScrollPosition
 } from "./chunk-MGXWG2FD.js";
 import {
-  _MatInternalFormField
-} from "./chunk-GKWMJTKZ.js";
-import {
   DateAdapter,
   MAT_DATE_FORMATS,
   MAT_DATE_LOCALE,
@@ -30,6 +27,9 @@ import {
 import {
   MatRippleModule
 } from "./chunk-DMRRF2L4.js";
+import {
+  _MatInternalFormField
+} from "./chunk-GKWMJTKZ.js";
 import {
   MAT_RIPPLE_GLOBAL_OPTIONS,
   MatRipple,
@@ -68,8 +68,8 @@ import {
   ɵɵdefineInjector,
   ɵɵdefineNgModule
 } from "./chunk-NB4G5N7N.js";
-import "./chunk-D2ID5PW6.js";
 import "./chunk-J64O5EGZ.js";
+import "./chunk-D2ID5PW6.js";
 import {
   startWith
 } from "./chunk-ZCKGGNWJ.js";

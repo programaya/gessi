@@ -2,13 +2,13 @@ import { createRequire } from 'module';const require = createRequire(import.meta
 import {
   AngularAppEngine,
   InlineCriticalCssProcessor
-} from "./chunk-ZXHBEIBU.js";
+} from "./chunk-6UAPAQG3.js";
+import "./chunk-53FNT6NV.js";
 import {
   SERVER_CONTEXT,
   renderApplication,
   renderModule
 } from "./chunk-VVVMNUKG.js";
-import "./chunk-53FNT6NV.js";
 import "./chunk-6VMYPIWQ.js";
 import "./chunk-X5PCTZAE.js";
 import "./chunk-FV2N5334.js";
