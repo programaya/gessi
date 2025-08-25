@@ -321,7 +321,8 @@ export class AutentificacionService {
 
       comparteCuenta: false,
       eslogan: '',
-      fechaCreacion: cuenta.fechaCreacion
+      fechaCreacion: cuenta.fechaCreacion,
+      sucursales: [{nombre: 'central', puntoVenta: 1}]
     }
 
     await setDoc(cuentaRef, datos, { merge: true });

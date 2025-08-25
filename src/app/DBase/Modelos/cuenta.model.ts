@@ -81,11 +81,42 @@ export class Usuarios {
 export class Cuentas {
 
         email?: string;
-        nombre?: string;
+        nombre?: string;        //razon social
+        fantasia?: string;       //nombre fantasia
         busqueda?: string[];
         eslogan?: string;
         foto?: string;
         comparteCuenta?: boolean;
+        
+        direccion?: {
+            calle?: string;
+            ciudad?: string;
+            provincia?: string;
+            pais?: string;
+            codPostal?: string;
+            telefono?: string;
+            web?: string;
+        }
+
+        sucursales: [
+            {
+                nombre: string;
+                puntoVenta: number;
+            }
+        ]
+
+        fiscal?: {
+            iva: number
+            cuit: number
+            ingBruto: string
+            establecimiento: string
+            sede: string
+            inicioActividad: Date
+            percepcion: string
+            retencion: string           
+        } 
+
+    //    plan: {}
 
         // Generales
         uid?: string;
@@ -107,6 +138,8 @@ export class Cuentas {
         this.uid = dato.uid || '';
         this.fechaCreacion = dato.fechaCreacion || '';
         this.fechaUltimoIngreso = dato.fechaUltimoIngreso || Date;
+
+        this.sucursales = dato.sucursales || [{nombre: 'central', puntoVenta: 1}];
         
     }    
 }

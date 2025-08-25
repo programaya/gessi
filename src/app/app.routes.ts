@@ -25,6 +25,7 @@ import { CertUploadComponent } from './facturaElectronica/certUpload/certUpload.
 import { FEComponent } from './facturaElectronica/fe/fe.component';
 import { FacturaPageComponent } from './factura/factura-page.component';
 import { FacturacionComponent } from './factura/emitir/factura-emite.component';
+import { PricingPageComponent } from './pricing-page/pricing-page.component';
 
 
 export const routes: Routes = [
@@ -81,6 +82,9 @@ export const routes: Routes = [
         ]
     },        
     
+    //Precios
+    {path: 'precios', component: PricingPageComponent},
+
     //? Agregar aca nuevas paginas componentes
 
     {path: '**', component: NotFoundComponent} // This line will remain down from the whole pages component list
