@@ -83,7 +83,7 @@ export const routes: Routes = [
     },        
     
     //Precios
-    {path: 'precios', component: PricingPageComponent},
+    {path: 'pricing-page', component: PricingPageComponent},
 
     //? Agregar aca nuevas paginas componentes
 
