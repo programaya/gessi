@@ -116,7 +116,17 @@ export class Cuentas {
             retencion: string           
         } 
 
-    //    plan: {}
+        plan?: {
+            id: string
+            nombre: string
+            precio: number
+            permisos: number
+            idGratis: string
+            diasDuracion: number
+            diasPeriodoGracia: number
+            limiteUsuarios: number
+            limiteAlmacenamiento: number
+        }
 
         // Generales
         uid?: string;

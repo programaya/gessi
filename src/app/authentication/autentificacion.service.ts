@@ -87,7 +87,7 @@ export class AutentificacionService {
         // envia mail de verificacion
         await sendEmailVerification(user)
 
-//        await this._actualizaUsuario(user, true); // actualiza el usuario
+        await this._actualizaUsuario(user, true); // actualiza el usuario
 
         return null;
       }
@@ -319,7 +319,7 @@ export class AutentificacionService {
 
     console.log("cuentaRef", cuentaRef )
 
-    const leeplan = await getDoc(doc(this._db, 'planes', '1'))
+    const leeplan = await getDoc(doc(this._db, 'Planes', '1'))
 
     console.log("plan", leeplan)
 
@@ -333,7 +333,20 @@ export class AutentificacionService {
       comparteCuenta: false,
       eslogan: '',
       fechaCreacion: cuenta.fechaCreacion,
-      sucursales: [{nombre: 'central', puntoVenta: 1}]
+      sucursales: [{nombre: 'central', puntoVenta: 1}],
+
+      plan: { 
+        id: leeplan.id,
+        nombre: leeplan.data()!['nombre'],
+        precio: leeplan.data()!['precio'],
+        permisos: leeplan.data()!['permisos'],
+        idGratis: leeplan.data()!['idGratis'],
+        diasDuracion: leeplan.data()!['diasDuracion'],
+        diasPeriodoGracia: leeplan.data()!['diasPeriodoGracia'],
+        limiteUsuarios: leeplan.data()!['limiteUsuarios'],
+        limiteAlmacenamiento: leeplan.data()!['limiteAlmacenamiento']
+      }
+
     }
 
     console.log("datos", datos)
