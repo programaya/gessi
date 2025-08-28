@@ -12,7 +12,13 @@ import { Local, StorageService } from '@serv/localStorage/localStorage.service';
 
 @Component({
     selector: 'app-lock-screen',
-    imports: [RouterLink,MatFormFieldModule, MatInputModule, MatButtonModule, MatCheckboxModule, ReactiveFormsModule, NgIf],
+    imports: [RouterLink,
+              MatFormFieldModule, 
+              MatInputModule, 
+              MatButtonModule, 
+              MatCheckboxModule, 
+              ReactiveFormsModule, 
+              NgIf],
     templateUrl: './lock-screen.component.html',
     styleUrl: './lock-screen.component.scss'
 })
