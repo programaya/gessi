@@ -310,7 +310,13 @@ export class AutentificacionService {
    */
   private async _actualizaCuenta(cuenta: any) {
 
+    console.log("actualizaCuenta")
+
     const cuentaRef = await doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid)
+
+    const leeplan = await getDoc(doc(this._db, 'planes', '1'))
+
+    console.log("plan", leeplan)
 
     const datos: Cuentas = {
       uid:      cuenta.uid,

@@ -11,6 +11,9 @@ import "./chunk-2O4WY5GE.js";
 import {
   Directionality
 } from "./chunk-WSK2QDYH.js";
+import {
+  toSignal
+} from "./chunk-KMHXNVMI.js";
 import "./chunk-YUIL7LCG.js";
 import {
   Platform,
@@ -21,9 +24,6 @@ import {
   DOCUMENT,
   isPlatformBrowser
 } from "./chunk-G4CCAL74.js";
-import {
-  toSignal
-} from "./chunk-KMHXNVMI.js";
 import {
   ApplicationRef,
   ChangeDetectionStrategy,

@@ -5,6 +5,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { PlanesService } from './planes.service';
 import { Observable } from 'rxjs';
+import { CommonModule } from '@angular/common'
 import { CustomizerSettingsService } from '@tema/customizer-settings.service'
 
 import { Plan } from './planes.service';
@@ -15,13 +16,16 @@ import { Plan } from './planes.service';
         RouterLink, 
         MatCardModule, 
         MatButtonModule, 
-        MatMenuModule],
+        MatMenuModule,
+        CommonModule
+    ],
     templateUrl: './pricing-page.component.html',
     styleUrl: './pricing-page.component.scss'
 })
 export class PricingPageComponent implements OnInit {
 
-    items$!: Observable<Plan[]>;
+    planes: Plan[] = [];
+
 
     constructor(
         public themeService: CustomizerSettingsService,
@@ -29,11 +33,23 @@ export class PricingPageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        this.items$ = this._planesService.getPlan();
+        this.loadPlanes();
     }
 
-    trackById(index: number, item: Plan): string {
-        return item.id || '';
+    loadPlanes() {
+        this.planes = [];
+        this._planesService.getPlanes().subscribe({
+          next: (data: Plan[]) => {
+            this.planes = data;
+            console.log('Planes cargados:', data); // Para debugging
+            // Ordenar por el campo 'orden'
+            this.planes.sort((a, b) => a.orden! - b.orden!);
+            console.log('Planes ordenados:', this.planes); 
+          },
+          error: (error) => {
+            console.error('Error al cargar planes:', error);
+          }
+        });
     }
 
 }

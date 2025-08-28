@@ -1,10 +1,8 @@
 import {
   AppCheckInstances,
   AuthInstances
-} from "./chunk-OJDHLWIQ.js";
+} from "./chunk-XG4FGW7O.js";
 import "./chunk-UUN7EQBL.js";
-import "./chunk-2C42ZUJN.js";
-import "./chunk-G4CCAL74.js";
 import {
   FirebaseApp,
   FirebaseApps,
@@ -13,8 +11,7 @@ import {
   ɵgetAllInstancesOf,
   ɵgetDefaultInstanceOf,
   ɵzoneWrap
-} from "./chunk-5L3J5J34.js";
-import "./chunk-KMHXNVMI.js";
+} from "./chunk-V7OA3ACC.js";
 import {
   Component,
   ComponentContainer,
@@ -57,6 +54,9 @@ import {
   stringify,
   updateEmulatorBanner
 } from "./chunk-HWM6LQNH.js";
+import "./chunk-KMHXNVMI.js";
+import "./chunk-2C42ZUJN.js";
+import "./chunk-G4CCAL74.js";
 import {
   InjectionToken,
   Injector,

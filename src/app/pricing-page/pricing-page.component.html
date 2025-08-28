@@ -16,301 +16,37 @@
     </ol>
 </div>
 
-<!-- Pricing -->
+<!-- Precios -->
 <div
     class="row"
-    [class.component-dark-theme]="themeService.isDark()"
->
-    <div class="col-lg-4 col-xxxl-3 col-sm-6">
+    [class.component-dark-theme]="themeService.isDark()">
+
+    <div *ngFor="let plan of planes" class="col-lg-4 col-xxxl-3 col-sm-6">
         <mat-card class="daxa-card pricing-card mb-25 border-radius p-0 bg-white border-none d-block">
             <mat-card-header class="border-top-radius">
                 <mat-card-title>
                     <h5 class="mb-0">
-                        Inicial
+                        {{plan.nombre}}
                     </h5>
                     <span class="d-block">
-                        Plan Inicial
+                        {{plan.descripcion}}
                     </span>
                 </mat-card-title>
             </mat-card-header>
             <mat-card-content>
                 <div class="price lh-1 text-primary fw-medium">
-                    $00.00<span class="fw-normal text-body">/ Per month</span>
+                    {{plan.textoPrecio}}<span class="fw-normal text-body">{{plan.descPrecio}}</span>
                 </div>
                 <ul class="features-list mb-0 mt-0 list-unstyled">
-                    <li class="position-relative text-body">
-                        Free Live Support
+                    <li *ngFor="let car of plan.caracteristicas" class="position-relative text-body">
+                        {{car.descripcion}}
                         <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Access to essential functionalities
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Real world solution
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Limited storage space for user data
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Response within a specified time
-                        <i class="material-symbols-outlined">
-                            close
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Free Setup
-                        <i class="material-symbols-outlined">
-                            close
+                            {{car.icono}}
                         </i>
                     </li>
                 </ul>
-            </mat-card-content>
-        </mat-card>
-    </div>
-    <div class="col-lg-4 col-xxxl-3 col-sm-6">
-        <mat-card class="daxa-card pricing-card mb-25 border-radius p-0 bg-white border-none d-block">
-            <mat-card-header class="border-top-radius">
-                <mat-card-title>
-                    <h5 class="mb-0">
-                        Gratis
-                    </h5>
-                    <span class="d-block">
-                        A simple start for everyone
-                    </span>
-                </mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <div class="price lh-1 text-primary fw-medium">
-                    $39.00<span class="fw-normal text-body">/ Per month</span>
-                </div>
-                <ul class="features-list mb-0 mt-0 list-unstyled">
-                    <li class="position-relative text-body">
-                        Free Live Support
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Access to essential functionalities
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Real world solution
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Limited storage space for user data
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Response within a specified time
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Free Setup
-                        <i class="material-symbols-outlined">
-                            close
-                        </i>
-                    </li>
-                </ul>
-            </mat-card-content>
-        </mat-card>
-    </div>
-    <div class="col-lg-4 col-xxxl-3 col-sm-6">
-        <mat-card class="daxa-card pricing-card mb-25 border-radius p-0 bg-white border-none d-block">
-            <mat-card-header class="border-top-radius">
-                <mat-card-title>
-                    <h5 class="mb-0">
-                        Basico
-                    </h5>
-                    <span class="d-block">
-                        Plan Basico 
-                    </span>
-                </mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <div class="price lh-1 text-primary fw-medium">
-                    $69.00<span class="fw-normal text-body">/ Per month</span>
-                </div>
-                <ul class="features-list mb-0 mt-0 list-unstyled">
-                    <li class="position-relative text-body">
-                        Free Live Support
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Access to essential functionalities
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Real world solution
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Limited storage space for user data
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Response within a specified time
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Free Setup
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                </ul>
-                <button mat-button>
-                    Get Started Now
-                </button>
-            </mat-card-content>
-        </mat-card>
-    </div>
-    <div class="col-lg-4 col-xxxl-3 col-sm-6">
-        <mat-card class="daxa-card pricing-card mb-25 border-radius p-0 bg-white border-none d-block">
-            <mat-card-header class="border-top-radius">
-                <mat-card-title>
-                    <h5 class="mb-0">
-                        Plan Empresa
-                    </h5>
-                    <span class="d-block">
-                        A simple start for everyone
-                    </span>
-                </mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <div class="price lh-1 text-primary fw-medium">
-                    $99.00<span class="fw-normal text-body">/ Per month</span>
-                </div>
-                <ul class="features-list mb-0 mt-0 list-unstyled">
-                    <li class="position-relative text-body">
-                        Free Live Support
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Access to essential functionalities
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Real world solution
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Limited storage space for user data
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Response within a specified time
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Free Setup
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                </ul>
-                <button mat-button>
-                    Get Started Now
-                </button>
-            </mat-card-content>
-        </mat-card>
-    </div>
-    <div class="col-lg-4 col-xxxl-3 col-sm-6">
-        <mat-card class="daxa-card pricing-card mb-25 border-radius p-0 bg-white border-none d-block">
-            <mat-card-header class="border-top-radius">
-                <mat-card-title>
-                    <h5 class="mb-0">
-                        Plan Pro
-                    </h5>
-                    <span class="d-block">
-                        A simple start for everyone
-                    </span>
-                </mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <div class="price lh-1 text-primary fw-medium">
-                    $139.00<span class="fw-normal text-body">/ Per month</span>
-                </div>
-                <ul class="features-list mb-0 mt-0 list-unstyled">
-                    <li class="position-relative text-body">
-                        Free Live Support
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Access to essential functionalities
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Real world solution
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Limited storage space for user data
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Response within a specified time
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                    <li class="position-relative text-body">
-                        Free Setup
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
-                    </li>
-                </ul>
-                <button mat-button>
-                    Get Started Now
+                <button *ngIf = "plan.hayBoton" mat-button>
+                    Obtener Ahora
                 </button>
             </mat-card-content>
         </mat-card>
