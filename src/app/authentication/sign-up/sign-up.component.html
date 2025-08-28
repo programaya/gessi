@@ -8,6 +8,7 @@
                 [class.rtl-enabled]="themeService.isRTLEnabled()"
             >
                 <div class="title text-center">
+                    <img src="images/logo-icon.svg" alt="logo-icon">
                     <h3>
                         Regístrate a Gessi
                     </h3>
@@ -15,6 +16,7 @@
                         ¿Ya tienes cuenta? <a routerLink="/sesion/sign-in" class="text-daxa">Inicia sesión</a>
                     </p>
                 </div>
+
                 <form [formGroup]="authForm" (ngSubmit)="onSubmit()">
                     <div class="form-group">
                         <label class="main-label d-block lh-1 text-black">

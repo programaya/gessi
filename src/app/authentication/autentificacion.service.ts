@@ -87,9 +87,9 @@ export class AutentificacionService {
         // envia mail de verificacion
         await sendEmailVerification(user)
 
-        await this._actualizaUsuario(user, true); // actualiza el usuario
+//        await this._actualizaUsuario(user, true); // actualiza el usuario
 
-        return user;
+        return null;
       }
 
       return null;
@@ -243,6 +243,9 @@ export class AutentificacionService {
    */
   private async _actualizaUsuario(usuario: any, recuerdo = false) {
 
+    console.log("actualizaUsuario")
+
+    // Analiza si es o no nuevo, es decir si ya existe
     const verificaUsuario = await getDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid))
 
     const datos: Usuarios = {
@@ -314,6 +317,8 @@ export class AutentificacionService {
 
     const cuentaRef = await doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid)
 
+    console.log("cuentaRef", cuentaRef )
+
     const leeplan = await getDoc(doc(this._db, 'planes', '1'))
 
     console.log("plan", leeplan)
@@ -331,7 +336,11 @@ export class AutentificacionService {
       sucursales: [{nombre: 'central', puntoVenta: 1}]
     }
 
+    console.log("datos", datos)
+
     await setDoc(cuentaRef, datos, { merge: true });
+
+    console.log
 
   }
 
