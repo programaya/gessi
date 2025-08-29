@@ -59,7 +59,7 @@ export class SignUpComponent {
 
             if (this.errorRegistro == undefined) {
                 console.log("registrado")
-                this.router.navigate(['/sesion/confirm-email']); 
+                this.router.navigate(['/sesion/confirm-email', false]); 
             }                                                           
                                                                         
         } else {

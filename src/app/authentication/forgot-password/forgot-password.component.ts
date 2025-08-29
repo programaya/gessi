@@ -7,6 +7,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
 import { AutentificacionService } from '../autentificacion.service';
+import { NgIf } from '@angular/common';
 
 @Component({
     selector: 'app-forgot-password',
@@ -15,13 +16,16 @@ import { AutentificacionService } from '../autentificacion.service';
               MatInputModule, 
               MatButtonModule, 
               MatCheckboxModule, 
-              ReactiveFormsModule],
+              ReactiveFormsModule,
+              NgIf],
     templateUrl: './forgot-password.component.html',
     styleUrl: './forgot-password.component.scss'
 })
 export class ForgotPasswordComponent {
     // Form
-    authForm: FormGroup;
+    olvidoForm: FormGroup;
+
+    errorRegistro: any
     
     constructor(
         private _fb: FormBuilder,
@@ -29,7 +33,7 @@ export class ForgotPasswordComponent {
         private _sesionService: AutentificacionService,
         public themeService: CustomizerSettingsService
     ) {
-        this.authForm = this._fb.group({
+        this.olvidoForm = this._fb.group({
             email: ['', [Validators.required, Validators.email]]
         });
     
@@ -37,8 +41,27 @@ export class ForgotPasswordComponent {
 
     onSubmit() {
 
-        console.log("onSubmit")
+        if (this.olvidoForm.valid) {
+
+            this.resetMail()
+
+        } else {
+            console.log('Form is invalid. Please check the fields.');
+        }
 
     }
+
+    async resetMail() {
+
+        this.errorRegistro = await this._sesionService.resetPassword(this.olvidoForm.value.email);
+
+        console.log("this.errorRegistro", this.errorRegistro)
+
+        if (this.errorRegistro == '') {
+           this._router.navigate(['/sesion/confirm-email', true]); 
+
+       }                                                           
+       
+   }
 
 }

@@ -8,7 +8,7 @@
             >
                 <div class="title text-center">
                     <h3>
-                        Verificando Cuenta
+                        {{ titulo }}
                     </h3>
                     <p class="ml-auto mr-auto">
                         ¡Has recibido un correo en tu buzón!
@@ -20,7 +20,7 @@
 
                     </div>
                     <span class="d-block fw-medium">
-                        Accede a él para confirmar y <span class="text-success">validar tu Cuenta</span>
+                        {{ accion1 }} <span class="text-success"> {{ accion2 }}</span>
                     </span>
                 </div>
                 <a routerLink="/sesion/logout" mat-button class="btn">

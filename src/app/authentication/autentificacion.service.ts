@@ -5,6 +5,7 @@ import { Auth,
         browserSessionPersistence, 
         createUserWithEmailAndPassword, 
         sendEmailVerification, 
+        sendPasswordResetEmail, 
         setPersistence, 
         signInWithEmailAndPassword, 
         signOut, 
@@ -228,6 +229,53 @@ export class AutentificacionService {
       }
     } 
 
+    return this._errorAuth
+  }
+
+  /**
+   *  resetPassword
+   * 
+   * Recuperar contraseña
+   * Envia un mail para reset la clave
+   * 
+   */
+  async resetPassword(email: any) {
+
+    this._errorAuth = '';
+
+    try {
+      await sendPasswordResetEmail(this._auth, email);
+
+    } catch (e: any) {
+      console.log("error reset", e)
+
+      switch (e.code) {
+        case 'auth/invalid-email':
+          this._errorAuth = 'Correo inválido.';
+          break;
+
+        case 'auth/user-disabled':
+          this._errorAuth = 'Usuario deshabilitado.';
+          break;
+
+        case 'auth/user-not-found':
+          this._errorAuth = 'Usuario no encontrado.';
+          break;
+
+        case 'auth/network-request-failed':
+          this._errorAuth = 'Problema de conexión. Revisa tu red.';
+          break;
+
+        case 'auth/internal-error':
+          this._errorAuth = 'Error interno. Inténtalo más tarde.';
+          break;
+
+        default:
+          this._errorAuth = 'Ocurrió un error desconocido.';
+
+      }
+    } 
+    
     return this._errorAuth
   }
 
