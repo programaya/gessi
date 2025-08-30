@@ -126,6 +126,10 @@ export class Cuentas {
             diasPeriodoGracia: number
             limiteUsuarios: number
             limiteAlmacenamiento: number
+            fechaInicio: Date;
+            fechaVencimiento: Date;
+            fechaFinGracia?: Date;
+            importePagado?: number;
         }
 
         // Generales

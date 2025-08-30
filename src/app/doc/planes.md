@@ -1,4 +1,4 @@
-¡Hola! Me encantaría ayudarte a diseñar una estrategia de planes para una aplicación de gestión empresarial (ERP ligero) que incluya módulos de **ventas, facturación, compras, control de stock y tareas administrativas**. Vamos a estructurar varios planes escalonados, pensando en diferentes tipos de usuarios: desde pequeños emprendedores hasta pymes con necesidades más avanzadas.
+¡Hola! Me encantaría ayudarte a diseñar una estrategia de planes para una aplicación de gestión empresarial (ERP ligero) que incluya módulos de **ventas, facturación, compras, control de stock y tareas administrativas**. Vamos a estructurar varios es escalonados, pensando en diferentes tipos de usuarios: desde pequeños emprendedores hasta pymes con necesidades más avanzadas.
 
 La clave será **empezar con un plan gratuito muy funcional pero limitado a uso local**, y luego escalar hacia planes en la nube con mayor funcionalidad, seguridad, colaboración y automatización.
 

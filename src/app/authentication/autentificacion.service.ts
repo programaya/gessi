@@ -367,6 +367,15 @@ export class AutentificacionService {
 
     const leeplan = await getDoc(doc(this._db, 'Planes', '1'))
 
+    //Calculo de fechas
+    const fechaActual = new Date();
+    const fechaVencimiento = new Date(fechaActual);
+    fechaVencimiento.setDate(fechaActual.getDate() + leeplan.data()!['diasDuracion']);
+
+    const fechaFinGracia = new Date(fechaVencimiento);
+    fechaFinGracia.setDate(fechaVencimiento.getDate() + leeplan.data()!['diasPeriodoGracia']);
+ 
+    // Prepara datos
     const datos: Cuentas = {
       uid:      cuenta.uid,
       email:    cuenta.email,
@@ -379,6 +388,7 @@ export class AutentificacionService {
       fechaCreacion: cuenta.fechaCreacion,
       sucursales: [{nombre: 'central', puntoVenta: 1}],
 
+
       plan: { 
         id: leeplan.id,
         nombre: leeplan.data()!['nombre'],
@@ -388,7 +398,12 @@ export class AutentificacionService {
         diasDuracion: leeplan.data()!['diasDuracion'],
         diasPeriodoGracia: leeplan.data()!['diasPeriodoGracia'],
         limiteUsuarios: leeplan.data()!['limiteUsuarios'],
-        limiteAlmacenamiento: leeplan.data()!['limiteAlmacenamiento']
+        limiteAlmacenamiento: leeplan.data()!['limiteAlmacenamiento'],
+
+        fechaInicio: fechaActual,
+        fechaVencimiento: fechaVencimiento,
+        fechaFinGracia: fechaFinGracia,
+        importePagado: 0
       }
 
     }
@@ -500,358 +515,3 @@ export class AutentificacionService {
   }
 
 }
-
-// =================================
-// =================================
-// =================================
-// =================================
-// =================================
-// =================================
-
-
-
-
-//   //Chequea que el usuario esta loggeado o no
-//   get estaLoggedIn(): boolean {
-//     console.log("llama estaLoggedIn")
-//     const token = localStorage.getItem('usuario')
-//     const usuario = JSON.parse(token as string);
-
-//     console.log("estaLoggedIn ", usuario)
-
-//     if (usuario !== null && usuario.emailVerified !== false) {
-//       this.actualUsuario = usuario
-//       return true
-
-//     } else {
-//       this.actualUsuario = null
-//       return false
-//     }  
-
-// //    return usuario !== null && usuario.emailVerified !== false ? true : false;
-
-//   }
-
-
-
-//   /**
-//    *  resetPassword
-//    * 
-//    * Recuperar contraseña
-//    * Envia un mail para reset la clave
-//    * 
-//    */
-//   async resetPassword(email: any) {
-
-//     this.errorAuth = '';
-
-//     try {
-//       await this._afsAuth.sendPasswordResetEmail(email);
-
-//     } catch (e: any) {
-//       this.errorAuth = e.code;
-//     } 
-//   }
-
-
-//   // -----------------------------------------------------------------------------------------------------
-//   // @ Datos Locales
-//   // -----------------------------------------------------------------------------------------------------
-
-
-//   async traeLocalDatos() {
-  
-//     return this._localService.getJsonValue('allarmeDatos')
-
-//   }
-
-//   async salvaLocalDatos() {
-
-//     const local = await this.traeLocalDatos()
-
-//     if (local == null){
-//       let dato = {
-//         idDispositivo: DipsUtils.generateGUID()
-//       }
-  
-//       this._localService.setJsonValue('allarmeDatos', dato);
-
-//     } 
-  
-//   }
-
-//   async borraLocal() {
-//     this._localService.clearValue('allarmeCuenta')
-// //    localStorage.removeItem('allarmeCuenta');    
-//   }
-
-//   private async _traeLocalIdMensaje() {
-  
-//     return this._localService.getJsonValue('allarmeMensajes')
-
-//   }
-
-//   async localIdMensaje() {
-
-//     let local = await this._traeLocalIdMensaje()
-
-//     if (local == null){
-//       let idDispositivo = DipsUtils.generateGUID()
-      
-//       this._localService.setJsonValue('allarmeMensajes', idDispositivo);
-
-//       return idDispositivo // devuleve nuevo dato
-
-//     } else {
-//       return local  // devuelve almacenado
-//     }
-  
-//   }
-
-//   // -----------------------------------------------------------------------------------------------------
-//   // @ Manejo e informacion de Usuario
-//   // -----------------------------------------------------------------------------------------------------
-
-//   /**
-//    * actualUsuario
-//    * devuelve los datos del usuario actual
-//    */
-//    async userActual() {
-
-//     return await this._afsAuth.currentUser
-
-//   } 
-
- 
-//   /**
-//    * userFinSesion
-//    */
-//   async userFinSesion(){
-
-
-//     console.log("PHP", "userFinSesion")
-
-//     localStorage.setItem('usuario', 'null')
-//     JSON.parse(localStorage.getItem('usuario')!)
-
-//     await this._afsAuth.signOut();
-//     this._phpService.token = undefined;
-//     this._dipsUsuarioService.sesion = undefined;
-//     this.router.navigate(['sesion/login']);
-//   }
-
-//   // -----------------------------------------------------------------------------------------------------
-//   // @ Manejo e informacion de CUENTAS y USUARIOS
-//   // -----------------------------------------------------------------------------------------------------
-
-//   /**
-//    * actualizaUsuario
-//    * 
-//    * Graba los datos del usuario en la cuenta durante el login
-//    * 
-//    */
-//   async actualizaUsuario(user: any, nuevo: any) {
-
-//     this._dipsUsuarioService.login = true;
-
-
-//     console.log("======= actualiza Usuario", this.actualUsuario)
-
-//     // Verificacion de no ser nuevo
-//     if (!nuevo) {
-     
-//       // Analiza si es o no nuevo, es decir si ya existe
-//       (await this.traeUsuario(user.uid))
-//             .pipe(take(1))
-//             .subscribe(async (resp: any) => {
-//               const datoUsuario = new Usuarios(resp.payload.data())
-//               this._dipsUsuarioService.setUsuario(datoUsuario)      // Usuario Actual
-
-//               if (datoUsuario.uid == "") { // no existe por tanto es nuevo
-//                 await this.agregaUsuario(user)
-
-//               } else {
-//                 await this.sesionUsuario(user.uid)
-//               }
-
-//             })
-
-//     } else { // es nuevo
-
-//       await this.agregaUsuario(user)
-//     }
-
-//     return true    
-
-//   }
-
-//   async agregaUsuario (user: any) {
-
-//     console.log("agregaUsuario ***********************")
-//     const datosUsuario: Usuarios = {
-//       uid:                user.uid,
-//       nombre:             user.displayName,
-//       email:              user.email,
-//       busqueda:           this.generaClaves(user.displayName, user.email),
-//       telefono:           user.phoneNumber,
-//       foto:               user.photoURL,
-//       fechaCreacion:      user.metadata.creationTime,
-//       fechaUltimoIngreso: user.metadata.lastSignInTime,
-//       sesion:             DipsUtils.generateGUID(),
-//       onLine:             true,
- 
-//       tipoAdmin: true,
-//       idCuenta:    user.uid,
-//       emailCuenta: user.email,
-//       estado: 'Activo',
-//       fechaVencimiento: this.sumarDias(new Date(user.metadata.creationTime), 30)
-//     }
-
-//     const usuarioRef = await this._dbUsuario.refUsuario(user.uid)
-
-//     await usuarioRef.set(datosUsuario, { merge: true });
-//     this._dipsUsuarioService.setUsuario(datosUsuario)
-
-//     await this.actualizaCuenta(user.uid, datosUsuario)
-
-//     this._dipsUsuarioService.sesion = datosUsuario.sesion;
-
-//   }
-
-//   async sesionUsuario(id: any) {
-
-//     const datosSesion: Usuarios = {
-//       sesion: DipsUtils.generateGUID(),
-//       onLine: true
-//     }
-
-//     console.log("sesionUsuario=====", id)
-//     await this._dbUsuario.actualizaDato(id, datosSesion)
-
-//     await this.actualizaCuenta(id, datosSesion)    
-  
-//     this._dipsUsuarioService.sesion = datosSesion.sesion
-//   }
-
-//   /**
-//    * actualizaCuenta
-//    * 
-//    */
-//   async actualizaCuenta(id: any, cuenta: any) {
-
-//     // Analiza si es o no nuevo, es decir si ya existe
-//     this.traeCuenta(id)
-//           .pipe(take(1))
-//           .subscribe(async (resp) => {
-//             const datoCuenta = new Cuentas(resp.payload.data())
-
-//             if (datoCuenta.uid == "") { // no existe por tanto es nuevo
-//               await this.agregaCuenta(cuenta)
-
-//             } 
-
-//           })
-
-//   }
-
-//   async agregaCuenta (user: any) {
-//     const datosCuenta: Cuentas = {
-//       uid:      user.uid,
-//       email:    user.email,
-//       nombre:   user.nombre,
-//       busqueda: this.generaClaves(user.nombre, user.email),
-//       foto:     user.foto,
-
-//       comparteCuenta: true,  //tomado de Gessi en allarme siempre se comparte
-//       eslogan: '',
-//       fechaCreacion: user.fechaCreacion
-//     }
-
-//     const cuentaRef = await this._dbCuenta.refCuenta(user.uid)
-
-//     await cuentaRef.set(datosCuenta, { merge: true });
-
-//     console.log("PHP",  "agregaCuenta")
-//     this._phpService.crud('+Cue', datosCuenta)
- 
- 
-//   }
-
-//   async actualizaPerfil(usuario: any){
-
-//     const perfilRef = this._db.collection<Usuarios>(this.coleccionUsuarios).doc('/' + this.actualUsuario.uid)
-
-//     const datos: Usuarios = {
-//       nombre: usuario.nombre,
-//       telegram: usuario.telegram,
-//       busqueda: this.generaClaves(usuario.nombre, usuario.email),
-//       foto: usuario.foto,
-//       tipoAdmin: usuario.tipoAdmin === 'true' ? true : false,
-
-//       // Cuenta asociada
-//       idCuenta:  usuario.idCuenta,
-//       emailCuenta: usuario.emailCuenta,
-//       estado: usuario.estado,
-//     }
-    
-//     perfilRef.set(datos, { merge: true });      // Salva Datos
-
-//     if (usuario.tipoAdmin) {      // si es Administrador salva datos cuenta
-
-//      // const cuentaRef = doc(this._dbFS, 'cuentas/', this.userDetalle.uid);
-//       const cuentaRef = this._db.collection<Cuentas>(this.coleccionCuentas).doc('/' + this.actualUsuario.uid)
-
-//       const datosCuenta: Cuentas = {
-//         nombre: usuario.cuentaNombre,
-//         busqueda: this.generaClaves(usuario.cuentaNombre, usuario.emailCuenta),
-//         eslogan: usuario.cuentaEslogan,
-//         foto: usuario.cuentaFoto,
-//         comparteCuenta: usuario.cuentaComparte,
-//       }
-
-//       //await setDoc(cuentaRef, datos) // Salva Datos Cuenta
-//       cuentaRef.set(datosCuenta, { merge: true });      // Salva Datos Cuenta
-
-//     }
-
-//   }
-
-//   // actualiza los datos
-//   async actualizaDato(id:any, info: any) {
-//     return await this._db.collection<Usuarios>(this.coleccionUsuarios).doc(id).update(info);
-//   }
-
-//   /**
-//    * 
-//    * =====================================================
-//    * Funciones de busqueda de Usuarios y Cuentas 
-//    * =====================================================
-//    */
-
-
-//   traeCuenta(idCuenta: any) {
-
-//     return this._dbCuenta.simple(idCuenta)
-//   }
-
-//   async traeUsuario(idUsuario: any) {
-
-//     console.log("traeUsuario")
-//     return await this._dbUsuario.simple(idUsuario)
-    
-//   }
-
-//   buscaCuenta(mail: string){
-
-//     return this._db.collection<Cuentas>(this.coleccionCuentas, (ref: any) => ref.where('email', '==', mail)).snapshotChanges()
-
-//   }  
-
-//   /* Función que suma o resta días a una fecha, si el parámetro
-//    días es negativo restará los días*/
-//   private sumarDias(fecha: Date, dias: any){
-//     fecha.setDate(fecha.getDate() + dias);
-//     return fecha;
-
-//   }
-
