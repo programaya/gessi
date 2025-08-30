@@ -15,7 +15,15 @@
                     </p>
                 </div>
                 <div class="admin text-center">
-                    <img src="images/admin.png" class="rounded-circle" alt="admin-image">
+                    <div *ngIf ="foto; else noFoto">
+                        <img [src]="foto" class="rounded-circle" alt="admin-image">
+                    </div>
+                    <ng-template #noFoto>
+                         <div class="d-flex justify-content-center">
+                            <app-avatar-foto tipo="grande" [avatarNombre]="nombre"></app-avatar-foto>
+                         </div>
+                    </ng-template>    
+
                     <span class="d-block fw-medium">
                         {{ nombre }}
                     </span>

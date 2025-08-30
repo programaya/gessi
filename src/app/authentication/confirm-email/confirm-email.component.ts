@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
 
 @Component({
@@ -21,13 +21,10 @@ export class ConfirmEmailComponent {
 
     constructor(
         public themeService: CustomizerSettingsService,
-        private _router: Router,
+        private _router: ActivatedRoute,
     ) {
 
-        this._router.params.subscribe((p: any) => {
-            console.log('ID recibido:', p['reset']); // 123
-            this.reset = p['reset'] == 'true' ? true : false
-        });
+        this.reset = this._router.snapshot.params['reset'] == 'true' ? true : false
 
         console.log("reset", this.reset)
 
@@ -36,7 +33,7 @@ export class ConfirmEmailComponent {
 
             this.titulo = "Reestableciendo Contraseña"
             this.accion1 = "Accede a él para confirmar y luego "
-            this.accion2 = "ingresa nueva contraseña"
+            this.accion2 = "ingresa la nueva contraseña"
 
         } else {        // creacion
 

@@ -1,11 +1,12 @@
-import { NgIf, NgStyle } from '@angular/common';
+import { NgClass, NgIf, NgStyle } from '@angular/common';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 
 @Component({
     selector: 'app-avatar-foto',
     imports: [
         NgIf,
-        NgStyle
+        NgStyle,
+        NgClass
     ],
     templateUrl: './avatar-foto.component.html',
     styleUrls: ['./avatar-foto.component.scss'],
@@ -17,6 +18,9 @@ export class AvatarFotoComponent implements OnInit, OnChanges {
 
     @Input()
     public avatarNombre!: any;
+
+    @Input() 
+    public tipo: 'chico' | 'grande' = 'chico';
 
     public showInicial = false;
     public iniciales!: string;

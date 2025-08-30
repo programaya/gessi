@@ -9,6 +9,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
 import { AutentificacionService } from '@sesion/autentificacion.service'
 import { Local, StorageService } from '@serv/localStorage/localStorage.service';
+import { AvatarFotoComponent } from '../../common/avatar-foto/avatar-foto.component';
 
 @Component({
     selector: 'app-lock-screen',
@@ -18,7 +19,9 @@ import { Local, StorageService } from '@serv/localStorage/localStorage.service';
               MatButtonModule, 
               MatCheckboxModule, 
               ReactiveFormsModule, 
-              NgIf],
+              NgIf,
+              AvatarFotoComponent  
+            ],
     templateUrl: './lock-screen.component.html',
     styleUrl: './lock-screen.component.scss'
 })
