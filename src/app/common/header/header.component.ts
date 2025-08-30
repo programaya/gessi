@@ -161,6 +161,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
         }
     }
 
+    
+    
+    
     // Dark Mode
     toggleTheme() {
         this.themeService.toggleTheme();

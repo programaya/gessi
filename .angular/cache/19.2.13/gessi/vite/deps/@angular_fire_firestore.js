@@ -118,7 +118,7 @@ import {
 import {
   AppCheckInstances,
   AuthInstances
-} from "./chunk-XG4FGW7O.js";
+} from "./chunk-OJDHLWIQ.js";
 import "./chunk-UUN7EQBL.js";
 import {
   FirebaseApp,
@@ -128,11 +128,11 @@ import {
   ɵgetAllInstancesOf,
   ɵgetDefaultInstanceOf,
   ɵzoneWrap
-} from "./chunk-V7OA3ACC.js";
+} from "./chunk-5L3J5J34.js";
+import "./chunk-KMHXNVMI.js";
 import {
   registerVersion
 } from "./chunk-HWM6LQNH.js";
-import "./chunk-KMHXNVMI.js";
 import "./chunk-2C42ZUJN.js";
 import "./chunk-G4CCAL74.js";
 import {

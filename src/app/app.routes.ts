@@ -8,7 +8,6 @@ import { StarterComponent } from './starter/starter.component';
 import { LogoutComponent } from '@sesion/logout/logout.component'
 import { ConfirmEmailComponent } from '@sesion/confirm-email/confirm-email.component'
 import { LockScreenComponent } from '@sesion/lock-screen/lock-screen.component'
-import { ResetPasswordComponent } from '@sesion/reset-password/reset-password.component'
 import { ForgotPasswordComponent } from '@sesion/forgot-password/forgot-password.component'
 import { SignUpComponent } from '@sesion/sign-up/sign-up.component'
 import { SignInComponent } from '@sesion/sign-in/sign-in.component'
@@ -44,9 +43,8 @@ export const routes: Routes = [
             {path: 'sign-in', component: SignInComponent},
             {path: 'sign-up', component: SignUpComponent},
             {path: 'forgot-password', component: ForgotPasswordComponent},
-            {path: 'reset-password', component: ResetPasswordComponent},
             {path: 'lock-screen', component: LockScreenComponent},
-            {path: 'confirm-email', component: ConfirmEmailComponent},
+            {path: 'confirm-email/:reset', component: ConfirmEmailComponent},
             {path: 'logout', component: LogoutComponent}
         ]
     },

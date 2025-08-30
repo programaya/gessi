@@ -6,7 +6,8 @@ import {
   ɵgetAllInstancesOf,
   ɵgetDefaultInstanceOf,
   ɵzoneWrap
-} from "./chunk-V7OA3ACC.js";
+} from "./chunk-5L3J5J34.js";
+import "./chunk-KMHXNVMI.js";
 import {
   Component,
   ErrorFactory,
@@ -22,7 +23,6 @@ import {
   registerVersion,
   validateIndexedDBOpenable
 } from "./chunk-HWM6LQNH.js";
-import "./chunk-KMHXNVMI.js";
 import "./chunk-2C42ZUJN.js";
 import {
   isPlatformServer

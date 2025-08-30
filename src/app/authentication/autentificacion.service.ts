@@ -5,6 +5,7 @@ import { Auth,
         browserSessionPersistence, 
         createUserWithEmailAndPassword, 
         sendEmailVerification, 
+        sendPasswordResetEmail, 
         setPersistence, 
         signInWithEmailAndPassword, 
         signOut, 
@@ -89,7 +90,7 @@ export class AutentificacionService {
 
         await this._actualizaUsuario(user, true); // actualiza el usuario
 
-        return user;
+        return null;
       }
 
       return null;
@@ -231,6 +232,53 @@ export class AutentificacionService {
     return this._errorAuth
   }
 
+  /**
+   *  resetPassword
+   * 
+   * Recuperar contraseña
+   * Envia un mail para reset la clave
+   * 
+   */
+  async resetPassword(email: any) {
+
+    this._errorAuth = '';
+
+    try {
+      await sendPasswordResetEmail(this._auth, email);
+
+    } catch (e: any) {
+      console.log("error reset", e)
+
+      switch (e.code) {
+        case 'auth/invalid-email':
+          this._errorAuth = 'Correo inválido.';
+          break;
+
+        case 'auth/user-disabled':
+          this._errorAuth = 'Usuario deshabilitado.';
+          break;
+
+        case 'auth/user-not-found':
+          this._errorAuth = 'Usuario no encontrado.';
+          break;
+
+        case 'auth/network-request-failed':
+          this._errorAuth = 'Problema de conexión. Revisa tu red.';
+          break;
+
+        case 'auth/internal-error':
+          this._errorAuth = 'Error interno. Inténtalo más tarde.';
+          break;
+
+        default:
+          this._errorAuth = 'Ocurrió un error desconocido.';
+
+      }
+    } 
+    
+    return this._errorAuth
+  }
+
   // -----------------------------------------------------------------------------------------------------
   // @ Manejo e informacion de CUENTAS y USUARIOS
   // -----------------------------------------------------------------------------------------------------
@@ -243,6 +291,9 @@ export class AutentificacionService {
    */
   private async _actualizaUsuario(usuario: any, recuerdo = false) {
 
+    console.log("actualizaUsuario")
+
+    // Analiza si es o no nuevo, es decir si ya existe
     const verificaUsuario = await getDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid))
 
     const datos: Usuarios = {
@@ -314,9 +365,7 @@ export class AutentificacionService {
 
     const cuentaRef = await doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid)
 
-    const leeplan = await getDoc(doc(this._db, 'planes', '1'))
-
-    console.log("plan", leeplan)
+    const leeplan = await getDoc(doc(this._db, 'Planes', '1'))
 
     const datos: Cuentas = {
       uid:      cuenta.uid,
@@ -328,10 +377,27 @@ export class AutentificacionService {
       comparteCuenta: false,
       eslogan: '',
       fechaCreacion: cuenta.fechaCreacion,
-      sucursales: [{nombre: 'central', puntoVenta: 1}]
+      sucursales: [{nombre: 'central', puntoVenta: 1}],
+
+      plan: { 
+        id: leeplan.id,
+        nombre: leeplan.data()!['nombre'],
+        precio: leeplan.data()!['precio'],
+        permisos: leeplan.data()!['permisos'],
+        idGratis: leeplan.data()!['idGratis'],
+        diasDuracion: leeplan.data()!['diasDuracion'],
+        diasPeriodoGracia: leeplan.data()!['diasPeriodoGracia'],
+        limiteUsuarios: leeplan.data()!['limiteUsuarios'],
+        limiteAlmacenamiento: leeplan.data()!['limiteAlmacenamiento']
+      }
+
     }
 
+    console.log("datos", datos)
+
     await setDoc(cuentaRef, datos, { merge: true });
+
+    console.log
 
   }
 

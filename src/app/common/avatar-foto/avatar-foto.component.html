@@ -2,7 +2,7 @@
     <img *ngIf="!showInicial" src="avatarImagen">
 
   
-    <div *ngIf="showInicial" class="circle" [ngStyle]="{'background-color':  circleColor }">
+    <div *ngIf="showInicial" [ngClass]="tipo === 'chico' ? 'clase-chico' : 'clase-grande'" [ngStyle]="{'background-color':  circleColor }">
         {{ iniciales }}
     </div>
 </div>
