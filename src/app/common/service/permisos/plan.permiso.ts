@@ -5,8 +5,9 @@ export const planPermiso = {
     CtaCte:     1 << 2,     // 4
     Iva:        1 << 3,     // 8
 
-    //? completar con los nuevos
-    // Reportes: 1 << 4,    // 16
+    Sincro:     1 << 4,     // 16       //Sincronizacion
+
+
     // Configuracion: 1 << 5, // 32
   
     // // Acciones
