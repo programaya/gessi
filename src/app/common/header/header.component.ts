@@ -369,7 +369,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
         // Vigencia de Plan
         if (this.cuentaDatos?.plan?.id != undefined) {
-            this._planService.verificarVencimientos(this.cuentaDatos.plan)
+            this._planService.verificarVencimientos( this.cuentaDatos)
         }
 
         //todo hacer todas las limitaciones de permisos
