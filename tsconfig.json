@@ -35,6 +35,7 @@
             "@serv/*":      ["src/app/common/service/*"],
             "@fe/*":        ["src/app/facturaElectronica/*"],
             "@permiso/*":   ["src/app/common/service/permisos/*"],
+            "@plan/*":      ["src/app/pricing-page/*"],
             "@cf/*":        ["functions/src/*"]
         },
     },

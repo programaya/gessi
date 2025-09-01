@@ -1,3 +1,4 @@
+import { Suscripcion } from '@plan/planes.service';
 
 // --------------------------------------------------------------------------------------
 // Usuarios
@@ -116,21 +117,7 @@ export class Cuentas {
             retencion: string           
         } 
 
-        plan?: {
-            id: string
-            nombre: string
-            precio: number
-            permisos: number
-            idGratis: string
-            diasDuracion: number
-            diasPeriodoGracia: number
-            limiteUsuarios: number
-            limiteAlmacenamiento: number
-            fechaInicio: Date;
-            fechaVencimiento: Date;
-            fechaFinGracia?: Date;
-            importePagado?: number;
-        }
+        plan?: Suscripcion
 
         // Generales
         uid?: string;

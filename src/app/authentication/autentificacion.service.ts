@@ -15,7 +15,8 @@ import { onAuthStateChanged } from 'firebase/auth';
 
 //Bases
 import { Usuarios, 
-         Cuentas } from '@dbTabla/cuenta.model'
+         Cuentas } from '@dbTabla/cuenta.model' 
+import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 
 import { doc, Firestore, getDoc, setDoc } from '@angular/fire/firestore';
 
@@ -26,9 +27,9 @@ import { BehaviorSubject } from 'rxjs';
 
 
 import { DipsUtils } from '@comun/utils' 
-import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { isPlatformBrowser } from '@angular/common';
-import { da } from '@faker-js/faker';
+import { da, es } from '@faker-js/faker';
+import { ErrorStateMatcher } from '@angular/material/core';
 
 @Injectable({
   providedIn: 'root'
@@ -365,7 +366,7 @@ export class AutentificacionService {
 
     const cuentaRef = await doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid)
 
-    const leeplan = await getDoc(doc(this._db, 'Planes', '1'))
+    const leeplan = await getDoc(doc(this._db, 'Planes', 'inicio'))
 
     //Calculo de fechas
     const fechaActual = new Date();
@@ -392,18 +393,13 @@ export class AutentificacionService {
       plan: { 
         id: leeplan.id,
         nombre: leeplan.data()!['nombre'],
-        precio: leeplan.data()!['precio'],
         permisos: leeplan.data()!['permisos'],
-        idGratis: leeplan.data()!['idGratis'],
-        diasDuracion: leeplan.data()!['diasDuracion'],
-        diasPeriodoGracia: leeplan.data()!['diasPeriodoGracia'],
-        limiteUsuarios: leeplan.data()!['limiteUsuarios'],
-        limiteAlmacenamiento: leeplan.data()!['limiteAlmacenamiento'],
 
         fechaInicio: fechaActual,
         fechaVencimiento: fechaVencimiento,
         fechaFinGracia: fechaFinGracia,
-        importePagado: 0
+        importePagado: 0,
+        estado: 'activo'
       }
 
     }

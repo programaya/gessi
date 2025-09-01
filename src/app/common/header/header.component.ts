@@ -25,6 +25,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 // Permisos 
 import { PermisoService } from '@permiso/permiso.service'
 import { planPermiso } from '@permiso/plan.permiso'
+import { PlanesService } from '@plan/planes.service'
 
 @Component({
     selector: 'app-header',
@@ -82,6 +83,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         private _db: Firestore,
         private _dipsUsuarioService: DipsUsuarioService,
         private _matDialog: MatDialog,
+        private _planService: PlanesService 
     ) {
 
         this.toggleService.isSidebarToggled$.subscribe(isSidebarToggled => {
@@ -170,6 +172,35 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // ====================================================
     // Lanzadores de Sincronizacion
     // ====================================================
+
+    private _lanzaSync() {
+        if (this.cuentaDatos?.plan?.permisos !== undefined &&
+            this._permisoService.tienePermiso(this.cuentaDatos.plan.permisos, 16)) {
+                
+                console.log('Iniciando subscripción a cambios de sincronización...');
+                this._syncSubscripcion = this._syncService.cambio$.pipe(
+                    takeUntil(this.destroy$)
+                )
+                .subscribe(() => {
+                console.log('Cambio detectado → Sincronizando...');
+                this.syncTodo()
+                //   this._syncService.performFullSync('items').subscribe(result => {
+                //     console.log('Sincronización terminada:', result);
+                //     // Aquí puedes mostrar un mensaje de éxito/error
+                //   });
+                }); 
+
+
+        } else {            // Si no tiene permiso de sincronizacion
+            console.log('El usuario no tiene permiso de sincronización o no hay datos de cuenta disponibles.');
+            if (this._syncSubscripcion != undefined) {
+                this._syncSubscripcion.unsubscribe();
+                console.log('Se ha detenido la subscripción a cambios de sincronización.');
+            }
+        }
+        
+    }
+
     syncTodo() {
         // No ejecuta si esta sincronizando
         if (this._estaSincronizando) {return} 
@@ -331,35 +362,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
     //? DATOS CUENTA DINAMICO
     private _cambioCuenta(){
 
+        console.log(" CUENTA ", this.cuentaDatos)
+
         // Sincronizacion
-        if (this.cuentaDatos?.plan?.permisos !== undefined &&
-            this._permisoService.tienePermiso(this.cuentaDatos.plan.permisos, 16)) {
-                
-                console.log('Iniciando subscripción a cambios de sincronización...');
-                this._syncSubscripcion = this._syncService.cambio$.pipe(
-                    takeUntil(this.destroy$)
-                )
-                .subscribe(() => {
-                console.log('Cambio detectado → Sincronizando...');
-                this.syncTodo()
-                //   this._syncService.performFullSync('items').subscribe(result => {
-                //     console.log('Sincronización terminada:', result);
-                //     // Aquí puedes mostrar un mensaje de éxito/error
-                //   });
-                }); 
+        this._lanzaSync()
 
-
-        } else {            // Si no tiene permiso de sincronizacion
-            if (this._syncSubscripcion != undefined) {
-                this._syncSubscripcion.unsubscribe();
-                console.log('Se ha detenido la subscripción a cambios de sincronización.');
-            }
+        // Vigencia de Plan
+        if (this.cuentaDatos?.plan?.id != undefined) {
+            this._planService.verificarVencimientos(this.cuentaDatos.plan)
         }
+
+        //todo hacer todas las limitaciones de permisos
     }
-
-
-
-
 
 
     //? Datos Usuario dinamico
