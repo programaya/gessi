@@ -11,8 +11,7 @@ import {
   ɵgetAllInstancesOf,
   ɵgetDefaultInstanceOf,
   ɵzoneWrap
-} from "./chunk-PKOUSXVE.js";
-import "./chunk-WFAWLCNI.js";
+} from "./chunk-ZLKGFSCL.js";
 import {
   Component,
   ErrorFactory,
@@ -28,6 +27,7 @@ import {
   registerVersion,
   validateIndexedDBOpenable
 } from "./chunk-K4XKRXB2.js";
+import "./chunk-WFAWLCNI.js";
 import {
   InjectionToken,
   Injector,

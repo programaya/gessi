@@ -3,7 +3,6 @@ import {
   AuthInstances
 } from "./chunk-OJDHLWIQ.js";
 import "./chunk-UUN7EQBL.js";
-import "./chunk-2C42ZUJN.js";
 import {
   FirebaseApp,
   FirebaseApps,
@@ -28,6 +27,7 @@ import {
   registerVersion,
   updateEmulatorBanner
 } from "./chunk-HWM6LQNH.js";
+import "./chunk-2C42ZUJN.js";
 import "./chunk-G4CCAL74.js";
 import {
   InjectionToken,

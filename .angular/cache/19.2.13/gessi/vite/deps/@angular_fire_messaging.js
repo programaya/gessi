@@ -1,4 +1,3 @@
-import "./chunk-2C42ZUJN.js";
 import {
   FirebaseApp,
   FirebaseApps,
@@ -24,6 +23,7 @@ import {
   registerVersion,
   validateIndexedDBOpenable
 } from "./chunk-HWM6LQNH.js";
+import "./chunk-2C42ZUJN.js";
 import {
   isPlatformServer
 } from "./chunk-G4CCAL74.js";

@@ -14,9 +14,9 @@ import {
   setAngularAppEngineManifest,
   setAngularAppManifest,
   withAppShell
-} from "./chunk-X4WK2KD7.js";
-import "./chunk-HBJILWOE.js";
+} from "./chunk-GJVXXW6Y.js";
 import "./chunk-NEWH4YXH.js";
+import "./chunk-HBJILWOE.js";
 import "./chunk-UJJ4RWZM.js";
 import "./chunk-IUMSOHKG.js";
 import "./chunk-TIDNVKLZ.js";
