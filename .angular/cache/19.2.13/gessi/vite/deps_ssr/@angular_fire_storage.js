@@ -31,7 +31,7 @@ import {
 import {
   AppCheckInstances,
   AuthInstances
-} from "./chunk-QUGWRRJS.js";
+} from "./chunk-NA6JNE2Z.js";
 import "./chunk-AOSKPR4T.js";
 import "./chunk-F7QQK3IY.js";
 import "./chunk-6JYC7CCA.js";
@@ -44,11 +44,11 @@ import {
   ɵgetAllInstancesOf,
   ɵgetDefaultInstanceOf,
   ɵzoneWrap
-} from "./chunk-ZLKGFSCL.js";
+} from "./chunk-PKOUSXVE.js";
+import "./chunk-WFAWLCNI.js";
 import {
   registerVersion
 } from "./chunk-K4XKRXB2.js";
-import "./chunk-WFAWLCNI.js";
 import {
   InjectionToken,
   Injector,

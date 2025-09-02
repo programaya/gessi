@@ -366,15 +366,30 @@ export class AutentificacionService {
 
     const cuentaRef = await doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid)
 
-    const leeplan = await getDoc(doc(this._db, 'Planes', 'inicio'))
+    const leeplan = await getDoc(doc(this._db, 'Planes', 'inicial'))
+
+    // Verificar si el plan existe
+    if (!leeplan.exists()) {
+      console.error('Documento de plan no encontrado');
+      return;
+    }
 
     //Calculo de fechas
     const fechaActual = new Date();
     const fechaVencimiento = new Date(fechaActual);
-    fechaVencimiento.setDate(fechaActual.getDate() + leeplan.data()!['diasDuracion']);
+
+    const planData = leeplan.data();  // Datos del plan para que no de nulo
+  
+    // Verificación segura de datos
+    const diasDuracion = planData?.['diasDuracion'] ?? 0;
+    const diasPeriodoGracia = planData?.['diasPeriodoGracia'] ?? 0;
+    const nombrePlan = planData?.['nombre'] ?? 'Inicial';
+    const permisos = planData?.['permisos'] ?? {};
+
+    fechaVencimiento.setDate(fechaActual.getDate() + diasDuracion);
 
     const fechaFinGracia = new Date(fechaVencimiento);
-    fechaFinGracia.setDate(fechaVencimiento.getDate() + leeplan.data()!['diasPeriodoGracia']);
+    fechaFinGracia.setDate(fechaVencimiento.getDate() + diasPeriodoGracia);
  
     // Prepara datos
     const datos: Cuentas = {
@@ -392,8 +407,8 @@ export class AutentificacionService {
 
       plan: { 
         id: leeplan.id,
-        nombre: leeplan.data()!['nombre'],
-        permisos: leeplan.data()!['permisos'],
+        nombre: nombrePlan,
+        permisos: permisos,
 
         fechaInicio: fechaActual,
         fechaVencimiento: fechaVencimiento,

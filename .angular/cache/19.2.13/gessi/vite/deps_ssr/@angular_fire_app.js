@@ -13,7 +13,8 @@ import {
   provideFirebaseApp,
   registerVersion,
   setLogLevel
-} from "./chunk-ZLKGFSCL.js";
+} from "./chunk-PKOUSXVE.js";
+import "./chunk-WFAWLCNI.js";
 import {
   DEFAULT_ENTRY_NAME,
   FirebaseError,
@@ -30,7 +31,6 @@ import {
   _removeServiceInstance,
   _serverApps
 } from "./chunk-K4XKRXB2.js";
-import "./chunk-WFAWLCNI.js";
 import "./chunk-XZAFD5ZA.js";
 import "./chunk-ZUJ64LXG.js";
 import "./chunk-XCIYP5SE.js";

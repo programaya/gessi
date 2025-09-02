@@ -10,6 +10,10 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { Cuentas, Usuarios } from '@dbTabla/cuenta.model'
 import { DipsUsuarioService } from '../common/service/usuario/usuario.service';
 
+//import { AlertaService } from '@comun/alerta/alerta.service';
+
+import { AlertaService } from '@comun/alerta/dips-alerta.service'
+
   
 // Modelo plan
 export interface Plan {
@@ -40,8 +44,8 @@ export interface Suscripcion {
     permisos: number
     fechaInicio: Date;
     fechaVencimiento: Date;
-    fechaFinGracia?: Date;
-    importePagado?: number;
+    fechaFinGracia: Date;
+    importePagado: number;
     estado: 'activo' | 'gracia' | 'vencido' | 'cancelado';
 }  
 
@@ -57,6 +61,7 @@ export class PlanesService {
   constructor(
       private _usuarioService: DipsUsuarioService,
       private _firestore: Firestore,
+      private _alertaService: AlertaService
   ) {}
 
   getPlanes(): Observable<any[]> {
@@ -72,13 +77,17 @@ export class PlanesService {
 
   verificarVencimientos( cuenta: Cuentas ): void {
 
+    console.log("verificarVencimientos")
+
     this.datosCuenta = cuenta;
     const fechaActual = new Date();
 
     if (this._estaVencido( fechaActual )) {
+      console.log("VENCIDO")
         this._degradarAPlanGratis();
 
     } else if (this._estaEnPeriodoGracia(fechaActual)) {
+      console.log("Periodo de gracia")
         this._actualizarEstadoAGracia();
     }      
   
@@ -86,6 +95,8 @@ export class PlanesService {
   }
 
   private _estaVencido( fechaActual: Date ): boolean {
+
+    console.log("estaVencido")
 
     if ( this.datosCuenta.plan?.id === 'gratis') return false;
     
@@ -98,6 +109,9 @@ export class PlanesService {
 
   private _estaEnPeriodoGracia( fechaActual: Date): boolean {
 
+    console.log("estaEnPeriodoGracia")
+
+
     if ( this.datosCuenta.plan?.id === 'gratis') return false;
     
     const fechaVencimiento = this.datosCuenta.plan?.fechaVencimiento
@@ -107,7 +121,18 @@ export class PlanesService {
               ? new Date(this.datosCuenta.plan.fechaFinGracia)
               : fechaVencimiento 
                 ? new Date(fechaVencimiento.getTime() + 7 * 24 * 60 * 60 * 1000)
-                : new Date()          
+                : new Date()       
+
+
+
+                
+    console.log("fechaVencimiento", fechaVencimiento)
+    console.log("fechaFinGracia", fechaFinGracia)
+    console.log("fechaActual", fechaActual)
+    console.log("estado", this.datosCuenta.plan?.estado)
+    console.log("VENCIMIENTO", new Date(this.datosCuenta.plan.fechaVencimiento))
+    console.log("FIN GRACIA", new Date(this.datosCuenta.plan.fechaFinGracia))
+            
 
     
     return fechaActual > fechaVencimiento! && 
@@ -116,6 +141,8 @@ export class PlanesService {
   }
 
   private async _actualizarEstadoAGracia() {
+
+    console.log("actualizarEstadoAGracia")
 
     if (!this.datosCuenta.uid) {
       console.error('UID no disponible para crear la referencia del documento');
@@ -129,7 +156,15 @@ export class PlanesService {
     
     const gracia = {
       plan: {
-        estado: 'gracia'
+        id: this.datosCuenta.plan?.id,
+        nombre: this.datosCuenta.plan?.nombre,
+        permisos: this.datosCuenta.plan?.permisos,
+        fechaInicio: this.datosCuenta.plan?.fechaInicio,
+        fechaVencimiento: this.datosCuenta.plan?.fechaVencimiento,
+        fechaFinGracia: this.datosCuenta.plan?.fechaFinGracia,
+        importePagado: this.datosCuenta.plan?.importePagado,
+
+        estado: 'gracia' // unico dato que cambia
  
       }  
     }
@@ -145,13 +180,19 @@ export class PlanesService {
         const cuentaActualizada = snapshot.data();
         this._usuarioService.setCuenta(cuentaActualizada); // pasa los datos frescos
       } 
-      // todo mostrar mensaje en pantalla
+
+      // mostrar mensaje en pantalla
+      this._alertaService.warning(`El plan ${this.datosCuenta.plan?.nombre} está vencido` )
+
     } catch (error) {
       console.error('Error al actualizar el documento:', error);
     }
   }
 
   private async _degradarAPlanGratis() {
+
+    console.log("degradarAPlanGratis")
+
 
     if (!this.datosCuenta.uid) {
       console.error('UID no disponible para crear la referencia del documento');
@@ -188,11 +229,20 @@ export class PlanesService {
         const cuentaActualizada = snapshot.data();
         this._usuarioService.setCuenta(cuentaActualizada); // pasa los datos frescos
       } 
-      // todo mostrar mensaje en pantalla
+      // mostrar mensaje en pantalla
+      this._alertaService.info("Plan Vencido. Ahora sigue con plan Gratis.")
+
     } catch (error) {
       console.error('Error al actualizar el documento:', error);
     }
  
+  }
+
+  private _compararFechaMayor(fecha1: Date, fecha2: Date): boolean {
+
+    const d1 = new Date(fecha1.getFullYear(), fecha1.getMonth(), fecha1.getDate());
+    const d2 = new Date(fecha2.getFullYear(), fecha2.getMonth(), fecha2.getDate());
+    return d1 > d2;
   }
 
 }

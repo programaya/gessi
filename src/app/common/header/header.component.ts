@@ -368,7 +368,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this._lanzaSync()
 
         // Vigencia de Plan
-        if (this.cuentaDatos?.plan?.id != undefined) {
+        if (this.cuentaDatos?.plan.id != undefined) {
             this._planService.verificarVencimientos( this.cuentaDatos)
         }
 

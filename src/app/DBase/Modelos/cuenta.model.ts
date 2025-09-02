@@ -90,13 +90,13 @@ export class Cuentas {
         comparteCuenta?: boolean;
         
         direccion?: {
-            calle?: string;
-            ciudad?: string;
-            provincia?: string;
-            pais?: string;
-            codPostal?: string;
-            telefono?: string;
-            web?: string;
+            calle: string;
+            ciudad: string;
+            provincia: string;
+            pais: string;
+            codPostal: string;
+            telefono: string;
+            web: string;
         }
 
         sucursales: [
@@ -117,7 +117,7 @@ export class Cuentas {
             retencion: string           
         } 
 
-        plan?: Suscripcion
+        plan: Suscripcion
 
         // Generales
         uid?: string;
@@ -141,6 +141,11 @@ export class Cuentas {
         this.fechaUltimoIngreso = dato.fechaUltimoIngreso || Date;
 
         this.sucursales = dato.sucursales || [{nombre: 'central', puntoVenta: 1}];
+        this.fiscal = dato.fiscal || {};
+        this.plan = dato.plan || {};
+        this.direccion = dato.direccion || {};
+
+
         
     }    
 }
