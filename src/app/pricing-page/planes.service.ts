@@ -12,7 +12,7 @@ import { DipsUsuarioService } from '../common/service/usuario/usuario.service';
 
 //import { AlertaService } from '@comun/alerta/alerta.service';
 
-import { AlertaService } from '@comun/alerta/dips-alerta.service'
+import { AlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service'
 
   
 // Modelo plan
@@ -57,6 +57,8 @@ export class PlanesService {
 //  private _datosUsuario!: Usuarios
 
   datosCuenta!: Cuentas
+  fechaVencimiento: any;
+  fechaFinGracia: any;
   
   constructor(
       private _usuarioService: DipsUsuarioService,
@@ -77,19 +79,27 @@ export class PlanesService {
 
   verificarVencimientos( cuenta: Cuentas ): void {
 
-    console.log("verificarVencimientos")
+    console.log("1 verificarVencimientos")
 
+    // lectura de la cuenta
     this.datosCuenta = cuenta;
-    const fechaActual = this._soloFecha(new Date());
+    this.fechaVencimiento = this.datosCuenta.plan.fechaVencimiento;
+    this.fechaFinGracia = this.datosCuenta.plan.fechaFinGracia;
 
-    console.log("fechaActual", fechaActual)
+    // en firestore los Date son Timestamp hay que convertirlos
+    this.fechaVencimiento = this.fechaVencimiento.toDate();
+    this.fechaFinGracia = this.fechaFinGracia.toDate();
+
+    const fechaActual = this._soloFecha(new Date()); // fecha de hoy
+
+    console.log("2 fechaActual", fechaActual)
 
     if (this._estaVencido( fechaActual )) {
-      console.log("VENCIDO")
+      console.log("3A PLAN VENCIDO")
         this._degradarAPlanGratis();
 
     } else if (this._estaEnPeriodoGracia(fechaActual)) {
-      console.log("Periodo de gracia")
+      console.log("3B Periodo de gracia")
         this._actualizarEstadoAGracia();
     }      
   
@@ -98,12 +108,11 @@ export class PlanesService {
 
   private _estaVencido( fechaActual: Date ): boolean {
 
-    console.log("estaVencido")
+    console.log(" 3 estaVencido")
 
     if ( this.datosCuenta.plan?.id === 'gratis') return false;
-    
-    const fechaFinGracia = this._soloFecha(this.datosCuenta.plan?.fechaFinGracia )
 
+    const fechaFinGracia = this._soloFecha(this.fechaFinGracia)
 
     return fechaActual > fechaFinGracia && this.datosCuenta.plan?.estado !== 'vencido';
             
@@ -115,15 +124,9 @@ export class PlanesService {
 
     if ( this.datosCuenta.plan?.id === 'gratis') return false;
 
-    console.log("datosCuenta.plan", this.datosCuenta.plan.fechaVencimiento, this.datosCuenta.plan.fechaFinGracia, this.datosCuenta.plan.estado  )
-    
-    const fechaVencimiento = this._soloFecha(this.datosCuenta.plan?.fechaVencimiento)
-    const fechaFinGracia   = this._soloFecha(this.datosCuenta.plan?.fechaFinGracia)
-                
-    console.log("fechaVencimiento", fechaVencimiento)
-    console.log("fechaFinGracia", fechaFinGracia)
-    console.log("fechaActual", fechaActual)
-    
+    const fechaVencimiento = this._soloFecha(this.fechaVencimiento)
+    const fechaFinGracia   = this._soloFecha(this.fechaFinGracia)
+  
     return fechaActual > fechaVencimiento && 
            fechaActual <= fechaFinGracia && 
            this.datosCuenta.plan?.estado !== 'gracia';
@@ -131,7 +134,7 @@ export class PlanesService {
 
   private async _actualizarEstadoAGracia() {
 
-    console.log("actualizarEstadoAGracia")
+    console.log("5 actualizarEstadoAGracia")
 
     if (!this.datosCuenta.uid) {
       console.error('UID no disponible para crear la referencia del documento');
@@ -171,7 +174,7 @@ export class PlanesService {
       } 
 
       // mostrar mensaje en pantalla
-      this._alertaService.warning(`El plan ${this.datosCuenta.plan?.nombre} está vencido` )
+      this._alertaService.warning(`El plan ${this.datosCuenta.plan?.nombre} está vencido`, 'ri-close-circle-line', 5000, true )
 
     } catch (error) {
       console.error('Error al actualizar el documento:', error);
@@ -180,7 +183,7 @@ export class PlanesService {
 
   private async _degradarAPlanGratis() {
 
-    console.log("degradarAPlanGratis")
+    console.log("4 degradarAPlanGratis")
 
 
     if (!this.datosCuenta.uid) {
@@ -227,10 +230,10 @@ export class PlanesService {
  
   }
 
-  private _soloFecha(fecha: Date): Date {
+  private _soloFecha(fecha: any): Date {
 
-    fecha = new Date(fecha); // asegura que es Date
-    return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate() );
+    const datoFecha = new Date(fecha)
+    return new Date(datoFecha.getFullYear(), datoFecha.getMonth(), datoFecha.getDate() );
 
   }
 

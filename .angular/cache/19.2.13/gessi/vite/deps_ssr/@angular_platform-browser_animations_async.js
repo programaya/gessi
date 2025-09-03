@@ -1,11 +1,11 @@
 import { createRequire } from 'module';const require = createRequire(import.meta.url);
 import {
   DomRendererFactory2
-} from "./chunk-X5PCTZAE.js";
-import "./chunk-7OYSOX6T.js";
+} from "./chunk-IUMSOHKG.js";
+import "./chunk-6JYC7CCA.js";
 import {
   DOCUMENT
-} from "./chunk-KI6XBSUM.js";
+} from "./chunk-WRHT6P5S.js";
 import {
   ANIMATION_MODULE_TYPE,
   ChangeDetectionScheduler,
@@ -21,9 +21,9 @@ import {
   setClassMetadata,
   ɵɵdefineInjectable,
   ɵɵinvalidFactory
-} from "./chunk-DFYWMW36.js";
-import "./chunk-XCIYP5SE.js";
+} from "./chunk-XZAFD5ZA.js";
 import "./chunk-ZUJ64LXG.js";
+import "./chunk-XCIYP5SE.js";
 import "./chunk-OYTRG5F6.js";
 import "./chunk-YHCV7DAQ.js";
 
@@ -61,7 +61,7 @@ var AsyncAnimationRendererFactory = class _AsyncAnimationRendererFactory {
    * @internal
    */
   loadImpl() {
-    const loadFn = () => this.moduleImpl ?? import("./browser-YBSD3TR2.js").then((m) => m);
+    const loadFn = () => this.moduleImpl ?? import("./browser-EC6NRST3.js").then((m) => m);
     let moduleImplPromise;
     if (this.loadingSchedulerFn) {
       moduleImplPromise = this.loadingSchedulerFn(loadFn);

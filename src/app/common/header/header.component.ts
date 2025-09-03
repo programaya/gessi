@@ -19,7 +19,7 @@ import { onValue } from '@angular/fire/database';
 import { AvatarFotoComponent } from '@comun/avatar-foto/avatar-foto.component';
 
 // Dialogo
-import { DipsDialog } from '@comun/dialogo/dips-dialog.component';
+import { DipsDialog } from '@base/src/app/common/service/dialogo/dips-dialog.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 // Permisos 

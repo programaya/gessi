@@ -1,13 +1,24 @@
 // alert.service.ts
-import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { DipsAlertaComponent, DipsAlertaDato } from './dips-alerta.component';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AlertaService {
-  constructor(private dialog: MatDialog) {}
+
+  // para el sonido
+  private audio: HTMLAudioElement | null = null;
+  private isBrowser: boolean;
+
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,  
+    private dialog: MatDialog) {
+
+      this.isBrowser = isPlatformBrowser(this.platformId);
+    }
 
   open(data: DipsAlertaDato): void {
     this.dialog.open(DipsAlertaComponent, {
@@ -21,12 +32,13 @@ export class AlertaService {
   }
 
   // Atajos rápidos
-  success(mensaje: string, icon?: string, autoTiempo?: number): void {
+  success(mensaje: string, icon?: string, autoTiempo?: number, sonido: boolean = false): void {
     this.open({
       mensaje,
       icon,
       tipo: 'success',
-      autoTiempo
+      autoTiempo,
+      sonido
     });
   }
 
@@ -39,12 +51,13 @@ export class AlertaService {
     });
   }
 
-  warning(mensaje: string, icon?: string, autoTiempo?: number): void {
+  warning(mensaje: string, icon?: string, autoTiempo?: number, sonido: boolean = false): void {
     this.open({
       mensaje,
       icon,
       tipo: 'warning',
-      autoTiempo
+      autoTiempo,
+      sonido
     });
   }
 
