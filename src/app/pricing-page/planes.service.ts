@@ -80,7 +80,9 @@ export class PlanesService {
     console.log("verificarVencimientos")
 
     this.datosCuenta = cuenta;
-    const fechaActual = new Date();
+    const fechaActual = this._soloFecha(new Date());
+
+    console.log("fechaActual", fechaActual)
 
     if (this._estaVencido( fechaActual )) {
       console.log("VENCIDO")
@@ -100,10 +102,10 @@ export class PlanesService {
 
     if ( this.datosCuenta.plan?.id === 'gratis') return false;
     
-    const fechaFinGracia = this.datosCuenta.plan?.fechaFinGracia || this.datosCuenta.plan?.fechaVencimiento;
-    const fechaFinGraciaDate = fechaFinGracia ? new Date(fechaFinGracia) : new Date();
+    const fechaFinGracia = this._soloFecha(this.datosCuenta.plan?.fechaFinGracia )
 
-    return fechaActual > new Date(fechaFinGraciaDate) && this.datosCuenta.plan?.estado !== 'vencido';
+
+    return fechaActual > fechaFinGracia && this.datosCuenta.plan?.estado !== 'vencido';
             
   }
 
@@ -111,32 +113,19 @@ export class PlanesService {
 
     console.log("estaEnPeriodoGracia")
 
-
     if ( this.datosCuenta.plan?.id === 'gratis') return false;
+
+    console.log("datosCuenta.plan", this.datosCuenta.plan.fechaVencimiento, this.datosCuenta.plan.fechaFinGracia, this.datosCuenta.plan.estado  )
     
-    const fechaVencimiento = this.datosCuenta.plan?.fechaVencimiento
-                                ? new Date(this.datosCuenta.plan.fechaVencimiento) : null;
-
-    const fechaFinGracia = this.datosCuenta.plan?.fechaFinGracia 
-              ? new Date(this.datosCuenta.plan.fechaFinGracia)
-              : fechaVencimiento 
-                ? new Date(fechaVencimiento.getTime() + 7 * 24 * 60 * 60 * 1000)
-                : new Date()       
-
-
-
+    const fechaVencimiento = this._soloFecha(this.datosCuenta.plan?.fechaVencimiento)
+    const fechaFinGracia   = this._soloFecha(this.datosCuenta.plan?.fechaFinGracia)
                 
     console.log("fechaVencimiento", fechaVencimiento)
     console.log("fechaFinGracia", fechaFinGracia)
     console.log("fechaActual", fechaActual)
-    console.log("estado", this.datosCuenta.plan?.estado)
-    console.log("VENCIMIENTO", new Date(this.datosCuenta.plan.fechaVencimiento))
-    console.log("FIN GRACIA", new Date(this.datosCuenta.plan.fechaFinGracia))
-            
-
     
-    return fechaActual > fechaVencimiento! && 
-           fechaActual <= new Date(fechaFinGracia) && 
+    return fechaActual > fechaVencimiento && 
+           fechaActual <= fechaFinGracia && 
            this.datosCuenta.plan?.estado !== 'gracia';
   }
 
@@ -238,11 +227,11 @@ export class PlanesService {
  
   }
 
-  private _compararFechaMayor(fecha1: Date, fecha2: Date): boolean {
+  private _soloFecha(fecha: Date): Date {
 
-    const d1 = new Date(fecha1.getFullYear(), fecha1.getMonth(), fecha1.getDate());
-    const d2 = new Date(fecha2.getFullYear(), fecha2.getMonth(), fecha2.getDate());
-    return d1 > d2;
+    fecha = new Date(fecha); // asegura que es Date
+    return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate() );
+
   }
 
 }
