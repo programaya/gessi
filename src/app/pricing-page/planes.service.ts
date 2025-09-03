@@ -174,7 +174,7 @@ export class PlanesService {
       } 
 
       // mostrar mensaje en pantalla
-      this._alertaService.warning(`El plan ${this.datosCuenta.plan?.nombre} está vencido`, 'ri-close-circle-line', 5000, true )
+      this._alertaService.warning(`El plan ${this.datosCuenta.plan?.nombre} está vencido`, 'ri-close-circle-line', 6000, true )
 
     } catch (error) {
       console.error('Error al actualizar el documento:', error);
@@ -222,7 +222,7 @@ export class PlanesService {
         this._usuarioService.setCuenta(cuentaActualizada); // pasa los datos frescos
       } 
       // mostrar mensaje en pantalla
-      this._alertaService.info("Plan Vencido. Ahora sigue con plan Gratis.")
+      this._alertaService.info("Plan Vencido. Ahora sigue con plan Gratis.", 'ri-hand-coin-line', 6000, true )
 
     } catch (error) {
       console.error('Error al actualizar el documento:', error);

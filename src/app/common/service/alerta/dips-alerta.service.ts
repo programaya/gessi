@@ -42,12 +42,13 @@ export class AlertaService {
     });
   }
 
-  danger(mensaje: string, icon?: string, autoTiempo?: number): void {
+  danger(mensaje: string, icon?: string, autoTiempo?: number, sonido: boolean = false): void {
     this.open({
       mensaje,
       icon,
       tipo: 'danger',
-      autoTiempo
+      autoTiempo,
+      sonido
     });
   }
 
@@ -61,21 +62,23 @@ export class AlertaService {
     });
   }
 
-  info(mensaje: string, icon?: string, autoTiempo?: number): void {
+  info(mensaje: string, icon?: string, autoTiempo?: number, sonido: boolean = false): void {
     this.open({
       mensaje,
       icon,
       tipo: 'info',
-      autoTiempo
+      autoTiempo,
+      sonido
     });
   }
 
-  light(mensaje: string, icon?: string, autoTiempo?: number): void {
+  light(mensaje: string, icon?: string, autoTiempo?: number, sonido: boolean = false): void {
     this.open({
       mensaje,
       icon,
       tipo: 'light',
-      autoTiempo
+      autoTiempo,
+      sonido
     });
   }
 
