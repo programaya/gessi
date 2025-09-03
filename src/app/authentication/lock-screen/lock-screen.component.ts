@@ -5,14 +5,23 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIf } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
 import { AutentificacionService } from '@sesion/autentificacion.service'
 import { Local, StorageService } from '@serv/localStorage/localStorage.service';
+import { AvatarFotoComponent } from '../../common/avatar-foto/avatar-foto.component';
 
 @Component({
     selector: 'app-lock-screen',
-    imports: [MatFormFieldModule, MatInputModule, MatButtonModule, MatCheckboxModule, ReactiveFormsModule, NgIf],
+    imports: [RouterLink,
+              MatFormFieldModule, 
+              MatInputModule, 
+              MatButtonModule, 
+              MatCheckboxModule, 
+              ReactiveFormsModule, 
+              NgIf,
+              AvatarFotoComponent  
+            ],
     templateUrl: './lock-screen.component.html',
     styleUrl: './lock-screen.component.scss'
 })

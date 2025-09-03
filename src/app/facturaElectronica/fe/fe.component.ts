@@ -7,9 +7,9 @@ import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 // Dialogo
-import { DipsDialog } from '@comun/dialogo/dips-dialog.component';
+import { DipsDialog } from '@base/src/app/common/service/dialogo/dips-dialog.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { AlertaService } from '@comun/alerta/dips-alerta.service';
+import { AlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
 
 @Component({
   selector: 'app-fe',

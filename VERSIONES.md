@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.03.01  03/09/25    Planes y sonido
 - 19.03.00  18/07/25    Cloud Functions
 - 19.01.03  11/07/25    Encabezado con datos
 - 19.01.02  09/07/25    Inicio con identificacion

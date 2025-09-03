@@ -19,8 +19,13 @@ import { onValue } from '@angular/fire/database';
 import { AvatarFotoComponent } from '@comun/avatar-foto/avatar-foto.component';
 
 // Dialogo
-import { DipsDialog } from '@comun/dialogo/dips-dialog.component';
+import { DipsDialog } from '@base/src/app/common/service/dialogo/dips-dialog.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+
+// Permisos 
+import { PermisoService } from '@permiso/permiso.service'
+import { planPermiso } from '@permiso/plan.permiso'
+import { PlanesService } from '@plan/planes.service'
 
 @Component({
     selector: 'app-header',
@@ -74,10 +79,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
         private toggleService: ToggleService,
         public themeService: CustomizerSettingsService,
         private _syncService: SyncService,
-        private _authService: AutentificacionService,
+        private _permisoService: PermisoService,
         private _db: Firestore,
         private _dipsUsuarioService: DipsUsuarioService,
         private _matDialog: MatDialog,
+        private _planService: PlanesService 
     ) {
 
         this.toggleService.isSidebarToggled$.subscribe(isSidebarToggled => {
@@ -88,32 +94,34 @@ export class HeaderComponent implements OnInit, OnDestroy {
         });
 
         // Datos Usuario 
-        this._dipsUsuarioService.usuarioUID$.subscribe((userUID: any) => {
+        this._dipsUsuarioService.usuarioUID$.pipe(
+            takeUntil(this.destroy$)
+            ).subscribe((userUID: any) => {
 
-            if (userUID != '') {
-                const userRef = doc(this._db, this._dipsUsuarioService.coleccionUsuarios, userUID!);
+                if (userUID != '') {
+                    const userRef = doc(this._db, this._dipsUsuarioService.coleccionUsuarios, userUID!);
 
-                onSnapshot(userRef, ((datoUser: any) => {
-                    this.usuarioDatos = datoUser.data()
-                    console.log("****** USUARIO ", this.usuarioDatos)
+                    onSnapshot(userRef, ((datoUser: any) => {
+                        this.usuarioDatos = datoUser.data()
+                        console.log(" USUARIO ", this.usuarioDatos)
 
-                    this._cambioUsuario()
+                        this._cambioUsuario()
 
-                    // acceso a Perfil
-                    if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
-                        this.avatarNombre = this.usuarioDatos?.nombre
-                    } else {
-                        this.avatarFoto = this.usuarioDatos?.foto  
-                    }
+                        // acceso a Perfil
+                        if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
+                            this.avatarNombre = this.usuarioDatos?.nombre
+                        } else {
+                            this.avatarFoto = this.usuarioDatos?.foto  
+                        }
 
-                    if (this.usuarioDatos?.tipoAdmin) {
-                        this.perfilRol = 'Administrador'
-                    } else {
-                        this.perfilRol = this.usuarioDatos?.rol
-                    }
+                        if (this.usuarioDatos?.tipoAdmin) {
+                            this.perfilRol = 'Administrador'
+                        } else {
+                            this.perfilRol = this.usuarioDatos?.rol
+                        }
 
-                }))
-            }
+                    }))
+                }
         })
     }
 
@@ -126,22 +134,17 @@ export class HeaderComponent implements OnInit, OnDestroy {
         // Datos de cuenta
         this._dipsUsuarioService.cuenta$.subscribe((cuenta) => {
             this.cuentaDatos = cuenta
-        })
-        
 
-        this._syncSubscripcion = this._syncService.cambio$.subscribe(() => {
-          console.log('Cambio detectado → Sincronizando...');
-          this.syncTodo()
-        //   this._syncService.performFullSync('items').subscribe(result => {
-        //     console.log('Sincronización terminada:', result);
-        //     // Aquí puedes mostrar un mensaje de éxito/error
-        //   });
-        });
+            // solo cuando se accede a los datos de la cuenta
+            if (this.cuentaDatos?.uid != '' && this.cuentaDatos?.uid != null)   {
+                this._cambioCuenta()
+            } 
+        })
     }
     
     ngOnDestroy(): void {
-        this._syncSubscripcion?.unsubscribe();
-
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
     // Burger Menu Toggle
@@ -169,6 +172,35 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // ====================================================
     // Lanzadores de Sincronizacion
     // ====================================================
+
+    private _lanzaSync() {
+        if (this.cuentaDatos?.plan?.permisos !== undefined &&
+            this._permisoService.tienePermiso(this.cuentaDatos.plan.permisos, 16)) {
+                
+                console.log('Iniciando subscripción a cambios de sincronización...');
+                this._syncSubscripcion = this._syncService.cambio$.pipe(
+                    takeUntil(this.destroy$)
+                )
+                .subscribe(() => {
+                console.log('Cambio detectado → Sincronizando...');
+                this.syncTodo()
+                //   this._syncService.performFullSync('items').subscribe(result => {
+                //     console.log('Sincronización terminada:', result);
+                //     // Aquí puedes mostrar un mensaje de éxito/error
+                //   });
+                }); 
+
+
+        } else {            // Si no tiene permiso de sincronizacion
+            console.log('El usuario no tiene permiso de sincronización o no hay datos de cuenta disponibles.');
+            if (this._syncSubscripcion != undefined) {
+                this._syncSubscripcion.unsubscribe();
+                console.log('Se ha detenido la subscripción a cambios de sincronización.');
+            }
+        }
+        
+    }
+
     syncTodo() {
         // No ejecuta si esta sincronizando
         if (this._estaSincronizando) {return} 
@@ -326,6 +358,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // -----------------------------------------------------------------------------------------------------
     // @ ACCESO A SISTEMA
     // -----------------------------------------------------------------------------------------------------
+
+    //? DATOS CUENTA DINAMICO
+    private _cambioCuenta(){
+
+        console.log(" CUENTA ", this.cuentaDatos)
+
+        // Sincronizacion
+        this._lanzaSync()
+
+        // Vigencia de Plan
+        if (this.cuentaDatos?.plan.id != undefined) {
+            this._planService.verificarVencimientos( this.cuentaDatos)
+        }
+
+        //todo hacer todas las limitaciones de permisos
+    }
+
 
     //? Datos Usuario dinamico
     private _cambioUsuario() {

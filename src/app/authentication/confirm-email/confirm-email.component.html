@@ -8,23 +8,22 @@
             >
                 <div class="title text-center">
                     <h3>
-                        Bienvenido a Daxa
+                        {{ titulo }}
                     </h3>
                     <p class="ml-auto mr-auto">
-                        ¡Tu correo ha sido verificado! Tu cuenta ahora está segura frente a actividades no deseadas.
+                        ¡Has recibido un correo en tu buzón!
                     </p>
                 </div>
                 <div class="admin text-center">
                     <div class="logo position-relative text-success rounded-circle">
-                        <i class="material-symbols-outlined">
-                            done
-                        </i>
+                        <img src="images/logo-icon.svg" alt="logo" width="200" height="200">
+
                     </div>
                     <span class="d-block fw-medium">
-                        Tu correo fue verificado <span class="text-success">¡Éxitosamente!</span>
+                        {{ accion1 }} <span class="text-success"> {{ accion2 }}</span>
                     </span>
                 </div>
-                <a routerLink="/" mat-button class="btn">
+                <a routerLink="/sesion/logout" mat-button class="btn">
                     Volver al Inicio
                 </a>
             </div>

@@ -1,7 +1,0 @@
-- Sing In = a ingreso viejo
-- /sesion/sign-up = a registrar
-- /sesion/forgot-password = olvido de contraseña
-- /sesion/reset-password = reestablecer contraseña
-- /sesion/lock-screen = es un reingreso cuando ya se ha registrado antes. Ver si modifico el sing In o lo elimino
-- /sesion/logout = es nueva indica que estaba antes iniciado y cerraron sesion deberia deribar en el sign in para reingresar
-- /sesion/confirm-email = ya se verifico el mail

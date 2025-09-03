@@ -1,22 +1,21 @@
 import { NgIf } from '@angular/common';
-import { Component, Inject } from '@angular/core';
-// import { MatButtonModule } from '@angular/material/button';
-// import { MatCardModule } from '@angular/material/card';
+import { Component, Inject} from '@angular/core';
+
 import {
-    // MatDialog,
     MatDialogRef,
-    // MatDialogActions,
-    // MatDialogClose,
-    // MatDialogTitle,
-    // MatDialogContent,
     MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
+
+import { DipsSonidoService } from '@serv/sonido/sonido.service';
+
+import { isPlatformBrowser } from '@angular/common';
 
 export interface DipsAlertaDato {
     mensaje: string;
     icon?: string; // Clase del ícono (ej: 'fas fa-check', 'error', etc.)
     tipo?: 'success' | 'danger' | 'warning' | 'info' | 'light'; // Para estilos
     autoTiempo?: number; // ms, si es null no se cierra solo
+    sonido?: boolean;
   }
 
 
@@ -25,12 +24,6 @@ export interface DipsAlertaDato {
     selector: 'dips-alerta',
     templateUrl: 'dips-alerta.component.html',
     imports: [
-        
-        // MatButtonModule, 
-        // MatDialogActions, 
-        // MatDialogClose, 
-        // MatDialogTitle, 
-        // MatDialogContent,
         NgIf
     ]
 })
@@ -39,9 +32,11 @@ export class DipsAlertaComponent {
     classAlerta: string = ''
     iconAlerta: string = ''
     textoAlerta: string = ''
+    sonidoAlerta: boolean = false
 
     constructor(
         public dialogRef: MatDialogRef<DipsAlertaComponent>,
+        private _sonidoService: DipsSonidoService,
         @Inject(MAT_DIALOG_DATA) public data: DipsAlertaDato
       ) {
     
@@ -80,6 +75,11 @@ export class DipsAlertaComponent {
 
         this.iconAlerta = data.icon ? data.icon : ''
         this.textoAlerta = data.mensaje  
+        this.sonidoAlerta = data.sonido ? data.sonido : false
+
+        if (this.sonidoAlerta) {
+          this._sonidoService.reproducirSonido('sonido/alerta.mp3')
+        }
     
       }
     
@@ -88,4 +88,5 @@ export class DipsAlertaComponent {
       }
 
 }
+
 

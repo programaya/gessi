@@ -1,21 +1,55 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
-
+import { PlanesService } from './planes.service';
+import { Observable } from 'rxjs';
+import { CommonModule } from '@angular/common'
 import { CustomizerSettingsService } from '@tema/customizer-settings.service'
+
+import { Plan } from './planes.service';
 
 @Component({
     selector: 'app-pricing-page',
-    imports: [RouterLink, MatCardModule, MatButtonModule, MatMenuModule],
+    imports: [
+        RouterLink, 
+        MatCardModule, 
+        MatButtonModule, 
+        MatMenuModule,
+        CommonModule
+    ],
     templateUrl: './pricing-page.component.html',
     styleUrl: './pricing-page.component.scss'
 })
-export class PricingPageComponent {
+export class PricingPageComponent implements OnInit {
+
+    planes: Plan[] = [];
+
 
     constructor(
-        public themeService: CustomizerSettingsService
+        public themeService: CustomizerSettingsService,
+        private _planesService: PlanesService
     ) {}
+
+    ngOnInit(): void {
+        this.loadPlanes();
+    }
+
+    loadPlanes() {
+        this.planes = [];
+        this._planesService.getPlanes().subscribe({
+          next: (data: Plan[]) => {
+            this.planes = data;
+            console.log('Planes cargados:', data); // Para debugging
+            // Ordenar por el campo 'orden'
+            this.planes.sort((a, b) => a.orden! - b.orden!);
+            console.log('Planes ordenados:', this.planes); 
+          },
+          error: (error) => {
+            console.error('Error al cargar planes:', error);
+          }
+        });
+    }
 
 }

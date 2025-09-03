@@ -12,7 +12,14 @@ import { AutentificacionService } from '@sesion/autentificacion.service'
 
 @Component({
     selector: 'app-sign-in',
-    imports: [RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatCheckboxModule, ReactiveFormsModule, NgIf],
+    imports: [
+        RouterLink, 
+        MatFormFieldModule, 
+        MatInputModule, 
+        MatButtonModule, 
+        MatCheckboxModule, 
+        ReactiveFormsModule, 
+        NgIf],
     templateUrl: './sign-in.component.html',
     styleUrl: './sign-in.component.scss'
 })
