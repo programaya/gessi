@@ -16,7 +16,7 @@ import { doc, Firestore, onSnapshot } from '@angular/fire/firestore';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { AutentificacionService } from '@base/src/app/authentication/autentificacion.service'
 import { onValue } from '@angular/fire/database';
-import { AvatarFotoComponent } from '@comun/avatar-foto/avatar-foto.component';
+import { AvatarFotoComponent } from '@base/src/app/common/service/avatar-foto/avatar-foto.component';
 
 // Dialogo
 import { DipsDialog } from '@base/src/app/common/service/dialogo/dips-dialog.component';

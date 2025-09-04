@@ -26,6 +26,8 @@ import { FacturaPageComponent } from './factura/factura-page.component';
 import { FacturacionComponent } from './factura/emitir/factura-emite.component';
 import { PricingPageComponent } from './pricing-page/pricing-page.component';
 
+import { PerfilComponent } from './perfil/perfil.component';
+
 
 export const routes: Routes = [
 
@@ -82,6 +84,10 @@ export const routes: Routes = [
     
     //Precios
     {path: 'pricing-page', component: PricingPageComponent},
+
+    //Perfil
+    {path: 'perfil', component: PerfilComponent},
+
 
     //? Agregar aca nuevas paginas componentes
 
