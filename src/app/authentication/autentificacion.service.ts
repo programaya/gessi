@@ -316,7 +316,9 @@ export class AutentificacionService {
       datos.tipoAdmin   = true;
       datos.idCuenta    = datos.uid;
       datos.emailCuenta = datos.email;
-      datos.estado = 'Activo';
+      datos.estado      = 'Activo';
+      datos.rol         = 'Administrador';
+
     //  datos.fechaVencimiento = this.sumarDias(new Date(user.metadata.creationTime), 30)
     }
 
