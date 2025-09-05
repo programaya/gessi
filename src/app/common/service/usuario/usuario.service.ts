@@ -16,6 +16,10 @@ export class DipsUsuarioService {
   private _usuarioUID = new BehaviorSubject<string>('')
   public usuarioUID$ = this._usuarioUID.asObservable();
   
+  // Usuario
+  private _usuario = new BehaviorSubject<Usuarios>(new Usuarios)
+  public usuario$ = this._usuario.asObservable();
+
   // Cuenta
   private _cuenta = new BehaviorSubject<Cuentas>(new Cuentas)
   public cuenta$ = this._cuenta.asObservable();
@@ -45,6 +49,10 @@ export class DipsUsuarioService {
 
   setUsuarioUID(nuevoUsuario: any): void {
     this._usuarioUID.next(nuevoUsuario);
+  }
+
+  setUsuario(nuevoUsuario: any): void {
+    this._usuario.next(nuevoUsuario);
   }
 
   setCuenta(nuevaCuenta: any): void {

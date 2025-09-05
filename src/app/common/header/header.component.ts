@@ -105,6 +105,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
                         this.usuarioDatos = datoUser.data()
                         console.log(" USUARIO ", this.usuarioDatos)
 
+                        this._dipsUsuarioService.setUsuario(this.usuarioDatos)
+
                         this._cambioUsuario()
 
                         // acceso a Perfil

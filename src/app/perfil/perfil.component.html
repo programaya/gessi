@@ -1,7 +1,7 @@
 <!-- Breadcrumb -->
 <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
     <h5 class="mb-0">
-        Profile
+        Perfil
     </h5>
     <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
         <li class="breadcrumb-item position-relative">
@@ -43,16 +43,7 @@ z    [class.rtl-enabled]="themeService.isRTLEnabled()"
             <div class="d-md-flex align-items-end justify-content-between">
                 <div class="d-md-flex align-items-end">
                     <div class="image position-relative">
-                        <!-- <img src="images/profile.jpg" class="rounded-circle" alt="profile-image">
-                        <div *ngIf ="foto; else noFoto">
-                            <img [src]="foto" class="rounded-circle" alt="admin-image">
-                        </div> -->
-                        <ng-template #noFoto>
-                             <div class="d-flex justify-content-center">
-                                <!-- <app-avatar-foto tipo="grande" [avatarNombre]="nombre"></app-avatar-foto> -->
-                             </div>
-                        </ng-template>  
-
+                        <img src="images/profile.jpg" class="rounded-circle" alt="profile-image">
                         <button type="button" mat-button class="edit-btn" [matMenuTriggerFor]="editProfilePhotoMenu">
                             <i class="material-symbols-outlined">
                                 photo_camera
@@ -72,10 +63,10 @@ z    [class.rtl-enabled]="themeService.isRTLEnabled()"
                     </div>
                     <div class="title">
                         <span class="d-block fw-medium">
-                            Micheal Collins
+                            {{ usuarioDatos?.nombre }}
                         </span>
                         <span class="d-block text-body">
-                            micheal&#64;gmail.com
+                            {{ usuarioDatos?.email }}
                         </span>
                     </div>
                 </div>
