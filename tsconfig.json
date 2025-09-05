@@ -27,7 +27,7 @@
             "@base/*":      ["*"],
             "@envs/*":      ["src/environments/*"],
             "@dbIx/*":      ["src/app/DBase/indexedDB/*"],
-            "@sesion/*":    ["src/app/authentication/*"],
+            "@sesion/*":    ["src/app/sesion/*"],
             "@dbTabla/*":   ["src/app/DBase/Modelos/*"],
             "@dbSync/*":    ["src/app/DBase/sync/*"],
             "@tema/*":      ["src/app/customizer-settings/*"],

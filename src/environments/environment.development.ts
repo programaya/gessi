@@ -9,5 +9,8 @@ export const environment = {
         messagingSenderId: "3435157622" 
     },
     DBNombre: 'Gessi-prueba',
-    production: false
+    production: false,
+    google: {
+        clientId: "your-google-client-id"
+    }    
 };

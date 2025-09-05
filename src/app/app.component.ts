@@ -62,26 +62,27 @@ export class AppComponent {
         // Identificacion de Usuario
         this._usuarioService.usuarioUID$.subscribe((usuarioID: any) => {
 
-                const datoLocal = this._local.getItem<Local>('gessi')
+ //               const datoLocal = this._local.getItem<Local>('gessi')
                
                 if (usuarioID == '') {                   // Usuario Nulo
-                    if (datoLocal == null) {        // es nulo
+                    // if (datoLocal == null) {        // es nulo
+
                         
                         // si es nulo da la bienvenida
-                        this.router.navigate(['sesion/logout'])
+                        this.router.navigate(['sesion/login'])
 
-                    } else {
+                    // } else {
                         
-                        if (datoLocal!['usuario'] == '') {
+                    //     if (datoLocal!['usuario'] == '') {
 
-                            console.log("SIGN IN")
-                            this.router.navigate(['sesion/sign-in'])
+                    //         console.log("SIGN IN")
+                    //         this.router.navigate(['sesion/sign-in'])
 
-                        } else {
+                    //     } else {
 
-                            this.router.navigate(['sesion/lock-screen'])
-                        }
-                    }   
+                    //         this.router.navigate(['sesion/lock-screen'])
+                    //     }
+                    // }   
                 } 
 
             }) 

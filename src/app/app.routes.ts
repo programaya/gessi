@@ -5,13 +5,17 @@ import { NotFoundComponent } from '@comun/not-found/not-found.component';
 import { StarterComponent } from './starter/starter.component';
 
 //Auth
-import { LogoutComponent } from '@sesion/logout/logout.component'
-import { ConfirmEmailComponent } from '@sesion/confirm-email/confirm-email.component'
-import { LockScreenComponent } from '@sesion/lock-screen/lock-screen.component'
-import { ForgotPasswordComponent } from '@sesion/forgot-password/forgot-password.component'
-import { SignUpComponent } from '@sesion/sign-up/sign-up.component'
-import { SignInComponent } from '@sesion/sign-in/sign-in.component'
-import { AuthenticationComponent } from '@sesion/authentication.component'
+// import { LogoutComponent } from '@sesion/logout/logout.component'
+// import { ConfirmEmailComponent } from '@sesion/confirm-email/confirm-email.component'
+// import { LockScreenComponent } from '@sesion/lock-screen/lock-screen.component'
+// import { ForgotPasswordComponent } from '@sesion/forgot-password/forgot-password.component'
+// import { SignUpComponent } from '@sesion/sign-up/sign-up.component'
+// import { SignInComponent } from '@sesion/sign-in/sign-in.component'
+// import { AuthenticationComponent } from '@sesion/authentication.component'
+
+// Sesion
+import { SesionComponent } from '@sesion/sesion.component';
+import { LoginComponent } from '@sesion/login/login.component';
 
 //Stock
 import { StockPageComponent } from './stock/stock-page.component';
@@ -37,19 +41,34 @@ export const routes: Routes = [
     //Paginas
     {path: 'starter', component: StarterComponent},
  
-    //Auth
+    //Sesion
     {
         path: 'sesion',
-        component: AuthenticationComponent,
+        component: SesionComponent,
         children: [
-            {path: 'sign-in', component: SignInComponent},
-            {path: 'sign-up', component: SignUpComponent},
-            {path: 'forgot-password', component: ForgotPasswordComponent},
-            {path: 'lock-screen', component: LockScreenComponent},
-            {path: 'confirm-email/:reset', component: ConfirmEmailComponent},
-            {path: 'logout', component: LogoutComponent}
+            {path: 'login', component: LoginComponent},
+            // {path: 'sign-in', component: SignInComponent},
+            // {path: 'sign-up', component: SignUpComponent},
+            // {path: 'forgot-password', component: ForgotPasswordComponent},
+            // {path: 'lock-screen', component: LockScreenComponent},
+            // {path: 'confirm-email/:reset', component: ConfirmEmailComponent},
+            // {path: 'logout', component: LogoutComponent}
         ]
     },
+
+    // //Auth
+    // {
+    //     path: 'sesion',
+    //     component: AuthenticationComponent,
+    //     children: [
+    //         {path: 'sign-in', component: SignInComponent},
+    //         {path: 'sign-up', component: SignUpComponent},
+    //         {path: 'forgot-password', component: ForgotPasswordComponent},
+    //         {path: 'lock-screen', component: LockScreenComponent},
+    //         {path: 'confirm-email/:reset', component: ConfirmEmailComponent},
+    //         {path: 'logout', component: LogoutComponent}
+    //     ]
+    // },
     {
         path: 'stock',
         component: StockPageComponent,
