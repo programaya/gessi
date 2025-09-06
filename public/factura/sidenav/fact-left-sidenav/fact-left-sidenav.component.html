@@ -1,0 +1,21 @@
+<div [ngSwitch]="vista" class="vistas">
+    <fact-panel-cli class="vista"
+                       *ngSwitchCase="'clientes'"
+                       [@slideInRight]
+                       dipsPerfectScrollbar>
+    </fact-panel-cli>
+
+    <fact-panel-prod class="vista"
+                       *ngSwitchCase="'prod-list'" 
+                       [@slideInLeft]
+                       dipsPerfectScrollbar>
+    </fact-panel-prod>
+
+    <fact-panel-buscacli class="vista"
+                       *ngSwitchCase="'buscaCli'"
+                       [@slideInLeft]
+                       dipsPerfectScrollbar>
+    </fact-panel-buscacli>
+
+</div>
+

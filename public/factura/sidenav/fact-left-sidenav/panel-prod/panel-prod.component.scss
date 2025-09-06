@@ -1,0 +1,37 @@
+@import "src/@dips/scss/dips";
+
+fact-panel-prod {
+    
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+
+    .sidenav-header {
+
+        mat-toolbar {
+            border-bottom: 1px solid;
+
+            .search {
+                height: 36px;
+                line-height: 36px;
+                padding: 8px;
+                font-size: 13px;
+                border-radius: 18px;
+                border: 1px solid;
+                overflow: hidden;
+
+                .mat-icon {
+                    margin: 0;
+                }
+
+                input {
+                    padding: 0 12px 0 8px;
+                    height: 36px;
+                    border: none;
+                }
+            }
+        }
+    }
+}

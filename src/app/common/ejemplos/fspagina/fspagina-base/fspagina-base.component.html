@@ -1,0 +1,60 @@
+<!-- <div id="base" class="page-layout carded fullwidth inner-scroll">
+
+
+    <div class="top-bg accent"></div>
+
+    <div class="center">
+
+        <div class="header accent"
+             fxLayout="column" fxLayoutAlign="center center"
+             fxLayout.gt-sm="row" fxLayoutAlign.gt-sm="space-between center">
+
+            <div class="logo mb-24 mb-md-0"
+                 fxLayout="row" fxLayoutAlign="start center">
+                <mat-icon class="logo-icon s-32 mr-16" [@animate]="{value:'*',params:{delay:'50ms',scale:'0.2'}}">
+                    table_chart
+                </mat-icon>
+                <span class="logo-text h1" [@animate]="{value:'*',params:{delay:'100ms',x:'-25px'}}">
+                    Listado
+                </span>
+            </div>
+
+            <div class="search-wrapper mx-32 mx-md-0">
+                <div [formGroup]="buscaGroup" class="search" fxFlex fxLayout="row" fxLayoutAlign="start center">
+                        <mat-icon>search</mat-icon>
+                        <input formControlName="buscar" placeholder="Busqueda">
+                </div>
+            </div>
+
+            <button mat-raised-button
+                    [routerLink]="'/principal/fspagina/form/nuevo'"
+                    class="add-product-button fuse-white mt-24 mt-md-0">
+                <span>AGREGAR</span>
+            </button>
+
+
+        </div>
+
+        <div class="content-card" dipsPerfectScrollbar>
+
+            <fspagina-list [source]="source" dipsPerfectScrollbar></fspagina-list>
+
+            <footer [attr.hidden]="source.total <= source.pageSize ? '' : null"></footer>
+
+            <mat-paginator #paginator
+                           [hidePageSize]="true"
+                           [length]="source.total"
+                           [pageSize]="source.pageSize">
+            </mat-paginator>
+
+        </div>
+
+    <button mat-fab class="accent" id="suma-faker-button" (click)="nuevoFaker()" aria-label="agrega faker"
+        [@animate]="{value:'*', params:{delay:'300ms',scale:'.2'}}">
+        <mat-icon>note_add</mat-icon>
+    </button>
+
+    </div>
+
+</div> -->
+

@@ -1,0 +1,42 @@
+<mat-datasource [dataSource]="source">
+
+    <mat-table class="items-table"
+            #table [dataSource]="source" 
+            matSort
+            start="desc" 
+            #sort="matSort"
+            [@animateStagger]="{value:'50'}"
+            dipsPerfectScrollbar>
+
+        <!-- Nombre    -->
+        <ng-container matColumnDef="nombre">
+            <mat-header-cell *matHeaderCellDef>Nombre</mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <p class="text-truncate">{{item.nombre}}</p>
+            </mat-cell>
+        </ng-container>
+
+        <!-- Precio    -->
+        <ng-container matColumnDef="precio">
+            <mat-header-cell *matHeaderCellDef >precio</mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <p class="text-truncate">{{item.precio}}</p>
+            </mat-cell>
+        </ng-container>
+
+        <mat-header-row class="accent-200-bg" *matHeaderRowDef="displayedColumns; sticky:true"></mat-header-row>
+
+        <mat-row *matRowDef="let fila; columns: displayedColumns;" 
+            [ngClass]="{hovered: fila.hovered}" 
+
+            matRipple
+
+            (click)="seleccionaProducto(fila)"
+            (mouseover)="fila.hovered = true" 
+            (mouseout)="fila.hovered = false">
+        </mat-row>  
+
+    </mat-table>
+
+</mat-datasource>    
+

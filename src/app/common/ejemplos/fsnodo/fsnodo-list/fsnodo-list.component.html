@@ -1,0 +1,77 @@
+<!-- <div id=items>
+    <mat-datasource [dataSource]="source">
+        <mat-table class="items-table"
+                       #table [dataSource]="source"
+                       matSort
+                       start="desc" 
+                       #sort="matSort"
+                       [@animateStagger]="{value:'50'}"
+                       dipsPerfectScrollbar>
+
+
+            <ng-container matColumnDef="avatar">
+                <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <img class="avatar" *ngIf="item.avatar" [alt]="item.nombre"
+                        [src]="item.avatar"/>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="nombre">
+                <mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <p class="text-truncate">{{item.nombre}}</p>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="apellido">
+                <mat-header-cell *matHeaderCellDef mat-sort-header>Apellido</mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <p class="text-truncate">{{item.apellido}}</p>
+                </mat-cell>
+            </ng-container>
+
+
+            <ng-container matColumnDef="email">
+                <mat-header-cell *matHeaderCellDef fxHide mat-sort-header fxShow.gt-md>EMail</mat-header-cell>
+                <mat-cell *matCellDef="let item" fxHide fxShow.gt-md>
+                    <p class="email text-truncate">
+                        {{item.email}}
+                    </p>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="botones">
+                <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                <mat-cell *matCellDef="let fila">
+                    <div fxFlex="row" fxLayoutAlign="end center">
+
+                        <button mat-icon-button [matMenuTriggerFor]="masMenu" aria-label="Mas"
+                                (click)="$event.stopPropagation();">
+                            <mat-icon class="secondary-text">more_vert</mat-icon>
+                        </button>
+
+                        <mat-menu #masMenu="matMenu">
+                            <button mat-menu-item aria-label="borra" (click)="borraItem(fila)">
+                                <mat-icon>delete</mat-icon>
+                                <span>Borrar</span>
+                            </button>
+                        </mat-menu>
+                    </div>
+
+                </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns; sticky:true"></mat-header-row>
+            <mat-row *matRowDef="let fila; columns: displayedColumns;"
+                    class="fila"
+                    (click)="editaItem(fila)"
+                    matRipple
+                    [@animate]="{value:'*',params:{y:'100%'}}">
+            </mat-row>
+        </mat-table>
+    </mat-datasource>
+</div> -->
+
+
+

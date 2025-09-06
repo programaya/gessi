@@ -1,0 +1,48 @@
+        <!-- <div id=items>
+            <mat-datasource [dataSource]="source">
+                <mat-table class="items-table"
+                       #table [dataSource]="source"
+                       matSort
+                       start="desc" 
+                       #sort="matSort"
+                       [@animateStagger]="{value:'50'}"
+                       dipsPerfectScrollbar>
+
+                    <ng-container matColumnDef="nombre">
+                        <mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</mat-header-cell>
+                        <mat-cell *matCellDef="let item">
+                            <p class="text-truncate">{{item.nombre}}</p>
+                        </mat-cell>
+                    </ng-container>
+
+                    <ng-container matColumnDef="apellido">
+                        <mat-header-cell *matHeaderCellDef mat-sort-header>Apellido</mat-header-cell>
+                        <mat-cell *matCellDef="let item">
+                            <p class="text-truncate">{{item.apellido}}</p>
+                        </mat-cell>
+                    </ng-container>
+
+                
+                    <ng-container matColumnDef="email">
+                        <mat-header-cell *matHeaderCellDef fxHide mat-sort-header fxShow.gt-md>EMail</mat-header-cell>
+                        <mat-cell *matCellDef="let item" fxHide fxShow.gt-md>
+                            <p class="email text-truncate">
+                                {{item.email}}
+                            </p>
+                        </mat-cell>
+                    </ng-container>
+
+             
+                    <mat-header-row *matHeaderRowDef="displayedColumns; sticky:true"></mat-header-row>
+
+                    <mat-row *matRowDef="let fila; columns: displayedColumns;"
+                        class="fila"
+                        [routerLink]="'/principal/fspagina/form/'+fila.id"
+                         matRipple>
+                    </mat-row>
+  
+
+                </mat-table>
+
+            </mat-datasource>    
+        </div> -->

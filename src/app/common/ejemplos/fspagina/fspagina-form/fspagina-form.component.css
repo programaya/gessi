@@ -1,0 +1,68 @@
+#dato .header .dato-image {
+  overflow: hidden;
+  width: 56px;
+  min-width: 56px;
+  max-width: 56px;
+  height: 56px;
+  min-height: 56px;
+  max-height: 56px;
+  border-radius: 4px;
+}
+
+#dato .header .dato-image img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+
+#dato .header .subtitle {
+  margin: 6px 0 0 0;
+}
+
+#dato .header .borra-dato-button {
+  bottom: +20px;
+}
+
+#dato .header .save-dato-button {
+  bottom: -20px;
+}
+
+#dato .content .mat-tab-group,
+#dato .content .mat-tab-body-wrapper,
+#dato .content .tab-content {
+  -webkit-box-flex: 1;
+      -ms-flex: 1 1 auto;
+          flex: 1 1 auto;
+  max-width: 100%;
+}
+
+#dato .content .mat-tab-body-content {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+}
+
+#dato .content .mat-tab-label {
+  height: 64px;
+}
+
+#dato .content .dato-image {
+  overflow: hidden;
+  width: 128px;
+  height: 128px;
+  margin-right: 16px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+}
+
+#dato .content .dato-image img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+
+#dato .content .mat-form-field-appearance-outline .mat-form-field-prefix,
+#dato .content .mat-form-field-appearance-outline .mat-form-field-suffix {
+  top: 0;
+}
+/*# sourceMappingURL=fspagina-form.component.css.map */

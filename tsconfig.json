@@ -1,0 +1,48 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+    "compileOnSave": false,
+    "compilerOptions": {
+        "baseUrl": "./",
+        "outDir": "./dist/out-tsc",
+        "strict": true,
+        "noImplicitOverride": true,
+        "noPropertyAccessFromIndexSignature": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "sourceMap": true,
+        "declaration": false,
+        "experimentalDecorators": true,
+        "moduleResolution": "bundler",
+        "importHelpers": true,
+        "target": "ES2022",
+        "module": "ES2022",
+        "useDefineForClassFields": false,
+        "lib": [
+            "ES2022",
+            "dom"
+        ],
+        "paths": {
+            "@base/*":      ["*"],
+            "@envs/*":      ["src/environments/*"],
+            "@dbIx/*":      ["src/app/DBase/indexedDB/*"],
+            "@sesion/*":    ["src/app/sesion/*"],
+            "@dbTabla/*":   ["src/app/DBase/Modelos/*"],
+            "@dbSync/*":    ["src/app/DBase/sync/*"],
+            "@tema/*":      ["src/app/customizer-settings/*"],
+            "@comun/*":     ["src/app/common/*"],
+            "@serv/*":      ["src/app/common/service/*"],
+            "@fe/*":        ["src/app/facturaElectronica/*"],
+            "@permiso/*":   ["src/app/common/service/permisos/*"],
+            "@plan/*":      ["src/app/pricing-page/*"],
+            "@cf/*":        ["functions/src/*"]
+        },
+    },
+    "angularCompilerOptions": {
+        "enableI18nLegacyMessageIdFormat": false,
+        "strictInjectionParameters": true,
+        "strictInputAccessModifiers": true,
+        "strictTemplates": true
+    }
+}

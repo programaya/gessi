@@ -1,0 +1,23 @@
+# Gessi
+
+## Formato
+
+### V.C.E
+
+- Donde:
+    V => Version principal (grandes Cambios)
+    C => Componentes cuando se agrega un nuevo componente o modulo
+    E => Errores solucionados.
+
+## Version
+
+- 19.03.01  03/09/25    Planes y sonido
+- 19.03.00  18/07/25    Cloud Functions
+- 19.01.03  11/07/25    Encabezado con datos
+- 19.01.02  09/07/25    Inicio con identificacion
+- 19.01.01  08/07/25    sincronizacion
+- 19.00.03  04/06/25    manejo de indexeddb
+- 19.00.03  28/05/25    enviroment
+- 19.00.02  27/05/25    pwa
+- 19.00.00  27/05/25    template daxa   
+- 18.00.01  14/05/25    ssr y firebase

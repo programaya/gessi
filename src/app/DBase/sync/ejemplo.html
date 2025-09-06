@@ -1,0 +1,34 @@
+<div>
+  <h2>Sincronización Bidireccional</h2>
+
+  <div>
+    <button (click)="syncLocalCollection()" [disabled]="isSyncing">
+      {{ isSyncing ? 'Sincronizando...' : 'Sincronizar Órdenes Locales' }}
+    </button>
+
+    <button (click)="syncGlobalCollection()" [disabled]="isSyncing">
+      {{ isSyncing ? 'Sincronizando...' : 'Sincronizar Productos Globales' }}
+    </button>
+  </div>
+
+  <!-- Resultados -->
+  <div *ngIf="syncResult" style="margin-top: 20px;">
+    <h3>📊 Resultado de Sincronización</h3>
+    <p>📤 Subidos: {{ syncResult.uploaded }}</p>
+    <p>📥 Descargados: {{ syncResult.downloaded }}</p>
+    <p>⚠️ Conflictos: {{ syncResult.conflicts }}</p>
+    <p>❌ Errores: {{ syncResult.errors.length === 0 ? 'Ninguno' : syncResult.errors.join(', ') }}</p>
+    <p>🕒 Última sincronización: {{ syncResult.lastSyncTime }}</p>
+  </div>
+
+  <!-- Conflictos -->
+  <div *ngIf="conflictedItems.length > 0" style="margin-top: 20px;">
+    <h3>⚠️ Elementos en Conflicto</h3>
+    <ul>
+      <li *ngFor="let item of conflictedItems">
+        {{ item.id }} - {{ item.name }}
+        <button (click)="resolveConflict(item.id)" style="margin-left: 10px;">Resolver</button>
+      </li>
+    </ul>
+  </div>
+</div>
