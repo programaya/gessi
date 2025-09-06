@@ -2,20 +2,20 @@ import { Injectable } from '@angular/core';
 import { Auth, 
          GoogleAuthProvider, 
          signInWithPopup, 
-         onAuthStateChanged } from '@angular/fire/auth';
+         signOut} from '@angular/fire/auth';
 import { Firestore, 
-         collection, 
-         query, 
-         where, 
-         getDocs, 
          getDoc, 
-         doc } from '@angular/fire/firestore';
+         doc, 
+         setDoc} from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 
 //Bases
 import { Usuarios, 
          Cuentas } from '@dbTabla/cuenta.model' 
+import { StorageService, Local } from '@serv/localStorage/localStorage.service'
 
+// DiPS
+import { DipsUtils } from '@comun/utils'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 
 
@@ -33,44 +33,20 @@ export class SesionService {
     private _auth: Auth,
     private _usuarioService: DipsUsuarioService,
     private _db: Firestore,
+    private _local: StorageService,
     private router: Router
-  ) {
-//     onAuthStateChanged(auth, async (user) => {
-//       if (user) {
-//         this.usuarioActual = user;
-//         const empresas = await this.obtenerEmpresasDelUsuario(user.uid);
-//         if (empresas.length > 0) {
-//           // Puedes guardar empresa activa en localStorage
-//           const empresaId = empresas[0].id; // o elegir
-// //          localStorage.setItem('empresaId', empresaId);
-//           this.router.navigate(['/dashboard']);
-//         } else {
-// //          this.router.navigate(['/sin-acceso']);
-//         }
-//       } else {
-//         this.router.navigate(['sesion/login']);
-//       }
-//     });
-  }
+  ) {  }
 
   async loginConGoogle(): Promise<AuthResult> {
 
     try {
+
       const result = await signInWithPopup(this._auth, new GoogleAuthProvider());
 
       console.log('¡Inicio de sesión exitoso!', result.user)
 
       if (result.user) {
-        // Analiza si es o no nuevo, es decir si ya existe
-        const verificaUsuario = await getDoc(doc(this._db, this._usuarioService.coleccionUsuarios, result.user.uid))
-      
-        if (!verificaUsuario) {
-          // Primer login - crear empresa
-          await this.createCompanyForUser(result.user);
-        } else {
-          // Usuario existente - actualizar último login
-          await this.userService.updateLastLogin(result.user.uid);
-        }
+        await this._actualizaUsuario(result.user)
       }
       
       return {
@@ -80,187 +56,219 @@ export class SesionService {
 
     } catch (error: any) {
       console.error('Error en autenticación:', error);
+ 
+      return {
+        success: false,
+        error: 'Error desconocido en el inicio de sesión',
+        errorCode: 'unknown-error'
+      };
       
-      // Manejo específico de errores
-      switch (error.code) {
-        case 'auth/popup-closed-by-user':
-          return {
-            success: false,
-            error: 'Inicio de sesión cancelado por el usuario',
-            errorCode: 'popup-closed'
-          };
-        
-        case 'auth/cancelled-popup-request':
-          return {
-            success: false,
-            error: 'Solicitud de inicio de sesión cancelada',
-            errorCode: 'popup-cancelled'
-          };
-        
-        case 'auth/popup-blocked':
-          return {
-            success: false,
-            error: 'Ventana emergente bloqueada. Por favor, permite las ventanas emergentes',
-            errorCode: 'popup-blocked'
-          };
-        
-        case 'auth/network-request-failed':
-          return {
-            success: false,
-            error: 'Error de red. Verifica tu conexión a internet',
-            errorCode: 'network-error'
-          };
-        
-        case 'auth/internal-error':
-          return {
-            success: false,
-            error: 'Error interno del sistema. Por favor, intenta nuevamente',
-            errorCode: 'internal-error'
-          };
-        
-        case 'auth/account-exists-with-different-credential':
-          return {
-            success: false,
-            error: 'Ya existe una cuenta con este correo electrónico. Usa otro método de inicio de sesión',
-            errorCode: 'account-exists'
-          };
-        
-        default:
-          return {
-            success: false,
-            error: 'Error desconocido en el inicio de sesión',
-            errorCode: 'unknown-error'
-          };
+    }
+  }  
+
+  private async _actualizaUsuario(usuario: any) {
+
+    let datos: Usuarios
+
+    // Analiza si es o no nuevo, es decir si ya existe
+    const verificaUsuario = await getDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid))
+  
+    if (!verificaUsuario.exists()) {    // Si es un usuario nuevo
+      console.log('Usuario nuevo - creando registro');
+
+      datos = {
+        nombre: usuario.displayName,
+        email: usuario.email,
+        busqueda: this._generaClaves(usuario.displayName, usuario.email),
+        telefono: usuario.phoneNumber,
+        foto: usuario.photoURL,
+        tipoAdmin: true,
+        rol: 'Administrador',
+
+        // Cuenta asociada
+        idCuenta: usuario.uid,
+        emailCuenta: usuario.email,
+        estado: 'Activo',
+
+        // Generales    
+        fechaCreacion: new Date(),
+        fechaUltimoIngreso: new Date(),
+        // fechaVencimiento: this.sumarDias(new Date(usuario.metadata.creationTime), 30),
+        sesion:  DipsUtils.generateGUID(),
+        sucursal: 'central',
+        onLine: true,
       }
+
+    } else {
+      
+      datos = verificaUsuario.data() as Usuarios;
+      
+      datos.foto = usuario.photoURL,
+      datos.fechaUltimoIngreso = new Date();
+      datos.sesion =  DipsUtils.generateGUID();
+      datos.onLine = true;
+      
+    }
+
+    // Crea o actualiza el usuario
+    await setDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid), datos, { merge: true })
+
+    console.log('Usuario actualizado en Firestore', verificaUsuario.data());
+
+    if (verificaUsuario.data()?.['tipoAdmin'] === true || !verificaUsuario.exists()) {
+      await this._actualizaCuenta(usuario)
+    }
+
+    // nuevo local
+    this._actualizaLocal(datos)
+
+  }
+
+  private async _actualizaCuenta(cuenta: any) {
+    
+    let datos: Cuentas
+
+    // Verifica si ya existe la cuenta
+    const verificaCuenta = await getDoc(doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid))
+      
+    if (!verificaCuenta.exists()) {    // Si es un usuario nuevo
+
+      // Lee el plan inicial
+      const leeplan = await getDoc(doc(this._db, 'Planes', 'inicial'))
+
+      // Verificar si el plan No existe
+      if (!leeplan.exists()) {
+        console.error('Documento de plan no encontrado');
+        return;
+      }
+
+          //Calculo de fechas
+      const fechaActual = new Date();
+      const fechaVencimiento = new Date(fechaActual);
+
+      const planData = leeplan.data();  // Datos del plan para que no de nulo
+    
+      // Verificación segura de datos
+      const diasDuracion = planData?.['diasDuracion'] ?? 0;
+      const diasPeriodoGracia = planData?.['diasPeriodoGracia'] ?? 0;
+      const nombrePlan = planData?.['nombre'] ?? 'Inicial';
+      const permisos = planData?.['permisos'] ?? {};
+
+      fechaVencimiento.setDate(fechaActual.getDate() + diasDuracion);
+
+      const fechaFinGracia = new Date(fechaVencimiento);
+      fechaFinGracia.setDate(fechaVencimiento.getDate() + diasPeriodoGracia);
+  
+      datos = {      
+        uid: cuenta.uid,
+        email: cuenta.email,
+        nombre: 'Empresa ' + cuenta.displayName,
+        busqueda: this._generaClaves(cuenta.displayName, cuenta.email),
+        foto: cuenta.photoURL,
+
+        comparteCuenta: false,
+        eslogan: '',
+        fechaCreacion: cuenta.metadata.creationTime,
+        sucursales: [{nombre: 'central', puntoVenta: 1}],
+
+        plan: { 
+          id: leeplan.id,
+          nombre: nombrePlan,       
+          permisos: permisos,
+
+          fechaInicio: fechaActual,
+          fechaVencimiento: fechaVencimiento,
+          fechaFinGracia: fechaFinGracia,
+          importePagado: 0,
+          estado: 'activo'
+        }
+      }
+
+    } else {
+
+      // Usuario existente - actualizar último login
+      datos = verificaCuenta.data() as Cuentas;
+
+      datos.fechaUltimoIngreso = new Date();
+
+    }
+
+    // Crea o actualiza la cuenta
+    await setDoc(doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid), datos, { merge: true })
+
+  }
+
+  private _actualizaLocal(datos: any){
+
+    //* 1 se verifica que si ha usado antes en este dipositivo    
+    const item = this._local.getItem<Local>('gessi')
+
+    if (item == null) {  // dispositivo nuevo
+
+      const local = {
+        device: DipsUtils.generateGUID(),
+        sucursal: datos.sucursal,
+        sesion: datos.sesion,
+      }          
+
+      this._local.setItem('gessi', local) // salva nuevo
+
+    } else { // ya existe dispositivo
+
+      console.log("dispositivo existe")
+
+      //* 2 actualiza sesion
+      this._local.updateField('gessi', 'sesion', datos.sesion)
+
+      //* 3 actualiza sucursal
+      this._local.updateField('gessi', 'sucursal', datos.sucursal)
+
     }
 
   }  
-  //   async googleSignIn(): Promise<any> {
-//     try {
-//       const provider = new GoogleAuthProvider();
-//       const result = await this.afAuth.signInWithPopup(provider);
-      
-//       if (result.user) {
-//         // Verificar si el usuario ya tiene una empresa
-//         const userDoc = doc(this.firestore, `users/${result.user.uid}`);
-//         const userData: any = await docData(userDoc).toPromise();
-        
-//         if (!userData) {
-//           // Primer login - crear empresa
-//           await this.createCompanyForUser(result.user);
-//         } else {
-//           // Usuario existente - actualizar último login
-//           await this.userService.updateLastLogin(result.user.uid);
-//         }
-//       }
-      
-//       return result;
-//     } catch (error) {
-//       console.error('Error en autenticación Google:', error);
-//       throw error;
-//     }
-//   }
 
+  /**
+   * userFinSesion
+   */
+  async userFinSesion(){
 
-  // async obtenerEmpresasDelUsuario(uid: string) {
-  //   const q = query(
-  //     collection(this.firestore, 'miembros'),
-  //     where('__name__', '==', uid) // búsqueda compleja: mejor índice o Cloud Function
-  //   );
-  //   // Mejor: tener una colección `usuarios/{uid}/empresas` para búsquedas rápidas
-  //   const snapshot = await getDocs(q);
-  //   return snapshot.docs.map(d => ({ id: d.ref.parent.parent?.id, ...d.data() }));
-  // }
-}
+    await signOut(this._auth); // Cierra Sesion firebase
 
-// async loginConGoogle() {
-//   try {
-//     await signInWithPopup(this.auth, new GoogleAuthProvider());
-//     // Redirigir a dashboard
-//     this.router.navigate(['/dashboard']);
-//   } catch (error) {
-//     console.error('Error en login', error);
-//   }
-// }
+    // cierra sesion local
+    this._local.updateField('gessi', 'sesion', '')  // borra sesion
 
+  }
 
+  /**
+   * =====================================================
+   *  generaClaves
+   * =====================================================
+   * 
+   * @param nombre 
+   * @param email 
+   * 
+   * los parametros se ajustan segun las necesidades de cada base de datos
+   * esta funcion permite crear claves de busqueda para multiples campos
+   * 
+   */
+  private _generaClaves(nombre: string, email: string){ // se define los campos de busqueda
 
+    // define posible datos faltantes agregar tantos como haga falta
+    const campo1 = nombre.length > 0 ? `${nombre}` : '';
+    const campo3 = email.length > 0 ? `${email}` : '';
 
+    // se define las mezclas que se desee tener en cuenta
+    const claveNombre = DipsUtils.creaClaves(campo1);
+    const soloEmail = DipsUtils.creaClaves(campo3);
 
+    // retorna array
+    return [
+      ...new Set([
+        '',
+        ...claveNombre,
+        ...soloEmail
+      ])
+    ];
+  }
 
-// import { Injectable } from '@angular/core';
-// import { AngularFireAuth } from '@angular/fire/compat/auth';
-// import { GoogleAuthProvider, User } from 'firebase/auth';
-// import { doc, docData, Firestore, setDoc } from '@angular/fire/firestore';
-// import { switchMap, of, BehaviorSubject } from 'rxjs';
-// import { CompanyService } from './company.service';
-// import { UserService } from './user.service';
-
-// @Injectable({
-//   providedIn: 'root'
-// })
-// export class AuthService {
-//   private currentUserSubject = new BehaviorSubject<any>(null);
-//   public currentUser$ = this.currentUserSubject.asObservable();
-
-//   constructor(
-//     private afAuth: AngularFireAuth,
-//     private firestore: Firestore,
-//     private companyService: CompanyService,
-//     private userService: UserService
-//   ) {
-//     this.afAuth.authState.subscribe(user => {
-//       this.currentUserSubject.next(user);
-//     });
-//   }
-
-//   async googleSignIn(): Promise<any> {
-//     try {
-//       const provider = new GoogleAuthProvider();
-//       const result = await this.afAuth.signInWithPopup(provider);
-      
-//       if (result.user) {
-//         // Verificar si el usuario ya tiene una empresa
-//         const userDoc = doc(this.firestore, `users/${result.user.uid}`);
-//         const userData: any = await docData(userDoc).toPromise();
-        
-//         if (!userData) {
-//           // Primer login - crear empresa
-//           await this.createCompanyForUser(result.user);
-//         } else {
-//           // Usuario existente - actualizar último login
-//           await this.userService.updateLastLogin(result.user.uid);
-//         }
-//       }
-      
-//       return result;
-//     } catch (error) {
-//       console.error('Error en autenticación Google:', error);
-//       throw error;
-//     }
-//   }
-
-//   private async createCompanyForUser(user: User): Promise<void> {
-//     // Crear empresa
-//     const company = await this.companyService.createCompany({
-//       name: `${user.displayName}'s Company`,
-//       description: 'New company',
-//       adminId: user.uid
-//     });
-
-//     // Crear registro de usuario
-//     await this.userService.createUser({
-//       uid: user.uid,
-//       email: user.email!,
-//       displayName: user.displayName!,
-//       photoURL: user.photoURL!,
-//       companyId: company.id,
-//       role: 'admin',
-//       invitedBy: user.uid
-//     });
-//   }
-
-//   signOut(): Promise<void> {
-//     return this.afAuth.signOut();
-//   }
-// }
+}  

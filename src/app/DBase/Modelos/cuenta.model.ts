@@ -19,8 +19,8 @@ export class Usuarios {
 
         // Generales
         uid?: string;
-        fechaCreacion?: string;
-        fechaUltimoIngreso?: string;
+        fechaCreacion?: Date;
+        fechaUltimoIngreso?: Date;
         fechaVencimiento?: Date;
         sesion?: string;
         sucursal?: string;
@@ -46,8 +46,8 @@ export class Usuarios {
 
         // Generales
         this.uid = dato.uid || '';
-        this.fechaCreacion = dato.fechaCreacion || '';
-        this.fechaUltimoIngreso = dato.fechaUltimoIngreso || '';
+        this.fechaCreacion = dato.fechaCreacion || Date;
+        this.fechaUltimoIngreso = dato.fechaUltimoIngreso || Date;
         this.fechaVencimiento = dato.fechaVencimiento || Date;
         this.sesion = dato.sesion || '';
         this.sucursal = dato.sucursal || 'central';
@@ -121,7 +121,7 @@ export class Cuentas {
 
         // Generales
         uid?: string;
-        fechaCreacion?: string;
+        fechaCreacion?: Date;
         fechaUltimoIngreso?: Date;
 
     constructor(dato?: any) {
@@ -137,16 +137,14 @@ export class Cuentas {
 
         // Generales
         this.uid = dato.uid || '';
-        this.fechaCreacion = dato.fechaCreacion || '';
+        this.fechaCreacion = dato.fechaCreacion || Date;
         this.fechaUltimoIngreso = dato.fechaUltimoIngreso || Date;
 
         this.sucursales = dato.sucursales || [{nombre: 'central', puntoVenta: 1}];
         this.fiscal = dato.fiscal || {};
         this.plan = dato.plan || {};
         this.direccion = dato.direccion || {};
-
-
-        
+       
     }    
 }
 
