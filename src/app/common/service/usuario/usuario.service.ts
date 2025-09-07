@@ -5,8 +5,6 @@ import { Usuarios, Cuentas } from '@dbTabla/cuenta.model'
 import { environment } from '@base/src/environments/environment';
 import { doc, Firestore, onSnapshot } from '@angular/fire/firestore';
 
-
-
 @Injectable({
   providedIn: 'root'
 })

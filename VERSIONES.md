@@ -11,6 +11,8 @@
 
 ## Version
 
+- 19.04.01  06/09/25    Guard
+- 19.04.00  06/09/25    Inicio con google
 - 19.03.01  03/09/25    Planes y sonido
 - 19.03.00  18/07/25    Cloud Functions
 - 19.01.03  11/07/25    Encabezado con datos

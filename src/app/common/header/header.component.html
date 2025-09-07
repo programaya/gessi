@@ -1,5 +1,5 @@
 <header
-    class="header-area bg-white border-radius transition"
+    class="header-area  bg-white border-radius transition"
     [ngClass]="{'active': isSidebarToggled, 'sticky': isSticky}"
     [class.component-dark-theme]="themeService.isDark()"
     [class.right-sidebar]="themeService.isRightSidebar()"
@@ -21,7 +21,7 @@
             </div>
             <div>
                 <span class="d-flex align-items-center">
-                        <img [src]="cuentaDatos?.foto" alt="cuentaDatos?.nombre" *ngIf="cuentaDatos?.foto"/>
+                        <img [src]="cuentaDatos?.foto" alt="cuentaDatos?.nombre" *ngIf="cuentaDatos?.foto" class="cuenta-foto"/>
                         <span class="fw-semibold">  {{ cuentaDatos?.nombre }}</span>
                 </span>
             </div>
@@ -46,17 +46,15 @@
             </li>
             <li>
                 <button mat-button [matMenuTriggerFor]="profileMenu" class="profile-menu-btn">
-                    <!-- <img src="images/admin.png" alt="profile-image"> -->
-                    <app-avatar-foto [avatarFoto] = "avatarFoto" [avatarNombre]="avatarNombre"></app-avatar-foto> 
-                    <span class="status d-inline-block rounded-circle position-absolute"></span>
+                    <img [src]="avatarFoto" alt="profile-image">
+                     <span class="status d-inline-block rounded-circle position-absolute"></span>
                 </button>
                 <mat-menu class="profile-menu-dropdown" #profileMenu="matMenu" xPosition="before">
                     <div
                         [class.dark-menu]="themeService.isDark() || themeService.isHeaderDark()"
                     >
                         <div class="menu-header d-flex align-items-center">
-                            <!-- <img src="images/admin.png" alt="profile-image"> -->
-                            <app-avatar-foto tipo="chico" [avatarFoto] = "avatarFoto" [avatarNombre]="avatarNombre"></app-avatar-foto>
+                            <img [src]="avatarFoto" alt="profile-image">
                             <div class="title">
                                 <a routerLink="/perfil" class="d-inline-block fw-medium">
                                     {{ usuarioDatos?.nombre }}
@@ -79,7 +77,7 @@
                                     logout
                                 </i>
                                 Cerrar Sesion
-                                <a routerLink="/sesion/logout" class="link-btn d-block position-absolute"></a>
+                                <a routerLink="/sesion/login" class="link-btn d-block position-absolute"></a>
                             </li>
                         </ul>
                     </div>

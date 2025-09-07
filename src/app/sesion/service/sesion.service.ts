@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Auth, 
+         user,
          GoogleAuthProvider, 
          signInWithPopup, 
          signOut} from '@angular/fire/auth';
@@ -29,6 +30,8 @@ export interface AuthResult {
 @Injectable({ providedIn: 'root' })
 export class SesionService {
 
+  corrienteUser$ = user(this._auth); // Observable del usuario actual de Firebase
+
   constructor(
     private _auth: Auth,
     private _usuarioService: DipsUsuarioService,
@@ -46,6 +49,9 @@ export class SesionService {
       console.log('¡Inicio de sesión exitoso!', result.user)
 
       if (result.user) {
+        //Salva uid
+        this._usuarioService.setUsuarioUID(result.user.uid)
+
         await this._actualizaUsuario(result.user)
       }
       
@@ -77,11 +83,12 @@ export class SesionService {
       console.log('Usuario nuevo - creando registro');
 
       datos = {
+        uid: usuario.uid,
         nombre: usuario.displayName,
         email: usuario.email,
         busqueda: this._generaClaves(usuario.displayName, usuario.email),
         telefono: usuario.phoneNumber,
-        foto: usuario.photoURL,
+        foto: usuario.photoURL.trim(),
         tipoAdmin: true,
         rol: 'Administrador',
 
@@ -99,16 +106,19 @@ export class SesionService {
         onLine: true,
       }
 
+
     } else {
       
       datos = verificaUsuario.data() as Usuarios;
       
-      datos.foto = usuario.photoURL,
+      datos.foto = usuario.photoURL.trim()  
       datos.fechaUltimoIngreso = new Date();
       datos.sesion =  DipsUtils.generateGUID();
       datos.onLine = true;
       
     }
+
+    this._usuarioService.setUsuario(datos) // salva usuario nuevo
 
     // Crea o actualiza el usuario
     await setDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid), datos, { merge: true })
@@ -164,7 +174,7 @@ export class SesionService {
         email: cuenta.email,
         nombre: 'Empresa ' + cuenta.displayName,
         busqueda: this._generaClaves(cuenta.displayName, cuenta.email),
-        foto: cuenta.photoURL,
+        foto: '',
 
         comparteCuenta: false,
         eslogan: '',
@@ -193,6 +203,8 @@ export class SesionService {
 
     }
 
+    this._usuarioService.setCuenta(datos) // salva cuenta nueva o actualizada
+    
     // Crea o actualiza la cuenta
     await setDoc(doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid), datos, { merge: true })
 

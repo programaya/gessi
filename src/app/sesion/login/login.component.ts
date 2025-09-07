@@ -28,7 +28,7 @@ export class LoginComponent {
         private _router: Router,
     ) {
 
-      //this._sesionService.userFinSesion()
+      this._sesionService.userFinSesion()
 
     }
 

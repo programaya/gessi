@@ -67,7 +67,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private destroy$ = new Subject<void>();
 
     //avatar
-    avatarFoto: any
+    avatarFoto: any = 'images/admin.png'
     avatarNombre: any
 
     // Perfil
@@ -109,11 +109,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
                         this._cambioUsuario()
 
+                        console.log(" FOTO ", this.usuarioDatos?.foto)
                         // acceso a Perfil
                         if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
-                            this.avatarNombre = this.usuarioDatos?.nombre
+                            this.avatarFoto = 'images/admin.png'
                         } else {
-                            this.avatarFoto = this.usuarioDatos?.foto  
+                            this.avatarFoto = this.usuarioDatos?.foto.trim()  
                         }
 
                         if (this.usuarioDatos?.tipoAdmin) {
@@ -170,6 +171,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     toggleTheme() {
         this.themeService.toggleTheme();
     }
+
+    get fotoLimpia(): string {
+        console.log(" FOTO ", (this.usuarioDatos?.foto || 'images/admin.png').trim())
+        return (this.usuarioDatos?.foto || 'images/admin.png').trim();
+    }
+
+
 
     // ====================================================
     // Lanzadores de Sincronizacion

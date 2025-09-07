@@ -9,6 +9,14 @@
         position: fixed;
     
         .header-left-side {
+            .cuenta-foto {
+                width: 60px;
+                height: 60px;
+                object-fit: cover;
+                border-radius: 8px;
+                margin-right: 12px;
+            }
+
             .burger-menu {
                 margin-right: 15px;
     

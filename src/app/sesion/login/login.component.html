@@ -7,9 +7,7 @@
                 [class.component-dark-theme]="themeService.isDark()"
             >
                 <div class="title text-center">
-                    <h3>
-                        Bienvenido a Gessi
-                    </h3>
+                    <h3> Bienvenido a    <span class="fs-10"> DiPS   </span>  Gessi </h3>
                     <p class="ml-auto mr-auto">
                         Gracias por usar Gessi administrativo.
                     </p>
@@ -19,7 +17,7 @@
                         <img src="images/logo-icon.svg" alt="logo" width="200" height="200">
                     </div>
                     <span class="d-block fw-medium">
-                        Para continuar debes inciar sesión
+                        Para continuar debes inciar sesión con Google
                     </span>
                 </div>
 
@@ -29,8 +27,7 @@
                 </div>       
                          
                 <a routerLink="/sesion" mat-button class="btn" (click)="btnInicio()">
-                    <i class="ri-google-fill"></i>
-                    Iniciar Sesión con Google
+                    Iniciar Sesión
                 </a>
             </div>
         </div>
