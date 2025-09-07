@@ -1,17 +1,9 @@
 import { Routes } from '@angular/router';
+import { SesionGuard } from '@sesion/guard/sesion.guard';
 
 //Comun
 import { NotFoundComponent } from '@comun/not-found/not-found.component';
 import { StarterComponent } from './starter/starter.component';
-
-//Auth
-// import { LogoutComponent } from '@sesion/logout/logout.component'
-// import { ConfirmEmailComponent } from '@sesion/confirm-email/confirm-email.component'
-// import { LockScreenComponent } from '@sesion/lock-screen/lock-screen.component'
-// import { ForgotPasswordComponent } from '@sesion/forgot-password/forgot-password.component'
-// import { SignUpComponent } from '@sesion/sign-up/sign-up.component'
-// import { SignInComponent } from '@sesion/sign-in/sign-in.component'
-// import { AuthenticationComponent } from '@sesion/authentication.component'
 
 // Sesion
 import { SesionComponent } from '@sesion/sesion.component';
@@ -72,6 +64,7 @@ export const routes: Routes = [
     {
         path: 'stock',
         component: StockPageComponent,
+        canActivate: [SesionGuard],
         children: [
             //{path: '', component: EProductsGridComponent},
             {path: 'productos', component: ProductosListComponent},
@@ -86,6 +79,7 @@ export const routes: Routes = [
     {
         path: 'factura',
         component: FacturaPageComponent,
+        canActivate: [SesionGuard],
         children: [
             {path: 'emitir', component: FacturacionComponent},
         ]
@@ -95,6 +89,7 @@ export const routes: Routes = [
     {
         path: 'fe',
         component: FacElecPageComponent,
+        canActivate: [SesionGuard],
         children: [
             {path: 'upload', component: CertUploadComponent},
             {path: 'accion', component: FEComponent}
@@ -102,10 +97,18 @@ export const routes: Routes = [
     },        
     
     //Precios
-    {path: 'pricing-page', component: PricingPageComponent},
+    {
+        path: 'pricing-page', 
+        component: PricingPageComponent,
+        canActivate: [SesionGuard]
+    },
 
     //Perfil
-    {path: 'perfil', component: PerfilComponent},
+    {
+        path: 'perfil', 
+        component: PerfilComponent,
+        canActivate: [SesionGuard]
+    },
 
 
     //? Agregar aca nuevas paginas componentes
