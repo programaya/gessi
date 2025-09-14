@@ -22,7 +22,9 @@ import { FacturaPageComponent } from './factura/factura-page.component';
 import { FacturacionComponent } from './factura/emitir/factura-emite.component';
 import { PricingPageComponent } from './pricing-page/pricing-page.component';
 
-import { PerfilComponent } from './perfil/perfil.component';
+import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
+import { PerfilNegocioComponent } from './perfil/negocio/perfil.component';
+//import { GoogleDriveComponent } from './google/google.component';
 
 
 export const routes: Routes = [
@@ -103,13 +105,45 @@ export const routes: Routes = [
         canActivate: [SesionGuard]
     },
 
-    //Perfil
+    //Google
+    // {
+    //     path: 'google', 
+    //     component: GoogleDriveComponent,
+    //     canActivate: [SesionGuard]
+    // },
+
+    //Precios
     {
-        path: 'perfil', 
-        component: PerfilComponent,
+        path: 'pricing-page', 
+        component: PricingPageComponent,
         canActivate: [SesionGuard]
     },
 
+    //Perfil Usuario
+    {
+        path: 'perfilUsuario', 
+        component: PerfilUsuarioComponent,
+        canActivate: [SesionGuard],
+        // children: [
+        //     {path: '', component: PerfilComponent},
+        //     {path: 'negocio', component: PerfilNegocioComponent},
+ 
+ 
+        // ]
+    },
+
+    //Perfil Negocio
+    {
+        path: 'perfilNegocio', 
+        component: PerfilNegocioComponent,
+        canActivate: [SesionGuard],
+        // children: [
+        //     {path: '', component: PerfilComponent},
+        //     {path: 'negocio', component: PerfilNegocioComponent},
+ 
+ 
+        // ]
+    },
 
     //? Agregar aca nuevas paginas componentes
 

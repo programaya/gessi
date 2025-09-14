@@ -109,13 +109,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
                         this._cambioUsuario()
 
-                        console.log(" FOTO ", this.usuarioDatos?.foto)
                         // acceso a Perfil
                         if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
                             this.avatarFoto = 'images/admin.png'
                         } else {
                             this.avatarFoto = this.usuarioDatos?.foto.trim()  
                         }
+
+                        console.log(" FOTO ", this.avatarFoto)
+
+                        this.avatarNombre = this.usuarioDatos?.nombre
 
                         if (this.usuarioDatos?.tipoAdmin) {
                             this.perfilRol = 'Administrador'

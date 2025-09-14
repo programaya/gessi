@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
-import { AutentificacionService } from '@sesion/autentificacion.service'
+//import { AutentificacionService } from '@sesion/autentificacion.service'
 import { StorageService } from '../../common/service/localStorage/localStorage.service';
 import { AuthResult, SesionService } from '../service/sesion.service';
 import { NgIf } from '@angular/common';
