@@ -33,7 +33,7 @@ export const routes: Routes = [
 //    {path: '', component: SignInComponent},
     
     //Paginas
-    {path: 'starter', component: StarterComponent},
+    {path: 'starter', component: StarterComponent, canActivate: [SesionGuard]},
  
     //Sesion
     {

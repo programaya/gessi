@@ -46,7 +46,7 @@ export class LoginComponent {
               
               // Redirigir al dashboard o página principal
               // this.router.navigate(['/dashboard']);
-              this._router.navigate(['/']);
+              this._router.navigate(['starter']);
 
             } else {
               this._handleAuthError(result);

@@ -57,4 +57,12 @@ export class DipsUsuarioService {
     this._cuenta.next(nuevaCuenta);
   }
 
+  get getUsuario(): Usuarios {
+    return this._usuario.getValue();
+  }
+
+  get getCuenta(): Cuentas {
+    return this._cuenta.getValue();
+  }
+
 }
