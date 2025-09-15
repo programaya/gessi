@@ -3,7 +3,6 @@ import { SesionGuard } from '@sesion/guard/sesion.guard';
 
 //Comun
 import { NotFoundComponent } from '@comun/not-found/not-found.component';
-import { StarterComponent } from './starter/starter.component';
 
 // Sesion
 import { SesionComponent } from '@sesion/sesion.component';
@@ -24,7 +23,13 @@ import { PricingPageComponent } from './pricing-page/pricing-page.component';
 
 import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
 import { PerfilNegocioComponent } from './perfil/negocio/perfil.component';
-//import { GoogleDriveComponent } from './google/google.component';
+
+// Paginas
+import { StarterComponent } from './paginas/starter/starter.component';
+import { ComingSoonPageComponent } from './paginas/coming-soon-page/coming-soon-page.component';
+
+
+
 
 
 export const routes: Routes = [
@@ -33,8 +38,9 @@ export const routes: Routes = [
 //    {path: '', component: SignInComponent},
     
     //Paginas
-    {path: 'starter', component: StarterComponent, canActivate: [SesionGuard]},
- 
+    {path: 'pagina/inicio', component: StarterComponent, canActivate: [SesionGuard]},
+    {path: 'coming-soon', component: ComingSoonPageComponent},
+  
     //Sesion
     {
         path: 'sesion',
@@ -104,13 +110,6 @@ export const routes: Routes = [
         component: PricingPageComponent,
         canActivate: [SesionGuard]
     },
-
-    //Google
-    // {
-    //     path: 'google', 
-    //     component: GoogleDriveComponent,
-    //     canActivate: [SesionGuard]
-    // },
 
     //Precios
     {

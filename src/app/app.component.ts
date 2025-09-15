@@ -36,8 +36,8 @@ export class AppComponent {
     // isSidebarToggled
     isSidebarToggled = false;
 
-    // Usuario
- //   usuarioActual: User | null = null;
+    // no disponible aun
+    noDisponibleAun = true;  //! ATENCION SOLO DURANTE EL DESARROLLO LUEGO EN FALSE
 
     constructor(
         public router: Router,
@@ -59,33 +59,26 @@ export class AppComponent {
             this.isSidebarToggled = isSidebarToggled;
         });
 
-        // Identificacion de Usuario
-        this._usuarioService.usuarioUID$.subscribe((usuarioID: any) => {
+        if (this.noDisponibleAun) {  //? SOLO CUANDO NO ESTA DISPONIBLE
+  
+            this.router.navigate(['coming-soon'], {
+                replaceUrl: true,           // Reemplaza la URL actual en el historial
+                queryParamsHandling: 'preserve' // Mantiene los parámetros de la URL
+              });
 
- //               const datoLocal = this._local.getItem<Local>('gessi')
-               
-                if (usuarioID == '') {                   // Usuario Nulo
-                    // if (datoLocal == null) {        // es nulo
+        } else {
+            // Identificacion de Usuario
+            this._usuarioService.usuarioUID$.subscribe((usuarioID: any) => {
 
-                        
+                    if (usuarioID == '') {                   // Usuario Nulo
                         // si es nulo da la bienvenida
                         this.router.navigate(['sesion/login'])
+    
+                    } 
 
-                    // } else {
-                        
-                    //     if (datoLocal!['usuario'] == '') {
+                }) 
 
-                    //         console.log("SIGN IN")
-                    //         this.router.navigate(['sesion/sign-in'])
-
-                    //     } else {
-
-                    //         this.router.navigate(['sesion/lock-screen'])
-                    //     }
-                    // }   
-                } 
-
-            }) 
+        }   
     }
 
 }
