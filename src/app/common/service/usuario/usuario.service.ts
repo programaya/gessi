@@ -90,6 +90,10 @@ export class DipsUsuarioService {
     const cuentaActual = this._cuenta.getValue();
     const cuentaActualizada = { ...cuentaActual, ...nuevaCuenta };
 
+    console.log("setCuenta", cuentaActualizada)
+    console.log("nuevaCuenta", nuevaCuenta)
+    console.log("cuentaActual", cuentaActual)
+
     // 2. Guardar en el BehaviorSubject
     this._cuenta.next(cuentaActualizada); 
   }

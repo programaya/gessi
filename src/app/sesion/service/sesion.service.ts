@@ -179,12 +179,32 @@ export class SesionService {
         email: cuenta.email,
         nombre: 'Empresa ' + cuenta.displayName,
         busqueda: DipsUtils.buscaNombreMail(cuenta.displayName, cuenta.email),
+        eslogan: '',        
         foto: '',
-
         comparteCuenta: false,
-        eslogan: '',
-        fechaCreacion: cuenta.metadata.creationTime,
+
+        direccion: {
+          calle: '',
+          ciudad: '',
+          provincia: '',
+          pais: '',
+          codPostal: '',
+          telefono: '',
+          web: '',
+        },
+
         sucursales: [{nombre: 'central', puntoVenta: 1}],
+
+        fiscal: {
+          iva: 0,
+          cuit: 0,
+          ingBruto: '',
+          establecimiento: '',
+          sede: '',
+          inicioActividad: cuenta.metadata.creationTime,
+          percepcion: '',
+          retencion: '',           
+        },
 
         plan: { 
           id: leeplan.id,
@@ -196,7 +216,10 @@ export class SesionService {
           fechaFinGracia: fechaFinGracia,
           importePagado: 0,
           estado: 'activo'
-        }
+        },
+
+        fechaCreacion: cuenta.metadata.creationTime,
+        fechaUltimoIngreso: cuenta.metadata.creationTime,
       }
 
     } else {

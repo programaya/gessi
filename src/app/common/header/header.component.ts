@@ -48,6 +48,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // isToggled
     isToggled = false;
 
+    // Permiso administrador
+    esAdministrador = false
+
     // Sincronizacion
     private _syncSubscripcion!: Subscription
     private _estaSincronizando = false
@@ -113,20 +116,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
                         this._cambioUsuario()
 
-                        console.log(" foto previa", this.usuarioDatos?.foto)
-                        
                         // acceso a Perfil
                         if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
                             this.avatarFoto = 'images/admin.png'
                         } else {
                             this.avatarFoto = this.usuarioDatos?.foto.trim()  
                         }
-
-                        console.log(" FOTO ", this.avatarFoto)
-
                         this.avatarNombre = this.usuarioDatos?.nombre
 
-                        if (this.usuarioDatos?.tipoAdmin) {
+                        //salva administrador
+                        this.esAdministrador = this.usuarioDatos?.tipoAdmin || false
+
+
+                        if (this.esAdministrador) {
                             this.perfilRol = 'Administrador'
                         } else {
                             this.perfilRol = this.usuarioDatos?.rol

@@ -24,7 +24,8 @@ import { PricingPageComponent } from './pricing-page/pricing-page.component';
 // Perfil
 import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
 import { PerfilUsuarioDatosComponent } from './perfil/usuario/perfil-form/perfil-form.component';
-import { PerfilNegocioComponent } from './perfil/negocio/perfil.component';
+import { PerfilNegocioComponent } from './perfil/negocio/perfil-negocio.component';
+import { NegocioDatosComponent } from './perfil/negocio/negocio-datos/negocio-datos.component';
 
 // Paginas
 import { StarterComponent } from './paginas/starter/starter.component';
@@ -131,12 +132,12 @@ export const routes: Routes = [
         path: 'perfilNegocio', 
         component: PerfilNegocioComponent,
         canActivate: [SesionGuard],
-        // children: [
-        //     {path: '', component: PerfilComponent},
-        //     {path: 'negocio', component: PerfilNegocioComponent},
+            children: [
+                {path: '', component: NegocioDatosComponent},
+                {path: 'datos', component: NegocioDatosComponent},
  
  
-        // ]
+            ]
     },
 
     //? Agregar aca nuevas paginas componentes

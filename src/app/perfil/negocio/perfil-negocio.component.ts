@@ -20,8 +20,8 @@ import { Subject, takeUntil } from 'rxjs';
         RouterLinkActive,
     ],
     providers: [CustomizerSettingsService], 
-    templateUrl: './perfil.component.html',
-    styleUrl: './perfil.component.scss'
+    templateUrl: './perfil-negocio.component.html',
+    styleUrl: './perfil-negocio.component.scss'
 })
 export class PerfilNegocioComponent implements OnDestroy{
 

@@ -1,0 +1,420 @@
+
+<form [formGroup]="datoGroup">
+    <button mat-stroked-button
+        class="daxa"
+        [disabled]="datoGroup.invalid || datoGroup.pristine"
+        (click)="salvaDato()">
+        <span>SALVAR</span>
+    </button>
+    <div class="row">
+        <!-- Datos de la Empresa -->
+        <div class="col-xxxl-3">
+                <mat-card
+                    class="daxa-card profile-card mb-25 border-radius bg-white border-none d-block">
+                    <mat-card-header>
+                        <mat-card-title>
+                            <h5 class="mb-0">
+                                Datos de la Empresa
+                            </h5>
+                        </mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="row">
+                            <!-- Nombre Legal -->
+                            <div class="col-sm-12">
+                                <div class="mb-25">
+                                    
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Nombre Legal
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Nombre Legal
+                                        </mat-label>
+                                        <input matInput 
+                                            placeholder="Nombre"
+                                            formControlName="nombre"
+                                            required>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Nombre Fantasia -->
+                            <div class="col-sm-12">
+                                <div class="mb-25">
+                                    
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Nombre Fantasia
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Nombre Fantasia
+                                        </mat-label>
+                                        <input matInput 
+                                                placeholder="Fantasia"
+                                                formControlName="fantasia">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Eslogan -->
+                            <div class="col-sm-12">
+                                <div class="mb-25">
+                                    
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Eslogan
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Eslogan
+                                        </mat-label>
+                                        <input matInput 
+                                                placeholder="Eslogan"
+                                                formControlName="eslogan">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Telefono -->
+                            <div formGroupName="direccion">
+                            <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Teléfono
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Teléfono 
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Teléfono"
+                                                    formControlName="telefono">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- EMail -->
+                            <div class="col-sm-12">
+                                <div class="mb-25">
+                                    
+                                    <label class="main-label d-block lh-1 text-black">
+                                        EMail
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            EMail
+                                        </mat-label>
+                                        <input matInput 
+                                                placeholder="EMail"
+                                                formControlName="email"
+                                                required>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Web -->
+                            <div formGroupName="direccion">
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Web
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Web
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Web"
+                                                    formControlName="web">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>    
+                    </mat-card-content>
+                </mat-card>            
+        </div>
+
+        <!-- Domicilio -->
+        <div formGroupName="direccion">
+            <div class="col-xxxl-3">
+                    <mat-card
+                        class="daxa-card profile-card mb-25 border-radius bg-white border-none d-block">
+                        <mat-card-header>
+                            <mat-card-title>
+                                <h5 class="mb-0">
+                                    Domicilio
+                                </h5>
+                            </mat-card-title>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <div class="row">
+                                <!-- Calle -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Calle
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Calle y Número
+                                            </mat-label>
+                                            <input matInput 
+                                                placeholder="Calle"
+                                                formControlName="calle">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- Ciudad -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Ciudad
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Ciudad
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Ciudad"
+                                                    formControlName="ciudad">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- Provincia -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Provincia
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Provincia
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Provincia"
+                                                    formControlName="provincia">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- Pais -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Pais
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Pais 
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Pais"
+                                                    formControlName="pais">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- CodPostal -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Cód. Postal
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Cód. Postal
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Cód. Postal"
+                                                    formControlName="codPostal">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                            </div>    
+            
+                        </mat-card-content>
+                    </mat-card>            
+            </div>            
+        </div> 
+
+
+        <!-- Datos  Fiscales -->
+        <div formGroupName="fiscal"> 
+            <div class="col-xxxl-3">
+                    <mat-card
+                        class="daxa-card profile-card mb-25 border-radius bg-white border-none d-block">
+                        <mat-card-header>
+                            <mat-card-title>
+                                <h5 class="mb-0">
+                                    Datos Fiscales
+                                </h5>
+                            </mat-card-title>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <div class="row">
+                                <!-- iva -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            IVA
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                IVA
+                                            </mat-label>
+                                            <input matInput 
+                                                placeholder="IVA"
+                                                formControlName="iva"
+                                                required>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- CUIT  -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            CUIT
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                CUIT
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="CUIT"
+                                                    formControlName="cuit" 
+                                                    required>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- IngBrutos -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Ing. Brutos
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Ing. Brutos
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Ing. Brutos"
+                                                    formControlName="ingBruto">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- Establecimiento -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Establecimiento
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Establecimiento 
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Establecimiento"
+                                                    formControlName="establecimiento">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- sede -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Sede
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Sede
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Sede"
+                                                    formControlName="sede">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- Fecha -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Inicio de Actividad
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Inicio de Actividad
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Inicio"
+                                                    formControlName="inicioActividad">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- Percepcion -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Percepción
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Percepción
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Percepción"
+                                                    formControlName="percepcion">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+
+                                <!-- Retencion -->
+                                <div class="col-sm-12">
+                                    <div class="mb-25">
+                                        
+                                        <label class="main-label d-block lh-1 text-black">
+                                            Retención
+                                        </label>
+                                        <mat-form-field>
+                                            <mat-label>
+                                                Retención
+                                            </mat-label>
+                                            <input matInput 
+                                                    placeholder="Retención"
+                                                    formControlName="retencion">
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                            </div>    
+                        </mat-card-content>
+                    </mat-card>            
+
+            </div>        
+        </div>
+ 
+
+    </div>        
+</form>
