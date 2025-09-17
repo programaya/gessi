@@ -249,4 +249,36 @@ export class DipsUtils
 
     //     return respuesta
     // }
+
+  /**
+   * =====================================================
+   *  generaClaves
+   * =====================================================
+   * 
+   * @param nombre 
+   * @param email 
+   * 
+   * los parametros se ajustan segun las necesidades de cada base de datos
+   * esta funcion permite crear claves de busqueda para multiples campos
+   * 
+   */
+  public static buscaNombreMail(nombre: string, email: string){ // se define los campos de busqueda
+
+    // define posible datos faltantes agregar tantos como haga falta
+    const campo1 = nombre.length > 0 ? `${nombre}` : '';
+    const campo3 = email.length > 0 ? `${email}` : '';
+
+    // se define las mezclas que se desee tener en cuenta
+    const claveNombre = DipsUtils.creaClaves(campo1);
+    const soloEmail = DipsUtils.creaClaves(campo3);
+
+    // retorna array
+    return [
+      ...new Set([
+        '',
+        ...claveNombre,
+        ...soloEmail
+      ])
+    ];
+  }
 }

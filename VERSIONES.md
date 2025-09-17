@@ -11,6 +11,7 @@
 
 ## Version
 
+
 - 19.04.02  15/09/25    Primera Publicacion
 - 19.04.01  06/09/25    Guard
 - 19.04.00  06/09/25    Inicio con google

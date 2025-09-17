@@ -37,7 +37,7 @@ export class AppComponent {
     isSidebarToggled = false;
 
     // no disponible aun
-    noDisponibleAun = true;  //! ATENCION SOLO DURANTE EL DESARROLLO LUEGO EN FALSE
+    noDisponibleAun = false;  //! ATENCION SOLO DURANTE EL DESARROLLO LUEGO EN FALSE
 
     constructor(
         public router: Router,

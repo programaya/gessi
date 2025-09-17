@@ -105,10 +105,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
                         this.usuarioDatos = datoUser.data()
                         console.log(" USUARIO ", this.usuarioDatos)
 
-                        this._dipsUsuarioService.setUsuario(this.usuarioDatos)
+                        if (this.usuarioDatos) {
+                            this._dipsUsuarioService.setUsuario(this.usuarioDatos);
+                          } else {
+                            console.warn('usuarioDatos es undefined, no se actualizará el usuario');
+                          }
 
                         this._cambioUsuario()
 
+                        console.log(" foto previa", this.usuarioDatos?.foto)
+                        
                         // acceso a Perfil
                         if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
                             this.avatarFoto = 'images/admin.png'

@@ -21,7 +21,9 @@ import { FacturaPageComponent } from './factura/factura-page.component';
 import { FacturacionComponent } from './factura/emitir/factura-emite.component';
 import { PricingPageComponent } from './pricing-page/pricing-page.component';
 
+// Perfil
 import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
+import { PerfilUsuarioDatosComponent } from './perfil/usuario/perfil-form/perfil-form.component';
 import { PerfilNegocioComponent } from './perfil/negocio/perfil.component';
 
 // Paginas
@@ -38,7 +40,7 @@ export const routes: Routes = [
 //    {path: '', component: SignInComponent},
     
     //Paginas
-    {path: 'pagina/inicio', component: StarterComponent, canActivate: [SesionGuard]},
+    {path: '', component: StarterComponent, canActivate: [SesionGuard]},
     {path: 'coming-soon', component: ComingSoonPageComponent},
   
     //Sesion
@@ -111,24 +113,17 @@ export const routes: Routes = [
         canActivate: [SesionGuard]
     },
 
-    //Precios
-    {
-        path: 'pricing-page', 
-        component: PricingPageComponent,
-        canActivate: [SesionGuard]
-    },
-
     //Perfil Usuario
     {
         path: 'perfilUsuario', 
         component: PerfilUsuarioComponent,
         canActivate: [SesionGuard],
-        // children: [
-        //     {path: '', component: PerfilComponent},
+        children: [
+            {path: '', component: PerfilUsuarioDatosComponent},
         //     {path: 'negocio', component: PerfilNegocioComponent},
  
  
-        // ]
+        ]
     },
 
     //Perfil Negocio
