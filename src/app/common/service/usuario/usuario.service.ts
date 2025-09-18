@@ -106,7 +106,7 @@ export class DipsUsuarioService {
     const cuentaActual = this._usuario.getValue();
 
     // 1. Fusionar con el estado actual
-    this.setCuenta(nuevaCuenta);
+//    this.setCuenta(nuevaCuenta);
 
 
     // 2. actualizar en Firestore SOLO los campos modificados

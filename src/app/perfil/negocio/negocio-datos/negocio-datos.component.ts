@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { Location } from '@angular/common';
+import { Component, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Location, NgFor } from '@angular/common';
 
 import { FormBuilder, 
          FormControl, 
@@ -23,13 +23,17 @@ import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { Cuentas } from '@dbTabla/cuenta.model'
 import { DipsUtils } from '@comun/utils'
 
-import { Subject, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 
 import { CustomizerSettingsService } from '../../../customizer-settings/customizer-settings.service';
 
 import { FileUploadModule } from '@iplab/ngx-file-upload';
 import { NgxEditorModule } from 'ngx-editor';
 import { es } from '@faker-js/faker';
+import { isEqual } from 'lodash';
+import { AlertaService } from '@serv/alerta/dips-alerta.service';
+import { responsables } from '@base/src/app/common/service/afip/afip.interfase';
+//import { AllProjectsComponent } from' '@base/src/app/common/service/alerta/dips-alerta.service';
 
 @Component({
     selector: 'app-negocio-datos',
@@ -46,26 +50,31 @@ import { es } from '@faker-js/faker';
         MatNativeDateModule, 
         FileUploadModule, 
         NgxEditorModule, 
+        NgFor
         //AllProjectsComponent, 
        // RecentActivityComponent
        ],
     templateUrl: './negocio-datos.component.html',
     styleUrl: './negocio-datos.component.scss'
 })
-export class NegocioDatosComponent {
+export class NegocioDatosComponent  implements OnInit, OnDestroy{
 
     cuentaDatos: any
-    usuarioDatos: any
-
     dato!: Cuentas 
-
     datoGroup!: FormGroup
+
+    // IVA
+    ivaSeleccionado: any
+    responsables: any = responsables
+
+    private _unsubscribeAll = new Subject<void>();
 
     constructor(
         //public themeService: CustomizerSettingsService,
         private _dipsUsuarioService: DipsUsuarioService,
         private _formBuilder: FormBuilder,
-        private _location: Location
+        private _location: Location,
+        private _alerta: AlertaService
     ) {    }
 
   // -----------------------------------------------------------------------------------------------------
@@ -79,10 +88,31 @@ export class NegocioDatosComponent {
         //Traer datos
         this.dato = this._dipsUsuarioService.getCuenta
 
-        console.log("DATOS", this.dato)
-        //console.log("iva", this.dato.fiscal.iva)
-
         this.construyeForm();
+
+        // Suscribirse a los cambios del formulario
+        this.datoGroup.valueChanges
+            .pipe(
+                takeUntil(this._unsubscribeAll),
+                debounceTime(300), // Espera 300ms después del último cambio
+                distinctUntilChanged((prev, curr) => isEqual(prev, curr)) // Solo emite si el valor es diferente
+            )
+            .subscribe(formData => {
+                console.log('Formulario cambió:', formData);
+                this._dipsUsuarioService.setCuenta(formData);
+            });
+    
+    }
+
+    ngOnDestroy(): void {
+
+        // Datos invalidos
+        if (this.datoGroup.invalid) {
+            this._alerta.danger("Faltan datos obligatorios de la Empresa", "error", 6000, true)
+        }  
+
+        this._unsubscribeAll.next();
+        this._unsubscribeAll.complete();
     }
 
     private _retornaPagAnterior(){
@@ -173,23 +203,8 @@ export class NegocioDatosComponent {
 
     }
 
-  // -----------------------------------------------------------------------------------------------------
-  //* Alta Baja y Modificacion
-  // -----------------------------------------------------------------------------------------------------
-
-    async salvaDato() {
-
-        console.log("SALVA DATOS")
-        let datos = this.datoGroup.getRawValue();
-
-        datos.nombre = datos.nombre.trim()
-        datos.email = datos.email.trim()
-        datos.busqueda = DipsUtils.buscaNombreMail(datos.nombre, datos.email)
-
-        this._dipsUsuarioService.salvaCuenta(datos)
-
-        this._retornaPagAnterior() // volver a pagina anterior
-
-    }
-
+    onIvaChange(event: any) {
+        console.log('IVA seleccionado:', event);
+        
+      }
 }
