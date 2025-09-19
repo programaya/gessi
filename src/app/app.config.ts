@@ -30,6 +30,7 @@ import { environment } from '@envs/environment';
 import { provideIndexedDb } from 'ngx-indexed-db';
 import { DB_CONFIG } from '@dbIx/db.config'
 import { get } from 'http';
+import { MAT_DATE_LOCALE } from '@angular/material/core';
 
 
 
@@ -70,6 +71,8 @@ export const appConfig: ApplicationConfig = {
 
       // IndexedDB
       provideIndexedDb(DB_CONFIG),
+
+      { provide: MAT_DATE_LOCALE, useValue: 'es-AR' }
 
       //todo ver migracion mas adelante
       // Inicialización del servicio de migración

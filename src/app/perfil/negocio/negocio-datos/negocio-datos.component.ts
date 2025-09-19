@@ -162,7 +162,7 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
 
     construyeForm(){
 
-        console.log("CONSTRUYE FORM", this.dato.fiscal?.iva)
+        console.log("FECHA FORM", DipsUtils.formatoFecha(this.dato.fiscal?.inicioActividad ? this.dato.fiscal.inicioActividad : null))
  
 
         if (this.datoGroup){
@@ -195,7 +195,7 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
                 ingBruto: [this.dato.fiscal?.ingBruto ? this.dato.fiscal.ingBruto : null],
                 establecimiento: [this.dato.fiscal?.establecimiento ? this.dato.fiscal.establecimiento : null],
                 sede: [this.dato.fiscal?.sede ? this.dato.fiscal.sede : null],
-                inicioActividad: [this.dato.fiscal?.inicioActividad ? this.dato.fiscal.inicioActividad : null],
+                inicioActividad: [DipsUtils.formatoFecha(this.dato.fiscal?.inicioActividad ? this.dato.fiscal.inicioActividad : null)],
                 percepcion: [this.dato.fiscal?.percepcion ? this.dato.fiscal.percepcion : null],
                 retencion: [this.dato.fiscal?.retencion ? this.dato.fiscal.retencion : null],
             })    
@@ -206,5 +206,7 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
     onIvaChange(event: any) {
         console.log('IVA seleccionado:', event);
         
-      }
+    }
+
+
 }

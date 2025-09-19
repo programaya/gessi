@@ -281,4 +281,28 @@ export class DipsUtils
       ])
     ];
   }
+
+    public static formatoFecha(date: any): Date | null {
+        if (!date) return null;
+
+        // Si es objeto de Firebase Timestamp
+        if (date && typeof date === 'object' && 'seconds' in date && 'nanoseconds' in date) {
+            return new Date(date.seconds * 1000);
+        }
+        // Si es timestamp (número)
+        else if (typeof date === 'number') {
+            return new Date(date);
+        }
+        // Si ya es Date
+        else if (date instanceof Date) {
+            return date;
+        }
+        // Si es string
+        else if (typeof date === 'string') {
+            const dateObj = new Date(date);
+            return isNaN(dateObj.getTime()) ? null : dateObj;
+        }
+        
+        return null;
+    }
 }
