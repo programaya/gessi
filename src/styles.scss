@@ -9,7 +9,7 @@
     --warningColor: #ffb264;
     --successColor: #2ed47e;
     --blackColor: #475569;
-    --whiteColor: #ffffff;
+    --whiteColor: #f5f5f5;
     --bodyColor: #919aa3;
     --transition: .5s;
     --fontSize: 16px;
@@ -66,6 +66,48 @@ button {
 }
 .mb-25 {
     margin-bottom: 25px !important;
+}
+
+/* ===== TEMAS DE COLOR ===== */
+
+/* Tema por defecto (azul) */
+.theme-default {
+    --daxaColor: #0f79f3;        /* Azul corporativo */
+    --primaryColor: #796df6;     /* Morado */
+    --successColor: #2ed47e;     /* Verde */
+    --dangerColor: #e74c3c;      /* Rojo */
+    --warningColor: #ffb264;     /* Amarillo */
+    --infoColor: #00cae3;        /* Cian */
+}
+
+/* Tema Verde Ecológico */
+.theme-eco {
+    --daxaColor: #2ecc71;        /* Verde brillante */
+    --primaryColor: #27ae60;     /* Verde oscuro */
+    --successColor: #1abc9c;     /* Turquesa */
+    --dangerColor: #e74c3c;      /* Rojo (mantenido) */
+    --warningColor: #f39c12;     /* Naranja cálido */
+    --infoColor: #3498db;        /* Azul claro */
+}
+
+/* Tema Morado Creativo */
+.theme-purple {
+    --daxaColor: #9b59b6;        /* Morado vibrante */
+    --primaryColor: #8e44ad;     /* Morado oscuro */
+    --successColor: #2ecc71;     /* Verde */
+    --dangerColor: #e74c3c;      /* Rojo */
+    --warningColor: #f39c12;     /* Naranja */
+    --infoColor: #3498db;        /* Azul */
+}
+
+/* Tema Rojo Energético */
+.theme-red {
+    --daxaColor: #e74c3c;        /* Rojo impactante */
+    --primaryColor: #c0392b;     /* Rojo oscuro */
+    --successColor: #2ecc71;     /* Verde */
+    --dangerColor: #e74c3c;      /* Mismo */
+    --warningColor: #f39c12;     /* Naranja */
+    --infoColor: #3498db;        /* Azul */
 }
 
 // Utilities CSS

@@ -4,7 +4,7 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ToggleService } from '../sidebar/toggle.service';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
-import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
+import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 
 import { SyncService, SyncResult } from '@dbSync/sync.service'
 import { SYNC_COLLECTIONS } from  '@dbSync/sync.coleccion'
@@ -47,6 +47,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     // isToggled
     isToggled = false;
+
+    // Dark Modo
+    isDarkModo = false;
+
+    // Permiso administrador
+    esAdministrador = false
 
     // Sincronizacion
     private _syncSubscripcion!: Subscription
@@ -93,6 +99,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
             this.isToggled = isToggled;
         });
 
+        // Modo activo
+        this.isDarkModo = this.themeService.isDark();
+
         // Datos Usuario 
         this._dipsUsuarioService.usuarioUID$.pipe(
             takeUntil(this.destroy$)
@@ -105,19 +114,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
                         this.usuarioDatos = datoUser.data()
                         console.log(" USUARIO ", this.usuarioDatos)
 
-                        this._dipsUsuarioService.setUsuario(this.usuarioDatos)
+                        if (this.usuarioDatos) {
+                            this._dipsUsuarioService.setUsuario(this.usuarioDatos);
+                          } else {
+                            console.warn('usuarioDatos es undefined, no se actualizará el usuario');
+                          }
 
                         this._cambioUsuario()
 
-                        console.log(" FOTO ", this.usuarioDatos?.foto)
                         // acceso a Perfil
                         if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
                             this.avatarFoto = 'images/admin.png'
                         } else {
                             this.avatarFoto = this.usuarioDatos?.foto.trim()  
                         }
+                        this.avatarNombre = this.usuarioDatos?.nombre
 
-                        if (this.usuarioDatos?.tipoAdmin) {
+                        //salva administrador
+                        this.esAdministrador = this.usuarioDatos?.tipoAdmin || false
+
+
+                        if (this.esAdministrador) {
                             this.perfilRol = 'Administrador'
                         } else {
                             this.perfilRol = this.usuarioDatos?.rol
@@ -170,6 +187,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Dark Mode
     toggleTheme() {
         this.themeService.toggleTheme();
+        this.isDarkModo = this.themeService.isDark();   
     }
 
     get fotoLimpia(): string {

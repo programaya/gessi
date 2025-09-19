@@ -39,7 +39,10 @@
                     class="dark-swtich-btn"
                     (click)="toggleTheme()"
                 >
-                    <i class="material-symbols-outlined">
+                    <i *ngIf="themeService.isDark()" class="material-symbols-outlined">
+                        light_mode
+                    </i>
+                    <i *ngIf="!themeService.isDark()" class="material-symbols-outlined">
                         dark_mode
                     </i>
                 </button>
@@ -56,7 +59,7 @@
                         <div class="menu-header d-flex align-items-center">
                             <img [src]="avatarFoto" alt="profile-image">
                             <div class="title">
-                                <a routerLink="/perfil" class="d-inline-block fw-medium">
+                                <a routerLink="/perfilUsuario" class="d-inline-block fw-medium">
                                     {{ usuarioDatos?.nombre }}
                                 </a>
                                 <span class="designation d-block text-body">
@@ -69,10 +72,23 @@
                                 <i class="material-symbols-outlined">
                                     person
                                 </i>
-                                Perfil
-                                <a routerLink="/my-profile" class="link-btn d-block position-absolute"></a>
+                                Mi Perfil
+                                <a routerLink="/perfilUsuario" class="link-btn d-block position-absolute"></a>
                             </li>
-                            <li class="position-relative transition fw-medium">
+                            <li *ngIf="esAdministrador" class="position-relative transition fw-medium">
+                                <i class="material-symbols-outlined">
+                                    settings
+                                </i>
+                                Administración
+                                <a routerLink="/perfilNegocio" class="link-btn d-block position-absolute"></a>
+                            </li>
+                            <li *ngIf="esAdministrador" class="position-relative transition fw-medium">
+                                <i class="material-symbols-outlined">
+                                    settings
+                                </i>
+                                Tema
+                                <a routerLink="/tema" class="link-btn d-block position-absolute"></a>
+                            </li>                            <li class="position-relative transition fw-medium">
                                 <i class="material-symbols-outlined">
                                     logout
                                 </i>

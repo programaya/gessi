@@ -1,13 +1,10 @@
+    <!-- [ngClass]="{'blank-page': 
+    router.url === '/pagina/inicio' || 
+    router.url === '/coming-soon'}" -->
 <div
     [ngClass]="{'blank-page': 
-        router.url === '/sesion' || 
-        router.url === '/sesion/sign-up' || 
-        router.url === '/sesion/forgot-password' || 
-        router.url === '/sesion/reset-password' || 
-        router.url === '/sesion/lock-screen' || 
-        router.url === '/sesion/logout' || 
-        router.url === '/sesion/confirm-email' || 
         router.url === '/coming-soon'}"
+    [class]="themeService.temaActual()"    
     [class.card-borderd-theme]="themeService.isCardBorder()"
     [class.card-border-radius]="themeService.isCardBorderRadius()"
     [class.rtl-enabled]="themeService.isRTLEnabled()"

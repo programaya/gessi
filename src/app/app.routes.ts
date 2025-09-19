@@ -3,7 +3,6 @@ import { SesionGuard } from '@sesion/guard/sesion.guard';
 
 //Comun
 import { NotFoundComponent } from '@comun/not-found/not-found.component';
-import { StarterComponent } from './starter/starter.component';
 
 // Sesion
 import { SesionComponent } from '@sesion/sesion.component';
@@ -22,7 +21,19 @@ import { FacturaPageComponent } from './factura/factura-page.component';
 import { FacturacionComponent } from './factura/emitir/factura-emite.component';
 import { PricingPageComponent } from './pricing-page/pricing-page.component';
 
-import { PerfilComponent } from './perfil/perfil.component';
+// Perfil
+import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
+import { PerfilUsuarioDatosComponent } from './perfil/usuario/perfil-form/perfil-form.component';
+import { PerfilNegocioComponent } from './perfil/negocio/perfil-negocio.component';
+import { NegocioDatosComponent } from './perfil/negocio/negocio-datos/negocio-datos.component';
+
+// Paginas
+import { StarterComponent } from './paginas/starter/starter.component';
+import { ComingSoonPageComponent } from './paginas/coming-soon-page/coming-soon-page.component';
+import { CustomizerSettingsComponent } from './perfil/customizer-settings/customizer-settings.component';
+
+
+
 
 
 export const routes: Routes = [
@@ -31,8 +42,10 @@ export const routes: Routes = [
 //    {path: '', component: SignInComponent},
     
     //Paginas
-    {path: 'starter', component: StarterComponent},
- 
+    {path: '', component: StarterComponent, canActivate: [SesionGuard]},
+    {path: 'coming-soon', component: ComingSoonPageComponent},
+    {path: 'tema', component: CustomizerSettingsComponent},
+  
     //Sesion
     {
         path: 'sesion',
@@ -103,13 +116,31 @@ export const routes: Routes = [
         canActivate: [SesionGuard]
     },
 
-    //Perfil
+    //Perfil Usuario
     {
-        path: 'perfil', 
-        component: PerfilComponent,
-        canActivate: [SesionGuard]
+        path: 'perfilUsuario', 
+        component: PerfilUsuarioComponent,
+        canActivate: [SesionGuard],
+        children: [
+            {path: '', component: PerfilUsuarioDatosComponent},
+        //     {path: 'negocio', component: PerfilNegocioComponent},
+ 
+ 
+        ]
     },
 
+    //Perfil Negocio
+    {
+        path: 'perfilNegocio', 
+        component: PerfilNegocioComponent,
+        canActivate: [SesionGuard],
+            children: [
+                {path: '', component: NegocioDatosComponent},
+                {path: 'datos', component: NegocioDatosComponent},
+ 
+ 
+            ]
+    },
 
     //? Agregar aca nuevas paginas componentes
 

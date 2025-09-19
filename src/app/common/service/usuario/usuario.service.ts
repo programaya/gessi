@@ -3,7 +3,10 @@ import {BehaviorSubject, Observable } from 'rxjs';
 
 import { Usuarios, Cuentas } from '@dbTabla/cuenta.model'
 import { environment } from '@base/src/environments/environment';
-import { doc, Firestore, onSnapshot } from '@angular/fire/firestore';
+import { doc, Firestore, onSnapshot, updateDoc } from '@angular/fire/firestore';
+
+// DiPS
+import { DipsUtils } from '@comun/utils'
 
 @Injectable({
   providedIn: 'root'
@@ -45,16 +48,77 @@ export class DipsUsuarioService {
     } 
   }
 
+  // USUARIOS ===================================
   setUsuarioUID(nuevoUsuario: any): void {
     this._usuarioUID.next(nuevoUsuario);
   }
 
-  setUsuario(nuevoUsuario: any): void {
+  setUsuario(nuevoUsuario: Partial<Usuarios>): void {
+    const usuarioActual = this._usuario.getValue();
+    const usuarioActualizado = { ...usuarioActual, ...nuevoUsuario };
     this._usuario.next(nuevoUsuario);
   }
 
-  setCuenta(nuevaCuenta: any): void {
-    this._cuenta.next(nuevaCuenta);
+  get getUsuario(): Usuarios {
+    return this._usuario.getValue();
   }
 
+  async salvaUsuario(nuevoUsuario: Partial<Usuarios>): Promise<void> {
+    const usuarioActual = this._usuario.getValue();
+
+    // 1. Fusionar con el estado actual
+    this.setUsuario(nuevoUsuario);
+
+    console.log("salvaUsuario", usuarioActual.uid)
+
+    // 2. actualizar en Firestore SOLO los campos modificados
+    try {
+      //const cuentaRef = doc(this._db, this.coleccionUsuarios, this._usuario.getValue().uid!);
+      await updateDoc(doc(this._db, this.coleccionUsuarios, usuarioActual.uid!), nuevoUsuario); 
+      console.log('✅ Usuario actualizado en Firestore:', nuevoUsuario);
+
+    } catch (error) {
+      console.error('❌ Error actualizando Usuario en Firestore:', error);
+
+    }
+
+  }
+
+  // CUENTAS =====================================
+  setCuenta(nuevaCuenta: Partial<Cuentas>): void {
+    // 1. Fusionar con el estado actual
+    const cuentaActual = this._cuenta.getValue();
+    const cuentaActualizada = { ...cuentaActual, ...nuevaCuenta };
+
+    console.log("setCuenta", cuentaActualizada)
+    console.log("nuevaCuenta", nuevaCuenta)
+    console.log("cuentaActual", cuentaActual)
+
+    // 2. Guardar en el BehaviorSubject
+    this._cuenta.next(cuentaActualizada); 
+  }
+
+  get getCuenta(): Cuentas {
+    return this._cuenta.getValue();
+  }
+
+  async salvaCuenta(nuevaCuenta: Partial<Cuentas>): Promise<void> {
+    const cuentaActual = this._usuario.getValue();
+
+    // 1. Fusionar con el estado actual
+//    this.setCuenta(nuevaCuenta);
+
+
+    // 2. actualizar en Firestore SOLO los campos modificados
+    try {
+      const cuentaRef = doc(this._db, this.coleccionCuentas, cuentaActual.uid!);
+      await updateDoc(cuentaRef, nuevaCuenta); 
+      console.log('✅ Cuenta actualizada en Firestore:', nuevaCuenta);
+
+    } catch (error) {
+      console.error('❌ Error actualizando cuenta en Firestore:', error);
+
+    }
+
+  }
 }

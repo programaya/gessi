@@ -6,7 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIf } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
+import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 import { AutentificacionService } from '@sesion/autentificacion.service'
 import { Local, StorageService } from '@serv/localStorage/localStorage.service';
 import { AvatarFotoComponent } from '@serv/avatar-foto/avatar-foto.component';

@@ -78,7 +78,7 @@ export class SesionService {
 
     // Analiza si es o no nuevo, es decir si ya existe
     const verificaUsuario = await getDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid))
-  
+
     if (!verificaUsuario.exists()) {    // Si es un usuario nuevo
       console.log('Usuario nuevo - creando registro');
 
@@ -86,7 +86,7 @@ export class SesionService {
         uid: usuario.uid,
         nombre: usuario.displayName,
         email: usuario.email,
-        busqueda: this._generaClaves(usuario.displayName, usuario.email),
+        busqueda: DipsUtils.buscaNombreMail(usuario.displayName, usuario.email),
         telefono: usuario.phoneNumber,
         foto: usuario.photoURL.trim(),
         tipoAdmin: true,
@@ -107,14 +107,19 @@ export class SesionService {
       }
 
 
+
+
     } else {
+
+      this._usuarioService.setUsuario(verificaUsuario.data()) // salva usuario existente  
       
-      datos = verificaUsuario.data() as Usuarios;
-      
-      datos.foto = usuario.photoURL.trim()  
-      datos.fechaUltimoIngreso = new Date();
-      datos.sesion =  DipsUtils.generateGUID();
-      datos.onLine = true;
+      datos = {   //verificaUsuario.data() as Usuarios;
+        
+        foto: usuario.photoURL.trim(),  
+        fechaUltimoIngreso: new Date(),
+        sesion:  DipsUtils.generateGUID(),
+        onLine: true
+      }
       
     }
 
@@ -173,13 +178,33 @@ export class SesionService {
         uid: cuenta.uid,
         email: cuenta.email,
         nombre: 'Empresa ' + cuenta.displayName,
-        busqueda: this._generaClaves(cuenta.displayName, cuenta.email),
+        busqueda: DipsUtils.buscaNombreMail(cuenta.displayName, cuenta.email),
+        eslogan: '',        
         foto: '',
-
         comparteCuenta: false,
-        eslogan: '',
-        fechaCreacion: cuenta.metadata.creationTime,
+
+        direccion: {
+          calle: '',
+          ciudad: '',
+          provincia: '',
+          pais: '',
+          codPostal: '',
+          telefono: '',
+          web: '',
+        },
+
         sucursales: [{nombre: 'central', puntoVenta: 1}],
+
+        fiscal: {
+          iva: 0,
+          cuit: 0,
+          ingBruto: '',
+          establecimiento: '',
+          sede: '',
+          inicioActividad: cuenta.metadata.creationTime,
+          percepcion: '',
+          retencion: '',           
+        },
 
         plan: { 
           id: leeplan.id,
@@ -191,7 +216,10 @@ export class SesionService {
           fechaFinGracia: fechaFinGracia,
           importePagado: 0,
           estado: 'activo'
-        }
+        },
+
+        fechaCreacion: cuenta.metadata.creationTime,
+        fechaUltimoIngreso: cuenta.metadata.creationTime,
       }
 
     } else {
@@ -251,36 +279,5 @@ export class SesionService {
 
   }
 
-  /**
-   * =====================================================
-   *  generaClaves
-   * =====================================================
-   * 
-   * @param nombre 
-   * @param email 
-   * 
-   * los parametros se ajustan segun las necesidades de cada base de datos
-   * esta funcion permite crear claves de busqueda para multiples campos
-   * 
-   */
-  private _generaClaves(nombre: string, email: string){ // se define los campos de busqueda
-
-    // define posible datos faltantes agregar tantos como haga falta
-    const campo1 = nombre.length > 0 ? `${nombre}` : '';
-    const campo3 = email.length > 0 ? `${email}` : '';
-
-    // se define las mezclas que se desee tener en cuenta
-    const claveNombre = DipsUtils.creaClaves(campo1);
-    const soloEmail = DipsUtils.creaClaves(campo3);
-
-    // retorna array
-    return [
-      ...new Set([
-        '',
-        ...claveNombre,
-        ...soloEmail
-      ])
-    ];
-  }
 
 }  

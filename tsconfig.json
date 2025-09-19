@@ -30,7 +30,7 @@
             "@sesion/*":    ["src/app/sesion/*"],
             "@dbTabla/*":   ["src/app/DBase/Modelos/*"],
             "@dbSync/*":    ["src/app/DBase/sync/*"],
-            "@tema/*":      ["src/app/customizer-settings/*"],
+            "@tema/*":      ["src/app/perfil/customizer-settings/*"],
             "@comun/*":     ["src/app/common/*"],
             "@serv/*":      ["src/app/common/service/*"],
             "@fe/*":        ["src/app/facturaElectronica/*"],
