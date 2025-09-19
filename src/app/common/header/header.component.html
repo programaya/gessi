@@ -39,7 +39,10 @@
                     class="dark-swtich-btn"
                     (click)="toggleTheme()"
                 >
-                    <i class="material-symbols-outlined">
+                    <i *ngIf="themeService.isDark()" class="material-symbols-outlined">
+                        light_mode
+                    </i>
+                    <i *ngIf="!themeService.isDark()" class="material-symbols-outlined">
                         dark_mode
                     </i>
                 </button>

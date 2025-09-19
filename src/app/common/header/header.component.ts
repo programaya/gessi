@@ -48,6 +48,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // isToggled
     isToggled = false;
 
+    // Dark Modo
+    isDarkModo = false;
+
     // Permiso administrador
     esAdministrador = false
 
@@ -95,6 +98,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.themeService.isToggled$.subscribe(isToggled => {
             this.isToggled = isToggled;
         });
+
+        // Modo activo
+        this.isDarkModo = this.themeService.isDark();
 
         // Datos Usuario 
         this._dipsUsuarioService.usuarioUID$.pipe(
@@ -181,6 +187,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Dark Mode
     toggleTheme() {
         this.themeService.toggleTheme();
+        this.isDarkModo = this.themeService.isDark();   
     }
 
     get fotoLimpia(): string {

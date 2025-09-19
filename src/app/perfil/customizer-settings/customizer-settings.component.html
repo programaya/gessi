@@ -17,18 +17,37 @@
     </div>
     <ng-scrollbar visibility="hover">
         <div class="settings-body">
-            <!-- <div class="p-20">
+            <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
-                    RTL Mode
+                    Seleccionar Tema
                 </span>
-                <button
-                    (click)="toggleRTLEnabledTheme()"
-                    class="switch-btn"
-                    [class.active]="themeService.isRTLEnabled()"
-                >
-                </button>
-            </div>
-            <mat-divider></mat-divider> -->
+                
+                <!-- <mat-form-field appearance="outline" class="w-100"> -->
+                  <!-- <mat-select
+                    [value]="themeService.temaActual()"
+                    (selectionChange)="cambiarTema($event)"
+                  >
+                    <mat-option *ngFor="let t of tema" [value]="t.tema">
+                      {{ t.nombre }}
+                    </mat-option> 
+                  </mat-select> -->
+
+                  <mat-radio-group
+                    [value]="themeService.temaActual()"
+                    (change)="cambiarTema($event)"
+                    class="d-block"
+                    >
+                    <mat-radio-button
+                        *ngFor="let t of tema"
+                        [value]="t.tema"
+                        class="d-block mb-2"
+                    >
+                        {{ t.nombre }}
+                    </mat-radio-button>
+                  </mat-radio-group>
+                <!-- </mat-form-field> -->
+              </div>
+            <mat-divider></mat-divider>
             <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
                     Modo Oscuro
