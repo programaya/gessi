@@ -4,6 +4,7 @@
 <div
     [ngClass]="{'blank-page': 
         router.url === '/coming-soon'}"
+    [class]="themeService.temaActual()"    
     [class.card-borderd-theme]="themeService.isCardBorder()"
     [class.card-border-radius]="themeService.isCardBorderRadius()"
     [class.rtl-enabled]="themeService.isRTLEnabled()"

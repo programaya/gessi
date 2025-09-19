@@ -8,6 +8,10 @@ export class CustomizerSettingsService {
 
     constructor() {
         if (typeof window !== 'undefined' && window.localStorage) {
+
+            // Tema
+            this.colorTheme = localStorage.getItem('colorTheme') || 'theme-default'
+
             // Dark Mode
             this.isDarkTheme = JSON.parse(localStorage.getItem('isDarkTheme') || 'false');
             this.updateDarkBodyClass();
@@ -52,6 +56,16 @@ export class CustomizerSettingsService {
         } else {
             document.body.classList.remove('dark-theme');
         }
+    }
+
+    // Color Tema
+    private colorTheme!: string;
+    setColorTheme(theme: string) {
+        this.colorTheme = theme;
+        localStorage.setItem('colorTheme', this.colorTheme);
+    }
+    temaActual() {
+        return this.colorTheme;
     }
 
     // Sidebar Dark

@@ -72,7 +72,7 @@ export const appConfig: ApplicationConfig = {
       // IndexedDB
       provideIndexedDb(DB_CONFIG),
 
-      { provide: MAT_DATE_LOCALE, useValue: 'es-AR' }
+      { provide: MAT_DATE_LOCALE, useValue: 'es-AR' },
 
       //todo ver migracion mas adelante
       // Inicialización del servicio de migración
