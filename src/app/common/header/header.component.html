@@ -79,7 +79,13 @@
                                 Administración
                                 <a routerLink="/perfilNegocio" class="link-btn d-block position-absolute"></a>
                             </li>
-                            <li class="position-relative transition fw-medium">
+                            <li *ngIf="esAdministrador" class="position-relative transition fw-medium">
+                                <i class="material-symbols-outlined">
+                                    settings
+                                </i>
+                                Tema
+                                <a routerLink="/tema" class="link-btn d-block position-absolute"></a>
+                            </li>                            <li class="position-relative transition fw-medium">
                                 <i class="material-symbols-outlined">
                                     logout
                                 </i>

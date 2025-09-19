@@ -15,7 +15,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 
 import { SelectionModel } from '@angular/cdk/collections';
-import { CustomizerSettingsService } from '@tema/customizer-settings.service'
+import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service'
 
 //Datos
 import { Producto } from '@dbTabla/producto.model'

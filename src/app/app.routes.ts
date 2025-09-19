@@ -30,6 +30,7 @@ import { NegocioDatosComponent } from './perfil/negocio/negocio-datos/negocio-da
 // Paginas
 import { StarterComponent } from './paginas/starter/starter.component';
 import { ComingSoonPageComponent } from './paginas/coming-soon-page/coming-soon-page.component';
+import { CustomizerSettingsComponent } from './perfil/customizer-settings/customizer-settings.component';
 
 
 
@@ -43,6 +44,7 @@ export const routes: Routes = [
     //Paginas
     {path: '', component: StarterComponent, canActivate: [SesionGuard]},
     {path: 'coming-soon', component: ComingSoonPageComponent},
+    {path: 'tema', component: CustomizerSettingsComponent},
   
     //Sesion
     {

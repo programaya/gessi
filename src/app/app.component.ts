@@ -4,8 +4,8 @@ import { RouterOutlet, Router, Event, NavigationEnd } from '@angular/router';
 import { SidebarComponent } from '@comun/sidebar/sidebar.component'
 import { HeaderComponent } from '@comun/header/header.component';
 import { FooterComponent } from '@comun/footer/footer.component';
-import { CustomizerSettingsComponent } from './customizer-settings/customizer-settings.component';
-import { CustomizerSettingsService } from './customizer-settings/customizer-settings.service';
+import { CustomizerSettingsComponent } from './perfil/customizer-settings/customizer-settings.component';
+import { CustomizerSettingsService } from './perfil/customizer-settings/customizer-settings.service';
 import { ToggleService } from '@comun/sidebar/toggle.service';
 
 import { AutentificacionService } from './authentication/autentificacion.service';
@@ -55,6 +55,7 @@ export class AppComponent {
                 this.viewportScroller.scrollToPosition([0, 0]);
             }
         });
+        
         this.toggleService.isSidebarToggled$.subscribe(isSidebarToggled => {
             this.isSidebarToggled = isSidebarToggled;
         });

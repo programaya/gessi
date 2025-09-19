@@ -4,7 +4,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
+import { CustomizerSettingsService } from '../customizer-settings/customizer-settings.service';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 
 import { Subject, takeUntil } from 'rxjs';

@@ -4,7 +4,7 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ToggleService } from '../sidebar/toggle.service';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
-import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
+import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 
 import { SyncService, SyncResult } from '@dbSync/sync.service'
 import { SYNC_COLLECTIONS } from  '@dbSync/sync.coleccion'

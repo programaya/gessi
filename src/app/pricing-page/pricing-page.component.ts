@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { PlanesService } from './planes.service';
 import { Observable } from 'rxjs';
 import { CommonModule } from '@angular/common'
-import { CustomizerSettingsService } from '@tema/customizer-settings.service'
+import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service'
 
 import { Plan } from './planes.service';
 

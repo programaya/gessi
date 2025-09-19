@@ -8,7 +8,7 @@
     <div class="settings-header bg-gray d-flex align-items-center justify-content-between">
         <div>
             <h5 class="m-0">
-                Configuration Panel
+                Panel de Configuración
             </h5>
         </div>
         <div>
@@ -17,7 +17,7 @@
     </div>
     <ng-scrollbar visibility="hover">
         <div class="settings-body">
-            <div class="p-20">
+            <!-- <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
                     RTL Mode
                 </span>
@@ -28,10 +28,10 @@
                 >
                 </button>
             </div>
-            <mat-divider></mat-divider>
+            <mat-divider></mat-divider> -->
             <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
-                    Dark Mode
+                    Modo Oscuro
                 </span>
                 <button
                     (click)="toggleTheme()"
@@ -43,7 +43,7 @@
             <mat-divider></mat-divider>
             <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
-                    Only Sidebar Dark
+                    Solo Menú Oscuro
                 </span>
                 <button
                     (click)="toggleSidebarTheme()"
@@ -55,7 +55,7 @@
             <mat-divider></mat-divider>
             <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
-                    Only Header Dark
+                    Solo Encabezado Oscuro
                 </span>
                 <button
                     (click)="toggleHeaderTheme()"
@@ -67,7 +67,7 @@
             <mat-divider></mat-divider>
             <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
-                    Right Sidebar
+                    Menú a la Derecha
                 </span>
                 <button
                     (click)="toggleRightSidebarTheme()"
@@ -79,7 +79,7 @@
             <mat-divider></mat-divider>
             <div class="p-20 hide-sidebar">
                 <span class="d-block mb-12 fw-medium">
-                    Hide Sidebar
+                    Ocultar Menú
                 </span>
                 <button
                     (click)="toggleHideSidebarTheme()"
@@ -91,7 +91,7 @@
             <mat-divider></mat-divider>
             <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
-                    Borderd Card
+                    Borde de Caja
                 </span>
                 <button
                     (click)="toggleCardBorderTheme()"
@@ -103,7 +103,7 @@
             <mat-divider></mat-divider>
             <div class="p-20">
                 <span class="d-block mb-12 fw-medium">
-                    Card Border Radius
+                    Cajas Redondeadas
                 </span>
                 <button
                     (click)="toggleCardBorderRadiusTheme()"
@@ -111,12 +111,6 @@
                     [class.active]="themeService.isCardBorderRadius()"
                 >
                 </button>
-            </div>
-            <mat-divider></mat-divider>
-            <div class="p-20">
-                <a mat-flat-button href="https://1.envato.market/oqD6RY" class="daxa" target="_blank">
-                    Buy Daxa
-                </a>
             </div>
         </div>
     </ng-scrollbar>

@@ -25,7 +25,7 @@ import { DipsUtils } from '@comun/utils'
 
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 
-import { CustomizerSettingsService } from '../../../customizer-settings/customizer-settings.service';
+import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
 
 import { FileUploadModule } from '@iplab/ngx-file-upload';
 import { NgxEditorModule } from 'ngx-editor';
