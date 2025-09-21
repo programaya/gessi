@@ -294,11 +294,17 @@
                                         <mat-label>
                                             CUIT
                                         </mat-label>
-                                        <input matInput 
+                                        <input matInput
+                                                type="text" 
                                                 placeholder="CUIT"
                                                 formControlName="cuit" 
-                                                required>
-                                        <mat-error> El CUIT es obligatorio. </mat-error>        
+                                                appCuitFormat
+                                                autocomplete="off">
+                                        <!-- Mostrar errores -->
+                                        <mat-error> 
+                                            CUIT inválido.
+                                        </mat-error>
+      
                                     </mat-form-field>
                                 </div>
                             </div>

@@ -103,7 +103,7 @@ export class DipsUsuarioService {
   }
 
   async salvaCuenta(nuevaCuenta: Partial<Cuentas>): Promise<void> {
-    const cuentaActual = this._usuario.getValue();
+    const cuentaActual = this._cuenta.getValue();
 
     // 1. Fusionar con el estado actual
 //    this.setCuenta(nuevaCuenta);

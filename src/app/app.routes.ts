@@ -26,6 +26,7 @@ import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
 import { PerfilUsuarioDatosComponent } from './perfil/usuario/perfil-form/perfil-form.component';
 import { PerfilNegocioComponent } from './perfil/negocio/perfil-negocio.component';
 import { NegocioDatosComponent } from './perfil/negocio/negocio-datos/negocio-datos.component';
+import { NegocioCertificadosComponent } from './perfil/negocio/negocio-certificados/negocio-certificados.component';
 
 // Paginas
 import { StarterComponent } from './paginas/starter/starter.component';
@@ -137,6 +138,7 @@ export const routes: Routes = [
             children: [
                 {path: '', component: NegocioDatosComponent},
                 {path: 'datos', component: NegocioDatosComponent},
+                {path: 'certificados', component: NegocioCertificadosComponent},
  
  
             ]
