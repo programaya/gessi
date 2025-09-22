@@ -107,7 +107,7 @@ export class CertificateService {
   }
 
   // Emula: openssl genrsa -out MiClavePrivada.key 2048
-  private generatePrivateKey(): string {
+  private _generatePrivateKey(): string {
     try {
       // Generar par de claves RSA de 2048 bits
       const keys = forge.pki.rsa.generateKeyPair(2048);

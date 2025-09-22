@@ -55,9 +55,6 @@ export class CreaCertificadoComponent implements OnInit {
         }
 
         console.log('Solicita CSR');
-        console.log(this.cuenta.nombre);
-        console.log(this.cuenta.fiscal?.cuit);
-
 
         const certificateData = {
             country: 'AR',
@@ -65,9 +62,20 @@ export class CreaCertificadoComponent implements OnInit {
             commonName: 'DiPS Gessi',
             serialNumber: 'CUIT ' + this.cuenta.fiscal?.cuit
         };
-         
+
         console.log(certificateData);
-      
-    }   
+         
+        const pathCertificado = `${this._usuarioService.coleccionCuentas}/${this.cuenta.uid}/certificados/`
+
+        console.log(pathCertificado);
+
+        this._certificadosService.generateAndUploadCertificate(certificateData, pathCertificado).subscribe(
+            (response) => {
+
+                console.log('Response:', response);
+
+            })   
+
+    }        
 
 }
