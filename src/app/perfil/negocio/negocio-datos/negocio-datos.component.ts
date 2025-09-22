@@ -132,6 +132,9 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
 
     ngOnDestroy(): void {
 
+        this.cuentaDatos.fiscal.cuit = this._limpiaCUIT(this.cuentaDatos.fiscal?.cuit || '')
+        console.log('ngOnDestroy - Negocio Datos', this.cuentaDatos.fiscal?.cuit);
+
         // Datos invalidos
         if (this.datoGroup.invalid) {
             const cuitControl = this.datoGroup.get('fiscal.cuit'); // Asegúrate de que el nombre del control sea 'cuit'
@@ -145,10 +148,12 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
             if (hasRequiredErrors) {
                 // Mostrar mensaje genérico si faltan campos obligatorios
                 this._alerta.danger("Faltan datos obligatorios de la Empresa", "", 5000, true);
+
             } else if (cuitControl?.hasError('cuitInvalid')) {
                 // Si no hay requireds, pero el CUIT es inválido → mostrar mensaje específico
                 const message = cuitControl.getError('message') || 'CUIT inválido';
                 this._alerta.danger(message, "", 5000, true);
+
             } else {
                 // Otros errores no manejados (opcional)
                 this._alerta.danger("Hay errores en el formulario", "", 5000, true);
@@ -157,8 +162,8 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
 
         // Si hay cambios, salvar
         if (this._hayCambios()) {
-            this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta
-        
+            console.log('Hay cambios - Negocio Datos', this.cuentaDatos);
+            this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta    
         }
 
         this._unsubscribeAll.next();
@@ -216,6 +221,12 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
             this.datoGroup.reset();
         }
 
+        // Repormatea cuit
+        if (this.cuentaDatos.fiscal?.cuit){
+            this.cuentaDatos.fiscal.cuit = this._formatCUIT(this.cuentaDatos.fiscal.cuit.toString())
+        }
+
+        // Construye el formulario
         this.datoGroup = this._formBuilder.group({
             id: [this.cuentaDatos.uid],
             nombre: [this.cuentaDatos.nombre,[Validators.required, Validators.minLength(3)]],
@@ -259,5 +270,20 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
     private _hayCambios(): boolean {
         return !isEqual(this.cuentaDatosOriginal, this.cuentaDatos);
     }
+
+    private _limpiaCUIT(input: string): number {
+        // 1. Eliminar todos los guiones "-"
+        // 2. Eliminar espacios en blanco (inicio y final, o todos si prefieres)
+        // 3. Convertir a número
+        const cleaned = input.replace(/-/g, '').trim();
+        return Number(cleaned);
+    }
+
+    private _formatCUIT(digits: string): string {
+        if (digits.length <= 2) return digits;
+        if (digits.length <= 10) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+        return `${digits.slice(0, 2)}-${digits.slice(2, 10)}-${digits.slice(10, 11)}`;
+    }
+
 
 }
