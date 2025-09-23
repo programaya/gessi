@@ -19,6 +19,10 @@ export class CreaCertificadoComponent implements OnInit {
     // Cuenta
     cuenta!: Cuentas
 
+    isGenerating = false;
+    result: any = null;
+    error: string | null = null;
+
     constructor(
         public themeService: CustomizerSettingsService,
         private _certificadosService: CertificadosService,
@@ -40,6 +44,29 @@ export class CreaCertificadoComponent implements OnInit {
     // ----------------------------------------------------------
     // Funciones
     // ----------------------------------------------------------
+    async generateCertificate() {
+        this.isGenerating = true;
+        this.error = null;
+        this.result = null;
+
+        try {
+            this.result = await this._certificadosService.generaCertificado(
+                this.cuenta.nombre!,
+                'DiPS Gessi',
+                this.cuenta.fiscal!.cuit!.toString(),
+                `${this._usuarioService.coleccionCuentas}/${this.cuenta.uid}/certificados/` // Carpeta en Firebase Storage
+            );
+
+        } catch (error: any) {
+            this.error = error.message;
+            console.error('Error:', error);
+
+        } finally {
+            this.isGenerating = false;
+        }
+    }
+
+
     solicitaCSR() {
 
         // Validaciones
@@ -69,12 +96,12 @@ export class CreaCertificadoComponent implements OnInit {
 
         console.log(pathCertificado);
 
-        this._certificadosService.generateAndUploadCertificate(certificateData, pathCertificado).subscribe(
-            (response) => {
+        // this._certificadosService.generateAndUploadCertificate(certificateData, pathCertificado).subscribe(
+        //     (response) => {
 
-                console.log('Response:', response);
+        //         console.log('Response:', response);
 
-            })   
+        //     })   
 
     }        
 

@@ -1,269 +1,181 @@
 import { Injectable } from '@angular/core';
-import { Storage, ref, uploadString, getDownloadURL } from '@angular/fire/storage';
-import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import * as forge from 'node-forge';
-import { Observable, from } from 'rxjs';
+import { Storage, ref, uploadString, getDownloadURL } from '@angular/fire/storage';
+
+export interface CertificateData {
+  privateKey: string;
+  csr: string;
+  filenames: {
+    key: string;
+    csr: string;
+  };
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class CertificadosService {
-  
-  constructor(private _storage: Storage) { }
 
-  // Generar ambos archivos y subir a Firebase Storage
-  generateAndUploadCertificate(
-        subjectData: {
-          country: string;
-          organization: string;
-          commonName: string;
-          serialNumber: string;
-        },
-        folderPath: string = 'certificados'
-    ): Observable<{
-      privateKeyUrl: string;
-      csrUrl: string;
-      privateKey: string;
-      csr: string;
-    }> {
-      return from(this._generateAndUpload(subjectData, folderPath));
-  }
+  constructor(private storage: Storage) {}
 
-  private async _generateAndUpload(
-      subjectData: {
-        country: string;
-        organization: string;
-        commonName: string;
-        serialNumber: string;
-      },
-      folderPath: string
-    ): Promise<{
-      privateKeyUrl: string;
-      csrUrl: string;
-      privateKey: string;
-      csr: string;
-    }> {
-      try {
-        // Paso 1: Generar clave privada (openssl genrsa -out MiClavePrivada.key 2048)
-        const privateKey = this._generatePrivateKey();
-        console.log("paso 1", privateKey)
-        
-        // Paso 2: Generar CSR (openssl req -new -key MiClavePrivada.key -subj ... -out MiPedidoCSR.csr)
-        const csr = this._generateCSR(privateKey, subjectData);
-        console.log("paso 2", csr)
-        
-        // Paso 3: Subir archivos a Firebase Storage
-        const privateKeyRef = ref(this._storage, `${folderPath}/arca.key`);
-        const csrRef = ref(this._storage, `${folderPath}/arca.csr`);
-        
-        // Subir clave privada
-        await uploadString(privateKeyRef, privateKey, 'raw');
-        const privateKeyUrl = await getDownloadURL(privateKeyRef);
-        
-        // Subir CSR
-        await uploadString(csrRef, csr, 'raw');
-        const csrUrl = await getDownloadURL(csrRef);
-        
-        return {
-          privateKeyUrl,
-          csrUrl,
-          privateKey,
-          csr
-        };
-        
-      } catch (error) {
-        throw new Error(`Error en el proceso: ${error}`);
-      }
-  }
-
-  // Emula: openssl genrsa -out MiClavePrivada.key 2048
+  /**
+   * Genera una clave privada RSA de 2048 bits (formato tradicional)
+   * Equivalente a: openssl genrsa -traditional -out [filename] 2048
+   */
   private _generatePrivateKey(): string {
     try {
+      console.log('Generando clave privada...');
       // Generar par de claves RSA de 2048 bits
       const keys = forge.pki.rsa.generateKeyPair(2048);
-            
-      // Convertir a formato PEM
-      const privateKeyPem = forge.pki.privateKeyToPem(keys.privateKey);
+      console.log('Paso 1 Clave privada generada.');
+
       
+      // Convertir a formato PEM tradicional (PKCS#1)
+      // -----BEGIN RSA PRIVATE KEY-----
+      const privateKeyPem = forge.pki.privateKeyToPem(keys.privateKey);      
+      console.log('Paso 2 Clave privada en formato PEM generada.');
+    
       return privateKeyPem;
 
-    } catch (error) {
-      throw new Error(`Error generando clave privada: ${error}`);
+    } catch (error: any) {
+      throw new Error(`Error al generar clave privada: ${error.message}`);
     }
-  }
-
-  // Emula: openssl req -new -key MiClavePrivada.key -subj ... -out MiPedidoCSR.csr
-  private _generateCSR(
-      privateKeyPem: string,
-      subjectData: {
-        country: string;
-        organization: string;
-        commonName: string;
-        serialNumber: string;
-      }
-    ): string {
-      try {
-
-        console.log("privateKeyPem", privateKeyPem)
-        
-        // Cargar la clave privada de Pem
-        const privateKey = forge.pki.privateKeyFromPem(privateKeyPem);
-        console.log("privateKey", privateKey)
-        
-        // Crear Certification Request
-        const csr = forge.pki.createCertificationRequest();
-        console.log("csr", csr)
-        
-        // Configurar el subject
-        const subjectAttrs = [];
-        
-        if (subjectData.country) {
-          subjectAttrs.push({
-            name: 'countryName',
-            value: subjectData.country
-          });
-        }
-        
-        if (subjectData.organization) {
-          subjectAttrs.push({
-            name: 'organizationName',
-            value: subjectData.organization
-          });
-        }
-        
-        if (subjectData.commonName) {
-          subjectAttrs.push({
-            name: 'commonName',
-            value: subjectData.commonName
-          });
-        }
-        
-        if (subjectData.serialNumber) {
-          subjectAttrs.push({
-            name: 'serialNumber',
-            value: subjectData.serialNumber
-          });
-        }
-
-        console.log("subjectAttrs", subjectAttrs)
-        
-        // Establecer el subject
-        csr.setSubject(subjectAttrs);
-
-        console.log("csr 1", csr)
-        
-        // Firmar el CSR con la clave privada usando SHA-256
-        csr.sign(privateKey, forge.md.sha256.create());
-        console.log("csr 2", csr)
-        
-        // Convertir a formato PEM
-        const csrPem = forge.pki.certificationRequestToPem(csr);
-        console.log("csrPem", csrPem)
-        
-        return csrPem;
-        
-      } catch (error) {
-        throw new Error(`Error generando CSR: ${error}`);
-      }
   }
 
   /**
-   * Genera una CSR usando una clave privada existente
-   * @param privateKeyPem - Clave privada en formato PEM
-   * @param subjectInfo - Información del subject
+   * Genera un Certificate Signing Request (CSR)
+   * Equivalente a: openssl req -new -key [keyfile] -subj "/C=AR/O=[empresa]/CN=[cert]/serialNumber=CUIT [cuit]" -out [csrfile]
    */
-  generateCSRFromPrivateKey(
+  generateCSR(
     privateKeyPem: string,
-    subjectInfo: {
-      country: string;
-      organization: string;
-      commonName: string;
-      serialNumber: string;
-    }
+    empresa: string,
+    certificado: string,
+    cuit: string
   ): string {
     try {
       // Parsear la clave privada
       const privateKey = forge.pki.privateKeyFromPem(privateKeyPem);
       
-      // Obtener la clave pública desde la privada
+      // Obtener la clave pública
       const publicKey = forge.pki.setRsaPublicKey(privateKey.n, privateKey.e);
       
       // Crear CSR
       const csr = forge.pki.createCertificationRequest();
       
-      // Establecer el subject con los campos especificados
-      const subject: forge.pki.CertificateField[] = [];
-      
-      if (subjectInfo.country) {
-        subject.push({ name: 'countryName', value: subjectInfo.country });
-      }
-      
-      if (subjectInfo.organization) {
-        subject.push({ name: 'organizationName', value: subjectInfo.organization });
-      }
-      
-      if (subjectInfo.commonName) {
-        subject.push({ name: 'commonName', value: subjectInfo.commonName });
-      }
-      
-      if (subjectInfo.serialNumber) {
-        subject.push({ name: 'serialNumber', value: subjectInfo.serialNumber });
-      }
+      // Establecer el subject
+      const subject = [
+        { name: 'countryName', value: 'AR' },
+        { name: 'organizationName', value: empresa },
+        { name: 'commonName', value: certificado },
+        { name: 'serialNumber', value: `CUIT ${cuit}` }
+      ];
       
       csr.setSubject(subject);
       
       // Asignar la clave pública
       csr.publicKey = publicKey;
       
-      // Firmar la CSR con la clave privada usando SHA-256
+      // Firmar la CSR con la clave privada (SHA-256)
       csr.sign(privateKey, forge.md.sha256.create());
       
       // Convertir a formato PEM
       const csrPem = forge.pki.certificationRequestToPem(csr);
       
       return csrPem;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error al generar CSR: ${error.message}`);
     }
   }
 
   /**
-   * Parsea un string de subject en formato OpenSSL
-   * @param subjectString - Ej: "/C=AR/O=subj_o/CN=subj_cn/serialNumber=CUIT subj_cuit"
+   * Genera ambos archivos: clave privada y CSR
    */
-  parseOpenSSLSubject(subjectString: string): {
-    country?: string;
-    organization?: string;
-    commonName?: string;
-    serialNumber?: string;
-  } {
-    const result: any = {};
-    const parts = subjectString.split('/').filter(part => part.length > 0);
-    
-    parts.forEach(part => {
-      const [key, value] = part.split('=');
-      switch (key.toUpperCase()) {
-        case 'C':
-          result.country = value;
-          break;
-        case 'O':
-          result.organization = value;
-          break;
-        case 'CN':
-          result.commonName = value;
-          break;
-        case 'SERIALNUMBER':
-          result.serialNumber = value;
-          break;
-      }
-    });
-    
-    return result;
+  private _generateCertificateFiles(
+    empresa: string,
+    certificado: string,
+    cuit: string
+  ): CertificateData {
+    try {
+      console.log('Generando archivos de certificado...');
+      // Generar clave privada
+      const privateKey = this._generatePrivateKey();
+      console.log('Paso 3 Clave privada generada.');
+      
+      // Generar CSR
+      const csr = this.generateCSR(privateKey, empresa, certificado, cuit);
+      console.log('Paso 4 CSR generado.');
+      
+      // Generar nombres de archivos únicos
+      const timestamp = new Date().getTime();
+      const keyFilename = `private_key_${timestamp}.key`;
+      const csrFilename = `certificate_request_${timestamp}.csr`;
+      
+      return {
+        privateKey,
+        csr,
+        filenames: {
+          key: keyFilename,
+          csr: csrFilename
+        }
+      };
+    } catch (error: any) {
+      throw new Error(`Error al generar certificados: ${error.message}`);
+    }
   }
 
+  /**
+   * Sube los archivos a Firebase Storage
+   */
+  async uploadToFirebase(
+    certificateData: CertificateData,
+    folderPath: string = 'certificates'
+  ): Promise<{ keyUrl: string; csrUrl: string }> {
+    try {
+      // Crear referencias a los archivos en Firebase Storage
+      const keyRef = ref(this.storage, `${folderPath}/${certificateData.filenames.key}`);
+      const csrRef = ref(this.storage, `${folderPath}/${certificateData.filenames.csr}`);
+      
+      // Subir clave privada
+      await uploadString(keyRef, certificateData.privateKey, 'raw');
+      const keyUrl = await getDownloadURL(keyRef);
+      
+      // Subir CSR
+      await uploadString(csrRef, certificateData.csr, 'raw');
+      const csrUrl = await getDownloadURL(csrRef);
+      
+      return {
+        keyUrl,
+        csrUrl
+      };
+    } catch (error: any) {
+      throw new Error(`Error al subir archivos a Firebase: ${error.message}`);
+    }
+  }
+
+  /**
+   * Proceso completo: generar y subir certificados
+   */
+  async generaCertificado(
+    empresa: string,
+    certificado: string,
+    cuit: string,
+    folderPath?: string
+  ): Promise<{ keyUrl: string; csrUrl: string; certificateData: CertificateData }> {
+    try {
+      // Generar certificados
+      const certificateData = this._generateCertificateFiles(empresa, certificado, cuit);
+      console.log('Certificate Data:', certificateData);
+
+      // Subir a Firebase
+      const urls = await this.uploadToFirebase(certificateData, folderPath);
+      
+      return {
+        ...urls,
+        certificateData
+      };
+
+    } catch (error: any) {
+      throw new Error(`Error en el proceso completo: ${error.message}`);
+    }
+  }
 }
-
-
-
-
-
