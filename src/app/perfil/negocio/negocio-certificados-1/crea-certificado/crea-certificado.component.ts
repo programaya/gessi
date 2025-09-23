@@ -44,10 +44,22 @@ export class CreaCertificadoComponent implements OnInit {
     // ----------------------------------------------------------
     // Funciones
     // ----------------------------------------------------------
-    async generateCertificate() {
+    async generaCertificados() {
         this.isGenerating = true;
         this.error = null;
         this.result = null;
+
+        // Validaciones
+        const result = DipsUtils.validaCuit(this.cuenta?.fiscal?.cuit.toString() || '');
+        if (!result.isValid) {
+            this._alerta.warning(result.message || 'CUIT inválido.', '', 5000, true);
+            return;
+        }   
+
+        if (!this.cuenta?.nombre) {
+            this._alerta.warning('Necesita ingresar el Nombre Legal de la empresa.', '', 5000, true);
+            return;
+        }
 
         try {
             this.result = await this._certificadosService.generaCertificado(
@@ -65,44 +77,6 @@ export class CreaCertificadoComponent implements OnInit {
             this.isGenerating = false;
         }
     }
-
-
-    solicitaCSR() {
-
-        // Validaciones
-        const result = DipsUtils.validaCuit(this.cuenta?.fiscal?.cuit.toString() || '');
-        if (!result.isValid) {
-            this._alerta.warning(result.message || 'CUIT inválido.', '', 5000, true);
-            return;
-        }   
-
-        if (!this.cuenta?.nombre) {
-           this._alerta.warning('Necesita ingresar el Nombre Legal de la empresa.', '', 5000, true);
-            return;
-        }
-
-        console.log('Solicita CSR');
-
-        const certificateData = {
-            country: 'AR',
-            organization: this.cuenta.nombre,
-            commonName: 'DiPS Gessi',
-            serialNumber: 'CUIT ' + this.cuenta.fiscal?.cuit
-        };
-
-        console.log(certificateData);
-         
-        const pathCertificado = `${this._usuarioService.coleccionCuentas}/${this.cuenta.uid}/certificados/`
-
-        console.log(pathCertificado);
-
-        // this._certificadosService.generateAndUploadCertificate(certificateData, pathCertificado).subscribe(
-        //     (response) => {
-
-        //         console.log('Response:', response);
-
-        //     })   
-
-    }        
+   
 
 }

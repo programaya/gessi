@@ -21,7 +21,7 @@ import { SubeCertificadoComponent } from './sube-certificado/sube-certificado.co
     styleUrl: './negocio-certificados.component.scss'
 })
 
-export class NegocioCertificadosComponent {
+export class NegocioCertificados1Component {
 
         constructor( ) {}
 }
