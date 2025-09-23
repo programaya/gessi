@@ -3,14 +3,14 @@ import * as forge from 'node-forge';
 import { Storage, ref, uploadString, getDownloadURL } from '@angular/fire/storage';
 import { catchError, from, map, Observable, throwError } from 'rxjs';
 
-export interface CertificateData {
-  privateKey: string;
-  csr: string;
-  filenames: {
-    key: string;
-    csr: string;
-  };
-}
+// export interface CertificateData {
+//   privateKey: string;
+//   csr: string;
+//   filenames: {
+//     key: string;
+//     csr: string;
+//   };
+// }
 
 @Injectable({
   providedIn: 'root'
@@ -27,19 +27,13 @@ export class CertificadosService {
     certificado: string,
     cuit: string,
     folderPath?: string
-  ): Promise<{ keyUrl: string; csrUrl: string; certificateData: CertificateData }> {
+  ) {
     try {
       // Generar certificados
-      const certificateData = this._generateCertificateFiles(empresa, certificado, cuit);
+      const certificateData = this._generateCertificateFiles(empresa, certificado, cuit, folderPath);
       console.log('Certificate Data:', certificateData);
-
-      // Subir a Firebase
-      const urls = await this.uploadToFirebase(certificateData, folderPath);
-      
-      return {
-        ...urls,
-        certificateData
-      };
+     
+      return 
 
     } catch (error: any) {
       throw new Error(`Error en el proceso completo: ${error.message}`);
@@ -49,42 +43,37 @@ export class CertificadosService {
   /**
    * Genera ambos archivos: clave privada y CSR
    */
-  private _generateCertificateFiles(
+  private async _generateCertificateFiles(
     empresa: string,
     certificado: string,
-    cuit: string
-  ): CertificateData {
-    try {
+    cuit: string,
+    folderPath?: string
+      ) {
 
-      console.log('Generando archivos de certificado...');
+      try {
 
-      // Generar clave privada
-      const privateKey = this._generatePrivateKey();
-      console.log('Paso 3 Clave privada generada.');
-      
-      // Generar CSR
-      const csr = this._generateCSR(privateKey, empresa, certificado, cuit);
-      console.log('Paso 4 CSR generado.');
-      
-      // Generar nombres de archivos
-      const keyFilename = `gessi.key`;
-      const csrFilename = `gessi.csr`;
+        console.log('Generando archivos de certificado...');
 
-      this.downloadCSR(csr, csrFilename);
-      console.log('Paso 5 CSR descargado.');
-      
-      return {
-        privateKey,
-        csr,
-        filenames: {
-          key: keyFilename,
-          csr: csrFilename
-        }
-      };
+        // Generar clave privada
+        const privateKey = this._generatePrivateKey();
+       
+        // Generar CSR
+        const csr = this._generateCSR(privateKey, empresa, certificado, cuit);
+        
+        // salva archivo KEY
+        const archivokey = `${folderPath}/gessi.key`;
+        await this._salvaKEY(privateKey, archivokey)
 
-    } catch (error: any) {
-      throw new Error(`Error al generar certificados: ${error.message}`);
-    }
+        // Generar nombres de archivos
+        const csrFilename = `gessi.csr`;
+
+        this._downloadCSR(csr, csrFilename);
+        
+        return 
+
+      } catch (error: any) {
+        throw new Error(`Error al generar certificados: ${error.message}`);
+      }
   }
 
   /**
@@ -96,13 +85,10 @@ export class CertificadosService {
       console.log('Generando clave privada...');
       // Generar par de claves RSA de 2048 bits
       const keys = forge.pki.rsa.generateKeyPair(2048);
-      console.log('Paso 1 Clave privada generada.');
-
       
       // Convertir a formato PEM tradicional (PKCS#1)
       // -----BEGIN RSA PRIVATE KEY-----
       const privateKeyPem = forge.pki.privateKeyToPem(keys.privateKey);      
-      console.log('Paso 2 Clave privada en formato PEM generada.');
     
       return privateKeyPem;
 
@@ -156,73 +142,27 @@ export class CertificadosService {
     }
   }
 
-
-  private async _uploadToFirebase(
-    certificateData: CertificateData,
+  private async _salvaKEY(
+    datoKey: string,
     folderPath: string = 'certificates'
-  ): Promise<{ keyUrl: string; csrUrl: string }> {
+  ) {
     try {
+
       // Crear referencias a los archivos en Firebase Storage
-      const keyRef = ref(this.storage, `${folderPath}/${certificateData.filenames.key}`);
-      const csrRef = ref(this.storage, `${folderPath}/${certificateData.filenames.csr}`);
+      const keyRef = ref(this._storage, `${folderPath}`);
       
       // Subir clave privada
-      await uploadString(keyRef, certificateData.privateKey, 'raw');
-      const keyUrl = await getDownloadURL(keyRef);
+      await uploadString(keyRef, datoKey, 'raw');
       
-      // Subir CSR
-      await uploadString(csrRef, certificateData.csr, 'raw');
-      const csrUrl = await getDownloadURL(csrRef);
-      
-      return {
-        keyUrl,
-        csrUrl
-      };
+      return
+
     } catch (error: any) {
       throw new Error(`Error al subir archivos a Firebase: ${error.message}`);
     }
   }
 
 
-  subeCertificado(path: string, file: any): Observable<void> {
-    const storageRef = ref(this._storage, path);
-  
-    return from(uploadString(storageRef, file, 'raw')).pipe(
-      map(() => undefined),
-      catchError(error => throwError(() => new Error(error.message)))
-    );
-  }
-
-  /**
-   * Sube los archivos a Firebase Storage
-   */
-  async uploadToFirebase(
-    certificateData: CertificateData,
-    folderPath: string = 'certificates'
-  ): Promise<{ keyUrl: string; csrUrl: string }> {
-    try {
-      // Crear referencias a los archivos en Firebase Storage
-      const keyRef = ref(this.storage, `${folderPath}/${certificateData.filenames.key}`);
-      const csrRef = ref(this.storage, `${folderPath}/${certificateData.filenames.csr}`);
-      
-      // Subir clave privada
-      await uploadString(keyRef, certificateData.privateKey, 'raw');
-      const keyUrl = await getDownloadURL(keyRef);
-      
-      // Subir CSR
-      await uploadString(csrRef, certificateData.csr, 'raw');
-      const csrUrl = await getDownloadURL(csrRef);
-      
-      return {
-        keyUrl,
-        csrUrl
-      };
-    } catch (error: any) {
-      throw new Error(`Error al subir archivos a Firebase: ${error.message}`);
-    }
-  }
-
-  uploadFileAsObservable(path: string, file: string | Blob): Observable<string> {
+  uploadFileAsObservable(path: string, file: File ): Observable<string> {
     const storageRef = ref(this._storage, path);
   
     return defer(() => uploadString(storageRef, file, 'raw')).pipe(
@@ -231,7 +171,9 @@ export class CertificadosService {
     );
   }
 
-  downloadCSR(csrContent: string, filename: string): void {
+
+
+  private _downloadCSR(csrContent: string, filename: string): void {
     const blob = new Blob([csrContent], { type: 'application/pkcs10' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
