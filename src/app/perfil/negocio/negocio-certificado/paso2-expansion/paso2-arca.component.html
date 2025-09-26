@@ -1,0 +1,56 @@
+<mat-card
+    class="daxa-card mb-25 border-radius bg-white border-none d-block"
+    [class.component-dark-theme]="themeService.isDark()"
+    [class.rtl-enabled]="themeService.isRTLEnabled()"
+>
+    <mat-card-header>
+        <mat-card-title>
+            <h5 class="mb-0">
+                Puntos a Realizar
+            </h5>
+        </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+        <mat-accordion class="basic-expansion">
+            <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = false">
+                <mat-expansion-panel-header>
+                    <mat-panel-title>
+                        Acceder a la página de ARCA
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+                <p>
+                    Diríjase al sitio web <a href="https://auth.afip.gov.ar/contribuyente/">https://auth.afip.gov.ar/contribuyente/</a>  e inicie sesión utilizando su Clave Fiscal.
+                </p>
+            </mat-expansion-panel>
+            <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = false">
+                <mat-expansion-panel-header>
+                    <mat-panel-title>
+                        Acceder al Administrador de Certificados Digitales
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+                <p>
+                    Dentro del sistema, localice y seleccione la opción “<strong>Administración de Certificados Digitales</strong>”.
+                </p>
+            </mat-expansion-panel>
+            <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = false">
+                <mat-expansion-panel-header>
+                    <mat-panel-title>
+                        Registrar un nuevo certificado
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+                    <p>En ARCA, los certificados se identifican con un alias, que es simplemente un nombre que tú eliges para reconocer cada certificado más tarde. Puedes usar un alias que ya tengas o crear uno nuevo.</p>
+                    <p>En cualquier caso —ya sea con un alias nuevo o uno existente— debes subir el <b>archivo CSR de solicitud que descargaste en el Paso 1</b>.</p>
+                </mat-expansion-panel>
+            <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = false">
+                <mat-expansion-panel-header>
+                    <mat-panel-title>
+                        Descargar el certificado CRT
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+                <p>
+                    Una vez creado el alias, podrá descargar el archivo CRT correspondiente. <b>Este certificado deberá ser proporcionado a Gessi en el Paso 3</b>.
+                </p>
+            </mat-expansion-panel>
+        </mat-accordion>
+    </mat-card-content>
+</mat-card>

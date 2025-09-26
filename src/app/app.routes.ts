@@ -26,15 +26,12 @@ import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
 import { PerfilUsuarioDatosComponent } from './perfil/usuario/perfil-form/perfil-form.component';
 import { PerfilNegocioComponent } from './perfil/negocio/perfil-negocio.component';
 import { NegocioDatosComponent } from './perfil/negocio/negocio-datos/negocio-datos.component';
-import { NegocioCertificados1Component } from './perfil/negocio/negocio-certificados-1/negocio-certificados.component';
 
 // Paginas
 import { StarterComponent } from './paginas/starter/starter.component';
 import { ComingSoonPageComponent } from './paginas/coming-soon-page/coming-soon-page.component';
 import { CustomizerSettingsComponent } from './perfil/customizer-settings/customizer-settings.component';
 import { NegocioCertificadoComponent } from './perfil/negocio/negocio-certificado/negocio-certificado.component';
-
-
 
 
 
@@ -139,7 +136,6 @@ export const routes: Routes = [
             children: [
                 {path: '', component: NegocioDatosComponent},
                 {path: 'datos', component: NegocioDatosComponent},
-                {path: 'certificados1', component: NegocioCertificados1Component},
                 {path: 'certificado', component: NegocioCertificadoComponent},
  
  

@@ -107,14 +107,15 @@ export class Cuentas {
         ]
 
         fiscal?: {
-            iva: number
-            cuit: number
-            ingBruto: string
-            establecimiento: string
-            sede: string
-            inicioActividad: Date
-            percepcion: string
-            retencion: string           
+            iva?: number
+            cuit?: number
+            ingBruto?: string
+            establecimiento?: string
+            sede?: string
+            inicioActividad?: Date
+            percepcion?: string
+            retencion?: string    
+            vencimientoFE?: string       
         } 
 
         plan: Suscripcion

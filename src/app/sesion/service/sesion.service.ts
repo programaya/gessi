@@ -203,7 +203,8 @@ export class SesionService {
           sede: '',
           inicioActividad: cuenta.metadata.creationTime,
           percepcion: '',
-          retencion: '',           
+          retencion: '',    
+          vencimientoFE: ''       
         },
 
         plan: { 

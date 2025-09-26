@@ -105,11 +105,7 @@ export class DipsUsuarioService {
   async salvaCuenta(nuevaCuenta: Partial<Cuentas>): Promise<void> {
     const cuentaActual = this._cuenta.getValue();
 
-    // 1. Fusionar con el estado actual
-//    this.setCuenta(nuevaCuenta);
-
-
-    // 2. actualizar en Firestore SOLO los campos modificados
+    // Actualizar en Firestore SOLO los campos modificados
     try {
       const cuentaRef = doc(this._db, this.coleccionCuentas, cuentaActual.uid!);
       await updateDoc(cuentaRef, nuevaCuenta); 
@@ -120,5 +116,36 @@ export class DipsUsuarioService {
 
     }
 
+  }
+
+  async actualizarVencimientoFE(nuevoVencimiento: string): Promise<void> {
+    const cuentaActual = this._cuenta.getValue();
+  
+    if (!cuentaActual.uid) {
+      console.error('❌ UID no disponible para actualizar cuenta');
+      return;
+    }
+  
+    try {
+      const cuentaRef = doc(this._db, this.coleccionCuentas, cuentaActual.uid);
+      
+      // Actualiza SOLO el campo fiscal.vencimientoFE
+      await updateDoc(cuentaRef, {
+        'fiscal.vencimientoFE': nuevoVencimiento
+      });
+  
+      console.log('✅ vencimientoFE actualizado en Firestore:', nuevoVencimiento);
+  
+      // Opcional: también actualiza el estado local
+      this.setCuenta({
+        fiscal: {
+          ...cuentaActual.fiscal,
+          vencimientoFE: nuevoVencimiento
+        }
+      });
+  
+    } catch (error) {
+      console.error('❌ Error actualizando vencimientoFE en Firestore:', error);
+    }
   }
 }
