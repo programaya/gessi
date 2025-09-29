@@ -39,31 +39,29 @@ import { responsables } from '@base/src/app/common/service/afip/afip.interfase';
 import { CuitFormatDirective } from '@serv/arca/cuit/cuit-format.directive';
 import { CuitFormatPipe } from '@serv/arca/cuit/cuit-format.pipe';
 import { cuitValidator } from '@serv/arca/cuit/cuit.validator';
+import { PerfilSucursalesComponent } from "./sucursales/sucursales.component";
 
 @Component({
     selector: 'app-negocio-datos',
     imports: [
-        MatCardModule, 
-        MatButtonModule, 
-        MatMenuModule, 
-        ReactiveFormsModule,
-        FormsModule, 
-        MatFormFieldModule, 
-        MatInputModule, 
-        MatSelectModule, 
-        MatDatepickerModule, 
-        MatNativeDateModule, 
-        FileUploadModule, 
-        NgxEditorModule, 
-        NgFor,
-        NgIf,
-        CuitFormatDirective,
-        CuitFormatPipe,
-        //cuitValidator
-        //CustomizerSettingsService,    
-        //AllProjectsComponent, 
-       // RecentActivityComponent
-       ],
+    MatCardModule,
+    MatButtonModule,
+    MatMenuModule,
+    ReactiveFormsModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    FileUploadModule,
+    NgxEditorModule,
+    NgFor,
+    NgIf,
+    CuitFormatDirective,
+    CuitFormatPipe,
+    PerfilSucursalesComponent
+],
     templateUrl: './negocio-datos.component.html',
     styleUrl: './negocio-datos.component.scss'
 })

@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
+
+// Guards
 import { SesionGuard } from '@sesion/guard/sesion.guard';
+import { PerfilCredencialGuard } from '@serv/guard/perfil-credencial.guard';
 
 //Comun
 import { NotFoundComponent } from '@comun/not-found/not-found.component';
@@ -43,7 +46,7 @@ export const routes: Routes = [
     //Paginas
     {path: '', component: StarterComponent, canActivate: [SesionGuard]},
     {path: 'coming-soon', component: ComingSoonPageComponent},
-    {path: 'tema', component: CustomizerSettingsComponent},
+    {path: 'tema', component: CustomizerSettingsComponent, canActivate: [SesionGuard]},
   
     //Sesion
     {
@@ -136,7 +139,7 @@ export const routes: Routes = [
             children: [
                 {path: '', component: NegocioDatosComponent},
                 {path: 'datos', component: NegocioDatosComponent},
-                {path: 'certificado', component: NegocioCertificadoComponent},
+                {path: 'certificado', component: NegocioCertificadoComponent, canActivate: [PerfilCredencialGuard]},
  
  
             ]
