@@ -79,6 +79,13 @@ export class Usuarios {
 // --------------------------------------------------------------------------------------
 // Cuentas
 // --------------------------------------------------------------------------------------
+// sucursal.model.ts
+export interface Sucursal {
+    nombre: string;
+    puntoVenta: number;
+}
+
+
 export class Cuentas {
 
         email?: string;
@@ -99,12 +106,7 @@ export class Cuentas {
             web: string;
         }
 
-        sucursales: [
-            {
-                nombre: string;
-                puntoVenta: number;
-            }
-        ]
+        sucursales: Sucursal[] 
 
         fiscal?: {
             iva?: number

@@ -17,7 +17,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-
+import { MatIconModule } from '@angular/material/icon';
 
 //Datos
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
@@ -33,7 +33,8 @@ import { es } from '@faker-js/faker';
 import { isEqual } from 'lodash';
 // import { AlertaService } from '@serv/alerta/dips-alerta.service';
 // import { responsables } from '@base/src/app/common/service/afip/afip.interfase';
-import { MAT_DIALOG_DATA, MatDialogRef, MatDialog } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+
 //import { AllProjectsComponent } from' '@base/src/app/common/service/alerta/dips-alerta.service';
 
 @Component({
@@ -49,6 +50,7 @@ import { MAT_DIALOG_DATA, MatDialogRef, MatDialog } from '@angular/material/dial
     MatSelectModule,
     MatDatepickerModule,
     MatNativeDateModule,
+    MatIconModule,
     FileUploadModule,
     NgxEditorModule,
     NgFor,
@@ -76,8 +78,7 @@ export class SucursalesDatosComponent  implements OnInit, OnDestroy{
     private _unsubscribeAll = new Subject<void>();
 
     constructor(
-
-        public dialogo: MatDialog,
+        public dialogRef: MatDialogRef<SucursalesDatosComponent>,
         @Inject(MAT_DIALOG_DATA) private _dato: any,
          
         //public themeService: CustomizerSettingsService,
@@ -166,8 +167,8 @@ export class SucursalesDatosComponent  implements OnInit, OnDestroy{
 
         // Construye el formulario
         this.datoGroup = this._formBuilder.group({
-            nombre: [this.sucursalNombre, [Validators.required]],
-            puntoVenta: [this.sucursalPuntoVenta, [Validators.required]]
+            nombre: [{ value: this.sucursalNombre, disabled: true }, [Validators.required]],
+            puntoVenta: [this.sucursalPuntoVenta, [Validators.required]] 
 
         })
 
@@ -176,9 +177,13 @@ export class SucursalesDatosComponent  implements OnInit, OnDestroy{
     salvaDato() {
         let datos = this.datoGroup.getRawValue();
 
-        console.log("datos", datos)
-
         this.dialogRef.close(datos)
 
     }
+
+    cancelar() {
+        this.dialogRef.close()
+    }
+
+
 }

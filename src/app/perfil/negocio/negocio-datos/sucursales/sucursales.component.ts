@@ -59,51 +59,63 @@ export class PerfilSucursalesComponent implements OnInit {
 
     editarSucursal(index: number): void {
 
-    // Hacemos una copia profunda (importante para no mutar el original mientras se edita)
-    this.sucursalEditando = { ...this.sucursales[index] };
-    this.indiceEditando = index;
+        // Hacemos una copia profunda (importante para no mutar el original mientras se edita)
+        this.sucursalEditando = { ...this.sucursales[index] };
+        this.indiceEditando = index;
 
-    // arma modo
-    this.sucursalDialogoRef = this._matDialog.open(SucursalesDatosComponent, {
-    //width: '250px',
-    // enterAnimationDuration: '3000ms', 
-    // exitAnimationDuration: '1500ms',      
+        // arma modo
+        this.sucursalDialogoRef = this._matDialog.open(SucursalesDatosComponent, {
 
-        data : {
-            nombre: this.sucursalEditando.nombre,
-            puntoVenta: this.sucursalEditando.puntoVenta,
-        }
+            data : {
+                nombre: this.sucursalEditando.nombre,
+                puntoVenta: this.sucursalEditando.puntoVenta,
+            }
 
-    });
+        });
 
-    // cuando cierra mensaje
-    this.sucursalDialogoRef.afterClosed().subscribe(respuesta => {
+        // cuando cierra mensaje
+        this.sucursalDialogoRef.afterClosed().subscribe(respuesta => {
 
-        if ( !respuesta ) {
-            console.log("respuesta NO", respuesta)
+            if ( !respuesta ) {
+                console.log("respuesta NO", respuesta)
 
-        } else {
-            console.log("respuesta OK", respuesta)
-        }
-    });  
+            } else {
+                console.log("respuesta OK", respuesta)
 
+                if (this._esNumeroValido(respuesta.puntoVenta)) {
+                    // Actualizamos el array en la posición correcta
+                    this.sucursales[index] = respuesta;
+// 
+                    this.usuarioService.salvaCuenta({
+                        sucursales: this.sucursales
+                    })
+                    
+                }
+            }
+        });  
 
-    // Aquí normalmente abrirías un modal o activarías un modo de edición en la fila
-    console.log('Editando sucursal en índice:', index, this.sucursalEditando);
-  }
-
-  guardarEdicion(): void {
-    if (this.indiceEditando !== null && this.sucursalEditando) {
-      // Actualizamos el array en la posición correcta
-      this.sucursales[this.indiceEditando] = { ...this.sucursalEditando };
-      
-      // Limpiamos el estado de edición
-      this.sucursalEditando = null;
-      this.indiceEditando = null;
-
-      // Opcional: guardar en backend
-     // this.guardarSucursalesEnBackend();
     }
-  }
+
+    // guardarEdicion(): void {
+    //     if (this.indiceEditando !== null && this.sucursalEditando) {
+    //     // Actualizamos el array en la posición correcta
+    //     this.sucursales[this.indiceEditando] = { ...this.sucursalEditando };
+        
+    //     // Limpiamos el estado de edición
+    //     this.sucursalEditando = null;
+    //     this.indiceEditando = null;
+
+    //     // Opcional: guardar en backend
+    //     // this.guardarSucursalesEnBackend();
+    //     }
+    // }
+
+    private _esNumeroValido(valor: any): boolean {
+        // Convierte a número
+        const num = Number(valor);
+        
+        // Verifica que sea un número válido y finito
+        return !isNaN(num) && isFinite(num);
+    }
 
 }

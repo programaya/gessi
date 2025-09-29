@@ -3,9 +3,26 @@
     [class.component-dark-theme]="themeService.isDark()"
 >
     <mat-card-content>
+        <div class="title text-center">
+            <h2>
+                Factura Electrónica
+            </h2>
+
+            <div class="number fw-medium lh-2">
+                Para poder emitir facturas electrónicas, es obligatorio contar con un certificado digitales vigente ante ARCA.      
+            </div>
+        </div>
+
+    </mat-card-content>
+</mat-card>
+<mat-card
+    class="daxa-card total-projects-card mb-25 border-radius bg-white border-none d-block"
+    [class.component-dark-theme]="themeService.isDark()"
+>
+    <mat-card-content>
         <div class="title">
             <h2>
-                Certificado Digital de ARCA
+                Su Certificado Digital está
             </h2>
             <h3 class="lh-1 mb-0 text-center text-daxa">
                 {{ mensajeVencimiento }}               

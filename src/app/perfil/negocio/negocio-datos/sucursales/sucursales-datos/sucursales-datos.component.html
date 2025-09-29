@@ -10,8 +10,8 @@
                     </h5>
                 </mat-card-title>
                 <mat-card-subtitle>                 
-                    <button mat-icon-button (click)="matDialogRef.close()" aria-label="Cerrar">
-                <mat-icon>close</mat-icon>
+                    <button mat-icon-button (click)="cancelar()" aria-label="Cerrar">
+                <mat-icon>cancel</mat-icon>
             </button>
                 </mat-card-subtitle>
             </mat-card-header>
@@ -31,8 +31,7 @@
                                 <input matInput 
                                     placeholder="Nombre"
                                     formControlName="nombre"
-                                    required
-                                    [disabled]="true">
+                                    required>
                                 <mat-error> El nombre es obligatorio. </mat-error>    
                             </mat-form-field>
                         </div>
@@ -49,9 +48,10 @@
                                 <mat-label>
                                     Punto de Venta
                                 </mat-label>
-                                <input matInput 
-                                        placeholder="Punto Venta"
-                                        formControlName="puntoVenta">
+                                <input matInput
+                                       placeholder="Punto Venta"
+                                       formControlName="puntoVenta"
+                                       maxlength="5">
                             </mat-form-field>
                         </div>
                     </div>
@@ -60,7 +60,8 @@
                 <button mat-stroked-button
                     class="daxa"
                     [disabled]="datoGroup.invalid || datoGroup.pristine"
-                    (click)="matDialogRef.close()">
+                    (click)="salvaDato()">
+                    Salvar
                 </button>
             </mat-card-content>
         </mat-card>            

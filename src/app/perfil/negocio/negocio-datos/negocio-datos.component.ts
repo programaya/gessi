@@ -88,6 +88,7 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
     ) { 
         // Dato original
         this.cuentaDatosOriginal = this._usuarioService.getCuenta
+        console.log("****this.cuentaDatosOriginal", this.cuentaDatosOriginal)
     }
 
   // -----------------------------------------------------------------------------------------------------
@@ -102,6 +103,7 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
         this._usuarioService.cuenta$
                 .pipe(takeUntil(this._unsubscribeAll))
                 .subscribe((cuenta) => {
+                    console.log("cambio cuenta+++++++++++++++", cuenta)
                     this.cuentaDatos = cuenta
 
                     this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
@@ -266,6 +268,9 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
 
     // Método para verificar si hay cambios
     private _hayCambios(): boolean {
+        console.log('this.cuentaDatosOriginal', this.cuentaDatosOriginal)
+        console.log('this.cuentaDatos', this.cuentaDatos    )
+
         return !isEqual(this.cuentaDatosOriginal, this.cuentaDatos);
     }
 
