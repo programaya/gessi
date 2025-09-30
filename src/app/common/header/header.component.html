@@ -75,6 +75,7 @@
                                 Mi Perfil
                                 <a routerLink="/perfilUsuario" class="link-btn d-block position-absolute"></a>
                             </li>
+                            <mat-divider *ngIf="esAdministrador"></mat-divider>
                             <li *ngIf="esAdministrador" class="position-relative transition fw-medium">
                                 <i class="material-symbols-outlined">
                                     settings
@@ -84,11 +85,20 @@
                             </li>
                             <li *ngIf="esAdministrador" class="position-relative transition fw-medium">
                                 <i class="material-symbols-outlined">
-                                    settings
+                                    people
+                                </i>
+                                Usuarios
+                                <a routerLink="/perfilNegocio" class="link-btn d-block position-absolute"></a>
+                            </li>
+                            <mat-divider *ngIf="esAdministrador"></mat-divider>
+                            <li class="position-relative transition fw-medium">
+                                <i class="material-symbols-outlined">
+                                    palette
                                 </i>
                                 Tema
                                 <a routerLink="/tema" class="link-btn d-block position-absolute"></a>
-                            </li>                            <li class="position-relative transition fw-medium">
+                            </li>                            
+                            <li class="position-relative transition fw-medium">
                                 <i class="material-symbols-outlined">
                                     logout
                                 </i>

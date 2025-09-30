@@ -37,8 +37,6 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
         public themeService: CustomizerSettingsService
     ) {
 
-        // Dato original
-        this.cuentaDatosOriginal = this._usuarioService.getCuenta
     }
 
     ngOnInit(): void {
@@ -57,19 +55,8 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
 
     ngOnDestroy(): void {
 
-        if (this._hayCambios()) {
-
-            console.log("SALVA DATOS CUENTA" )
-            this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta
-        
-        }
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();
-    }
-
-    // Método para verificar si hay cambios
-    private _hayCambios(): boolean {
-        return !isEqual(this.cuentaDatosOriginal, this.cuentaDatos);
     }
 
 }

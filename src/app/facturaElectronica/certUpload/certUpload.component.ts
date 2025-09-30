@@ -131,6 +131,28 @@ export class CertUploadComponent {
   // }
 
 
+  onFileKEY() {
+    const info = this.datoGroup.controls['filesCRT'].value
+    this.certFile = info[0];
+    let file = info[0]
+
+    const filePath = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/arca.crt`;
+
+    this.isUploading = true;
+
+    this._firebaseStorage.uploadFile(filePath, file).subscribe({
+      next: (url) => {
+        this.downloadURL = url;
+        this.isUploading = false;
+        console.log('Archivo subido con éxito:', url);
+      },
+      error: (err) => {
+        this.isUploading = false;
+        console.error('Error al subir archivo:', err);
+        alert('Hubo un error al subir el archivo.');
+      }
+    });
+  }
 
   onFileCRT() {
     const info = this.datoGroup.controls['filesCRT'].value
@@ -155,28 +177,6 @@ export class CertUploadComponent {
     });
   }
 
-  onFileKEY() {
-    const info = this.datoGroup.controls['filesKEY'].value
-    this.keyFile = info[0];
-    const file = info[0]
-
-    const filePath = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/arca.key`;
-
-    this._firebaseStorage.uploadFile(filePath, file).subscribe({
-      next: (url) => {
-        this.downloadURL = url;
-        this.isUploading = false;
-        console.log('Archivo subido con éxito:', url);
-      },
-      error: (err) => {
-        this.isUploading = false;
-        console.error('Error al subir archivo:', err);
-        alert('Hubo un error al subir el archivo.');
-      }
-    });
-  }
-
- 
 
   onFileChange() {
 

@@ -305,4 +305,36 @@ export class DipsUtils
         
         return null;
     }
+
+    public static validaCuit(cuit: string): { isValid: boolean; message?: string } {
+        if (!cuit) {
+            return { isValid: true }; // o false, dependiendo de si es requerido o no
+        }
+
+        const clean = String(cuit).replace(/\D/g, '');
+        if (clean.length !== 11) {
+            return {
+            isValid: false,
+            message: 'El CUIT debe tener 11 dígitos'
+            };
+        }
+
+        const multipliers = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+        let total = 0;
+
+        for (let i = 0; i < 10; i++) {
+            total += parseInt(clean[i], 10) * multipliers[i];
+        }
+
+        let dv = 11 - (total % 11);
+        if (dv === 11) dv = 0;
+        if (dv === 10) dv = 9;
+
+        const isValid = dv === parseInt(clean[10], 10);
+
+        return {
+            isValid,
+            message: isValid ? undefined : 'CUIT inválido según ARCA'
+        };
+    }
 }

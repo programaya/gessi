@@ -15,10 +15,11 @@ export class SubeArchivosService {
   ) { }
 
   // Subir archivo a Firebase Storage
-  async subirCertificado(userId: string, file: File, fileName: string): Promise<string> {
-    const storageRef = ref(this._storage, `arca-certificados/${userId}/${fileName}`);
+  async subirCertificado(file: File, fileName: string) {
+
+    const storageRef = ref(this._storage, fileName);
     const snapshot = await uploadBytes(storageRef, file);
-    return await getDownloadURL(snapshot.ref);
+
   }
 
   // Subir imagen (a Firebase Storage)
