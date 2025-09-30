@@ -26,6 +26,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { PermisoService } from '@permiso/permiso.service'
 import { planPermiso } from '@permiso/plan.permiso'
 import { PlanesService } from '@plan/planes.service'
+import { MatDividerModule } from '@angular/material/divider';
 
 @Component({
     selector: 'app-header',
@@ -34,8 +35,10 @@ import { PlanesService } from '@plan/planes.service'
         NgIf,
         MatMenuModule, 
         MatButtonModule, 
+        MatDividerModule,
         RouterLink,
-        AvatarFotoComponent
+        AvatarFotoComponent,
+
     ],
     templateUrl: './header.component.html',
     styleUrl: './header.component.scss',
