@@ -87,7 +87,6 @@ export class SesionService {
         nombre: usuario.displayName,
         email: usuario.email,
         busqueda: DipsUtils.buscaNombreMail(usuario.displayName, usuario.email),
-        telefono: usuario.phoneNumber,
         foto: usuario.photoURL.trim(),
         tipoAdmin: true,
         rol: 'Administrador',
@@ -105,9 +104,6 @@ export class SesionService {
         sucursal: 'central',
         onLine: true,
       }
-
-
-
 
     } else {
 

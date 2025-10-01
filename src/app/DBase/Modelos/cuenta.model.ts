@@ -7,10 +7,18 @@ export class Usuarios {
         nombre?: string;
         email?: string;
         busqueda?: string[];
-        telefono?: string;
         foto?: string;
         tipoAdmin?: boolean;
         rol?: string;            // Titulo del Cargo en la empresa
+
+        direccion?: {
+            calle: string;
+            ciudad: string;
+            provincia: string;
+            pais: string;
+            codPostal: string;
+            telefono: string;
+        }
 
         // Cuenta asociada
         idCuenta?: string;
@@ -19,6 +27,7 @@ export class Usuarios {
 
         // Generales
         uid?: string;
+        token?: string;   // id de Equipo
         fechaCreacion?: Date;
         fechaUltimoIngreso?: Date;
         fechaVencimiento?: Date;
@@ -34,7 +43,6 @@ export class Usuarios {
         this.nombre = dato.nombre || '';
         this.email = dato.email || '';
         this.busqueda = dato.busqueda || [];
-        this.telefono = dato.telefono || '';
         this.foto = dato.foto || '';
         this.tipoAdmin = dato.tipoAdmin || false;
         this.rol = dato.rol || ''
@@ -161,4 +169,51 @@ export class Cuentas {
 //     rechazado?: boolean;
 
 
- 
+// --------------------------------------------------------------------------------------
+// Usuarios
+// --------------------------------------------------------------------------------------
+export class Equipo {
+    token?: string;   // id de Equipo
+    nombre?: string;
+    email?: string;
+    foto?: string;
+    rol?: string;            // Titulo del Cargo en la empresa
+
+    direccion?: {
+        calle: string;
+        ciudad: string;
+        provincia: string;
+        pais: string;
+        codPostal: string;
+        telefono: string;
+    }
+
+    estado?: string;
+
+    // Generales
+    uid?: string;
+    sesion?: string;
+    sucursal?: string;
+    onLine?: boolean;               // ESTA PENDINTE DE HACER
+
+    constructor(dato?: any) {
+
+        dato = dato || {};
+
+        // Usuario
+        this.nombre = dato.nombre || '';
+        this.email = dato.email || '';
+        this.foto = dato.foto || '';
+        this.rol = dato.rol || ''
+
+        this.estado = dato.estado || '';
+
+        // Generales
+        this.uid = dato.uid || '';
+        this.sesion = dato.sesion || '';
+        this.sucursal = dato.sucursal || 'central';
+        this.onLine = dato.onLine || true;
+
+    }
+
+}

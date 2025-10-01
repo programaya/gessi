@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FacturaElectronica, 
-         ArcaCredentials } from '@cf/arca/modelos';
+         ArcaCredentials } from '@cf/factura/arca/modelos'
 
 import { ArcaService } from '@fe/services/arca.service'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'

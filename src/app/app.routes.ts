@@ -36,6 +36,11 @@ import { ComingSoonPageComponent } from './paginas/coming-soon-page/coming-soon-
 import { CustomizerSettingsComponent } from './perfil/customizer-settings/customizer-settings.component';
 import { NegocioCertificadoComponent } from './perfil/negocio/negocio-certificado/negocio-certificado.component';
 
+// Usuarios
+import { UsuariosComponent } from './perfil/usuarios/usuarios.component';
+import { EquipoComponent } from './perfil/usuarios/equipo/equipo.component';
+import { InvitacionComponent } from './perfil/usuarios/equipo/invitacion/invitacion.component';
+
 
 
 export const routes: Routes = [
@@ -145,6 +150,19 @@ export const routes: Routes = [
             ]
     },
 
+    //Usuarios Equipo
+    {
+        path: 'usuarios', 
+        component: UsuariosComponent,
+        canActivate: [SesionGuard],
+        children: [
+            {path: '', component: EquipoComponent},  
+  //          {path: 'invitacion', component: InvitacionComponent},
+    
+    
+        ]
+    },
+    
     //? Agregar aca nuevas paginas componentes
 
     {path: '**', component: NotFoundComponent} // This line will remain down from the whole pages component list
