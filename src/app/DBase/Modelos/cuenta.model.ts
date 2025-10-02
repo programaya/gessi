@@ -159,17 +159,18 @@ export class Cuentas {
 //     pendiente?: boolean;
 //     rechazado?: boolean;
 
-
 // --------------------------------------------------------------------------------------
 // Equipo
 // --------------------------------------------------------------------------------------
-export class Equipo {
-    token?: string;   // id de Equipo
-    nombre?: string;
-    email?: string;
-    foto?: string;
-    rol?: string;            // Titulo del Cargo en la empresa
 
+
+export class Equipo {
+    id: string;   // id de Equipo
+    nombre: string;
+    email: string;
+    foto: string;
+    rol: string;            // Titulo del Cargo en la empresa
+  
     direccion?: {
         calle: string;
         ciudad: string;
@@ -178,32 +179,30 @@ export class Equipo {
         codPostal: string;
         telefono: string;
     }
-
+  
     estado?: string;
-
+  
     // Generales
-    uid?: string;
+    idUsuario?: string;
     sucursal?: string;
     onLine?: boolean;               // ESTA PENDINTE DE HACER
 
     constructor(dato?: any) {
-
+    
         dato = dato || {};
 
-        // Usuario
+        this.id = dato.id || '';
         this.nombre = dato.nombre || '';
         this.email = dato.email || '';
         this.foto = dato.foto || '';
         this.rol = dato.rol || ''
 
+        this.direccion = dato.direccion || {};
+ 
         this.estado = dato.estado || '';
-
-        // Generales
-        this.uid = dato.uid || '';
-        this.token = dato.token || '';
-        this.sucursal = dato.sucursal || 'central';
+        this.idUsuario = dato.idUsuario || '';
+        this.sucursal = dato.sucursal || ''
         this.onLine = dato.onLine || true;
-
-    }
-
-}
+ 
+    }    
+  }
