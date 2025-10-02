@@ -104,7 +104,7 @@ export class PerfilUsuarioDatosComponent {
             id: [this.dato.uid],
             nombre: [this.dato.nombre],
             email: [this.dato.email, [Validators.required, Validators.email]],
-            telefono: [this.dato.telefono],
+           // telefono: [this.dato.telefono],
             foto: [this.dato.foto],
             rol: [this.dato.rol],
             sucursal: [this.dato.sucursal],

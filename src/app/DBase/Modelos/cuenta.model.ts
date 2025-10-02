@@ -11,15 +11,6 @@ export class Usuarios {
         tipoAdmin?: boolean;
         rol?: string;            // Titulo del Cargo en la empresa
 
-        direccion?: {
-            calle: string;
-            ciudad: string;
-            provincia: string;
-            pais: string;
-            codPostal: string;
-            telefono: string;
-        }
-
         // Cuenta asociada
         idCuenta?: string;
         emailCuenta?: string;
@@ -170,7 +161,7 @@ export class Cuentas {
 
 
 // --------------------------------------------------------------------------------------
-// Usuarios
+// Equipo
 // --------------------------------------------------------------------------------------
 export class Equipo {
     token?: string;   // id de Equipo
@@ -192,7 +183,6 @@ export class Equipo {
 
     // Generales
     uid?: string;
-    sesion?: string;
     sucursal?: string;
     onLine?: boolean;               // ESTA PENDINTE DE HACER
 
@@ -210,7 +200,7 @@ export class Equipo {
 
         // Generales
         this.uid = dato.uid || '';
-        this.sesion = dato.sesion || '';
+        this.token = dato.token || '';
         this.sucursal = dato.sucursal || 'central';
         this.onLine = dato.onLine || true;
 

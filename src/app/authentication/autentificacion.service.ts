@@ -308,7 +308,7 @@ export class AutentificacionService {
       datos.nombre        = usuario.displayName
       datos.email         = usuario!.email
       datos.busqueda      = this._generaClaves(usuario.displayName, usuario.email)
-      datos.telefono      = usuario.phoneNumber
+     //datos.telefono      = usuario.phoneNumber
       datos.foto          = usuario.photoURL
       datos.fechaCreacion = usuario.metadata.creationTime
       datos.sucursal      = 'central'

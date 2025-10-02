@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Auth, 
          user,
          GoogleAuthProvider, 
@@ -12,8 +12,11 @@ import { Router } from '@angular/router';
 
 //Bases
 import { Usuarios, 
-         Cuentas } from '@dbTabla/cuenta.model' 
+         Cuentas,
+         Equipo } from '@dbTabla/cuenta.model' 
 import { StorageService, Local } from '@serv/localStorage/localStorage.service'
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { SyncService } from '@dbSync/sync.service'
 
 // DiPS
 import { DipsUtils } from '@comun/utils'
@@ -31,6 +34,8 @@ export interface AuthResult {
 export class SesionService {
 
   corrienteUser$ = user(this._auth); // Observable del usuario actual de Firebase
+  #dbService   = inject(NgxIndexedDBService);
+  #syncService = inject(SyncService);
 
   constructor(
     private _auth: Auth,
@@ -77,17 +82,20 @@ export class SesionService {
     let datos: Usuarios
 
     // Analiza si es o no nuevo, es decir si ya existe
-    const verificaUsuario = await getDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid))
+    const usuarioRef = doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid)
+    const verificaUsuario = await getDoc(usuarioRef)
 
     if (!verificaUsuario.exists()) {    // Si es un usuario nuevo
       console.log('Usuario nuevo - creando registro');
 
+      const token = DipsUtils.generateGUID()
       datos = {
         uid: usuario.uid,
-        nombre: usuario.displayName,
+        token: token,  // id de Equipo
+        nombre: usuario.displayName || '',
         email: usuario.email,
         busqueda: DipsUtils.buscaNombreMail(usuario.displayName, usuario.email),
-        foto: usuario.photoURL.trim(),
+        foto: usuario.photoURL ? usuario.photoURL.trim() : '',
         tipoAdmin: true,
         rol: 'Administrador',
 
@@ -105,32 +113,43 @@ export class SesionService {
         onLine: true,
       }
 
+      // Crear en IndexedDB
+      this._ingresaEquipo(datos, token)
+
     } else {
 
-      this._usuarioService.setUsuario(verificaUsuario.data()) // salva usuario existente  
-      
+      const usuarioExistente = verificaUsuario.data() as Usuarios;
+
       datos = {   //verificaUsuario.data() as Usuarios;
-        
+        ...usuarioExistente,
         foto: usuario.photoURL.trim(),  
         fechaUltimoIngreso: new Date(),
         sesion:  DipsUtils.generateGUID(),
         onLine: true
       }
+
+      // Actualizar equipo solo si cambio la foto
+      if (usuarioExistente.foto !== usuario.photoURL.trim()) {
+        this._updateEquipo(datos, usuarioExistente.token!)
+      }
       
     }
 
-    this._usuarioService.setUsuario(datos) // salva usuario nuevo
-
-    // Crea o actualiza el usuario
-    await setDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid), datos, { merge: true })
-
-    console.log('Usuario actualizado en Firestore', verificaUsuario.data());
-
+    // Crea o actualiza el usuario 
+    try {
+      await setDoc(usuarioRef, datos);
+    } catch (e) {
+      console.error('Error al guardar usuario en Firestore', e);
+      throw new Error('No se pudo guardar la sesión');
+    }
+    
+    // Si es nuevo o es admin, crea o actualiza la cuenta
     if (verificaUsuario.data()?.['tipoAdmin'] === true || !verificaUsuario.exists()) {
       await this._actualizaCuenta(usuario)
     }
 
-    // nuevo local
+    // nuevo local y en service Usuario
+    this._usuarioService.setUsuario(datos) // salva usuario nuevo
     this._actualizaLocal(datos)
 
   }
@@ -227,11 +246,11 @@ export class SesionService {
       datos.fechaUltimoIngreso = new Date();
 
     }
-
-    this._usuarioService.setCuenta(datos) // salva cuenta nueva o actualizada
-    
+   
     // Crea o actualiza la cuenta
     await setDoc(doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid), datos, { merge: true })
+
+    this._usuarioService.setCuenta(datos) // salva cuenta nueva o actualizada
 
   }
 
@@ -263,6 +282,45 @@ export class SesionService {
     }
 
   }  
+
+  private async _ingresaEquipo(datos: any, token: string) {
+
+    datos = this.#syncService.preparaParaSync(datos);
+
+    this.#dbService.add('equipo', datos, token).subscribe({
+        next: (key) => {
+            this.#syncService.notificarCambio()  //Notificacion de cambio para iniciar syncronizacion
+        },
+        error: (event: Event) => {
+            const request = event.target as IDBRequest;
+            if (request.error?.name === 'ConstraintError') {
+                console.error('Clave duplicada');
+            } else {
+                console.error('Otro error de IndexedDB:', request.error);
+            }
+        }
+    });
+  }
+
+  private async _updateEquipo(datos: any, token: string) {
+
+    datos = this.#syncService.preparaParaSync(datos);
+
+    this.#dbService.update('equipo', datos, token).subscribe({
+        next: (key) => {
+            this.#syncService.notificarCambio()  //Notificacion de cambio para iniciar syncronizacion
+        },
+        error: (event: Event) => {
+            const request = event.target as IDBRequest;
+            if (request.error?.name === 'ConstraintError') {
+                console.error('Clave duplicada');
+            } else {
+                console.error('Otro error de IndexedDB:', request.error);
+            }
+        }
+    });
+  }
+
 
   /**
    * userFinSesion
