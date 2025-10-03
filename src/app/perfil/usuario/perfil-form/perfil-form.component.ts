@@ -19,7 +19,9 @@ import { NgxEditorModule, Editor, Toolbar } from 'ngx-editor';
 //Datos
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { Usuarios } from '@base/src/app/DBase/Modelos/cuenta.model';
+import { Equipo } from '@base/src/app/DBase/Modelos/cuenta.model';
 import { DipsUtils } from '@comun/utils'
+import { EquipoService } from '@base/src/app/DBase/firestore/equipo.service';
 
 @Component({
     selector: 'app-edit-perfil',
@@ -47,14 +49,16 @@ export class PerfilUsuarioDatosComponent {
 
     //variables
     id: any
-    dato!: Usuarios 
+    datoUsuario!: Usuarios 
+    datoEquipo!: Equipo 
 
     datoGroup!: FormGroup
 
     constructor(
         private _dipsUsuarioService: DipsUsuarioService,
         private _formBuilder: FormBuilder,
-        private _location: Location
+        private _location: Location,
+        private _equipoService: EquipoService
     ) {
 
 //        this._unsubscribeAll = new Subject();
@@ -70,11 +74,19 @@ export class PerfilUsuarioDatosComponent {
         this.inicializaForm();
 
         //Traer datos
-        this.dato = this._dipsUsuarioService.getUsuario
+        this.datoUsuario = this._dipsUsuarioService.getUsuario
+        console.log("DATOS Usuario", this.datoUsuario)
 
-        
+        // Lecturas de Datos
+        const token = this.datoUsuario?.token;
+        if (token) {
 
-        console.log("DATOS", this.dato)
+            this._equipoService.obtenerEquipo(token).subscribe(equipo => {
+                if (equipo) {
+                    this.datoEquipo = equipo;
+                }
+            });
+        }  
 
         this.construyeForm();
     }
@@ -85,7 +97,7 @@ export class PerfilUsuarioDatosComponent {
 
     inicializaForm(){
         this.datoGroup = new FormGroup({
-            id: new FormControl(),
+    //        id: new FormControl(),
             nombre: new FormControl(),
             email: new FormControl(),
             telefono: new FormControl(),
@@ -94,7 +106,7 @@ export class PerfilUsuarioDatosComponent {
             provincia: new FormControl(),
             pais: new FormControl(),
             codPostal: new FormControl(),        
-            foto: new FormControl(),
+            //foto: new FormControl(),
             rol: new FormControl(),
             sucursal: new FormControl(), 
         });
@@ -108,19 +120,19 @@ export class PerfilUsuarioDatosComponent {
         }
 
         this.datoGroup = this._formBuilder.group({
-            id: [this.dato.uid],
-            nombre: [this.dato.nombre],
-            email: [this.dato.email, [Validators.required, Validators.email]],
-            telefono: [this.dato.direccion?.telefono],
-            calle: [this.dato.direccion?.calle],
-            ciudad: [this.dato.direccion?.ciudad],
-            provincia: [this.dato.direccion?.provincia],
-            pais: [this.dato.direccion?.pais],
-            codPostal: [this.dato.direccion?.codPostal],        
+    //        id: [this.dato.uid],
+            nombre: [this.datoEquipo.nombre],
+            email: [this.datoEquipo.email, [Validators.required, Validators.email]],
+            telefono: [this.datoEquipo.direccion?.telefono],
+            calle: [this.datoEquipo.direccion?.calle],
+            ciudad: [this.datoEquipo.direccion?.ciudad],
+            provincia: [this.datoEquipo.direccion?.provincia],
+            pais: [this.datoEquipo.direccion?.pais],
+            codPostal: [this.datoEquipo.direccion?.codPostal],        
 
-            foto: [this.dato.foto],
-            rol: [this.dato.rol],
-            sucursal: [this.dato.sucursal],
+            //foto: [this.datoEquipo.foto],
+            rol: [this.datoEquipo.rol],
+            sucursal: [this.datoEquipo.sucursal],
         })
 
     }
@@ -136,13 +148,42 @@ export class PerfilUsuarioDatosComponent {
     async salvaDato() {
         let datos = this.datoGroup.getRawValue();
 
-        datos.nombre = datos.nombre.trim()
-        datos.email = datos.email.trim()
-        datos.busqueda = DipsUtils.buscaNombreMail(datos.nombre, datos.email)
+        // Usuarios
+        const datosUsuario = {
+            nombre: datos.nombre.trim(),
+            email: datos.email.trim(),
+            busqueda: DipsUtils.buscaNombreMail(datos.nombre, datos.email)
+        }
 
-        console.log("DATOS A INGRESAR", datos)
+        console.log("DATOS A INGRESAR de Usuario", datosUsuario)
 
-        this._dipsUsuarioService.salvaUsuario(datos)
+        this._dipsUsuarioService.salvaUsuario(datosUsuario)
+
+        // Equipo
+        const datosEquipo = {
+            id: this.datoEquipo.id,
+            nombre: datos.nombre.trim(),
+            email: datos.email.trim(),
+            foto: this.datoEquipo.foto,
+            rol: datos.rol,  
+           
+            direccion: {
+                calle: datos.calle,
+                ciudad: datos.ciudad,
+                provincia: datos.provincia,
+                pais: datos.pais,
+                codPostal: datos.codPostal,
+                telefono: datos.telefono,
+            },
+
+            estado: this.datoEquipo.estado,
+            idUsuario: this.datoEquipo.idUsuario,
+            sucursal: datos.sucursal,
+            onLine: this.datoEquipo.onLine,
+        }
+        
+        console.log("DATOS A INGRESAR de Equipo", datosEquipo)
+        this._equipoService.guardarEquipo(datosEquipo)
 
         this._retornaPagAnterior() // volver a pagina anterior
 

@@ -10,6 +10,7 @@
                         Perfil Usuario
                     </h5>
                     <div class="row">
+                        <!-- NOMBRE -->
                         <div class="col-sm-6">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
@@ -27,21 +28,7 @@
 
                             </div>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Telefono
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Telefono
-                                    </mat-label>
-                                    <input matInput 
-                                            placeholder="Telefono"
-                                            formControlName="telefono">
-                                </mat-form-field>
-                            </div>
-                        </div>
+                        <!-- EMAIL -->
                         <div class="col-sm-6">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
@@ -56,6 +43,86 @@
                                             formControlName="email"
                                             type="email"
                                             required> 
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <!-- CALLE -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Calle
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Calle
+                                    </mat-label>
+                                    <input matInput 
+                                            placeholder="Calle"
+                                            formControlName="calle">
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <!-- CIUDAD -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Ciudad
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Ciudad
+                                    </mat-label>
+                                    <input matInput 
+                                            placeholder="Ciudad"
+                                            formControlName="ciudad">
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <!-- PROVINCIA -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Provincia
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Provincia
+                                    </mat-label>
+                                    <input matInput 
+                                            placeholder="Provincia"
+                                            formControlName="provincia">
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <!-- COD POSTAL -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Cod. Postal
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Cod. Postal
+                                    </mat-label>
+                                    <input matInput 
+                                            placeholder="Cod. Postal"
+                                            formControlName="codPostal">
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <!-- TELEFONO -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Telefono
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Telefono
+                                    </mat-label>
+                                    <input matInput 
+                                            placeholder="Telefono"
+                                            formControlName="telefono">
                                 </mat-form-field>
                             </div>
                         </div>
@@ -77,7 +144,7 @@
                                     </mat-label>
                                     <input matInput
                                             placeholder="Rol"
-                                            value="{{dato.rol}}"
+                                            value="{{datoEquipo.rol}}"
                                             [disabled]="true"> 
 
                                 </mat-form-field>
@@ -94,7 +161,7 @@
                                     </mat-label>
                                     <input matInput
                                             placeholder="Sucursal"
-                                            value="{{dato.sucursal}}"
+                                            value="{{datoEquipo.sucursal}}"
                                             [disabled]="true"> 
 
                                 </mat-form-field>
