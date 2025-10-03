@@ -72,6 +72,8 @@ export class PerfilUsuarioDatosComponent {
         //Traer datos
         this.dato = this._dipsUsuarioService.getUsuario
 
+        
+
         console.log("DATOS", this.dato)
 
         this.construyeForm();
@@ -87,6 +89,11 @@ export class PerfilUsuarioDatosComponent {
             nombre: new FormControl(),
             email: new FormControl(),
             telefono: new FormControl(),
+            calle: new FormControl(),
+            ciudad: new FormControl(),
+            provincia: new FormControl(),
+            pais: new FormControl(),
+            codPostal: new FormControl(),        
             foto: new FormControl(),
             rol: new FormControl(),
             sucursal: new FormControl(), 
@@ -104,7 +111,13 @@ export class PerfilUsuarioDatosComponent {
             id: [this.dato.uid],
             nombre: [this.dato.nombre],
             email: [this.dato.email, [Validators.required, Validators.email]],
-           // telefono: [this.dato.telefono],
+            telefono: [this.dato.direccion?.telefono],
+            calle: [this.dato.direccion?.calle],
+            ciudad: [this.dato.direccion?.ciudad],
+            provincia: [this.dato.direccion?.provincia],
+            pais: [this.dato.direccion?.pais],
+            codPostal: [this.dato.direccion?.codPostal],        
+
             foto: [this.dato.foto],
             rol: [this.dato.rol],
             sucursal: [this.dato.sucursal],

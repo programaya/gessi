@@ -12,7 +12,8 @@ import { Router } from '@angular/router';
 
 //Bases
 import { Usuarios, 
-         Cuentas } from '@dbTabla/cuenta.model' 
+         Cuentas, 
+         Equipo} from '@dbTabla/cuenta.model' 
 import { StorageService, Local } from '@serv/localStorage/localStorage.service'
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { SyncService } from '@dbSync/sync.service'
@@ -315,57 +316,20 @@ export class SesionService {
         onLine: true,
 
       };
-      
-      const token = DipsUtils.generateGUID()
-      datos = {
-        uid: usuario.uid,
-        token: token,  // id de Equipo
-        nombre: usuario.displayName || '',
-        email: usuario.email,
-        busqueda: DipsUtils.buscaNombreMail(usuario.displayName, usuario.email),
-        foto: usuario.photoURL ? usuario.photoURL.trim() : '',
-        tipoAdmin: true,
-        rol: 'Administrador',
-
-        // Cuenta asociada
-        idCuenta: usuario.uid,
-        emailCuenta: usuario.email,
-        estado: 'Activo',
-
-        // Generales    
-        fechaCreacion: new Date(),
-        fechaUltimoIngreso: new Date(),
-        // fechaVencimiento: this.sumarDias(new Date(usuario.metadata.creationTime), 30),
-        sesion:  DipsUtils.generateGUID(),
-        sucursal: 'central',
-        onLine: true,
-      }
-
-      // Actualiza Equipo
-      this._actualizaEquipo(datos)
 
     } else {
 
-      const usuarioExistente = verificaUsuario.data() as Usuarios;
+      const equipoExistente = verificaEquipo.data() as Equipo;
 
       datos = {   //verificaUsuario.data() as Usuarios;
-        ...usuarioExistente,
-        foto: usuario.photoURL.trim(),  
-        fechaUltimoIngreso: new Date(),
-        sesion:  DipsUtils.generateGUID(),
-        onLine: true
+        ...equipoExistente,
+        foto: datos.photoURL.trim()
       }
-
-      // Actualizar equipo solo si cambio la foto
-      if (usuarioExistente.foto !== usuario.photoURL.trim()) {
-        this._actualizaEquipo(datos)
-      }
-      
     }
 
-    // Crea o actualiza el usuario 
+    // Crea o actualiza el equipo 
     try {
-      await setDoc(usuarioRef, datos);
+      await setDoc(equipoRef, datos);
     } catch (e) {
       console.error('Error al guardar usuario en Firestore', e);
       throw new Error('No se pudo guardar la sesión');
@@ -373,66 +337,6 @@ export class SesionService {
 
 
   }
-
-
-
-  private async _ingresaEquipo(datos: any, token: string) {
-
-    const datosEquipo = {
-      id: datos.token,
-      nombre: datos.nombre,
-      email: datos.email,
-      foto: datos.foto,
-      rol: datos.rol,
-
-      direccion: {
-        calle: '',
-        ciudad: '',
-        provincia: '',
-        pais: '',
-        codPostal: '',
-        telefono: '',
-      },  
-
-      estado: datos.estado,
-
-      // Generales
-      idUsuario: datos.uid,
-      sucursal: datos.sucursal,
-      onLine: true,
-
-      //Sincronizacion
-      createdAt: '',
-      updatedAt: '',
-      _localVersion: 0,
-      _deviceId: '',
-      _branchId: '',
-      _pendingSync: false
-    };
-    
-
-
-  }
-
-  private async _updateEquipo(datos: any) {
-
-    datos = this.#syncService.preparaParaSync(datos);
-
-    this.#dbService.update('equipo', datos).subscribe({
-        next: (key) => {
-            this.#syncService.notificarCambio()  //Notificacion de cambio para iniciar syncronizacion
-        },
-        error: (event: Event) => {
-            const request = event.target as IDBRequest;
-            if (request.error?.name === 'ConstraintError') {
-                console.error('Clave duplicada');
-            } else {
-                console.error('Otro error de IndexedDB:', request.error);
-            }
-        }
-    });
-  }
-
 
   /**
    * userFinSesion
