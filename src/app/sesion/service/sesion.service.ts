@@ -285,6 +285,10 @@ export class SesionService {
 
   private async _actualizaEquipo(datos: any) {
 
+    let datosEquipo: Equipo
+
+    // Analiza si es o no nuevo, es decir si ya existe
+
     const equipoRef = doc(this._db, this._usuarioService.coleccionCuentas, datos.uid, 'equipo', datos.token)
  
     const verificaEquipo = await getDoc(equipoRef)
@@ -292,12 +296,13 @@ export class SesionService {
     if (!verificaEquipo.exists()) {    // Si es un usuario nuevo en el equipo
       console.log('Usuario nuevo en el equipo - creando registro');
 
-      const datosEquipo = {
+      datosEquipo = {
         id: datos.token,
         nombre: datos.nombre,
         email: datos.email,
         foto: datos.foto,
         rol: datos.rol,
+        tipoAdmin: datos.tipoAdmin,
   
         direccion: {
           calle: '',
@@ -321,7 +326,7 @@ export class SesionService {
 
       const equipoExistente = verificaEquipo.data() as Equipo;
 
-      datos = {   //verificaUsuario.data() as Usuarios;
+      datosEquipo = {   
         ...equipoExistente,
         foto: datos.photoURL.trim()
       }
@@ -329,7 +334,7 @@ export class SesionService {
 
     // Crea o actualiza el equipo 
     try {
-      await setDoc(equipoRef, datos);
+      await setDoc(equipoRef, datosEquipo);
     } catch (e) {
       console.error('Error al guardar usuario en Firestore', e);
       throw new Error('No se pudo guardar la sesión');

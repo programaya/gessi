@@ -25,11 +25,11 @@ export class EquipoService {
         if (!this._cuenta?.uid) {
         throw new Error('Usuario no autenticado o cuenta no disponible');
         }
-        const path = `${this._usuarioService.coleccionCuentas}/${this._cuenta.uid}/equipos`;
+        const path = `${this._usuarioService.coleccionCuentas}/${this._cuenta.uid}/equipo`;
         return collection(this._firestore, path);
     }
 
-    private _ruta = `${this._usuarioService.coleccionCuentas}/${this._cuenta.uid}/equipos`
+    private _ruta = `${this._usuarioService.coleccionCuentas}/${this._cuenta.uid}/equipo`
 
     constructor() {}
 

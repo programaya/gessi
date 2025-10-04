@@ -56,7 +56,7 @@ export class DipsUsuarioService {
   setUsuario(nuevoUsuario: Partial<Usuarios>): void {
     const usuarioActual = this._usuario.getValue();
     const usuarioActualizado = { ...usuarioActual, ...nuevoUsuario };
-    this._usuario.next(nuevoUsuario);
+    this._usuario.next(usuarioActualizado);
   }
 
   get getUsuario(): Usuarios {
@@ -144,4 +144,6 @@ export class DipsUsuarioService {
       console.error('❌ Error actualizando vencimientoFE en Firestore:', error);
     }
   }
+
+  
 }

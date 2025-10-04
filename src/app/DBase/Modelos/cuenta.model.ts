@@ -170,6 +170,8 @@ export class Equipo {
     email: string;
     foto: string;
     rol: string;            // Titulo del Cargo en la empresa
+    tipoAdmin?: boolean;
+
   
     direccion?: {
         calle: string;
@@ -196,6 +198,7 @@ export class Equipo {
         this.email = dato.email || '';
         this.foto = dato.foto || '';
         this.rol = dato.rol || ''
+        this.tipoAdmin = dato.tipoAdmin || false;
 
         this.direccion = dato.direccion || {};
  

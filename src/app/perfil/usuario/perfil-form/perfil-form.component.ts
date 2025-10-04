@@ -79,16 +79,19 @@ export class PerfilUsuarioDatosComponent {
 
         // Lecturas de Datos
         const token = this.datoUsuario?.token;
+        console.log("TOKEN", token)
         if (token) {
 
             this._equipoService.obtenerEquipo(token).subscribe(equipo => {
+                console.log("DATOS Equipo", equipo)
                 if (equipo) {
                     this.datoEquipo = equipo;
+                    this.construyeForm();
                 }
             });
+            console.log("DATOS Equipo", this.datoEquipo)
         }  
-
-        this.construyeForm();
+        
     }
 
   // -----------------------------------------------------------------------------------------------------
@@ -148,7 +151,7 @@ export class PerfilUsuarioDatosComponent {
     async salvaDato() {
         let datos = this.datoGroup.getRawValue();
 
-        // Usuarios
+        // Usuarios ============================
         const datosUsuario = {
             nombre: datos.nombre.trim(),
             email: datos.email.trim(),
@@ -159,13 +162,11 @@ export class PerfilUsuarioDatosComponent {
 
         this._dipsUsuarioService.salvaUsuario(datosUsuario)
 
-        // Equipo
+        // Equipo ============================
         const datosEquipo = {
-            id: this.datoEquipo.id,
+            ...this.datoEquipo, // Copia todas las propiedades existentes
             nombre: datos.nombre.trim(),
             email: datos.email.trim(),
-            foto: this.datoEquipo.foto,
-            rol: datos.rol,  
            
             direccion: {
                 calle: datos.calle,
@@ -176,10 +177,6 @@ export class PerfilUsuarioDatosComponent {
                 telefono: datos.telefono,
             },
 
-            estado: this.datoEquipo.estado,
-            idUsuario: this.datoEquipo.idUsuario,
-            sucursal: datos.sucursal,
-            onLine: this.datoEquipo.onLine,
         }
         
         console.log("DATOS A INGRESAR de Equipo", datosEquipo)
