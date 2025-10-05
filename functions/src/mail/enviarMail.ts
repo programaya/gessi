@@ -1,10 +1,32 @@
-import { onCall } from 'firebase-functions/v2/https';
+// functions/src/mail/enviarMail.ts
+import { onRequest } from 'firebase-functions/v2/https';
+import { Request, Response } from 'express';
 import { sendEmail } from './mailer';
 
-export const enviarEmail = onCall(async (request) => {
-  const { destinatario, nombreUsuario, nombreEmpresa, enlace } = request.data;
+export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: Response) => {
+  console.log('📧 Llamada recibida a enviarEmail');
 
-  const html = `
+  // Solo permitimos POST
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Método no permitido. Solo POST.' });
+    return; // ✅ Esto es suficiente para salir
+  }
+
+  const { destinatario, nombreUsuario, nombreEmpresa, enlace} = req.body;
+
+  console.log('📧 Datos recibidos:', { destinatario, nombreUsuario, nombreEmpresa, enlace });
+
+  if (!destinatario || !nombreUsuario || !nombreEmpresa || !enlace) {
+    console.warn('❌ Datos incompletos:', { destinatario, nombreUsuario, nombreEmpresa, enlace });
+    res.status(400).json({
+      success: false,
+      error: 'Faltan campos requeridos: destinatario, nombreUsuario, nombreEmpresa, enlace'
+    });
+    return; // ✅ Salir después de enviar la respuesta
+  }
+
+  try {
+    const html = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -42,8 +64,23 @@ export const enviarEmail = onCall(async (request) => {
   </div>
 </body>
 </html>
-  `;
+    `;
 
-  await sendEmail(destinatario, `Invitación de ${nombreEmpresa}`, html);
-  return { success: true };
+    console.log('📧 Enviando correo a:', destinatario);
+    
+    // Envía el correo
+    await sendEmail(destinatario, `Invitación de ${nombreEmpresa}`, html);
+
+    console.log('✅ Correo enviado con éxito a:', destinatario);
+    res.status(200).json({ success: true }); // ✅ Sin `return`
+
+  } catch (error: any) {
+    console.error('🔥 Error al enviar correo:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Error interno al enviar el correo',
+      message: error.message
+    });
+    // No necesitas `return` aquí porque es el final de la función
+  }
 });

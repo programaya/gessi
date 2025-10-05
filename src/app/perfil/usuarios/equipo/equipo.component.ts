@@ -1,5 +1,5 @@
 import { NgIf } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 
 // Material
 import { MatButtonModule } from '@angular/material/button';
@@ -17,7 +17,15 @@ import { SelectionModel } from '@angular/cdk/collections';
 import { CustomizerSettingsService } from '../../customizer-settings/customizer-settings.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { InvitacionComponent } from './invitacion/invitacion.component';
+import { Observable } from 'rxjs';
+import { Equipo } from '@dbTabla/cuenta.model' 
+import { MatSort } from '@angular/material/sort';
+import { EquipoService } from '@base/src/app/DBase/firestore/equipo.service';
 
+import { EmailService } from '@serv/email/email.service';
+import { DipsUsuarioService } from '@base/src/app/common/service/usuario/usuario.service';
+import { DipsUtils } from '@base/src/app/common/utils';
+import { AlertaService } from '@serv/alerta/dips-alerta.service';
 
 @Component({
     selector: 'app-equipo',
@@ -36,52 +44,66 @@ import { InvitacionComponent } from './invitacion/invitacion.component';
     templateUrl: './equipo.component.html',
     styleUrl: './equipo.component.scss'
 })
-export class EquipoComponent {
+export class EquipoComponent implements OnInit{
 
-    displayedColumns: string[] = ['customer', 'email', 'phone', 'status', 'action'];
-    dataSource = new MatTableDataSource<PeriodicElement>(ELEMENT_DATA);
-//    selection = new SelectionModel<PeriodicElement>(true, []);
+    displayedColumns: string[] = ['nombre', 'email', 'tel', 'rol', 'estado', 'accion'];
+    dataSource = new MatTableDataSource<Equipo>([]);
 
-//    @ViewChild(MatPaginator) paginator!: MatPaginator;
+    @ViewChild(MatPaginator) paginator!: MatPaginator;
+    @ViewChild(MatSort) sort!: MatSort;
 
-
-
-    /** Whether the number of selected elements matches the total number of rows. */
-    // isAllSelected() {
-    //     const numSelected = this.selection.selected.length;
-    //     const numRows = this.dataSource.data.length;
-    //     return numSelected === numRows;
-    // }
-
-    /** Selects all rows if they are not all selected; otherwise clear selection. */
-    // toggleAllRows() {
-    //     if (this.isAllSelected()) {
-    //         this.selection.clear();
-    //         return;
-    //     }
-    //     this.selection.select(...this.dataSource.data);
-    // }
-
-    /** The label for the checkbox on the passed row */
-    // checkboxLabel(row?: PeriodicElement): string {
-    //     if (!row) {
-    //         return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
-    //     }
-    //     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.customer + 1}`;
-    // }
-
-    // Search Filter
-    // applyFilter(event: Event) {
-    //     const filterValue = (event.target as HTMLInputElement).value;
-    //     this.dataSource.filter = filterValue.trim().toLowerCase();
-    // }
+    // Filtros
+    estadoFiltro: string = '';
+    rolFiltro: string = '';
 
     invitacionDialogoRef?: MatDialogRef<InvitacionComponent>
 
+    private emailService = inject(EmailService);
+    private usuarioService = inject(DipsUsuarioService);
+    private _alertaService = inject(AlertaService);
+
     constructor(
         public themeService: CustomizerSettingsService,
-        private _matDialog: MatDialog
+        private _matDialog: MatDialog,
+        private _equipoService: EquipoService,
     ) {}
+
+    // -----------------------------------------------------------------------------------------------------
+    //* Ciclo de Vida
+    // -----------------------------------------------------------------------------------------------------
+
+    ngOnInit(): void {
+        this.cargarDatos();
+    }
+
+    ngAfterViewInit() {
+        this.dataSource.paginator = this.paginator;
+        this.dataSource.sort = this.sort;
+    }
+
+    // -----------------------------------------------------------------------------------------------------
+    //* Funciones
+    // -----------------------------------------------------------------------------------------------------
+    cargarDatos(): void {
+        this._equipoService.ListarTodo().subscribe((datos: Equipo[]) => {
+            this.dataSource.data = datos;
+        });
+    }
+
+    aplicarFiltros(): void {
+        this._equipoService.listarEquipo(this.estadoFiltro, this.rolFiltro).subscribe((datos: Equipo[]) => {
+            this.dataSource.data = datos;
+            if (this.paginator) {
+                this.paginator.firstPage();
+            }
+        });
+    }
+
+    limpiarFiltros(): void {
+        this.estadoFiltro = '';
+        this.rolFiltro = '';
+        this.cargarDatos();
+    }   
 
     invitar(): void {
 
@@ -97,56 +119,44 @@ export class EquipoComponent {
             } else {
                 console.log("respuesta OK", respuesta)
 
+                const token = DipsUtils.generateGUID();
 
+                // Guardar en equipo
+                const nuevoEquipo = new Equipo({
+                    id: token,
+                    nombre: respuesta.nombre,
+                    email: respuesta.email,
+                    estado: 'invitado',
+                });
+
+                this._equipoService.guardarEquipo(nuevoEquipo).then(() => {
+                    // Enviar invitacion
+                    this._enviarEmail(respuesta.email, respuesta.nombre, token);
+                }).catch(error => {
+                    console.error('❌ Error guardando equipo en Firestore:', error);
+                    this._alertaService.danger('Error al guardar el nuevo usuario.','', 5000, true);
+
+                });    
             }
         });  
 
     }    
 
-}
+    private _enviarEmail(email: string, nombre: string, token: string): void {
+        const datosCuenta = this.usuarioService.getCuenta
 
-const ELEMENT_DATA: PeriodicElement[] = [
-    {
-        customer: {
-            img: 'images/users/user15.jpg',
-            name: 'Marcia Baker'
-        },
-        email: 'marcia@example.com',
-        phone: '+1 555-123-4567',
-        status: {
-            active: 'Active',
-            // deactive: 'Deactive',
-        },
-        action: {
-            view: 'visibility',
-            edit: 'edit',
-            delete: 'delete'
-        }
-    },
-    {
-        customer: {
-            img: 'images/users/user7.jpg',
-            name: 'Carolyn Barnes'
-        },
-        email: 'barnes@example.com',
-        phone: '+1 555-987-6543',
-        status: {
-            active: 'Active',
-            // deactive: 'Deactive',
-        },
-        action: {
-            view: 'visibility',
-            edit: 'edit',
-            delete: 'delete'
-        }
+        let empresa = datosCuenta.fantasia || datosCuenta.nombre
+
+        this.emailService.enviarInvitacion({
+            destinatario: email,
+            nombreUsuario: nombre,
+            nombreEmpresa: empresa!,
+            idCuenta: datosCuenta.uid!, 
+            token: token
+        }).subscribe({
+            next: (res) => this._alertaService.success('Se ha enviado un correo de invitación.','ri-mail-open-line', 5000, true),
+            error: (err) => this._alertaService.danger('Error al enviar correo:','', 5000, true),
+        });
     }
 
-];
-
-export interface PeriodicElement {
-    customer: any;
-    email: string;
-    phone: string;
-    status: any;
-    action: any;
 }

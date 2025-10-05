@@ -24,72 +24,82 @@
                 <table mat-table [dataSource]="dataSource">
 
                     <!-- Usuario Column -->
-                    <ng-container matColumnDef="customer">
+                    <ng-container matColumnDef="nombre">
                         <th mat-header-cell *matHeaderCellDef>
                             Usuario
                         </th>
-                        <td mat-cell *matCellDef="let element" class="text-black">
+                        <td mat-cell *matCellDef="let equipo" class="text-black">
                             <div class="info d-flex align-items-center">
-                                <div class="image">
-                                    <img [src]="element.customer.img" alt="customer-image">
+                                <div class="image" *ngIf="equipo.foto">
+                                    <img [src]="equipo.foto" alt="customer-image">
                                 </div>
                                 <span class="d-block fw-medium">
-                                    {{element.customer.name}}
+                                    {{equipo.nombre}}
                                 </span>
                             </div>
                         </td>
                     </ng-container>
 
-                    <!-- Email Column -->
+                      <!-- Email Column -->
                     <ng-container matColumnDef="email">
                         <th mat-header-cell *matHeaderCellDef>
                             Email
                         </th>
-                        <td mat-cell *matCellDef="let element">
-                            {{element.email}}
+                        <td mat-cell *matCellDef="let equipo">
+                            {{equipo.email}}
                         </td>
                     </ng-container>
 
-                    <!-- Phone Column -->
-                    <ng-container matColumnDef="phone">
+                    <!-- Telefono Column -->
+                    <ng-container matColumnDef="tel">
                         <th mat-header-cell *matHeaderCellDef>
-                            Telefono
+                            Teléfono
                         </th>
-                        <td mat-cell *matCellDef="let element">
-                            {{element.phone}}
+                        <td mat-cell *matCellDef="let equipo">
+                            {{equipo.telefono}}
+                        </td>
+                    </ng-container>
+
+                    <!-- Rol Column -->
+                    <ng-container matColumnDef="rol">
+                        <th mat-header-cell *matHeaderCellDef>
+                            Rol
+                        </th>
+                        <td mat-cell *matCellDef="let equipo">
+                            {{equipo.rol}}
                         </td>
                     </ng-container>
 
                     <!-- Status Column -->
-                    <ng-container matColumnDef="status">
+                    <ng-container matColumnDef="estado">
                         <th mat-header-cell *matHeaderCellDef>
                             Estado
                         </th>
-                        <td mat-cell *matCellDef="let element">
-                            <span class="daxa-badge active d-inline-block" *ngIf="element.status.active">
-                                {{element.status.active}}
+                        <td mat-cell *matCellDef="let equipo">
+                            <span class="daxa-badge active d-inline-block" *ngIf="equipo.estado === 'Activo'">
+                                {{equipo.estado}}
                             </span>
-                            <span class="daxa-badge deactive d-inline-block" *ngIf="element.status.deactive">
-                                {{element.status.deactive}}
+                            <span class="daxa-badge deactive d-inline-block" *ngIf="equipo.estado !== 'Activo'">
+                                {{equipo.estado}}
                             </span>
                         </td>
                     </ng-container>
 
-                    <!-- Action Column -->
-                    <ng-container matColumnDef="action">
+                    <!-- Accion Column -->
+                    <ng-container matColumnDef="accion">
                         <th mat-header-cell *matHeaderCellDef>
-                            Action
+                            Accion
                         </th>
                         <td mat-cell *matCellDef="let element">
                             <div class="action-info">
-                                <a mat-button routerLink="/crm-page/edit-contact" matTooltip="Edit Contact" matTooltipPosition="above">
+                                <a mat-button routerLink="/crm-page/edit-contact" matTooltip="Ver Usuario" matTooltipPosition="above">
                                     <i class="material-symbols-outlined">
-                                        {{element.action.edit}}
+                                        visibility
                                     </i>
                                 </a>
-                                <button type="button" mat-button matTooltip="Delete" matTooltipPosition="above">
+                                <button type="button" mat-button matTooltip="Eliminar Usuario" matTooltipPosition="above">
                                     <i class="material-symbols-outlined">
-                                        {{element.action.delete}}
+                                        delete
                                     </i>
                                 </button>
                             </div>

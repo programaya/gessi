@@ -34,7 +34,7 @@ export class EquipoService {
     constructor() {}
 
     // Listar equipos ordenados por nombre
-    listarEquipos(estado?: string, rol?: string): Observable<Equipo[]> {
+    listarEquipo(estado?: string, rol?: string): Observable<Equipo[]> {
         let q = query(this._coleccion, orderBy('nombre'));
 
         if (estado && rol) {
@@ -49,6 +49,13 @@ export class EquipoService {
         return collectionData(q, { idField: 'id' }).pipe(
             map((docs: any[]) => docs.map(d => new Equipo(d))));
     }
+    
+    // Listar todo el equipo
+    ListarTodo(): Observable<Equipo[]> {
+      return this.listarEquipo(); // sin filtros → todos, ordenados por nombre
+    }   
+
+
 
   // Obtener un equipo por ID
   obtenerEquipo(id: string): Observable<Equipo | undefined> {
@@ -60,8 +67,16 @@ export class EquipoService {
 
   // Crear o actualizar equipo
   guardarEquipo(equipo: Equipo): Promise<void> {
-    const equipoDoc = doc(this._firestore, `${this._ruta}/${equipo.id || DipsUtils.generateGUID()}`);
-    return setDoc(equipoDoc, equipo);
+    console.log('Guardando equipo:', equipo);
+    console.log('Ruta Firestore:', this._ruta);
+    console.log('ID del equipo:', equipo.id);
+
+    const equipoDoc = doc(this._firestore, `${this._ruta}/${equipo.id}`);
+
+    // Convierte la instancia a un objeto plano
+    const equipoPlano = { ...equipo }
+
+    return setDoc(equipoDoc, equipoPlano);
   }
 
   // Actualizar parcialmente (solo campos modificados)
