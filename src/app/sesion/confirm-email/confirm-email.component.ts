@@ -1,7 +1,9 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
+import { firstValueFrom, map } from 'rxjs';
+import { AuthResult, SesionService } from '../service/sesion.service';
 
 @Component({
     selector: 'app-confirm-email',
@@ -9,39 +11,57 @@ import { CustomizerSettingsService } from '../../perfil/customizer-settings/cust
     templateUrl: './confirm-email.component.html',
     styleUrl: './confirm-email.component.scss'
 })
-export class ConfirmEmailComponent {
+export class ConfirmaInvitacionComponent {
 
-    reset: boolean = false
+    idCuenta: string | null = null;
+    token: string | null = null;
 
-    // Variables
-    titulo: string
-    accion1: string
-    accion2: string
-
-
+    private _route = inject(ActivatedRoute);
+    private _router = inject(Router);
+    private _sesionService = inject(SesionService);
+  
     constructor(
         public themeService: CustomizerSettingsService,
-        private _router: ActivatedRoute,
+        
     ) {
-
-        this.reset = this._router.snapshot.params['reset'] == 'true' ? true : false
-
-        console.log("reset", this.reset)
-
-
-        if (this.reset) {     //reset
-
-            this.titulo = "Reestableciendo Contraseña"
-            this.accion1 = "Accede a él para confirmar y luego "
-            this.accion2 = "ingresa la nueva contraseña"
-
-        } else {        // creacion
-
-            this.titulo = "Verificando Cuenta"
-            this.accion1 = "Accede a él para confirmar y "
-            this.accion2 = "validar tu Cuenta"
-        }
+        // Leer parametros
+        this._getParametros();
     }   
     
+    private async _getParametros() {
+      const params = await firstValueFrom(this._route.paramMap);
+      this.idCuenta = params.get('idCuenta');
+      this.token = params.get('token');
+      
+      console.log('ID Cuenta:', this.idCuenta);
+      console.log('Token:', this.token);
+    }
 
+    async btnInicio(): Promise<void> {
+
+        try {
+            const result: AuthResult = await this._sesionService.loginConGoogle()
+
+                       
+            if (result.success) {
+              console.log('¡Inicio de sesión exitoso!', result.user);
+              
+              // Redirigir al dashboard o página principal
+              // this.router.navigate(['/dashboard']);
+              this._router.navigate(['/']);
+
+            } else {
+              this._handleAuthError(result);
+            }
+          } finally {
+//            this.loading = false;
+          }
+
+    }
+
+    private _handleAuthError(result: AuthResult): void {
+
+        this._router.navigate(['/']);
+      
+    }
 }

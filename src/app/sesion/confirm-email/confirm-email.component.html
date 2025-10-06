@@ -8,23 +8,23 @@
             >
                 <div class="title text-center">
                     <h3>
-                        {{ titulo }}
+                        ¡Hola! ¡Bienvenido a nuestro equipo!
                     </h3>
                     <p class="ml-auto mr-auto">
-                        ¡Has recibido un correo en tu buzón!
+                        Estás aquí porque te enviamos una invitación para unirte a nuestro equipo.
                     </p>
                 </div>
                 <div class="admin text-center">
                     <div class="logo position-relative text-success rounded-circle">
-                        <img src="images/logo-icon.svg" alt="logo" width="200" height="200">
+                        <img src="images/coming-soon/coming-soon.svg" alt="logo" width="200" height="200">
 
                     </div>
                     <span class="d-block fw-medium">
-                        {{ accion1 }} <span class="text-success"> {{ accion2 }}</span>
+                        Para unirte, <span class="text-success"> debes iniciar sesión con Google.</span>
                     </span>
                 </div>
-                <a routerLink="/sesion/logout" mat-button class="btn">
-                    Volver al Inicio
+                <a mat-button class="btn" (click)="btnInicio()">
+                    Iniciar Sesión
                 </a>
             </div>
         </div>

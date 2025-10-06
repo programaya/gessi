@@ -5,7 +5,7 @@ import { dipsAnimations } from '../../../../../@dips/animations';
 
 // Service
 import { FactItemsService } from '../../services/items.service';
-import { FactClienteService } from './../../services/cliente.service';
+import { FactClienteService } from '../../services/cliente.service';
 
 // Parametros
 import { DipsParametroService } from 'src/@dips/services/parametro/parametro.service';

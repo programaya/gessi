@@ -20,8 +20,8 @@ import { Subject, takeUntil } from 'rxjs';
         RouterLinkActive,
     ],
     providers: [CustomizerSettingsService], 
-    templateUrl: './usuarios.component.html',
-    styleUrl: './usuarios.component.scss'
+    templateUrl: './usuarios-equipo.component.html',
+    styleUrl: './usuarios-equipo.component.scss'
 })
 export class UsuariosComponent implements OnDestroy{
 

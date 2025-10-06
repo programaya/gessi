@@ -10,7 +10,6 @@ import { NotFoundComponent } from '@comun/not-found/not-found.component';
 // Sesion
 import { SesionComponent } from '@sesion/sesion.component';
 import { LoginComponent } from '@sesion/login/login.component';
-import { ConfirmEmailComponent } from '@sesion/confirm-email/confirm-email.component';
 
 //Stock
 import { StockPageComponent } from './stock/stock-page.component';
@@ -30,17 +29,18 @@ import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
 import { PerfilUsuarioDatosComponent } from './perfil/usuario/perfil-form/perfil-form.component';
 import { PerfilNegocioComponent } from './perfil/negocio/perfil-negocio.component';
 import { NegocioDatosComponent } from './perfil/negocio/negocio-datos/negocio-datos.component';
+import { NegocioCertificadoComponent } from './perfil/negocio/negocio-certificado/negocio-certificado.component';
 
 // Paginas
 import { StarterComponent } from './paginas/starter/starter.component';
 import { ComingSoonPageComponent } from './paginas/coming-soon-page/coming-soon-page.component';
 import { CustomizerSettingsComponent } from './perfil/customizer-settings/customizer-settings.component';
-import { NegocioCertificadoComponent } from './perfil/negocio/negocio-certificado/negocio-certificado.component';
+import { ConfirmaInvitacionComponent } from '@base/src/app/sesion/confirm-email/confirm-email.component';
 
 // Usuarios
-import { UsuariosComponent } from './perfil/usuarios/usuarios.component';
-import { EquipoComponent } from './perfil/usuarios/equipo/equipo.component';
-import { InvitacionComponent } from './perfil/usuarios/equipo/invitacion/invitacion.component';
+import { UsuariosComponent } from './perfil/usuarios-equipo/usuarios-equipo.component';
+import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.component';
+import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
 
 
 
@@ -54,16 +54,18 @@ export const routes: Routes = [
     {path: '', component: StarterComponent, canActivate: [SesionGuard]},
     {path: 'coming-soon', component: ComingSoonPageComponent},
     {path: 'tema', component: CustomizerSettingsComponent, canActivate: [SesionGuard]},
-  
+    {path: 'invitacion/:idCuenta/:token', component: ConfirmaInvitacionComponent},  // Invitado
+//    {path: 'invitacion', component: ConfirmaInvitacionComponent},  // Invitado
+ 
     //Sesion
     {
         path: 'sesion',
         component: SesionComponent,
         children: [
             {path: 'login', component: LoginComponent},
-            {path: 'invitacion/:idCuenta/:token', component: ConfirmEmailComponent},
         ]
     },
+
 
     // //Auth
     // {

@@ -10,10 +10,13 @@ export const SesionGuard: CanActivateFn = (route, state) => {
   const sesionService = inject(SesionService);
   const router = inject(Router);
 
+  console.log('SesionGuard - Ruta solicitada:', state.url);
+
   return sesionService.corrienteUser$.pipe(
     take(1), // Tomamos solo el primer valor emitido (evita suscripciones largas en SSR)
     map(user => {
       console.log('SesionGuard - Usuario actual:', user);
+      console.log('SesionGuard - Ruta:', state.url);
       if (user) {
         return true; // Permitir acceso
       } else {

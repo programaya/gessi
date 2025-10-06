@@ -10,8 +10,8 @@ import { DipsMatSidenavHelperService } from 'src/@dips/directives/dips-mat-siden
 
 // Clientes
 import { ClientesDatasource } from '../../../../../firebase/datos/clientes';
-import { FactClienteService } from './../../../services/cliente.service';
-import { FactItemsService } from './../../../services/items.service';
+import { FactClienteService } from '../../../services/cliente.service';
+import { FactItemsService } from '../../../services/items.service';
 
 @Component({
   selector: 'fact-cliente-list',

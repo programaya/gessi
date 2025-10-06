@@ -35,8 +35,8 @@ export class EmailService {
       : 'https://us-central1-gessi-dips.cloudfunctions.net';
 
     this._urlEnlace = this._isDemo
-      ? 'http://localhost:4200/sesion/invitacion'
-      : 'https://gessi-dips.web.app/sesion/invitacion';  
+      ? 'http://localhost:4200/invitacion'
+      : 'https://gessi-dips.web.app/invitacion';  
 
     if (this._isDemo && isPlatformBrowser(this._platformId)) {
       console.log('📧 Modo demo: usando emulador local para enviarEmail');
@@ -49,7 +49,7 @@ export class EmailService {
       destinatario: invitation.destinatario,
       nombreUsuario: invitation.nombreUsuario,
       nombreEmpresa: invitation.nombreEmpresa,
-      enlace: `${this._urlEnlace}?idCuenta=${invitation.idCuenta}&token=${invitation.token}`
+      enlace: `${this._urlEnlace}/${invitation.idCuenta}/${invitation.token}`
     };
     return this._http.post<{ success: boolean }>(url, datoEmail);
 
