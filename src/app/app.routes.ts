@@ -10,6 +10,7 @@ import { NotFoundComponent } from '@comun/not-found/not-found.component';
 // Sesion
 import { SesionComponent } from '@sesion/sesion.component';
 import { LoginComponent } from '@sesion/login/login.component';
+import { ConfirmEmailComponent } from '@sesion/confirm-email/confirm-email.component';
 
 //Stock
 import { StockPageComponent } from './stock/stock-page.component';
@@ -43,6 +44,7 @@ import { InvitacionComponent } from './perfil/usuarios/equipo/invitacion/invitac
 
 
 
+
 export const routes: Routes = [
 
     //Inicio
@@ -59,12 +61,7 @@ export const routes: Routes = [
         component: SesionComponent,
         children: [
             {path: 'login', component: LoginComponent},
-            // {path: 'sign-in', component: SignInComponent},
-            // {path: 'sign-up', component: SignUpComponent},
-            // {path: 'forgot-password', component: ForgotPasswordComponent},
-            // {path: 'lock-screen', component: LockScreenComponent},
-            // {path: 'confirm-email/:reset', component: ConfirmEmailComponent},
-            // {path: 'logout', component: LogoutComponent}
+            {path: 'invitacion/:idCuenta/:token', component: ConfirmEmailComponent},
         ]
     },
 

@@ -1,0 +1,32 @@
+<div class="confirm-email-area">
+    <div class="d-table">
+        <div class="d-table-cell">
+            <div
+                class="daxa-form ml-auto mr-auto border-radius bg-white"
+                [class.card-borderd-theme]="themeService.isCardBorder()"
+                [class.component-dark-theme]="themeService.isDark()"
+            >
+                <div class="title text-center">
+                    <h3>
+                        {{ titulo }}
+                    </h3>
+                    <p class="ml-auto mr-auto">
+                        ¡Has recibido un correo en tu buzón!
+                    </p>
+                </div>
+                <div class="admin text-center">
+                    <div class="logo position-relative text-success rounded-circle">
+                        <img src="images/logo-icon.svg" alt="logo" width="200" height="200">
+
+                    </div>
+                    <span class="d-block fw-medium">
+                        {{ accion1 }} <span class="text-success"> {{ accion2 }}</span>
+                    </span>
+                </div>
+                <a routerLink="/sesion/logout" mat-button class="btn">
+                    Volver al Inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
