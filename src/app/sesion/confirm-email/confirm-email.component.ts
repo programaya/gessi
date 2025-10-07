@@ -40,19 +40,19 @@ export class ConfirmaInvitacionComponent {
     async btnInicio(): Promise<void> {
 
         try {
-            const result: AuthResult = await this._sesionInvitadoService.loginConGoogle()
+            // const result: AuthResult = await this._sesionInvitadoService.loginConGoogle()
 
                        
-            if (result.success) {
-              console.log('¡Inicio de sesión exitoso!', result.user);
+            // if (result.success) {
+            //   console.log('¡Inicio de sesión exitoso!', result.user);
               
-              // Redirigir al dashboard o página principal
-              // this.router.navigate(['/dashboard']);
-              this._router.navigate(['/']);
+            //   // Redirigir al dashboard o página principal
+            //   // this.router.navigate(['/dashboard']);
+            //   this._router.navigate(['/']);
 
-            } else {
-              this._handleAuthError(result);
-            }
+            // } else {
+            //   this._handleAuthError(result);
+            // }
           } finally {
 //            this.loading = false;
           }

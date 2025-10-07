@@ -115,7 +115,7 @@ export class SesionInvitadoService {
       }
 
       // Actualiza Equipo
-      this._actualizaEquipo(datos)
+//      this._actualizaEquipo(datos)
 
     } else {
 
@@ -131,7 +131,7 @@ export class SesionInvitadoService {
 
       // Actualizar equipo solo si cambio la foto
       if (usuarioExistente.foto !== usuario.photoURL.trim()) {
-        this._actualizaEquipo(datos)
+ //       this._actualizaEquipo(datos)
       }
       
     }
