@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 import { firstValueFrom, map } from 'rxjs';
-import { AuthResult, SesionService } from '../service/sesion.service';
+import { AuthResult, SesionInvitadoService } from '@sesion/service/sesion-invitado.service';
 
 @Component({
     selector: 'app-confirm-email',
@@ -18,7 +18,7 @@ export class ConfirmaInvitacionComponent {
 
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
-    private _sesionService = inject(SesionService);
+    private _sesionInvitadoService = inject(SesionInvitadoService);
   
     constructor(
         public themeService: CustomizerSettingsService,
@@ -40,7 +40,7 @@ export class ConfirmaInvitacionComponent {
     async btnInicio(): Promise<void> {
 
         try {
-            const result: AuthResult = await this._sesionService.loginConGoogle()
+            const result: AuthResult = await this._sesionInvitadoService.loginConGoogle()
 
                        
             if (result.success) {

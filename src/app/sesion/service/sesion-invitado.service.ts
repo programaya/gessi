@@ -1,0 +1,261 @@
+import { inject, Injectable } from '@angular/core';
+import { Auth, 
+         user,
+         GoogleAuthProvider, 
+         signInWithPopup, 
+         signOut} from '@angular/fire/auth';
+import { Firestore, 
+         getDoc, 
+         doc, 
+         setDoc} from '@angular/fire/firestore';
+import { Router } from '@angular/router';
+
+//Bases
+import { Usuarios, 
+         Cuentas, 
+         Equipo} from '@dbTabla/cuenta.model' 
+import { StorageService, Local } from '@serv/localStorage/localStorage.service'
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { SyncService } from '@dbSync/sync.service'
+
+// DiPS
+import { DipsUtils } from '@comun/utils'
+import { DipsUsuarioService } from '@serv/usuario/usuario.service'
+
+
+export interface AuthResult {
+  success: boolean;
+  user?: any;
+  error?: string;
+  errorCode?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class SesionInvitadoService {
+
+  corrienteUser$ = user(this._auth); // Observable del usuario actual de Firebase
+  #dbService   = inject(NgxIndexedDBService);
+  #syncService = inject(SyncService);
+
+  constructor(
+    private _auth: Auth,
+    private _usuarioService: DipsUsuarioService,
+    private _db: Firestore,
+    private _local: StorageService,
+    private router: Router
+  ) {  }
+
+  async loginConGoogle(idCuenta: string, token: string): Promise<AuthResult> {
+
+    try {
+
+      const result = await signInWithPopup(this._auth, new GoogleAuthProvider());
+
+      console.log('¡Inicio de sesión exitoso!', result.user)
+
+      if (result.user) {
+        //Salva uid
+        this._usuarioService.setUsuarioUID(result.user.uid)
+
+        await this._actualizaEquipo(result.user, idCuenta, token);
+
+        await this._actualizaUsuario(result.user, idCuenta, token);
+      }
+      
+      return {
+        success: true,
+        user: result.user
+      };
+
+    } catch (error: any) {
+      console.error('Error en autenticación:', error);
+ 
+      return {
+        success: false,
+        error: 'Error desconocido en el inicio de sesión',
+        errorCode: 'unknown-error'
+      };
+      
+    }
+  }  
+
+  private async _actualizaUsuario(usuario: any, idCuenta: string, token: string) {
+
+    let datos: Usuarios
+
+    // Analiza si es o no nuevo, es decir si ya existe
+    const usuarioRef = doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid)
+    const verificaUsuario = await getDoc(usuarioRef)
+
+    if (!verificaUsuario.exists()) {    // Si es un usuario nuevo
+      console.log('Usuario nuevo - creando registro');
+
+      datos = {
+        uid: usuario.uid,
+        token: token,  // id de Equipo
+        nombre: usuario.displayName || '',
+        email: usuario.email,
+        busqueda: DipsUtils.buscaNombreMail(usuario.displayName, usuario.email),
+        foto: usuario.photoURL ? usuario.photoURL.trim() : '',
+        tipoAdmin: true,
+        rol: 'Administrador',
+
+        // Cuenta asociada
+        idCuenta: usuario.uid,
+        emailCuenta: usuario.email,
+        estado: 'Activo',
+
+        // Generales    
+        fechaCreacion: new Date(),
+        fechaUltimoIngreso: new Date(),
+        // fechaVencimiento: this.sumarDias(new Date(usuario.metadata.creationTime), 30),
+        sesion:  DipsUtils.generateGUID(),
+        sucursal: 'central',
+        onLine: true,
+      }
+
+      // Actualiza Equipo
+      this._actualizaEquipo(datos)
+
+    } else {
+
+      const usuarioExistente = verificaUsuario.data() as Usuarios;
+
+      datos = {   //verificaUsuario.data() as Usuarios;
+        ...usuarioExistente,
+        foto: usuario.photoURL.trim(),  
+        fechaUltimoIngreso: new Date(),
+        sesion:  DipsUtils.generateGUID(),
+        onLine: true
+      }
+
+      // Actualizar equipo solo si cambio la foto
+      if (usuarioExistente.foto !== usuario.photoURL.trim()) {
+        this._actualizaEquipo(datos)
+      }
+      
+    }
+
+    // Crea o actualiza el usuario 
+    try {
+      await setDoc(usuarioRef, datos);
+    } catch (e) {
+      console.error('Error al guardar usuario en Firestore', e);
+      throw new Error('No se pudo guardar la sesión');
+    }
+    
+    // Si es nuevo o es admin, crea o actualiza la cuenta
+    // if (verificaUsuario.data()?.['tipoAdmin'] === true || !verificaUsuario.exists()) {
+    //   await this._actualizaCuenta(usuario)
+    // }
+
+    // nuevo local y en service Usuario
+    this._usuarioService.setUsuario(datos) // salva usuario nuevo
+    this._actualizaLocal(datos)
+
+  }
+
+
+  private _actualizaLocal(datos: any){
+
+    //* 1 se verifica que si ha usado antes en este dipositivo    
+    const item = this._local.getItem<Local>('gessi')
+
+    if (item == null) {  // dispositivo nuevo
+
+      const local = {
+        device: DipsUtils.generateGUID(),
+        sucursal: datos.sucursal,
+        sesion: datos.sesion,
+      }          
+
+      this._local.setItem('gessi', local) // salva nuevo
+
+    } else { // ya existe dispositivo
+
+      console.log("dispositivo existe")
+
+      //* 2 actualiza sesion
+      this._local.updateField('gessi', 'sesion', datos.sesion)
+
+      //* 3 actualiza sucursal
+      this._local.updateField('gessi', 'sucursal', datos.sucursal)
+
+    }
+
+  }  
+
+  private async _actualizaEquipo(datos: any, idCuenta: string, token: string) {
+
+    let datosEquipo: Equipo
+
+    // Analiza si es o no nuevo, es decir si ya existe
+
+    const equipoRef = doc(this._db, this._usuarioService.coleccionCuentas, idCuenta, 'equipo', token)
+ 
+    const verificaEquipo = await getDoc(equipoRef)
+
+    if (!verificaEquipo.exists()) {    // Si es un usuario nuevo en el equipo
+      console.log('Usuario nuevo en el equipo - creando registro');
+
+      datosEquipo = {
+        id: datos.token,
+        nombre: datos.nombre,
+        email: datos.email,
+        foto: datos.foto,
+        rol: datos.rol,
+        tipoAdmin: datos.tipoAdmin,
+  
+        direccion: {
+          calle: '',
+          ciudad: '',
+          provincia: '',
+          pais: '',
+          codPostal: '',
+          telefono: '',
+        },  
+  
+        estado: datos.estado,
+  
+        // Generales
+        idUsuario: datos.uid,
+        sucursal: datos.sucursal,
+        onLine: true,
+
+      };
+
+    } else {
+
+      const equipoExistente = verificaEquipo.data() as Equipo;
+
+      datosEquipo = {   
+        ...equipoExistente,
+        foto: datos.photoURL.trim()
+      }
+    }
+
+    // Crea o actualiza el equipo 
+    try {
+      await setDoc(equipoRef, datosEquipo);
+    } catch (e) {
+      console.error('Error al guardar usuario en Firestore', e);
+      throw new Error('No se pudo guardar la sesión');
+    }
+
+
+  }
+
+  /**
+   * userFinSesion
+   */
+  async userFinSesion(){
+
+    await signOut(this._auth); // Cierra Sesion firebase
+
+    // cierra sesion local
+    this._local.updateField('gessi', 'sesion', '')  // borra sesion
+
+  }
+
+
+}  
