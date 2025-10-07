@@ -7,7 +7,7 @@ import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 // Dialogo
-import { DipsDialog } from '@base/src/app/common/service/dialogo/dips-dialog.component';
+import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
 
@@ -19,7 +19,7 @@ export class FEComponent {
 
   cuentaDatos: any
 
-  atencionDialogoRef?: MatDialogRef<DipsDialog>
+  atencionDialogoRef?: MatDialogRef<DipsDialogo>
 
   pathCertificado: any
 
@@ -144,7 +144,7 @@ export class FEComponent {
         console.log("array ", msg2, msg2.length)
 
         // arma mensaje
-        this.atencionDialogoRef = this._matDialog.open(DipsDialog, {
+        this.atencionDialogoRef = this._matDialog.open(DipsDialogo, {
           width: '250px',
           enterAnimationDuration: '3000ms', 
           exitAnimationDuration: '1500ms',      
