@@ -24,6 +24,9 @@ export class ConfirmaInvitacionComponent {
         public themeService: CustomizerSettingsService,
         
     ) {
+        // Cierra sesiones previas
+        this._sesionInvitadoService.userFinSesion()
+        
         // Leer parametros
         this._getParametros();
     }   
@@ -39,20 +42,23 @@ export class ConfirmaInvitacionComponent {
 
     async btnInicio(): Promise<void> {
 
+        console.log("btnInicio")
+
         try {
-            // const result: AuthResult = await this._sesionInvitadoService.loginConGoogle()
+            const result: AuthResult = await this._sesionInvitadoService.loginConGoogle(this.idCuenta!, this.token!)
 
+            console.log("result", result)
                        
-            // if (result.success) {
-            //   console.log('¡Inicio de sesión exitoso!', result.user);
+            if (result.success) {
+              console.log('¡Inicio de sesión exitoso!', result.user);
               
-            //   // Redirigir al dashboard o página principal
-            //   // this.router.navigate(['/dashboard']);
-            //   this._router.navigate(['/']);
+              // Redirigir al dashboard o página principal
+              // this.router.navigate(['/dashboard']);
+              this._router.navigate(['/']);
 
-            // } else {
-            //   this._handleAuthError(result);
-            // }
+            } else {
+              this._handleAuthError(result);
+            }
           } finally {
 //            this.loading = false;
           }
@@ -60,6 +66,8 @@ export class ConfirmaInvitacionComponent {
     }
 
     private _handleAuthError(result: AuthResult): void {
+
+        console.log("navega el error")
 
         this._router.navigate(['/']);
       

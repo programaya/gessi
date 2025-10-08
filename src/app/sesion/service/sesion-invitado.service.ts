@@ -21,6 +21,7 @@ import { SyncService } from '@dbSync/sync.service'
 // DiPS
 import { DipsUtils } from '@comun/utils'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
+import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
 
 
 export interface AuthResult {
@@ -33,9 +34,11 @@ export interface AuthResult {
 @Injectable({ providedIn: 'root' })
 export class SesionInvitadoService {
 
-  corrienteUser$ = user(this._auth); // Observable del usuario actual de Firebase
-  #dbService   = inject(NgxIndexedDBService);
-  #syncService = inject(SyncService);
+  #dialogoService = inject(DipsDialogoService);
+
+  private _equipoRef: any;
+  private _usuarioRef: any;
+  private _datosEquipo: Equipo = {} as Equipo;
 
   constructor(
     private _auth: Auth,
@@ -51,15 +54,28 @@ export class SesionInvitadoService {
 
       const result = await signInWithPopup(this._auth, new GoogleAuthProvider());
 
-      console.log('¡Inicio de sesión exitoso!', result.user)
-
       if (result.user) {
-        //Salva uid
-        this._usuarioService.setUsuarioUID(result.user.uid)
 
-        await this._actualizaEquipo(result.user, idCuenta, token);
+        // 1 - Analizamos Equipo
+        const verificaEquipo = await this._analizaEquipo(result.user, idCuenta, token);
+        if (!verificaEquipo) {
+          return {
+            success: false,
+            error: 'Acceso denegado',
+            errorCode: 'access-error'
+          };
+        }
 
-        await this._actualizaUsuario(result.user, idCuenta, token);
+        // 2 - Analizamos Usuario
+        const verificaUsuario = await this._analizaUsuario(result.user, idCuenta, token);
+        if (!verificaUsuario) { 
+          return {
+            success: false,
+            error: 'Acceso denegado',
+            errorCode: 'access-error'
+          };          
+        }
+
       }
       
       return {
@@ -79,16 +95,103 @@ export class SesionInvitadoService {
     }
   }  
 
-  private async _actualizaUsuario(usuario: any, idCuenta: string, token: string) {
+  private async _analizaEquipo(datos: any, idCuenta: string, token: string): Promise<boolean> {
+
+    // 1. Verificar si el equipo existe
+    this._equipoRef = doc(this._db, this._usuarioService.coleccionCuentas, idCuenta, 'equipo', token)
+    const verificaEquipo = await getDoc(this._equipoRef)
+
+    // 2. Si NO existe → mostrar alerta y retornar false
+    if (!verificaEquipo.exists()) {
+      this.#dialogoService.danger(
+        'Usted ya no tiene acceso al equipo',
+        {
+          linea2: 'Comuníquese con el Administrador',
+          linea3: '¿O prefiere crear su propia empresa?',
+          titulo: 'Atención',
+        }
+      );
+      return false; // ❌ Acceso denegado
+
+    } else {
+
+      // 3 Analisis de estado
+      this._datosEquipo = verificaEquipo.data() as Equipo;
+
+      console.log("equipo existente", this._datosEquipo.estado)
+
+      if (this._datosEquipo.estado !== 'invitado') {  // No es un Invitado
+
+        if (this._datosEquipo.estado === 'activo') {  // Ya es activo no debe ingresar por aca
+          this.#dialogoService.info(
+            'Usted ya forma parte del equipo',
+            {
+              linea2: 'No debe ingresar con este Link',
+              titulo: 'Atención',
+            }
+          );
+          return false; // ❌ Acceso denegado
+
+        } else {  // Otro estado esta bloqueado
+          this.#dialogoService.danger(
+            'Usted ya no tiene acceso al equipo',
+            {
+              linea2: 'Comuníquese con el Administrador',
+              linea3: '¿O prefiere crear su propia empresa?',
+              titulo: 'Atención',
+            }
+          );
+      return false; // ❌ Acceso denegado
+        }
+        
+      } else {  // Es invitado
+          return true; // ✅ Acceso permitido        
+      }  
+    }
+  }
+
+  private async _analizaUsuario(usuario: any, idCuenta: string, token: string): Promise<boolean> {
 
     let datos: Usuarios
 
-    // Analiza si es o no nuevo, es decir si ya existe
-    const usuarioRef = doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid)
-    const verificaUsuario = await getDoc(usuarioRef)
+    // 1 Analiza si es o no nuevo, es decir si ya existe
+    this._usuarioRef = doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid)
+    const verificaUsuario = await getDoc(this._usuarioRef)
 
-    if (!verificaUsuario.exists()) {    // Si es un usuario nuevo
-      console.log('Usuario nuevo - creando registro');
+    if (verificaUsuario.exists()) {    // Si existe
+
+      // 2a Existe - Analisis de idCuenta
+      const usuarioExistente = verificaUsuario.data() as Usuarios;
+      if (usuarioExistente.idCuenta !== idCuenta) {    // Ya es usuario en otra cuenta
+
+        this.#dialogoService.standard(
+          'Con esta cuenta de Google usted ya usuario en otra empresa',
+          {
+            linea2: 'Para unirse a esta organización, inicie sesión con una cuenta distinta',
+            linea3: 'y vuelva a hacer clic en el enlace de invitación recibido por correo.',
+            titulo: 'Atención',
+          }
+        );
+        return false; // ❌ Acceso denegado
+
+      } else { // Si ya existe el usuario y la cuenta es la misma evidentemente ha sido re-invitado
+
+        datos = {   
+          ...usuarioExistente,
+          foto: usuario.photoURL.trim(),  
+          fechaUltimoIngreso: new Date(),
+          sesion:  DipsUtils.generateGUID(),
+          onLine: true,
+          estado: 'Activo'  //? seguramente el estado no es Activo pero como ha sido re-invitado hay que activarlo
+       
+        }
+
+        // Guarda Usuario
+        await this._salvaUsuario(datos)
+        return true; // ✅ Acceso permitido 
+      }  
+
+    } else { // Usuario no existe es un ingreso normal - hay que crearlo
 
       datos = {
         uid: usuario.uid,
@@ -97,8 +200,8 @@ export class SesionInvitadoService {
         email: usuario.email,
         busqueda: DipsUtils.buscaNombreMail(usuario.displayName, usuario.email),
         foto: usuario.photoURL ? usuario.photoURL.trim() : '',
-        tipoAdmin: true,
-        rol: 'Administrador',
+        tipoAdmin: false,
+        rol: '',
 
         // Cuenta asociada
         idCuenta: usuario.uid,
@@ -112,49 +215,36 @@ export class SesionInvitadoService {
         sesion:  DipsUtils.generateGUID(),
         sucursal: 'central',
         onLine: true,
-      }
+      }      
 
-      // Actualiza Equipo
-//      this._actualizaEquipo(datos)
-
-    } else {
-
-      const usuarioExistente = verificaUsuario.data() as Usuarios;
-
-      datos = {   //verificaUsuario.data() as Usuarios;
-        ...usuarioExistente,
-        foto: usuario.photoURL.trim(),  
-        fechaUltimoIngreso: new Date(),
-        sesion:  DipsUtils.generateGUID(),
-        onLine: true
-      }
-
-      // Actualizar equipo solo si cambio la foto
-      if (usuarioExistente.foto !== usuario.photoURL.trim()) {
- //       this._actualizaEquipo(datos)
-      }
-      
-    }
-
-    // Crea o actualiza el usuario 
-    try {
-      await setDoc(usuarioRef, datos);
-    } catch (e) {
-      console.error('Error al guardar usuario en Firestore', e);
-      throw new Error('No se pudo guardar la sesión');
-    }
-    
-    // Si es nuevo o es admin, crea o actualiza la cuenta
-    // if (verificaUsuario.data()?.['tipoAdmin'] === true || !verificaUsuario.exists()) {
-    //   await this._actualizaCuenta(usuario)
-    // }
-
-    // nuevo local y en service Usuario
-    this._usuarioService.setUsuario(datos) // salva usuario nuevo
-    this._actualizaLocal(datos)
+      // Guarda Usuario
+      await this._salvaUsuario(datos)
+      return true; // ✅ Acceso permitido 
+    }  
 
   }
 
+  private async _salvaUsuario(usuario: any) {
+
+    // Salva Usuario
+    await setDoc(this._usuarioRef, usuario);
+
+    // Actualiza Equipo
+    const actualizaEquipo = {
+      ...this._datosEquipo,
+
+      nombre: usuario.nombre,
+      email: usuario.email,
+      foto: usuario.foto,
+      estado: usuario.estado,
+      sucursal: usuario.sucursal,
+      onLine: usuario.onLine  
+  
+    }
+
+    this._usuarioService.setUsuario(usuario) // salva usuario nuevo
+    this._actualizaLocal(usuario)
+  }  
 
   private _actualizaLocal(datos: any){
 
@@ -184,66 +274,6 @@ export class SesionInvitadoService {
     }
 
   }  
-
-  private async _actualizaEquipo(datos: any, idCuenta: string, token: string) {
-
-    let datosEquipo: Equipo
-
-    // Analiza si es o no nuevo, es decir si ya existe
-
-    const equipoRef = doc(this._db, this._usuarioService.coleccionCuentas, idCuenta, 'equipo', token)
- 
-    const verificaEquipo = await getDoc(equipoRef)
-
-    if (!verificaEquipo.exists()) {    // Si es un usuario nuevo en el equipo
-      console.log('Usuario nuevo en el equipo - creando registro');
-
-      datosEquipo = {
-        id: datos.token,
-        nombre: datos.nombre,
-        email: datos.email,
-        foto: datos.foto,
-        rol: datos.rol,
-        tipoAdmin: datos.tipoAdmin,
-  
-        direccion: {
-          calle: '',
-          ciudad: '',
-          provincia: '',
-          pais: '',
-          codPostal: '',
-          telefono: '',
-        },  
-  
-        estado: datos.estado,
-  
-        // Generales
-        idUsuario: datos.uid,
-        sucursal: datos.sucursal,
-        onLine: true,
-
-      };
-
-    } else {
-
-      const equipoExistente = verificaEquipo.data() as Equipo;
-
-      datosEquipo = {   
-        ...equipoExistente,
-        foto: datos.photoURL.trim()
-      }
-    }
-
-    // Crea o actualiza el equipo 
-    try {
-      await setDoc(equipoRef, datosEquipo);
-    } catch (e) {
-      console.error('Error al guardar usuario en Firestore', e);
-      throw new Error('No se pudo guardar la sesión');
-    }
-
-
-  }
 
   /**
    * userFinSesion
