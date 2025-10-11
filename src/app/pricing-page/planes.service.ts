@@ -12,7 +12,7 @@ import { DipsUsuarioService } from '../common/service/usuario/usuario.service';
 
 //import { AlertaService } from '@comun/alerta/alerta.service';
 
-import { AlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service'
+import { DipsAlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service'
 
   
 // Modelo plan
@@ -63,7 +63,7 @@ export class PlanesService {
   constructor(
       private _usuarioService: DipsUsuarioService,
       private _firestore: Firestore,
-      private _alertaService: AlertaService
+      private _alertaService: DipsAlertaService
   ) {}
 
   getPlanes(): Observable<any[]> {

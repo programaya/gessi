@@ -10,7 +10,7 @@ import { DipsUtils } from '@comun/utils';
 
 import { CertificadosService } from '@perfil/negocio/service/certificados.service';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
-import { AlertaService } from '@serv/alerta/dips-alerta.service';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 
 // Material
@@ -69,7 +69,7 @@ export class NegocioCertificadoComponent implements OnInit {
         public themeService: CustomizerSettingsService,
         private _certificadosService: CertificadosService,
         private _usuarioService: DipsUsuarioService,
-        private _alerta: AlertaService,
+        private _alerta: DipsAlertaService,
         private _subeArchivos: SubeArchivosService
     ) {}
 

@@ -38,7 +38,7 @@ export class DipsDialogoService {
       width: '250px',
       enterAnimationDuration: '300ms',
       exitAnimationDuration: '150ms',
-      data,
+      data,// import { DipsAlertaService } from  '../../common/service/alerta/dips-alerta.service';
       hasBackdrop: true,
       closeOnNavigation: true
     });

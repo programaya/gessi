@@ -31,7 +31,7 @@ import { FileUploadModule } from '@iplab/ngx-file-upload';
 import { NgxEditorModule } from 'ngx-editor';
 import { es } from '@faker-js/faker';
 import { isEqual } from 'lodash';
-import { AlertaService } from '@serv/alerta/dips-alerta.service';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 import { responsables } from '@base/src/app/common/service/afip/afip.interfase';
 //import { AllProjectsComponent } from' '@base/src/app/common/service/alerta/dips-alerta.service';
 
@@ -84,7 +84,7 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
         private _usuarioService: DipsUsuarioService,
         private _formBuilder: FormBuilder,
         private _location: Location,
-        private _alerta: AlertaService
+        private _alerta: DipsAlertaService
     ) { 
         // Dato original
         this.cuentaDatosOriginal = this._usuarioService.getCuenta

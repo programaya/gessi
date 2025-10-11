@@ -1,23 +1,20 @@
 
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { map, take } from 'rxjs/operators';
-import { SesionService } from '@sesion/service/sesion.service'
-//import { DipsUsuarioService } from '@serv/usuario/usuario.service' 
-
+import { first, map, take } from 'rxjs/operators';
+import { user } from '@angular/fire/auth';
+import { Auth } from '@angular/fire/auth';
 
 export const SesionGuard: CanActivateFn = (route, state) => {
-  const sesionService = inject(SesionService);
+  const auth = inject(Auth);
   const router = inject(Router);
 
-  console.log('SesionGuard - Ruta solicitada:', state.url);
+  return user(auth).pipe(
+  //  take(1), // Tomamos solo el primer valor emitido (evita suscripciones largas en SSR)
+    first(), // Tomamos solo el primer valor emitido (evita suscripciones largas en SSR)
+    map(firebaseUser => {
 
-  return sesionService.corrienteUser$.pipe(
-    take(1), // Tomamos solo el primer valor emitido (evita suscripciones largas en SSR)
-    map(user => {
-      console.log('SesionGuard - Usuario actual:', user);
-      console.log('SesionGuard - Ruta:', state.url);
-      if (user) {
+      if (firebaseUser) {
         return true; // Permitir acceso
       } else {
         // Redirigir al login si no está autenticado

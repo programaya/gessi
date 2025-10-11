@@ -14,7 +14,7 @@ import { NgIf } from '@angular/common';
 import { Cuentas, Usuarios } from '@dbTabla/cuenta.model';
 import { doc, Firestore, onSnapshot } from '@angular/fire/firestore';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
-import { AutentificacionService } from '@base/src/app/authentication/autentificacion.service'
+//import { AutentificacionService } from '@base/src/app/authentication/autentificacion.service'
 import { onValue } from '@angular/fire/database';
 import { AvatarFotoComponent } from '@base/src/app/common/service/avatar-foto/avatar-foto.component';
 
@@ -161,6 +161,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
         // Datos de cuenta
         this._dipsUsuarioService.cuenta$.subscribe((cuenta) => {
             this.cuentaDatos = cuenta
+
+            console.log(" CUENTA Header ", this.cuentaDatos)
 
             // solo cuando se accede a los datos de la cuenta
             if (this.cuentaDatos?.uid != '' && this.cuentaDatos?.uid != null)   {

@@ -6,13 +6,13 @@ import { map, take } from 'rxjs/operators';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { PermisoService } from '../permisos/permiso.service'; 
 import { planPermiso } from '../permisos/plan.permiso';
-import { AlertaService } from '@serv/alerta/dips-alerta.service';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 
 export const PerfilCredencialGuard: CanActivateFn = (route, state) => {
   const usuarioService = inject(DipsUsuarioService);
   const permisoService = inject(PermisoService);
-  const alertaService = inject(AlertaService);
+  const alertaService = inject(DipsAlertaService);
   const router = inject(Router);
 
   return usuarioService.cuenta$.pipe(

@@ -9,7 +9,7 @@ import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 // Dialogo
 import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { AlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
+import { DipsAlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
 
 @Component({
   selector: 'app-fe',
@@ -27,7 +27,7 @@ export class FEComponent {
     private _arcaService: ArcaService,
     private _usuarioService: DipsUsuarioService,
     private _matDialog: MatDialog,
-    private _alertaService: AlertaService
+    private _alertaService: DipsAlertaService
   ) {
 
     // Datos de cuenta

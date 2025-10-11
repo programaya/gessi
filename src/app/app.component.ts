@@ -121,7 +121,7 @@ import { CustomizerSettingsComponent } from './perfil/customizer-settings/custom
 import { CustomizerSettingsService } from './perfil/customizer-settings/customizer-settings.service';
 import { ToggleService } from '@comun/sidebar/toggle.service';
 
-import { AutentificacionService } from './authentication/autentificacion.service';
+//import { AutentificacionService } from './authentication/autentificacion.service';
 import { User } from '@angular/fire/auth';
 import { enableLogging } from '@angular/fire/database';
 import { StorageService, Local } from '@serv/localStorage/localStorage.service'
@@ -153,7 +153,7 @@ export class AppComponent {
         private toggleService: ToggleService,
         private viewportScroller: ViewportScroller,
         public themeService: CustomizerSettingsService,
-        private _autentifica: AutentificacionService,
+      //  private _autentifica: AutentificacionService,
         private _usuarioService: DipsUsuarioService,
         private _swUpdate: SwUpdate,
         private _local: StorageService
@@ -185,8 +185,6 @@ export class AppComponent {
                     // AHORA SÍ TENEMOS LA RUTA CORRECTA
                     const currentRoute = event.url;
 
-                    console.log("Ruta actual:", currentRoute)
-                    
                     // Scroll to the top after each navigation end
                     this.viewportScroller.scrollToPosition([0, 0]);
                     

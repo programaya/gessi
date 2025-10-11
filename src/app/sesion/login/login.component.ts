@@ -39,7 +39,6 @@ export class LoginComponent {
 
         try {
             const result: AuthResult = await this._sesionService.loginConGoogle()
-
                        
             if (result.success) {
               console.log('¡Inicio de sesión exitoso!', result.user);

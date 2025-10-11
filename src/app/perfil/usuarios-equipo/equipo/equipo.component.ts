@@ -25,13 +25,13 @@ import { EquipoService } from '@base/src/app/DBase/firestore/equipo.service';
 import { EmailService } from '@serv/email/email.service';
 import { DipsUsuarioService } from '@base/src/app/common/service/usuario/usuario.service';
 import { DipsUtils } from '@base/src/app/common/utils';
-import { AlertaService } from '@serv/alerta/dips-alerta.service';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 @Component({
     selector: 'app-equipo',
     imports: [
         MatCardModule, 
-        MatMenuModule, 
+        MatMenuModule,
         MatButtonModule, 
         MatTableModule,        
         MatPaginatorModule,
@@ -60,7 +60,7 @@ export class EquipoComponent implements OnInit{
 
     private emailService = inject(EmailService);
     private usuarioService = inject(DipsUsuarioService);
-    private _alertaService = inject(AlertaService);
+    private _alertaService = inject(DipsAlertaService);
 
     constructor(
         public themeService: CustomizerSettingsService,

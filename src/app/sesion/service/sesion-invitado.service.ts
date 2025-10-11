@@ -22,6 +22,7 @@ import { SyncService } from '@dbSync/sync.service'
 import { DipsUtils } from '@comun/utils'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 
 export interface AuthResult {
@@ -35,6 +36,7 @@ export interface AuthResult {
 export class SesionInvitadoService {
 
   #dialogoService = inject(DipsDialogoService);
+  #alertasService = inject(DipsAlertaService);
 
   private _equipoRef: any;
   private _usuarioRef: any;
@@ -59,6 +61,8 @@ export class SesionInvitadoService {
         // 1 - Analizamos Equipo
         const verificaEquipo = await this._analizaEquipo(result.user, idCuenta, token);
         if (!verificaEquipo) {
+          this.#alertasService.danger('Acceso denegado','', 3000, true);
+
           return {
             success: false,
             error: 'Acceso denegado',
@@ -69,23 +73,34 @@ export class SesionInvitadoService {
         // 2 - Analizamos Usuario
         const verificaUsuario = await this._analizaUsuario(result.user, idCuenta, token);
         if (!verificaUsuario) { 
+          this.#alertasService.danger('Acceso denegado','', 3000, true);
           return {
             success: false,
             error: 'Acceso denegado',
             errorCode: 'access-error'
           };          
+        } else {
+          console.log('¡Inicio de sesión exitoso!')
+
+          return {
+            success: true,
+            user: result.user
+          };
         }
 
       }
       
+      this.#alertasService.danger('Acceso denegado','', 3000, true);
       return {
-        success: true,
-        user: result.user
-      };
+        success: false,
+        error: 'Acceso denegado',
+        errorCode: 'access-error'
+      };  
 
     } catch (error: any) {
       console.error('Error en autenticación:', error);
- 
+      this.#alertasService.danger('Error en autenticación','', 3000, true);
+
       return {
         success: false,
         error: 'Error desconocido en el inicio de sesión',
@@ -122,7 +137,7 @@ export class SesionInvitadoService {
 
       if (this._datosEquipo.estado !== 'invitado') {  // No es un Invitado
 
-        if (this._datosEquipo.estado === 'activo') {  // Ya es activo no debe ingresar por aca
+        if (this._datosEquipo.estado === 'Activo') {  // Ya es activo no debe ingresar por aca
           this.#dialogoService.info(
             'Usted ya forma parte del equipo',
             {
@@ -141,7 +156,7 @@ export class SesionInvitadoService {
               titulo: 'Atención',
             }
           );
-      return false; // ❌ Acceso denegado
+          return false; // ❌ Acceso denegado
         }
         
       } else {  // Es invitado
@@ -193,6 +208,15 @@ export class SesionInvitadoService {
 
     } else { // Usuario no existe es un ingreso normal - hay que crearlo
 
+      // busca cuenta
+      const cuentaRef = doc(this._db, this._usuarioService.coleccionCuentas, idCuenta)
+      const verificaCuenta = await getDoc(cuentaRef)
+      
+      if (!verificaCuenta.exists()) {    // Si no existe la cuenta
+        this.#alertasService.danger('La cuenta asociada a este usuario no existe','', 3000, true);
+        return false; // ❌ Acceso denegado
+      }    
+      const datosCuenta = verificaCuenta.data() as Cuentas;
       datos = {
         uid: usuario.uid,
         token: token,  // id de Equipo
@@ -204,8 +228,8 @@ export class SesionInvitadoService {
         rol: '',
 
         // Cuenta asociada
-        idCuenta: usuario.uid,
-        emailCuenta: usuario.email,
+        idCuenta: idCuenta,
+        emailCuenta: datosCuenta.email,
         estado: 'Activo',
 
         // Generales    
@@ -242,6 +266,9 @@ export class SesionInvitadoService {
   
     }
 
+    await setDoc(this._equipoRef, actualizaEquipo); 
+
+    // Actualiza datos en servicio y local  
     this._usuarioService.setUsuario(usuario) // salva usuario nuevo
     this._actualizaLocal(usuario)
   }  

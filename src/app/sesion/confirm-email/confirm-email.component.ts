@@ -46,14 +46,10 @@ export class ConfirmaInvitacionComponent {
 
         try {
             const result: AuthResult = await this._sesionInvitadoService.loginConGoogle(this.idCuenta!, this.token!)
-
-            console.log("result", result)
                        
             if (result.success) {
               console.log('¡Inicio de sesión exitoso!', result.user);
               
-              // Redirigir al dashboard o página principal
-              // this.router.navigate(['/dashboard']);
               this._router.navigate(['/']);
 
             } else {
