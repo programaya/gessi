@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { ArcaCredentials, 
          ArcaResponse, 
-         FacturaElectronica } from '@cf/arca/modelos';
+         FacturaElectronica } from '@cf/factura/arca/modelos'
 
 import { Observable } from 'rxjs';
 import { environment } from '@base/src/environments/environment';

@@ -1,0 +1,68 @@
+
+<form [formGroup]="datoGroup">
+    <div class="row">
+        <mat-card
+            class="daxa-card profile-card mb-25 border-radius bg-white border-none d-block">
+            <mat-card-header>
+                <mat-card-title>
+                    <h5 class="mb-0">
+                        Invitar nuevo Usuario
+                    </h5>
+                </mat-card-title>
+                <mat-card-subtitle>                 
+                    <button mat-icon-button (click)="cancelar()" aria-label="Cerrar">
+                <mat-icon>cancel</mat-icon>
+            </button>
+                </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <div class="row">
+                    <!-- Nombre -->
+                    <div class="col-sm-12">
+                        <div class="mb-25">
+                            <label class="main-label d-block lh-1 text-black">
+                                Nombre Usuario
+                            </label>
+                            <mat-form-field>
+                                <mat-label>
+                                    Nombre 
+                                </mat-label>
+                                <input matInput 
+                                    placeholder="Nombre"
+                                    formControlName="nombre"
+                                    required>
+                                <mat-error> El Nombre es obligatorio. </mat-error>    
+                            </mat-form-field>
+                        </div>
+                    </div>
+                    <!-- EMail -->
+                    <div class="col-sm-12">
+                        <div class="mb-25">
+                            
+                            <label class="main-label d-block lh-1 text-black">
+                                EMail Usuario
+                            </label>
+                            <mat-form-field>
+                                <mat-label>
+                                    Email 
+                                </mat-label>
+                                <input matInput 
+                                    placeholder="Email"
+                                    formControlName="email"
+                                    required>
+                                <mat-error> El Email es obligatorio. </mat-error>    
+                            </mat-form-field>
+                        </div>
+                    </div>
+
+                </div>    
+                <button mat-stroked-button
+                    class="daxa"
+                    [disabled]="datoGroup.invalid || datoGroup.pristine"
+                    (click)="salvaDato()">
+                    Invitar
+                </button>
+            </mat-card-content>
+        </mat-card>            
+    </div>        
+</form>

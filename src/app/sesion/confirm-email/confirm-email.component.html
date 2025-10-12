@@ -1,0 +1,32 @@
+<div class="confirm-email-area">
+    <div class="d-table">
+        <div class="d-table-cell">
+            <div
+                class="daxa-form ml-auto mr-auto border-radius bg-white"
+                [class.card-borderd-theme]="themeService.isCardBorder()"
+                [class.component-dark-theme]="themeService.isDark()"
+            >
+                <div class="title text-center">
+                    <h3>
+                        ¡Hola! ¡Bienvenido a nuestro equipo!
+                    </h3>
+                    <p class="ml-auto mr-auto">
+                        Estás aquí porque te enviamos una invitación para unirte a nuestro equipo.
+                    </p>
+                </div>
+                <div class="admin text-center">
+                    <div class="logo position-relative text-success rounded-circle">
+                        <img src="images/coming-soon/coming-soon.svg" alt="logo" width="200" height="200">
+
+                    </div>
+                    <span class="d-block fw-medium">
+                        Para unirte, <span class="text-success"> debes iniciar sesión con Google.</span>
+                    </span>
+                </div>
+                <a mat-button class="btn" (click)="btnInicio()">
+                    Iniciar Sesión
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

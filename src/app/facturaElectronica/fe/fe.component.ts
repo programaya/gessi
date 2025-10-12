@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
 import { FacturaElectronica, 
-         ArcaCredentials } from '@cf/arca/modelos';
+         ArcaCredentials } from '@cf/factura/arca/modelos'
 
 import { ArcaService } from '@fe/services/arca.service'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 // Dialogo
-import { DipsDialog } from '@base/src/app/common/service/dialogo/dips-dialog.component';
+import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { AlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
+import { DipsAlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
 
 @Component({
   selector: 'app-fe',
@@ -19,7 +19,7 @@ export class FEComponent {
 
   cuentaDatos: any
 
-  atencionDialogoRef?: MatDialogRef<DipsDialog>
+  atencionDialogoRef?: MatDialogRef<DipsDialogo>
 
   pathCertificado: any
 
@@ -27,7 +27,7 @@ export class FEComponent {
     private _arcaService: ArcaService,
     private _usuarioService: DipsUsuarioService,
     private _matDialog: MatDialog,
-    private _alertaService: AlertaService
+    private _alertaService: DipsAlertaService
   ) {
 
     // Datos de cuenta
@@ -144,7 +144,7 @@ export class FEComponent {
         console.log("array ", msg2, msg2.length)
 
         // arma mensaje
-        this.atencionDialogoRef = this._matDialog.open(DipsDialog, {
+        this.atencionDialogoRef = this._matDialog.open(DipsDialogo, {
           width: '250px',
           enterAnimationDuration: '3000ms', 
           exitAnimationDuration: '1500ms',      

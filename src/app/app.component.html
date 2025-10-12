@@ -3,7 +3,8 @@
     router.url === '/coming-soon'}" -->
 <div
     [ngClass]="{'blank-page': 
-        router.url === '/coming-soon'}"
+        router.url === '/coming-soon' || 
+        router.url === '/invitacion'}"
     [class]="themeService.temaActual()"    
     [class.card-borderd-theme]="themeService.isCardBorder()"
     [class.card-border-radius]="themeService.isCardBorderRadius()"

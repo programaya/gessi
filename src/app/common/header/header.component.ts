@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { MatMenuModule } from '@angular/material/menu';
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { ToggleService } from '../sidebar/toggle.service';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -14,18 +14,21 @@ import { NgIf } from '@angular/common';
 import { Cuentas, Usuarios } from '@dbTabla/cuenta.model';
 import { doc, Firestore, onSnapshot } from '@angular/fire/firestore';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
-import { AutentificacionService } from '@base/src/app/authentication/autentificacion.service'
+//import { AutentificacionService } from '@base/src/app/authentication/autentificacion.service'
 import { onValue } from '@angular/fire/database';
 import { AvatarFotoComponent } from '@base/src/app/common/service/avatar-foto/avatar-foto.component';
 
 // Dialogo
-import { DipsDialog } from '@base/src/app/common/service/dialogo/dips-dialog.component';
+//import { DipsDialogo } from '@base/src/app/common/service/dialogo/dips-dialog.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 // Permisos 
 import { PermisoService } from '@permiso/permiso.service'
 import { planPermiso } from '@permiso/plan.permiso'
 import { PlanesService } from '@plan/planes.service'
+import { MatDividerModule } from '@angular/material/divider';
+import { DipsDialogo } from '../service/dialogo/dips-dialogo.component';
+import { DipsDialogoService } from '../service/dialogo/dips-dialog.service';
 
 @Component({
     selector: 'app-header',
@@ -34,8 +37,10 @@ import { PlanesService } from '@plan/planes.service'
         NgIf,
         MatMenuModule, 
         MatButtonModule, 
+        MatDividerModule,
         RouterLink,
-        AvatarFotoComponent
+        AvatarFotoComponent,
+
     ],
     templateUrl: './header.component.html',
     styleUrl: './header.component.scss',
@@ -79,7 +84,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Perfil
     perfilRol: any
 
-    atencionDialogoRef?: MatDialogRef<DipsDialog>
+    atencionDialogoRef?: MatDialogRef<DipsDialogo>
+
+    dipsDialogoService = inject(DipsDialogoService)
 
     constructor(
         private toggleService: ToggleService,
@@ -154,6 +161,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
         // Datos de cuenta
         this._dipsUsuarioService.cuenta$.subscribe((cuenta) => {
             this.cuentaDatos = cuenta
+
+            console.log(" CUENTA Header ", this.cuentaDatos)
 
             // solo cuando se accede a los datos de la cuenta
             if (this.cuentaDatos?.uid != '' && this.cuentaDatos?.uid != null)   {
@@ -448,7 +457,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private estadoPendiente(){
 
         // arma mensaje
-        this.atencionDialogoRef = this._matDialog.open(DipsDialog, {
+        this.atencionDialogoRef = this._matDialog.open(DipsDialogo, {
             width: '250px',
             enterAnimationDuration: '3000ms', 
             exitAnimationDuration: '1500ms',      

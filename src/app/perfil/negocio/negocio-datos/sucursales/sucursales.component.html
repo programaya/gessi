@@ -1,0 +1,71 @@
+<mat-card
+    class="daxa-card users-card mb-25 border-radius bg-white border-none d-block"
+    [class.component-dark-theme]="themeService.isDark()"
+    [class.rtl-enabled]="themeService.isRTLEnabled()"
+>
+    <mat-card-header>
+        <mat-card-title>
+            <h5 class="mb-0">
+                Sucursales
+            </h5>
+        </mat-card-title>
+        <mat-card-subtitle>
+            <!-- Nueva sucursal -->
+            <a mat-icon-button
+                matTooltip="Ingresar Nueva Sucursal"
+                routerLink="/stock/edita-producto/nuevo"
+                aria-label="Ingresar Nueva Sucursal"
+                class="text-daxa">
+                <mat-icon>add_circle_outline</mat-icon>
+            </a>
+        </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+        <div class="users-table">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="fw-medium text-black">
+                                Sucursal
+                            </th>
+                            <th scope="col" class="fw-medium text-black">
+                                P. Venta
+                            </th>
+                            <th scope="col" class="fw-medium text-black">
+                                
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let sucursal of sucursales; let i = index">
+                            <td class="text-body"> {{ sucursal.nombre }} </td>
+                            <td class="text-body"> {{ sucursal.puntoVenta }} </td>
+                            <td>
+                                <div class="action-info d-flex align-items-center justify-content-end">
+                                    <!-- <button type="button" class="text-daxa" mat-button matTooltip="Edit" matTooltipPosition="above">
+                                        <i class="material-symbols-outlined">
+                                            visibility
+                                        </i>
+                                    </button> -->
+                                    <button type="button" class="text-body" mat-button matTooltip="Editar" matTooltipPosition="above" (click)="editarSucursal(i)">
+                                        <i class="material-symbols-outlined">
+                                            edit
+                                        </i>
+                                    </button>
+                                    <button type="button" class="text-body" mat-button matTooltip="Borrar" matTooltipPosition="above">
+                                        <i class="material-symbols-outlined">
+                                            delete
+                                        </i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>

@@ -1,6 +1,5 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Auth, 
-         user,
          GoogleAuthProvider, 
          signInWithPopup, 
          signOut} from '@angular/fire/auth';
@@ -8,16 +7,17 @@ import { Firestore,
          getDoc, 
          doc, 
          setDoc} from '@angular/fire/firestore';
-import { Router } from '@angular/router';
 
 //Bases
 import { Usuarios, 
-         Cuentas } from '@dbTabla/cuenta.model' 
+         Cuentas, 
+         Equipo} from '@dbTabla/cuenta.model' 
 import { StorageService, Local } from '@serv/localStorage/localStorage.service'
 
 // DiPS
 import { DipsUtils } from '@comun/utils'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
+import { DipsAlertaService } from '../../common/service/alerta/dips-alerta.service';
 
 
 export interface AuthResult {
@@ -30,14 +30,13 @@ export interface AuthResult {
 @Injectable({ providedIn: 'root' })
 export class SesionService {
 
-  corrienteUser$ = user(this._auth); // Observable del usuario actual de Firebase
+  #alertaService = inject(DipsAlertaService);
 
   constructor(
     private _auth: Auth,
     private _usuarioService: DipsUsuarioService,
     private _db: Firestore,
     private _local: StorageService,
-    private router: Router
   ) {  }
 
   async loginConGoogle(): Promise<AuthResult> {
@@ -51,17 +50,27 @@ export class SesionService {
       if (result.user) {
         //Salva uid
         this._usuarioService.setUsuarioUID(result.user.uid)
-
         await this._actualizaUsuario(result.user)
+
+        return {
+          success: true,
+          user: result.user
+        };  
+
+      } else {
+
+        this.#alertaService.danger('No se obtuvo información del usuario','', 3000, true);
+
+        return {
+          success: false,
+          error: 'No se obtuvo información del usuario',
+          errorCode: 'no-user-info'
+        };
       }
-      
-      return {
-        success: true,
-        user: result.user
-      };
 
     } catch (error: any) {
-      console.error('Error en autenticación:', error);
+
+      this.#alertaService.danger('Error en autenticación','', 3000, true);
  
       return {
         success: false,
@@ -77,18 +86,20 @@ export class SesionService {
     let datos: Usuarios
 
     // Analiza si es o no nuevo, es decir si ya existe
-    const verificaUsuario = await getDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid))
+    const usuarioRef = doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid)
+    const verificaUsuario = await getDoc(usuarioRef)
 
     if (!verificaUsuario.exists()) {    // Si es un usuario nuevo
       console.log('Usuario nuevo - creando registro');
 
+      const token = DipsUtils.generateGUID()
       datos = {
         uid: usuario.uid,
-        nombre: usuario.displayName,
+        token: token,  // id de Equipo
+        nombre: usuario.displayName || '',
         email: usuario.email,
         busqueda: DipsUtils.buscaNombreMail(usuario.displayName, usuario.email),
-        telefono: usuario.phoneNumber,
-        foto: usuario.photoURL.trim(),
+        foto: usuario.photoURL ? usuario.photoURL.trim() : '',
         tipoAdmin: true,
         rol: 'Administrador',
 
@@ -106,135 +117,156 @@ export class SesionService {
         onLine: true,
       }
 
-
-
+      // Actualiza Equipo
+      this._actualizaEquipo(datos)
 
     } else {
 
-      this._usuarioService.setUsuario(verificaUsuario.data()) // salva usuario existente  
-      
+      const usuarioExistente = verificaUsuario.data() as Usuarios;
+
       datos = {   //verificaUsuario.data() as Usuarios;
-        
+        ...usuarioExistente,
         foto: usuario.photoURL.trim(),  
         fechaUltimoIngreso: new Date(),
         sesion:  DipsUtils.generateGUID(),
         onLine: true
       }
+
+      // Actualizar equipo solo si cambio la foto
+      if (usuarioExistente.foto !== usuario.photoURL.trim()) {
+        this._actualizaEquipo(datos)
+      }
       
     }
 
-    this._usuarioService.setUsuario(datos) // salva usuario nuevo
+    // Crea o actualiza el usuario 
+    try {
+      await setDoc(usuarioRef, datos);
 
-    // Crea o actualiza el usuario
-    await setDoc(doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid), datos, { merge: true })
+    } catch (e) {
+      console.error('Error al guardar usuario en Firestore', e);
 
-    console.log('Usuario actualizado en Firestore', verificaUsuario.data());
-
+      this.#alertaService.danger('No se pudo guardar la sesión','', 3000, true);
+      throw new Error('No se pudo guardar la sesión');
+    }
+    
+    // Si es nuevo o es admin, crea o actualiza la cuenta
     if (verificaUsuario.data()?.['tipoAdmin'] === true || !verificaUsuario.exists()) {
-      await this._actualizaCuenta(usuario)
+      await this._actualizaCuenta(usuario, datos.idCuenta, true)
+    } else {
+      await this._actualizaCuenta(usuario, datos.idCuenta, false)
     }
 
-    // nuevo local
+    // nuevo local y en service Usuario
+    this._usuarioService.setUsuario(datos) // salva usuario nuevo
     this._actualizaLocal(datos)
 
   }
 
-  private async _actualizaCuenta(cuenta: any) {
-    
+  private async _actualizaCuenta(cuenta: any, uid: any, nuevo: boolean = false) {
+   
     let datos: Cuentas
-
     // Verifica si ya existe la cuenta
-    const verificaCuenta = await getDoc(doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid))
+    const verificaCuenta = await getDoc(doc(this._db, this._usuarioService.coleccionCuentas, uid))
+    // usuario nuevo ?
+    if (!nuevo) {     // si el usuario no es nuevo solo lee datos
+      datos = verificaCuenta.data() as Cuentas; 
+
+
+    } else { // usuario usuario nuevo - crea datos
+
+      if (!verificaCuenta.exists()) {    // Si es un cuenta nueva
+
+        // Lee el plan inicial
+        const leeplan = await getDoc(doc(this._db, 'Planes', 'inicial'))
+
+        // Verificar si el plan No existe
+        if (!leeplan.exists()) {
+          console.error('Documento de plan no encontrado');
+          return;
+        }
+
+            //Calculo de fechas
+        const fechaActual = new Date();
+        const fechaVencimiento = new Date(fechaActual);
+
+        const planData = leeplan.data();  // Datos del plan para que no de nulo
       
-    if (!verificaCuenta.exists()) {    // Si es un usuario nuevo
+        // Verificación segura de datos
+        const diasDuracion = planData?.['diasDuracion'] ?? 0;
+        const diasPeriodoGracia = planData?.['diasPeriodoGracia'] ?? 0;
+        const nombrePlan = planData?.['nombre'] ?? 'Inicial';
+        const permisos = planData?.['permisos'] ?? {};
 
-      // Lee el plan inicial
-      const leeplan = await getDoc(doc(this._db, 'Planes', 'inicial'))
+        fechaVencimiento.setDate(fechaActual.getDate() + diasDuracion);
 
-      // Verificar si el plan No existe
-      if (!leeplan.exists()) {
-        console.error('Documento de plan no encontrado');
-        return;
-      }
-
-          //Calculo de fechas
-      const fechaActual = new Date();
-      const fechaVencimiento = new Date(fechaActual);
-
-      const planData = leeplan.data();  // Datos del plan para que no de nulo
+        const fechaFinGracia = new Date(fechaVencimiento);
+        fechaFinGracia.setDate(fechaVencimiento.getDate() + diasPeriodoGracia);
     
-      // Verificación segura de datos
-      const diasDuracion = planData?.['diasDuracion'] ?? 0;
-      const diasPeriodoGracia = planData?.['diasPeriodoGracia'] ?? 0;
-      const nombrePlan = planData?.['nombre'] ?? 'Inicial';
-      const permisos = planData?.['permisos'] ?? {};
+        datos = {      
+          uid: cuenta.uid,
+          email: cuenta.email,
+          nombre: 'Empresa ' + cuenta.displayName,
+          busqueda: DipsUtils.buscaNombreMail(cuenta.displayName, cuenta.email),
+          eslogan: '',        
+          foto: '',
+          comparteCuenta: false,
 
-      fechaVencimiento.setDate(fechaActual.getDate() + diasDuracion);
+          direccion: {
+            calle: '',
+            ciudad: '',
+            provincia: '',
+            pais: '',
+            codPostal: '',
+            telefono: '',
+            web: '',
+          },
 
-      const fechaFinGracia = new Date(fechaVencimiento);
-      fechaFinGracia.setDate(fechaVencimiento.getDate() + diasPeriodoGracia);
-  
-      datos = {      
-        uid: cuenta.uid,
-        email: cuenta.email,
-        nombre: 'Empresa ' + cuenta.displayName,
-        busqueda: DipsUtils.buscaNombreMail(cuenta.displayName, cuenta.email),
-        eslogan: '',        
-        foto: '',
-        comparteCuenta: false,
+          sucursales: [{nombre: 'central', puntoVenta: 1}],
 
-        direccion: {
-          calle: '',
-          ciudad: '',
-          provincia: '',
-          pais: '',
-          codPostal: '',
-          telefono: '',
-          web: '',
-        },
+          fiscal: {
+            iva: 0,
+            cuit: 0,
+            ingBruto: '',
+            establecimiento: '',
+            sede: '',
+            inicioActividad: cuenta.metadata.creationTime,
+            percepcion: '',
+            retencion: '',    
+            vencimientoFE: ''       
+          },
 
-        sucursales: [{nombre: 'central', puntoVenta: 1}],
+          plan: { 
+            id: leeplan.id,
+            nombre: nombrePlan,       
+            permisos: permisos,
 
-        fiscal: {
-          iva: 0,
-          cuit: 0,
-          ingBruto: '',
-          establecimiento: '',
-          sede: '',
-          inicioActividad: cuenta.metadata.creationTime,
-          percepcion: '',
-          retencion: '',           
-        },
+            fechaInicio: fechaActual,
+            fechaVencimiento: fechaVencimiento,
+            fechaFinGracia: fechaFinGracia,
+            importePagado: 0,
+            estado: 'activo'
+          },
 
-        plan: { 
-          id: leeplan.id,
-          nombre: nombrePlan,       
-          permisos: permisos,
+          fechaCreacion: cuenta.metadata.creationTime,
+          fechaUltimoIngreso: cuenta.metadata.creationTime,
+        }
 
-          fechaInicio: fechaActual,
-          fechaVencimiento: fechaVencimiento,
-          fechaFinGracia: fechaFinGracia,
-          importePagado: 0,
-          estado: 'activo'
-        },
+      } else {
 
-        fechaCreacion: cuenta.metadata.creationTime,
-        fechaUltimoIngreso: cuenta.metadata.creationTime,
+        // Usuario existente - actualizar último login
+        datos = verificaCuenta.data() as Cuentas;
+        datos.fechaUltimoIngreso = new Date();
+
       }
+   
+      // Crea o actualiza la cuenta
+      await setDoc(doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid), datos, { merge: true })
+   
+    }  
 
-    } else {
-
-      // Usuario existente - actualizar último login
-      datos = verificaCuenta.data() as Cuentas;
-
-      datos.fechaUltimoIngreso = new Date();
-
-    }
-
+    console.log(" CUENTA en session", datos)
     this._usuarioService.setCuenta(datos) // salva cuenta nueva o actualizada
-    
-    // Crea o actualiza la cuenta
-    await setDoc(doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid), datos, { merge: true })
 
   }
 
@@ -266,6 +298,66 @@ export class SesionService {
     }
 
   }  
+
+  private async _actualizaEquipo(datos: any) {
+
+    let datosEquipo: Equipo
+
+    // Analiza si es o no nuevo, es decir si ya existe
+
+    const equipoRef = doc(this._db, this._usuarioService.coleccionCuentas, datos.uid, 'equipo', datos.token)
+ 
+    const verificaEquipo = await getDoc(equipoRef)
+
+    if (!verificaEquipo.exists()) {    // Si es un usuario nuevo en el equipo
+      console.log('Usuario nuevo en el equipo - creando registro');
+
+      datosEquipo = {
+        id: datos.token,
+        nombre: datos.nombre,
+        email: datos.email,
+        foto: datos.foto,
+        rol: datos.rol,
+        tipoAdmin: datos.tipoAdmin,
+  
+        direccion: {
+          calle: '',
+          ciudad: '',
+          provincia: '',
+          pais: '',
+          codPostal: '',
+          telefono: '',
+        },  
+  
+        estado: datos.estado,
+  
+        // Generales
+        idUsuario: datos.uid,
+        sucursal: datos.sucursal,
+        onLine: true,
+
+      };
+
+    } else {
+
+      const equipoExistente = verificaEquipo.data() as Equipo;
+
+      datosEquipo = {   
+        ...equipoExistente,
+        foto: datos.photoURL.trim()
+      }
+    }
+
+    // Crea o actualiza el equipo 
+    try {
+      await setDoc(equipoRef, datosEquipo);
+    } catch (e) {
+      console.error('Error al guardar usuario en Firestore', e);
+      throw new Error('No se pudo guardar la sesión');
+    }
+
+
+  }
 
   /**
    * userFinSesion

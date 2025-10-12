@@ -1,6 +1,6 @@
 {
   "name": "gessi",
-  "version": "19.4.3",
+  "version": "19.4.6",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

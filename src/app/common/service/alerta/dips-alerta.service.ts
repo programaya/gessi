@@ -7,7 +7,7 @@ import { isPlatformBrowser } from '@angular/common';
 @Injectable({
   providedIn: 'root'
 })
-export class AlertaService {
+export class DipsAlertaService {
 
   // para el sonido
   private audio: HTMLAudioElement | null = null;

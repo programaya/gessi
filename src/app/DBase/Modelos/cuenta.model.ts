@@ -7,7 +7,6 @@ export class Usuarios {
         nombre?: string;
         email?: string;
         busqueda?: string[];
-        telefono?: string;
         foto?: string;
         tipoAdmin?: boolean;
         rol?: string;            // Titulo del Cargo en la empresa
@@ -19,6 +18,7 @@ export class Usuarios {
 
         // Generales
         uid?: string;
+        token?: string;   // id de Equipo
         fechaCreacion?: Date;
         fechaUltimoIngreso?: Date;
         fechaVencimiento?: Date;
@@ -34,7 +34,6 @@ export class Usuarios {
         this.nombre = dato.nombre || '';
         this.email = dato.email || '';
         this.busqueda = dato.busqueda || [];
-        this.telefono = dato.telefono || '';
         this.foto = dato.foto || '';
         this.tipoAdmin = dato.tipoAdmin || false;
         this.rol = dato.rol || ''
@@ -79,6 +78,13 @@ export class Usuarios {
 // --------------------------------------------------------------------------------------
 // Cuentas
 // --------------------------------------------------------------------------------------
+// sucursal.model.ts
+export interface Sucursal {
+    nombre: string;
+    puntoVenta: number;
+}
+
+
 export class Cuentas {
 
         email?: string;
@@ -99,22 +105,18 @@ export class Cuentas {
             web: string;
         }
 
-        sucursales: [
-            {
-                nombre: string;
-                puntoVenta: number;
-            }
-        ]
+        sucursales: Sucursal[] 
 
         fiscal?: {
-            iva: number
-            cuit: number
-            ingBruto: string
-            establecimiento: string
-            sede: string
-            inicioActividad: Date
-            percepcion: string
-            retencion: string           
+            iva?: number
+            cuit?: number
+            ingBruto?: string
+            establecimiento?: string
+            sede?: string
+            inicioActividad?: Date
+            percepcion?: string
+            retencion?: string    
+            vencimientoFE?: string       
         } 
 
         plan: Suscripcion
@@ -157,5 +159,53 @@ export class Cuentas {
 //     pendiente?: boolean;
 //     rechazado?: boolean;
 
+// --------------------------------------------------------------------------------------
+// Equipo
+// --------------------------------------------------------------------------------------
 
+
+export class Equipo {
+    id: string;   // id de Equipo
+    nombre: string;
+    email: string;
+    foto: string;
+    rol: string;            // Titulo del Cargo en la empresa
+    tipoAdmin?: boolean;
+
+  
+    direccion?: {
+        calle: string;
+        ciudad: string;
+        provincia: string;
+        pais: string;
+        codPostal: string;
+        telefono: string;
+    }
+  
+    estado?: string;
+  
+    // Generales
+    idUsuario?: string;
+    sucursal?: string;
+    onLine?: boolean;               // ESTA PENDINTE DE HACER
+
+    constructor(dato?: any) {
+    
+        dato = dato || {};
+
+        this.id = dato.id || '';
+        this.nombre = dato.nombre || '';
+        this.email = dato.email || '';
+        this.foto = dato.foto || '';
+        this.rol = dato.rol || ''
+        this.tipoAdmin = dato.tipoAdmin || false;
+
+        this.direccion = dato.direccion || {};
  
+        this.estado = dato.estado || '';
+        this.idUsuario = dato.idUsuario || '';
+        this.sucursal = dato.sucursal || ''
+        this.onLine = dato.onLine || true;
+ 
+    }    
+  }

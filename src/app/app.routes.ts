@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
+
+// Guards
 import { SesionGuard } from '@sesion/guard/sesion.guard';
+import { PerfilCredencialGuard } from '@serv/guard/perfil-credencial.guard';
 
 //Comun
 import { NotFoundComponent } from '@comun/not-found/not-found.component';
@@ -26,13 +29,18 @@ import { PerfilUsuarioComponent } from './perfil/usuario/perfil.component';
 import { PerfilUsuarioDatosComponent } from './perfil/usuario/perfil-form/perfil-form.component';
 import { PerfilNegocioComponent } from './perfil/negocio/perfil-negocio.component';
 import { NegocioDatosComponent } from './perfil/negocio/negocio-datos/negocio-datos.component';
-import { NegocioCertificadosComponent } from './perfil/negocio/negocio-certificados/negocio-certificados.component';
+import { NegocioCertificadoComponent } from './perfil/negocio/negocio-certificado/negocio-certificado.component';
 
 // Paginas
 import { StarterComponent } from './paginas/starter/starter.component';
 import { ComingSoonPageComponent } from './paginas/coming-soon-page/coming-soon-page.component';
 import { CustomizerSettingsComponent } from './perfil/customizer-settings/customizer-settings.component';
+import { ConfirmaInvitacionComponent } from '@base/src/app/sesion/confirm-email/confirm-email.component';
 
+// Usuarios
+import { UsuariosComponent } from './perfil/usuarios-equipo/usuarios-equipo.component';
+import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.component';
+import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
 
 
 
@@ -45,22 +53,19 @@ export const routes: Routes = [
     //Paginas
     {path: '', component: StarterComponent, canActivate: [SesionGuard]},
     {path: 'coming-soon', component: ComingSoonPageComponent},
-    {path: 'tema', component: CustomizerSettingsComponent},
-  
+    {path: 'tema', component: CustomizerSettingsComponent, canActivate: [SesionGuard]},
+    {path: 'invitacion/:idCuenta/:token', component: ConfirmaInvitacionComponent},  // Invitado
+//    {path: 'invitacion', component: ConfirmaInvitacionComponent},  // Invitado
+ 
     //Sesion
     {
         path: 'sesion',
         component: SesionComponent,
         children: [
             {path: 'login', component: LoginComponent},
-            // {path: 'sign-in', component: SignInComponent},
-            // {path: 'sign-up', component: SignUpComponent},
-            // {path: 'forgot-password', component: ForgotPasswordComponent},
-            // {path: 'lock-screen', component: LockScreenComponent},
-            // {path: 'confirm-email/:reset', component: ConfirmEmailComponent},
-            // {path: 'logout', component: LogoutComponent}
         ]
     },
+
 
     // //Auth
     // {
@@ -138,12 +143,25 @@ export const routes: Routes = [
             children: [
                 {path: '', component: NegocioDatosComponent},
                 {path: 'datos', component: NegocioDatosComponent},
-                {path: 'certificados', component: NegocioCertificadosComponent},
+                {path: 'certificado', component: NegocioCertificadoComponent, canActivate: [PerfilCredencialGuard]},
  
  
             ]
     },
 
+    //Usuarios Equipo
+    {
+        path: 'usuarios', 
+        component: UsuariosComponent,
+        canActivate: [SesionGuard],
+        children: [
+            {path: '', component: EquipoComponent},  
+  //          {path: 'invitacion', component: InvitacionComponent},
+    
+    
+        ]
+    },
+    
     //? Agregar aca nuevas paginas componentes
 
     {path: '**', component: NotFoundComponent} // This line will remain down from the whole pages component list
