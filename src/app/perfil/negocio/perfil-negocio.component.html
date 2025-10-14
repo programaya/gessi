@@ -50,14 +50,18 @@ z    [class.rtl-enabled]="themeService.isRTLEnabled()"
         <div class="profile-content">
             <div class="d-md-flex align-items-end justify-content-between">
                 <div class="d-md-flex align-items-end">
-                    <!-- <div class="image position-relative">
-                        <img [src]="usuarioDatos.foto" class="rounded-circle" alt="profile-image"> -->
+                    <div class="image position-relative">
+
+                        <!-- <img [src]="images/logo-empresa.jpeg" class="rounded-circle" alt="profile-image">  -->
+                        <img [src]="foto" >
+                         
                         <!-- <img src="images/profile.jpg" class="rounded-circle" alt="profile-image"> -->
-                        <!-- <button type="button" mat-button class="edit-btn" [matMenuTriggerFor]="editProfilePhotoMenu">
+                        <!-- <button type="button" mat-button class="edit-btn" [matMenuTriggerFor]="editProfilePhotoMenu"> -->
+                        <button type="button" mat-button class="edit-btn" (click)="clickCamara()">
                             <i class="material-symbols-outlined">
                                 photo_camera
                             </i>
-                        </button> -->
+                        </button>
                         <!-- <mat-menu #editProfilePhotoMenu="matMenu" class="card-header-menu" xPosition="after">
                             <button mat-menu-item>
                                 See Photo
@@ -69,7 +73,7 @@ z    [class.rtl-enabled]="themeService.isRTLEnabled()"
                                 Remove
                             </button>
                         </mat-menu> -->
-                    <!-- </div> -->
+                    </div>
                 </div>
             </div>
             <div class="title">
@@ -95,4 +99,14 @@ z    [class.rtl-enabled]="themeService.isRTLEnabled()"
         </div>
     </mat-card-content>
 </mat-card> 
+
+<!-- ✅ Modal -->
+<app-imagen-modal
+  *ngIf="showModal"
+  [title]="modalTitle"
+  [config]="currentConfig"
+  (imageSelected)="onImageSelected($event)"
+  (canceled)="showModal = false">
+</app-imagen-modal>
+
 <router-outlet />

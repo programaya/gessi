@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
@@ -6,10 +6,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { CustomizerSettingsService } from '../customizer-settings/customizer-settings.service';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
+import { ImagenModalComponent, ImageResizeConfig } from '@serv/imagen-modal/imagen-modal.component';
+import { SubeArchivosService } from '@serv/subeArchivos/subeArchivos.service';
 
 import { Subject, takeUntil } from 'rxjs';
 import { isEqual } from 'lodash';
 import { DipsUtils } from '@comun/utils'
+import { NgIf } from '@angular/common';
 
 @Component({
     selector: 'app-perfilNegocio-page',
@@ -20,6 +23,8 @@ import { DipsUtils } from '@comun/utils'
         MatMenuModule, 
         MatButtonModule, 
         RouterLinkActive,
+        ImagenModalComponent,
+        NgIf
     ],
     providers: [CustomizerSettingsService], 
     templateUrl: './perfil-negocio.component.html',
@@ -29,6 +34,14 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
 
     cuentaDatos: any
     cuentaDatosOriginal: any
+    foto: any
+
+    //Modal
+    showModal = false;
+    modalTitle = '';
+    currentConfig!: ImageResizeConfig;
+
+    #subirArchivo = inject(SubeArchivosService)
 
     private _unsubscribeAll = new Subject<void>();
     
@@ -50,6 +63,9 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
                     this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
                     this.cuentaDatos.email = this.cuentaDatos.email.trim()
                     this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
+                    // Imagen de Empresa
+                    this.foto = this.cuentaDatos.foto == '' ? 'images/logo-empresa.jpg' : this.cuentaDatos.foto
+
                 })
     }
 
@@ -58,5 +74,32 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();
     }
+
+    clickCamara() {
+        console.log('clickCamara')
+
+        this.modalTitle = 'Logotipo de la empresa';
+        this.currentConfig = {
+          maxWidth: 300,
+          maxHeight: 75,
+          outputType: 'image/jpeg',
+          quality: 0.85,
+          defaultFileName: 'logo-empresa.jpg'
+        };
+        this.showModal = true;
+    }
+
+    async onImageSelected(file: File) {
+
+        this.showModal = false;   
+        
+        console.log('Imagen seleccionada:', file)
+        const filePath = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/imagenes/${file.name}`;
+        this.cuentaDatos.foto = await this.#subirArchivo.subirImagen(file, filePath)
+
+        this.foto = this.cuentaDatos.foto
+        this._usuarioService.salvaCuenta(this.cuentaDatos)
+
+      }
 
 }

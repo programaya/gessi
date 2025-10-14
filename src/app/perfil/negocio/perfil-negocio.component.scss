@@ -27,24 +27,24 @@
                     }
                 }
                 .profile-content {
-                    margin-top: -104px;
+                    margin-top: -54px;
                     padding: {
                         left: 20px;
                         right: 20px;
                     };
                     .image {
                         // width: 210px;
-                        width: 220px; /* 200px de imagen + 10px de borde x2 = 220px total */
-                        height: 220px; /* Igual para mantener cuadrado */
+                        width: 300px; /* 200px de imagen + 10px de borde x2 = 220px total */
+                        height: 75px; /* Igual para mantener cuadrado */
                         position: relative; /* Necesario para el botón absoluto */
 
 
                         img {
                             // border: 10px solid var(--whiteColor);
-                            width: 200px;
-                            height: 200px;
-                            border: 10px solid var(--whiteColor);
-                            border-radius: 50%; /* Mantiene el estilo rounded-circle */
+                            width: 300px;
+                            height: 75px;
+                            //border: 10px solid var(--whiteColor);
+                            // border-radius: 50%; /* Mantiene el estilo rounded-circle */
                             object-fit: cover; /* Asegura que la imagen llene el espacio sin deformarse */
                             display: block; /* Evita espacios no deseados debajo */
 
@@ -53,7 +53,7 @@
                             &.mat-mdc-button {
                                 padding: 0;
                                 width: 50px;
-                                right: 10px;
+                                right: 0px;
                                 height: auto;
                                 height: 50px;
                                 bottom: 10px;
@@ -63,6 +63,7 @@
                                 color: var(--blackColor);
                                 border: 1px solid #dae0ec;
                                 background-color: var(--whiteColor);
+                                transform: translateX(3px); // 👈 Mueve 3px a la derecha
 
                                 i {
                                     top: 1px;
@@ -278,9 +279,8 @@
                         };
                         .image {
                             // width: 150px;
-                            width: 158px; /* 150px de imagen + 4px de borde x2 */
-                            height: 158px;
-
+                            width: 250px; /* 150px de imagen + 4px de borde x2 */
+                            height: 60px; /* 150px de imagen + 4px de borde x2 */
 
                             img {
                                 // border: {
@@ -288,10 +288,10 @@
                                 //     color: #f7f7f7;
                                 // };
 
-                                width: 150px;
-                                height: 150px;
-                                border: 4px solid #f7f7f7;
-                                border-radius: 50%;
+                                width: 250;
+                                height: 60px;
+                                // border: 4px solid #f7f7f7;
+                                //border-radius: 50%;
                                 object-fit: cover;
                                 display: block;
                             }
