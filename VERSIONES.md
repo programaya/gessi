@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.04.06  14/10/25    Perfil e Imagen de empresa
 - 19.04.05  07/10/25    Dialogo
 - 19.04.04  29/09/25    Certificados
 - 19.04.03  21/09/25    Datos Empresa
