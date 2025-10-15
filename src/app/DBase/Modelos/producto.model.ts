@@ -4,13 +4,21 @@ import { SyncItem, EsquemaSyncVersion, EsquemaSyncPendiente, EsquemaSyncConflict
 
 // Modelo
 export interface Producto extends SyncItem {
+
+  // Generales
   id: string;           // Identificador único (Firestore ID, UUID, etc.)
   nombre: string;       // Título o nombre del producto
   descripcion: string;  // Descripción detallada
   sku: string;          // Stock Keeping Unit (unidad de control de existencias)
-  precio: number;
+  ean: string;          // Código de barras EAN
   categoria?: string;   // Campo opcional
-  imagenUrl?: string;   // Campo opcional
+  subcategoria?: string; // Campo opcional
+  tipo: 'Producto' | 'Servicio' | 'Fabricación Propia' | 'Materia prima' | 'No vendible'; // Tipo de Producto         //  (ej: "Producto", "Materia prima", "Servicio", "No vendible")
+  estado: 'activo' | 'inactivo' | 'descontinuado'; // Estado del producto
+  fechaCreacion: string; // Fecha de creación (ISO 8601)
+  fechaModificacion: string; // Fecha de última modificación (ISO 8601)
+  usuario: string; // Usuario que creó o modificó el producto
+
 }
 
 //Esquema
@@ -34,6 +42,11 @@ export let productoEsquema = {
       keypath: 'nombre',        
       options: { unique: false } 
     },
+    {
+      name: 'eanIndex',      
+      keypath: 'ean',        
+      options: { unique: true } 
+    },
 
     // Sincronizacion
     EsquemaSyncVersion, 
@@ -45,25 +58,60 @@ export let productoEsquema = {
 }
 
 // Inicializacion
-export class ProductoIni implements Producto {
-    id!: "";         
-    nombre!: "";
-    descripcion!: "";
-    sku!: "";         
-    precio!: 0;
-    categoria!: "";
-    imagenUrl!: ""
+export class Productos implements Producto {
 
-    //Sincronizacion
-    createdAt!: '';
-    updatedAt!: '';
-    _localVersion!: 0;
-    _deviceId!: '';
-    _branchId!: '';
-    _pendingSync!: false
+  // Generales
+  id: string;           // Identificador único (Firestore ID, UUID, etc.)
+  nombre: string;       // Título o nombre del producto
+  descripcion: string;  // Descripción detallada
+  sku: string;          // Stock Keeping Unit (unidad de control de existencias)
+  ean: string;          // Código de barras EAN
+  categoria?: string;   // Campo opcional
+  subcategoria?: string; // Campo opcional
+  tipo: 'Producto' | 'Servicio' | 'Fabricación Propia' | 'Materia prima' | 'No vendible'; // Tipo de Producto         //  (ej: "Producto", "Materia prima", "Servicio", "No vendible")
+  estado: 'activo' | 'inactivo' | 'descontinuado'; // Estado del producto
+  fechaCreacion: string; // Fecha de creación (ISO 8601)
+  fechaModificacion: string; // Fecha de última modificación (ISO 8601)
+  usuario: string; // Usuario que creó o modificó el producto
+
+  //Sincronizacion
+  createdAt!: '';
+  updatedAt!: '';
+  _localVersion!: 0;
+  _deviceId!: '';
+  _branchId!: '';
+  _pendingSync!: false
+
+
+  
+  constructor(dato?: any) {
+
+    dato = dato || {};
+
+    // Generales
+    this.id = dato.id || '';
+    this.nombre = dato.nombre || '';
+    this.descripcion = dato.descripcion || '';
+    this.sku = dato.sku || '';
+    this.ean = dato.ean || '';
+    this.categoria = dato.categoria || '';
+    this.subcategoria = dato.subcategoria || '';
+    this.tipo = dato.tipo || 'Producto';
+    this.estado = dato.estado || 'activo';
+    this.fechaCreacion = dato.fechaCreacion || new Date().toISOString();
+    this.fechaModificacion = dato.fechaModificacion || new Date().toISOString();
+    this.usuario = dato.usuario || '';
+
+    // Sincronizacion
+    this.createdAt = dato.createdAt || '';
+    this.updatedAt = dato.updatedAt || '';
+    this._localVersion = dato._localVersion || 0;
+    this._deviceId = dato._deviceId || '';
+    this._branchId = dato._branchId || '';
+    this._pendingSync = dato._pendingSync || false;
+
+  }
+
 }
 
-
-// en el componente usarlo como
-// producto: Producto = new ProductoIni();
 
