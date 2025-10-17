@@ -29,5 +29,6 @@ z    [class.rtl-enabled]="themeService.isRTLEnabled()"
 </mat-card> 
 
 <mat-card>
-    <app-pdf-viewer pdfData="pdf/documento.pdf" fileName="documento.pdf"></app-pdf-viewer>
+    <app-pdf-viewer [pdfUrl]="pdfUrl"></app-pdf-viewer>
 </mat-card>
+

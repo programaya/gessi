@@ -1,86 +1,108 @@
-// src/app/pdf-viewer/pdf-viewer-actual.component.ts
-import { Component, Input, OnDestroy, signal } from '@angular/core';
-import { PdfViewerModule } from 'ng2-pdf-viewer';
+// pdf-viewer.component.ts
+import { Component, Input, OnInit, AfterViewInit, ViewChild, ElementRef, PLATFORM_ID, Inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+//import * as printJS from 'print-js';
 
 @Component({
-  selector: 'app-pdf-viewer-actual',
+  selector: 'app-pdf-viewer',
   standalone: true,
-  imports: [PdfViewerModule],
   template: `
-    <pdf-viewer
-      [src]="safePdfSrc"
-      [page]="page()"
-      (after-load-complete)="afterLoadComplete($event)"
-      style="width: 100%; height: 600px; display: block;"
-    ></pdf-viewer>
-
-    <div class="controls">
-      <p>Pag.: {{ page() }} de {{ totalPages() }}</p>
-      <button (click)="printPDF()">Print PDF</button>
+    <div class="pdf-container">
+      <canvas #pdfCanvas id="pdf-canvas"></canvas>
+      <div class="controls">
+        <button (click)="printPdf()">Imprimir</button>
+      </div>
+      @if (errorMessage) {
+        <p class="error">{{ errorMessage }}</p>
+      }
     </div>
   `,
   styles: [`
+    .pdf-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      max-width: 100%;
+      border: 1px solid #ccc;
+      background: white;
+    }
     .controls {
       margin-top: 10px;
     }
+    .error {
+      color: red;
+    }
   `]
 })
-export class PdfViewerComponent implements OnDestroy {
-  @Input() pdfData: string | Uint8Array | Blob = '';
-  @Input() fileName: string = 'documento.pdf';
+export class PdfViewerComponent implements OnInit, AfterViewInit {
+  @Input() pdfUrl!: string;
+  @ViewChild('pdfCanvas', { static: false }) canvasEl!: ElementRef<HTMLCanvasElement>;
+  errorMessage: string | null = null;
 
-  protected page = signal(1);
-  protected totalPages = signal(0);
-  protected safePdfSrc: string | Uint8Array | undefined = undefined;
-  private objectUrl: string | null = null;
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
-  constructor() {
-    console.log("archivo datos nombre", this.pdfData)
-    console.log("archivo datos", this.processPdfData(this.pdfData))
-    this.safePdfSrc = this.processPdfData(this.pdfData);
-  }
+  async ngOnInit() {}
 
-  ngOnDestroy(): void {
-    if (this.objectUrl) {
-      URL.revokeObjectURL(this.objectUrl);
+  async ngAfterViewInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        const pdfjsLib = await import('pdfjs-dist');
+        // ✅ Versión correcta del worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.worker.min.mjs`;
+        await this.loadAndRenderPdf();
+      } catch (error) {
+        console.error('Error al cargar PDF.js:', error);
+        this.errorMessage = 'Error al inicializar el visor de PDF.';
+      }
     }
   }
 
-  private processPdfData(data: string | Uint8Array | Blob): string | Uint8Array {
-    if (typeof data === 'string') {
-      return data;
-    } else if (data instanceof Blob) {
-      this.objectUrl = URL.createObjectURL(data);
-      return this.objectUrl;
-    } else if (data instanceof Uint8Array) {
-      const blob = new Blob([data], { type: 'application/pdf' });
-      this.objectUrl = URL.createObjectURL(blob);
-      return this.objectUrl;
+  async loadAndRenderPdf() {
+    try {
+      const pdfjsLib = await import('pdfjs-dist');
+
+      console.log('Cargando PDF desde:', this.pdfUrl);
+
+      const loadingTask = pdfjsLib.getDocument(this.pdfUrl);
+      const pdf = await loadingTask.promise;
+
+      console.log('PDF cargado. Número de páginas:', pdf.numPages);
+
+      const page = await pdf.getPage(1);
+      const scale = 1.5;
+      const viewport = page.getViewport({ scale });
+
+      const canvas = this.canvasEl.nativeElement;
+      const context = canvas.getContext('2d')!;
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+
+      console.log('Canvas dimensiones:', canvas.width, 'x', canvas.height);
+
+      const renderContext = { canvasContext: context, viewport: viewport };
+      await page.render(renderContext).promise;
+
+      console.log('PDF renderizado correctamente.');
+    } catch (error) {
+      console.error('Error al renderizar el PDF:', error);
+      this.errorMessage = 'No se pudo cargar el PDF. Revisa la consola.';
     }
-    return '';
   }
 
-  protected afterLoadComplete(pdf: any): void {
-    this.totalPages.set(pdf.numPages);
-  }
+  printPdf() {
+    // if (isPlatformBrowser(this.platformId)) {
+    //   const canvas = this.canvasEl.nativeElement;
+    //   const imgData = canvas.toDataURL('image/png');
 
-  protected printPDF(): void {
-    if (!this.objectUrl && typeof this.pdfData !== 'string') {
-      console.warn('PDF source not available for printing');
-      return;
-    }
-
-    const printSrc = typeof this.pdfData === 'string' ? this.pdfData : this.objectUrl!;
-    const iframe = document.createElement('iframe');
-    iframe.style.position = 'absolute';
-    iframe.style.top = '-9999px';
-    iframe.style.left = '-9999px';
-    iframe.src = printSrc;
-    document.body.appendChild(iframe);
-
-    iframe.onload = () => {
-      iframe.contentWindow?.print();
-      setTimeout(() => document.body.removeChild(iframe), 2000);
-    };
+    //   printJS({
+    //     printable: imgData,
+    //     type: 'image',
+    //     imageStyle: 'width:100%;height:auto;',
+    //     showModal: true,
+    //     modalMessage: 'Generando vista de impresión...'
+    //   });
+    // }
   }
 }
