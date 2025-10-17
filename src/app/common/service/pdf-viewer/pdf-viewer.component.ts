@@ -1,17 +1,29 @@
 // pdf-viewer.component.ts
 import { Component, Input, OnInit, AfterViewInit, ViewChild, ElementRef, PLATFORM_ID, Inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-//import * as printJS from 'print-js';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-pdf-viewer',
   standalone: true,
+  imports: [MatIconModule],
   template: `
     <div class="pdf-container">
-      <canvas #pdfCanvas id="pdf-canvas"></canvas>
       <div class="controls">
-        <button (click)="printPdf()">Imprimir</button>
+        <button mat-icon-button (click)="prevPage()" [disabled]="pageNum <= 1">
+          <mat-icon>navigate_before</mat-icon>
+        </button>
+        <span class="page-info">Página {{ pageNum }} de {{ totalPages }}</span>
+        <button mat-icon-button (click)="nextPage()" [disabled]="pageNum >= totalPages">
+          <mat-icon>navigate_next</mat-icon>
+        </button>
+        <button mat-icon-button (click)="printPdf()">
+          <mat-icon>print</mat-icon>
+        </button>
       </div>
+
+      <canvas #pdfCanvas id="pdf-canvas"></canvas>
+
       @if (errorMessage) {
         <p class="error">{{ errorMessage }}</p>
       }
@@ -29,7 +41,13 @@ import { isPlatformBrowser } from '@angular/common';
       background: white;
     }
     .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       margin-top: 10px;
+    }
+    .page-info {
+      font-size: 14px;
     }
     .error {
       color: red;
@@ -41,6 +59,10 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
   @ViewChild('pdfCanvas', { static: false }) canvasEl!: ElementRef<HTMLCanvasElement>;
   errorMessage: string | null = null;
 
+  pdf: any = null; // PDF.js PDFDocument
+  pageNum = 1;
+  totalPages = 0;
+
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
   async ngOnInit() {}
@@ -49,9 +71,8 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
     if (isPlatformBrowser(this.platformId)) {
       try {
         const pdfjsLib = await import('pdfjs-dist');
-        // ✅ Versión correcta del worker
         pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.worker.min.mjs`;
-        await this.loadAndRenderPdf();
+        await this.loadPdf();
       } catch (error) {
         console.error('Error al cargar PDF.js:', error);
         this.errorMessage = 'Error al inicializar el visor de PDF.';
@@ -59,18 +80,31 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
     }
   }
 
-  async loadAndRenderPdf() {
+  async loadPdf() {
     try {
       const pdfjsLib = await import('pdfjs-dist');
 
       console.log('Cargando PDF desde:', this.pdfUrl);
 
       const loadingTask = pdfjsLib.getDocument(this.pdfUrl);
-      const pdf = await loadingTask.promise;
+      this.pdf = await loadingTask.promise;
 
-      console.log('PDF cargado. Número de páginas:', pdf.numPages);
+      this.totalPages = this.pdf.numPages;
 
-      const page = await pdf.getPage(1);
+      console.log('PDF cargado. Número de páginas:', this.totalPages);
+
+      await this.renderPage(this.pageNum);
+    } catch (error) {
+      console.error('Error al cargar el PDF:', error);
+      this.errorMessage = 'No se pudo cargar el PDF. Revisa la consola.';
+    }
+  }
+
+  async renderPage(pageNum: number) {
+    try {
+      if (!this.pdf) return;
+
+      const page = await this.pdf.getPage(pageNum);
       const scale = 1.5;
       const viewport = page.getViewport({ scale });
 
@@ -79,30 +113,48 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
       canvas.height = viewport.height;
       canvas.width = viewport.width;
 
-      console.log('Canvas dimensiones:', canvas.width, 'x', canvas.height);
-
       const renderContext = { canvasContext: context, viewport: viewport };
       await page.render(renderContext).promise;
 
-      console.log('PDF renderizado correctamente.');
+      console.log(`Página ${pageNum} renderizada.`);
     } catch (error) {
-      console.error('Error al renderizar el PDF:', error);
-      this.errorMessage = 'No se pudo cargar el PDF. Revisa la consola.';
+      console.error(`Error al renderizar la página ${pageNum}:`, error);
+      this.errorMessage = `No se pudo renderizar la página ${pageNum}.`;
+    }
+  }
+
+  async nextPage() {
+    if (this.pageNum < this.totalPages) {
+      this.pageNum++;
+      await this.renderPage(this.pageNum);
+    }
+  }
+
+  async prevPage() {
+    if (this.pageNum > 1) {
+      this.pageNum--;
+      await this.renderPage(this.pageNum);
     }
   }
 
   printPdf() {
-    // if (isPlatformBrowser(this.platformId)) {
-    //   const canvas = this.canvasEl.nativeElement;
-    //   const imgData = canvas.toDataURL('image/png');
+    if (isPlatformBrowser(this.platformId)) {
+      // ✅ Importar print-js dinámicamente solo en el navegador
+      import('print-js').then(printJS => {
+        const canvas = this.canvasEl.nativeElement;
+        const imgData = canvas.toDataURL('image/png');
 
-    //   printJS({
-    //     printable: imgData,
-    //     type: 'image',
-    //     imageStyle: 'width:100%;height:auto;',
-    //     showModal: true,
-    //     modalMessage: 'Generando vista de impresión...'
-    //   });
-    // }
+        printJS.default({
+          printable: imgData,
+          type: 'image',
+          imageStyle: 'width:100%;height:auto;',
+          showModal: true,
+          modalMessage: 'Generando vista de impresión...'
+        });
+      }).catch(error => {
+        console.error('Error al cargar print-js:', error);
+        alert('No se pudo cargar la funcionalidad de impresión.');
+      });
+    }
   }
 }

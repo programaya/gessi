@@ -45,6 +45,7 @@
     "ngx-owl-carousel-o": "^19.0.0",
     "ngx-scrollbar": "^16.1.1",
     "pdfjs-dist": "^4.8.69",
+    "print-js": "^1.6.0",
     "remixicon": "^4.6.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

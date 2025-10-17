@@ -25,7 +25,7 @@ import { PdfViewerComponent } from '@serv/pdf-viewer/pdf-viewer.component';
   styleUrl: './legal.component.scss'
 })
 export class LegalComponent {
-  pdfUrl = 'pdf/documento.pdf'; // URL del PDF
+  pdfUrl = 'pdf/legal.pdf'; // URL del PDF
 
   constructor(
     public themeService: CustomizerSettingsService
