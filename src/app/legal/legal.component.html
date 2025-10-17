@@ -1,0 +1,33 @@
+<!-- Breadcrumb -->
+<div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
+    <h5 class="mb-0">
+        Terminos & Condiciones
+    </h5>
+    <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
+        <li class="breadcrumb-item position-relative">
+            <a routerLink="/" class="d-inline-block position-relative">
+                <i class="ri-home-8-line"></i>
+                Inicio
+            </a>
+        </li>
+        <li class="breadcrumb-item position-relative">
+            Legal
+        </li>
+    </ol>
+</div>
+
+<!-- Profile -->
+<mat-card
+    class="daxa-card profile-card mb-25 p-0 border-radius bg-white border-none d-block"
+z    [class.rtl-enabled]="themeService.isRTLEnabled()"
+>
+    <mat-card-content>
+        <div class="cover-image position-relative border-top-radius">
+            <img src="images/perfil.svg" class="border-top-radius" alt="cover-image">
+        </div>
+    </mat-card-content>
+</mat-card> 
+
+<mat-card>
+    <app-pdf-viewer pdfData="pdf/documento.pdf" fileName="documento.pdf"></app-pdf-viewer>
+</mat-card>

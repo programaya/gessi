@@ -41,6 +41,7 @@ import { ConfirmaInvitacionComponent } from '@base/src/app/sesion/confirm-email/
 import { UsuariosComponent } from './perfil/usuarios-equipo/usuarios-equipo.component';
 import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.component';
 import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
+import { LegalComponent } from './legal/legal.component';
 
 
 
@@ -66,20 +67,7 @@ export const routes: Routes = [
         ]
     },
 
-
-    // //Auth
-    // {
-    //     path: 'sesion',
-    //     component: AuthenticationComponent,
-    //     children: [
-    //         {path: 'sign-in', component: SignInComponent},
-    //         {path: 'sign-up', component: SignUpComponent},
-    //         {path: 'forgot-password', component: ForgotPasswordComponent},
-    //         {path: 'lock-screen', component: LockScreenComponent},
-    //         {path: 'confirm-email/:reset', component: ConfirmEmailComponent},
-    //         {path: 'logout', component: LogoutComponent}
-    //     ]
-    // },
+    //Stock
     {
         path: 'stock',
         component: StockPageComponent,
@@ -120,6 +108,12 @@ export const routes: Routes = [
         path: 'pricing-page', 
         component: PricingPageComponent,
         canActivate: [SesionGuard]
+    },
+
+    //Legal
+    {
+        path: 'legal-page', 
+        component: LegalComponent
     },
 
     //Perfil Usuario
