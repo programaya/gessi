@@ -10,24 +10,38 @@
                         Perfil Usuario
                     </h5>
                     <div class="row">
-                        <!-- NOMBRE -->
+
+                        <!-- Tipo de Producto -->
                         <div class="col-sm-6">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    Nombre
+                                    Tipo de Producto
                                 </label>
-                                <!-- <mat-form-field>
+                                <mat-form-field>
                                     <mat-label>
-                                        Nombre
+                                        Tipo de Producto
                                     </mat-label>
-                                    <input matInput 
-                                           placeholder="Nombre"
-                                           formControlName="nombre"
-                                           required>
-                                </mat-form-field> -->
-
+                                    <mat-select required formControlName="tipo">
+                                        <mat-option value="Producto">
+                                            Producto
+                                        </mat-option>
+                                        <mat-option value="Servicio">
+                                            Servicio
+                                        </mat-option>
+                                        <mat-option value="Fabricación Propia">
+                                            Fabricación Propia
+                                        </mat-option>
+                                        <mat-option value="Materia Prima">
+                                            Materia Prima
+                                        </mat-option>
+                                        <mat-option value="No Vendible">
+                                            No Vendible
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
                             </div>
                         </div>
+
                     </div>
                 </div>
                 <div class="col-lg-4">

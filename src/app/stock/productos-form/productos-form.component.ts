@@ -2,6 +2,7 @@ import { Component, inject, Inject, PLATFORM_ID, QueryList, ViewChildren } from 
 import { isPlatformBrowser, NgIf, Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { map, Observable, startWith, Subject, takeUntil } from 'rxjs';
+import { CommonModule } from '@angular/common'; // Requerido para *ngFor
 
 // Material
 import { MatButtonModule } from '@angular/material/button';
@@ -11,7 +12,7 @@ import { MatCardModule } from '@angular/material/card';
 // import { MatFormFieldModule } from '@angular/material/form-field';
 // import { MatInputModule } from '@angular/material/input';
 // import { MatMenuModule } from '@angular/material/menu';
-// import { MatSelectModule } from '@angular/material/select';
+import { MatSelectModule } from '@angular/material/select';
 
 import { RouterLink, ActivatedRoute } from '@angular/router';
 // import { FileUploadModule, FileUploadValidators } from '@iplab/ngx-file-upload';
@@ -23,8 +24,10 @@ import { ProductoService } from '@dbIx/producto.service'
 import { SyncService } from '@dbSync/sync.service'
 import { faker } from '@faker-js/faker';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
-import { MatTab, MatTabsModule } from "@angular/material/tabs";
+import { MatTabsModule } from "@angular/material/tabs";
 import { ProductosFormService } from './productos.form.service';
+
+import { TIPOS_PRODUCTOS, ConfiguracionTipo } from '../share/tipo-config' 
 
 // Tab
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
@@ -33,6 +36,7 @@ import { ProductosFormGralComponent } from './form-gral/productos-form-gral.comp
 @Component({
     selector: 'app-e-edit-product',
     imports: [
+    CommonModule,
     RouterLink,
     ReactiveFormsModule,
     // FileUploadModule,
@@ -46,10 +50,9 @@ import { ProductosFormGralComponent } from './form-gral/productos-form-gral.comp
     //FormsModule,
     // MatFormFieldModule,
     // MatInputModule,
-    // MatSelectModule,
+    MatSelectModule,
     // MatDatepickerModule,
     // MatNativeDateModule,
-    MatTab,
 
     // Tab
     ProductosFormGralComponent
@@ -71,6 +74,9 @@ export class ProductosFormComponent {
     datoGroup!: FormGroup
     #formService = inject(ProductosFormService)
 
+    tipos = TIPOS_PRODUCTOS;
+    tipoSeleccionado: string = '';
+    configActual: ConfiguracionTipo | null = null;
 
     private _unsubscribeAll: Subject<any>;
 
@@ -100,32 +106,46 @@ export class ProductosFormComponent {
 
         console.log("ingreso form", this.id)
 
-//        this.inicializaForm();
+        console.log("TIPOS DE PRODUCTOS", this.tipos)
+
+        this.inicializaForm();
 
         //Traer datos
-        this._productoDB.getProductoById(this.id)
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe((item) => {
+        if (this.id == 'nuevo') {    //Nuevo dato
+            this.datoNuevo = true
+            this.tituloVentana = "Ingresando Producto"
+            this.dato = new Productos()
 
-                if (item == undefined) {    //Nuevo dato
-                    this.datoNuevo = true
-                    this.tituloVentana = "Ingresando Producto"
-                    this.dato = new Productos() 
+            console.log("DATOS NUEVOS", this.dato)
+            this.#formService.setProducto(this.dato)
+            this.construyeForm();
 
-                } else {                    //Edita dato
-                    this.datoNuevo = false
-                    this.tituloVentana = "Editando Producto"
-                    this.dato = item
-                   
-                }
+        } else {                    //Edita dato
+            this._productoDB.getProductoById(this.id)
+                .pipe(takeUntil(this._unsubscribeAll))
+                .subscribe((item) => {
 
-                console.log("DATOS", this.dato)
-                this.#formService.setProducto(this.dato)
+                    console.log("ITEM TRAIDO", item)
+
+                    if (item == undefined) {    //Nuevo dato
+                        this.datoNuevo = true
+                        this.tituloVentana = "Ingresando Producto"
+                        this.dato = new Productos() 
+
+                    } else {                    //Edita dato
+                        this.datoNuevo = false
+                        this.tituloVentana = "Editando Producto"
+                        this.dato = item
+                    
+                    }
+
+                    console.log("DATOS", this.dato)
+                    this.#formService.setProducto(this.dato)
 
 
-                //this.construyeForm();
-        })
-
+                    this.construyeForm();
+            })
+        }
  
 
 
@@ -157,36 +177,34 @@ export class ProductosFormComponent {
   //* Metodos
   // -----------------------------------------------------------------------------------------------------
 
-    // inicializaForm(){
-    //     this.datoGroup = new FormGroup({
-    //         id: new FormControl(),
-    //         nombre: new FormControl(),
-    //         descripcion: new FormControl(),
-    //         sku: new FormControl(),
-    //         precio: new FormControl(),
-    //         categoria: new FormControl(),
-    //         imagenUrl: new FormControl(), 
-    //     });
+    onTipoSeleccionado(tipoNombre: string) {
+        this.tipoSeleccionado = tipoNombre;
+        const tipo = this.tipos.find(t => t.nombre === tipoNombre);
+        this.configActual = tipo ? tipo.plantilla : null;
+    }
 
-    // }
+    mostrarPestana(nombre: keyof ConfiguracionTipo['pestañas']): boolean {
+        return this.configActual ? this.configActual.pestañas[nombre] : false;
+    }
 
-    // construyeForm(){
 
-    //     if (this.datoGroup){
-    //     this.datoGroup.reset();
-    //     }
+    inicializaForm(){
+        this.datoGroup = new FormGroup({
+            tipo: new FormControl(),
+        });
+    }
 
-    //     this.datoGroup = this._formBuilder.group({
-    //         id: [this.dato.id],
-    //         nombre: [this.dato.nombre],
-    //         descripcion: [this.dato.descripcion],
-    //         sku: [this.dato.sku],
-    //         precio: [this.dato.precio],
-    //         categoria: [this.dato.categoria],
-    //         imagenUrl: [this.dato.imagenUrl], 
-    //     })
+    construyeForm(){
 
-    // }
+        if (this.datoGroup){
+        this.datoGroup.reset();
+        }
+
+        this.datoGroup = this._formBuilder.group({
+            tipo: [this.dato.tipo],
+        })
+
+    }
 
     private _retornaPagAnterior(){
         this._location.back();

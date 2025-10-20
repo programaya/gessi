@@ -50,10 +50,10 @@ imports: [
    MatCardModule, 
    // MatMenuModule, 
    MatButtonModule, 
-   // FormsModule, 
-   // MatFormFieldModule, 
+   FormsModule, 
+   MatFormFieldModule, 
    // MatInputModule, 
-   // MatSelectModule, 
+   MatSelectModule, 
    // MatDatepickerModule, 
    // MatNativeDateModule, 
 
@@ -97,14 +97,10 @@ constructor(
    this.datos = this.#formService.getProducto()
 
    console.log("DATOS en GENERAL", this.datos)
+   console.log("TIPO en GENERAL", this.datos.tipo)
 
-   this.datoGroup = this._formBuilder.group({
-       direccion: ['', Validators.required],
-       ciudad: ['', Validators.required],
-     });
+
 }
-
-
 
 // -----------------------------------------------------------------------------------------------------
 //* Ciclo de Vida
@@ -112,7 +108,13 @@ constructor(
 
 ngOnInit(): void {
 
-    this.datoGroup.valueChanges.subscribe(value => {
+   this.inicializaForm();
+
+   this.construyeForm();
+
+   this.datoGroup.valueChanges.subscribe(value => {
+         console.log("cambio en form GRAL", value);
+
       // this.dataService.updateData({ tab2: value });
      });
 
@@ -155,40 +157,27 @@ ngOnDestroy(): void {
 //* Metodos
 // -----------------------------------------------------------------------------------------------------
 
-// inicializaForm(){
-//     this.datoGroup = new FormGroup({
-//         id: new FormControl(),
-//         nombre: new FormControl(),
-//         descripcion: new FormControl(),
-//         sku: new FormControl(),
-//         precio: new FormControl(),
-//         categoria: new FormControl(),
-//         imagenUrl: new FormControl(), 
-//     });
+inicializaForm(){
 
-// }
+   this.datoGroup = new FormGroup({
+      tipo: new FormControl(),
+ 
+   });
 
-// construyeForm(){
+}
 
-//     if (this.datoGroup){
-//     this.datoGroup.reset();
-//     }
+construyeForm(){
 
-//     this.datoGroup = this._formBuilder.group({
-//         // id: [this.dato.id],
-//         // nombre: [this.dato.nombre],
-//         // descripcion: [this.dato.descripcion],
-//         // sku: [this.dato.sku],
-//         // precio: [this.dato.precio],
-//         // categoria: [this.dato.categoria],
-//         // imagenUrl: [this.dato.imagenUrl], 
-//     })
+   if (this.datoGroup){
+      this.datoGroup.reset();
+   }
 
-// }
+   this.datoGroup = this._formBuilder.group({
+      tipo: [this.datos.tipo || '', Validators.required]
+   });
 
-// private _retornaPagAnterior(){
-//     this._location.back();
-// }
+}
+
 
 // -----------------------------------------------------------------------------------------------------
 //* Alta Baja y Modificacion
