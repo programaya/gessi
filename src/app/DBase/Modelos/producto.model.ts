@@ -96,7 +96,7 @@ export class Productos implements Producto {
     this.ean = dato.ean || '';
     this.categoria = dato.categoria || '';
     this.subcategoria = dato.subcategoria || '';
-    this.tipo = dato.tipo || '';
+    this.tipo = dato.tipo || 'Producto';
     this.estado = dato.estado || 'activo';
     this.fechaCreacion = dato.fechaCreacion || new Date().toISOString();
     this.fechaModificacion = dato.fechaModificacion || new Date().toISOString();

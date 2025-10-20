@@ -93,6 +93,10 @@ export class ProductosFormComponent {
     ) {
 
         this._unsubscribeAll = new Subject();
+
+        this.inicializaForm();
+
+ 
     }
 
   // -----------------------------------------------------------------------------------------------------
@@ -104,13 +108,7 @@ export class ProductosFormComponent {
         // asigna valor de id
         this.id = this._route.snapshot.params['id']
 
-        console.log("ingreso form", this.id)
-
-        console.log("TIPOS DE PRODUCTOS", this.tipos)
-
-        this.inicializaForm();
-
-        //Traer datos
+       //Traer datos
         if (this.id == 'nuevo') {    //Nuevo dato
             this.datoNuevo = true
             this.tituloVentana = "Ingresando Producto"
@@ -147,7 +145,11 @@ export class ProductosFormComponent {
             })
         }
  
-
+        // Inicializa tipo de producto
+        this.tipo.valueChanges.subscribe(valor => {
+      console.log('Valor seleccionado:', valor);
+      // Aquí haces lo que necesites con el nuevo valor
+    });
 
     }
 
