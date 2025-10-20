@@ -1,7 +1,7 @@
 import { Component, inject, Inject, PLATFORM_ID, QueryList, ViewChildren } from '@angular/core';
 import { isPlatformBrowser, NgIf, Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { map, Observable, startWith, Subject, takeUntil } from 'rxjs';
+import { distinctUntilChanged, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common'; // Requerido para *ngFor
 
 // Material
@@ -78,6 +78,8 @@ export class ProductosFormComponent {
     tipoSeleccionado: string = '';
     configActual: ConfiguracionTipo | null = null;
 
+    private _tipoSub!: Subscription;
+
     private _unsubscribeAll: Subject<any>;
 
     #dbService = inject(NgxIndexedDBService);
@@ -114,7 +116,6 @@ export class ProductosFormComponent {
             this.tituloVentana = "Ingresando Producto"
             this.dato = new Productos()
 
-            console.log("DATOS NUEVOS", this.dato)
             this.#formService.setProducto(this.dato)
             this.construyeForm();
 
@@ -146,11 +147,13 @@ export class ProductosFormComponent {
         }
  
         // Inicializa tipo de producto
-        this.tipo.valueChanges.subscribe(valor => {
-      console.log('Valor seleccionado:', valor);
-      // Aquí haces lo que necesites con el nuevo valor
-    });
-
+        this._tipoSub = this.#formService.tipo$.subscribe(tipo => {
+                console.log('++++ Tipo cambiado (vía servicio):', tipo);
+                // Actualiza lógica local: configActual, pestañas, etc.
+                this.tipoSeleccionado = tipo;
+                const tipoConfig = this.tipos.find(t => t.nombre === tipo);
+                this.configActual = tipoConfig ? tipoConfig.plantilla : null;
+              });    
     }
 
     ngAfterViewInit() {
@@ -179,10 +182,8 @@ export class ProductosFormComponent {
   //* Metodos
   // -----------------------------------------------------------------------------------------------------
 
-    onTipoSeleccionado(tipoNombre: string) {
-        this.tipoSeleccionado = tipoNombre;
-        const tipo = this.tipos.find(t => t.nombre === tipoNombre);
-        this.configActual = tipo ? tipo.plantilla : null;
+    onTipoChange(nuevoTipo: string): void {
+        this.#formService.actualizarCampo("tipo", nuevoTipo);
     }
 
     mostrarPestana(nombre: keyof ConfiguracionTipo['pestañas']): boolean {

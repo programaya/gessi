@@ -1,30 +1,40 @@
+// productos.form.service.ts
 import { Injectable } from '@angular/core';
-import * as forge from 'node-forge';
-import { Storage, ref, uploadString, getDownloadURL } from '@angular/fire/storage';
-import { BehaviorSubject, catchError, from, map, Observable, throwError } from 'rxjs';
-import { Producto, Productos } from '@dbTabla/producto.model'
-
+import { BehaviorSubject } from 'rxjs';
+import { Producto, Productos } from '@dbTabla/producto.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductosFormService {
 
-  private productoSource = new BehaviorSubject<Producto>(this.crearVacio());
-  producto$ = this.productoSource.asObservable();
-  
+  // Estado del producto completo
+  private _productoSource = new BehaviorSubject<Producto>(this.crearVacio());
+  producto$ = this._productoSource.asObservable();
+
+  // 👇 Nuevo: estado reactivo del campo "tipo"
+  private _tipoSource = new BehaviorSubject<string>('');
+  tipo$ = this._tipoSource.asObservable();
+
   constructor() {}
 
-    setProducto(producto: Producto) {
-      this.productoSource.next(producto);
-    }
-  
-    getProducto(): Producto {
-      return this.productoSource.getValue();
-    }
-  
-    crearVacio(): Producto {
-      return new Productos
-    }
-   
+  setProducto(producto: Producto): void {
+    this._productoSource.next(producto);
+    // También actualizamos el tipo en el subject específico
+    this._tipoSource.next(producto.tipo || '');
+  }
+
+  getProducto(): Producto {
+    return this._productoSource.getValue();
+  }
+
+  // Al actualizar cualquier campo:
+  actualizarCampo(campo: keyof Producto, valor: any): void {
+    const actual = this._productoSource.getValue();
+    this._productoSource.next({ ...actual, [campo]: valor });
+  }
+
+  crearVacio(): Producto {
+    return new Productos();
+  }
 }

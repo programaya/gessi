@@ -42,16 +42,14 @@
                                     placeholder="Tipo de Producto"
                                     required 
                                     formControlName="tipo"
-                                    (change)="onTipoSeleccionado($any($event.target).value)"
+                                    (valueChange)="onTipoChange($event)"
                                     [value]="tipoSeleccionado">
-
                                 <mat-option value="">Selecciona un tipo</mat-option>
                                 <mat-option *ngFor="let tipo of tipos" 
                                             [value]="tipo.nombre">{{ tipo.nombre }}
                                 </mat-option>
-                            </mat-select>                            
+                            </mat-select>   
                         </mat-form-field>
-
                     </div>    
                 </div>
                 <div class="col-lg-4">
