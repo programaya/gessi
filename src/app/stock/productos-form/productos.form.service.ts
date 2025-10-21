@@ -21,7 +21,7 @@ export class ProductosFormService {
   setProducto(producto: Producto): void {
     this._productoSource.next(producto);
     // También actualizamos el tipo en el subject específico
-    this._tipoSource.next(producto.tipo || '');
+   // this._tipoSource.next(producto.tipo || '');
   }
 
   getProducto(): Producto {

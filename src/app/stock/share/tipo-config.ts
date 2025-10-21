@@ -10,7 +10,7 @@ export interface ConfiguracionTipo {
   requiereVencimiento: boolean;
   usaVariantes: boolean;
   pestañas: {
-    basico: boolean;
+    general: boolean;
     precios: boolean;
     inventario: boolean;
     proveedores: boolean;
@@ -39,7 +39,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       requiereVencimiento: false,
       usaVariantes: true,
       pestañas: {
-        basico: true,
+        general: true,
         precios: true,
         inventario: true,
         proveedores: false,
@@ -62,7 +62,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       requiereVencimiento: false,
       usaVariantes: false,
       pestañas: {
-        basico: true,
+        general: true,
         precios: true,
         inventario: false,
         proveedores: false,

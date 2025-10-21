@@ -78,9 +78,9 @@ export class ProductosFormComponent {
     tipoSeleccionado: string = '';
     configActual: ConfiguracionTipo | null = null;
 
-    private _tipoSub!: Subscription;
+    private _productoSub!: Subscription;
 
-    private _unsubscribeAll: Subject<any>;
+    private _unsubscribeAll = new Subject<void>();
 
     #dbService = inject(NgxIndexedDBService);
 
@@ -146,14 +146,18 @@ export class ProductosFormComponent {
             })
         }
  
-        // Inicializa tipo de producto
-        this._tipoSub = this.#formService.tipo$.subscribe(tipo => {
-                console.log('++++ Tipo cambiado (vía servicio):', tipo);
-                // Actualiza lógica local: configActual, pestañas, etc.
-                this.tipoSeleccionado = tipo;
-                const tipoConfig = this.tipos.find(t => t.nombre === tipo);
-                this.configActual = tipoConfig ? tipoConfig.plantilla : null;
-              });    
+        // Analiza Cambios en productos
+        this._productoSub = this.#formService.producto$.subscribe(producto => { 
+
+                console.log('++++ producto cambiado (vía servicio):', producto);
+
+                // Analiza tipo
+                if (producto.tipo !== this.tipoSeleccionado) {
+                    this.tipoSeleccionado = producto.tipo || '';
+                    const tipoConfig = this.tipos.find(t => t.nombre === this.tipoSeleccionado);
+                    this.configActual = tipoConfig ? tipoConfig.plantilla : null;
+                }    
+            });    
     }
 
     ngAfterViewInit() {
@@ -174,8 +178,8 @@ export class ProductosFormComponent {
         // }
 
         // Unsubscribe from all subscriptions
-        // this._unsubscribeAll.next();
-        // this._unsubscribeAll.complete();
+        this._unsubscribeAll.next();
+        this._unsubscribeAll.complete();
     }
 
   // -----------------------------------------------------------------------------------------------------
@@ -183,6 +187,7 @@ export class ProductosFormComponent {
   // -----------------------------------------------------------------------------------------------------
 
     onTipoChange(nuevoTipo: string): void {
+        console.log('Tipo cambiado:', nuevoTipo);
         this.#formService.actualizarCampo("tipo", nuevoTipo);
     }
 
