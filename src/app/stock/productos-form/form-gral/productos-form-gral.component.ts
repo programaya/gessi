@@ -7,7 +7,7 @@ import { Component,
     Inject, 
     PLATFORM_ID } from '@angular/core';
 
-import { map, Observable, startWith } from 'rxjs';
+import { map, Observable, startWith, Subscription } from 'rxjs';
 import { isPlatformBrowser, NgIf, Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
@@ -35,14 +35,19 @@ import { faker } from '@faker-js/faker';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ProductosFormService } from '../productos.form.service';
 
+// Chips
+import { ProductosChipsComponent } from './chips-with-input/productos-chips.component';
+import { Etiqueta } from './chips-with-input/productos-chips.component';
+
+
 @Component({
 selector: 'app-tab-gral-product',
 standalone: true,
 imports: [
    RouterLink, 
    ReactiveFormsModule, 
-   FileUploadModule, 
-   NgxEditorModule, 
+//   FileUploadModule, 
+//   NgxEditorModule, 
    NgIf,
    
    // Material
@@ -52,10 +57,12 @@ imports: [
    MatButtonModule, 
    FormsModule, 
    MatFormFieldModule, 
-   // MatInputModule, 
-   MatSelectModule, 
+   MatInputModule, 
+   //MatSelectModule, 
    // MatDatepickerModule, 
-   // MatNativeDateModule, 
+   // MatNativeDateModule,
+   
+   ProductosChipsComponent,
 
 ],
 templateUrl: './productos-form-gral.component.html',
@@ -64,131 +71,222 @@ styleUrl: './productos-form-gral.component.scss'
 
 export class ProductosFormGralComponent {
 
+   // // Text Editor
+   // editor!: Editor | null;  // Make it nullable
+   // toolbar: Toolbar = [
+   //    ['bold', 'italic'],
+   //    ['underline', 'strike'],
+   //    ['code', 'blockquote'],
+   //    ['ordered_list', 'bullet_list'],
+   //    [{ heading: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }],
+   //    ['link', 'image'],
+   //    ['text_color', 'background_color'],
+   //    ['align_left', 'align_center', 'align_right', 'align_justify'],
+   // ];
+
 //@ViewChildren('tabForm') tabForms!: QueryList<any>;
 //allFormsValid$!: Observable<boolean>;
 
 
-//variables
-// id: any
-// datoNuevo: Boolean = true
-// tituloVentana: any
-
-datoGroup!: FormGroup
-datos: any
+// datoGroup!: FormGroup
+   datosProducto: any     
 
 
 //private _unsubscribeAll: Subject<any>;
 
 //#dbService = inject(NgxIndexedDBService);
-#formService = inject(ProductosFormService)
+   #formService = inject(ProductosFormService)
+   #fb = inject(FormBuilder); // Inyecta FormBuilder
 
-constructor(
-   //@Inject(PLATFORM_ID) private platformId: Object,
-   // private _route: ActivatedRoute,
-   // private _productoDB: ProductoService,
-   // private _syncService: SyncService,
-//      private _dbService: NgxIndexedDBService,
-   private _formBuilder: FormBuilder,
-//       private _location: Location
-) {
+   // Define tu FormGroup
+   datoGroup!: FormGroup;
 
-   //this._unsubscribeAll = new Subject();
+  private _productoSub!: Subscription;
+  private _formChangesSub!: Subscription; // Para escuchar cambios en el formulario
 
-   this.datos = this.#formService.getProducto()
-
-   console.log("DATOS en GENERAL", this.datos)
-   console.log("TIPO en GENERAL", this.datos.tipo)
+  private _unsubscribeAll = new Subject<void>();
 
 
-}
+   constructor(
+      //@Inject(PLATFORM_ID) private platformId: Object,
+      // private _route: ActivatedRoute,
+      // private _productoDB: ProductoService,
+      // private _syncService: SyncService,
+   //      private _dbService: NgxIndexedDBService,
+      //private _formBuilder: FormBuilder,
+   //       private _location: Location
+   ) {
 
-// -----------------------------------------------------------------------------------------------------
-//* Ciclo de Vida
-// -----------------------------------------------------------------------------------------------------
+      this._unsubscribeAll = new Subject();
 
-ngOnInit(): void {
+      // Lee Datos del producto   
+      this.datosProducto = this.#formService.getProducto()
 
-   this.inicializaForm();
-
-   this.construyeForm();
-
-   this.datoGroup.valueChanges.subscribe(value => {
-         console.log("cambio en form GRAL", value);
-
-      // this.dataService.updateData({ tab2: value });
-     });
-
-   // asigna valor de id
-   //this.id = this._route.snapshot.params['id']
-
-//    console.log("ingreso form", this.id)
-
-   // if (isPlatformBrowser(this.platformId)) {
-   //     // Initialize the editor only in the browser
-   //     //this.editor = new Editor();
-   // }
-
-   //this.inicializaForm();
-
-   //Traer datos
+      //? ANALIZAR
+      // Inicializa el FormGroup con los campos que necesitas
+      // this.datoGroup = this.#fb.group({
+      //    campoEspecifico: ['', Validators.required], // Ejemplo de validador
+      //    otroCampo: [0, Validators.min(1)],
+      //    // Añade más controles según tus necesidades
+      //  });
 
 
-       // Observar el estado de todos los formularios
-   // this.allFormsValid$ = this.tabForms.changes.pipe(
-   //         startWith(this.tabForms),
-   //         map(forms => forms.toArray()),
-   //         map(formComponents => formComponents.every((comp: any) => comp.form.valid))
-   //     );
-
-
-}
-
-ngOnDestroy(): void {
-   // if (isPlatformBrowser(this.platformId) && this.editor) {
-   //     this.editor.destroy();
-   // }
-
-   // Unsubscribe from all subscriptions
-   // this._unsubscribeAll.next();
-   // this._unsubscribeAll.complete();
-}
-
-// -----------------------------------------------------------------------------------------------------
-//* Metodos
-// -----------------------------------------------------------------------------------------------------
-
-inicializaForm(){
-
-   this.datoGroup = new FormGroup({
-      tipo: new FormControl(),
- 
-   });
-
-}
-
-construyeForm(){
-
-   if (this.datoGroup){
-      this.datoGroup.reset();
    }
 
-   this.datoGroup = this._formBuilder.group({
-      tipo: [this.datos.tipo || '', Validators.required]
-   });
+   // -----------------------------------------------------------------------------------------------------
+   //* Ciclo de Vida
+   // -----------------------------------------------------------------------------------------------------
 
-}
+   ngOnInit(): void {
+
+      this.inicializaForm();
+      this.construyeForm();
+
+      // Opcional: Suscribirse al producto del servicio para inicializar el formulario
+      // o reaccionar a cambios externos si es necesario.
+      this._productoSub = this.#formService.producto$
+                              .pipe(takeUntil(this._unsubscribeAll))
+                              .subscribe(producto => {
+         // Puedes actualizar valores del formulario si cambian externamente
+         // o si el producto cambia globalmente y este formulario debe reflejarlo.
+         // this.form.patchValue({
+         //   campoEspecifico: producto.campoEspecifico,
+         //   otroCampo: producto.otroCampo,
+         // });
+         // En este caso, asumimos que los hijos manejan su parte localmente,
+         // y el padre decide qué parte del producto le interesa a cada hijo.
+      });
+
+      // Crucial: Escuchar cambios en el FormGroup
+      this._formChangesSub = this.datoGroup.valueChanges
+                                 .pipe(takeUntil(this._unsubscribeAll))
+                                 .subscribe(formValues => {
+         console.log('[HIJO - FormComponent] Valores del formulario cambiaron:', formValues);
+
+         // Actualizar el producto global en el servicio con los valores del formulario
+         // Es importante manejar el caso donde formValues.etiquetas podría ser null
+         const etiquetasActualizadas: Etiqueta[] = formValues.etiquetas || [];
+         const datosParaActualizar = {
+                     ...formValues,
+                     etiquetas: etiquetasActualizadas 
+                     };
+
+         // Aquí actualizas el estado central en el servicio.
+         // Puedes hacerlo campo por campo si es complejo,
+         // o enviar el objeto completo si es simple y no afecta otros campos.
+         // Opción 1: Actualizar campo por campo (recomendado si solo hay unos pocos campos específicos)
+         // Asumiendo que `formValues` contiene solo los campos relevantes para este hijo
+         // y que el padre/método del servicio sabe cómo integrarlos en el producto global.
+         // Este es un ejemplo simplificado. Puedes necesitar una estrategia más específica
+         // para mapear los campos del hijo al producto global.
+
+         // Por ejemplo, si el hijo maneja solo una parte del producto, podrías tener
+         // una estrategia como:
+         // const productoActual = this.#formService.getProducto();
+         // const productoActualizado = { ...productoActual, ...formValues };
+         // this.#formService.setProducto(productoActualizado);
+
+         // Opción 2 (más común y segura si el hijo maneja una parte específica):
+         // Define un objeto con los campos específicos de este hijo y actualízalos en el servicio.
+         // Esto implica que el padre o el servicio sepa qué campos pertenecen a qué hijo.
+         // Por ejemplo, si el padre sabe que este hijo maneja 'parteDelProductoA':
+         // this.#formService.actualizarCampo('parteDelProductoA', formValues);
+
+         // Opción 3 (la más directa para este flujo de validación/cambio):
+         // Si el formulario del hijo refleja directamente campos del Producto global,
+         // puedes iterar sobre los valores del formulario y actualizarlos uno por uno.
+         // Esto asume que las claves del FormGroup coinciden con las claves del Producto.
+         // Si no coinciden, necesitas un mapeo.
+
+         // Ejemplo asumiendo coincidencia directa de claves (ajusta según tu modelo):
+         Object.keys(formValues).forEach(key => {
+         // Solo actualiza si el valor ha cambiado realmente o si el campo pertenece a este hijo
+         // (puedes agregar lógica de mapeo aquí si las claves no coinciden directamente)
+         const valorActual = formValues[key];
+      });  
+      });
+
+   }
+
+   ngAfterViewInit() {
+
+      // asigna valor de id
+      //this.id = this._route.snapshot.params['id']
+
+   //    console.log("ingreso form", this.id)
+
+      // if (isPlatformBrowser(this.platformId)) {
+      //     // Initialize the editor only in the browser
+      //     //this.editor = new Editor();
+      // }
+
+      //this.inicializaForm();
+
+      //Traer datos
 
 
-// -----------------------------------------------------------------------------------------------------
-//* Alta Baja y Modificacion
-// -----------------------------------------------------------------------------------------------------
+         // Observar el estado de todos los formularios
+      // this.allFormsValid$ = this.tabForms.changes.pipe(
+      //         startWith(this.tabForms),
+      //         map(forms => forms.toArray()),
+      //         map(formComponents => formComponents.every((comp: any) => comp.form.valid))
+      //     );
 
-// onSave() {
-//     if (this.allFormsValid$) {
-//     console.log('Guardando datos...');
-//     // Aquí puedes tomar los datos de cada formulario o del servicio
-//     }
-// }
+
+   }
+
+   ngOnDestroy(): void {
+      // if (isPlatformBrowser(this.platformId) && this.editor) {
+      //     this.editor.destroy();
+      // }
+
+      // Unsubscribe from all subscriptions
+      this._unsubscribeAll.next();
+      this._unsubscribeAll.complete();
+   }
+
+   // -----------------------------------------------------------------------------------------------------
+   //* Metodos
+   // -----------------------------------------------------------------------------------------------------
+
+   inicializaForm(){
+
+      this.datoGroup = new FormGroup({
+         nombre: new FormControl(),
+         sku: new FormControl(),
+         ean: new FormControl(),
+         etiquetas: new FormControl(),
+         descripcion: new FormControl(),
+
+      });
+
+   }
+
+   // Añadir la propiedad para acceder al FormControl de etiquetas con el tipo correcto
+   get etiquetasFormControl(): FormControl<Etiqueta[] | null> {
+      // Asumiendo que 'etiquetas' es un FormControl dentro de 'datoGroup'
+      // El '!' asume que 'etiquetas' siempre existe en el FormGroup después de construirlo.
+      // Si hay posibilidad de que no exista, maneja el caso nulo.
+      // Importante: Hacer la conversión de tipo explícita aquí.
+      return this.datoGroup.get('etiquetas') as FormControl<Etiqueta[] | null>;
+   }
+
+   construyeForm(){
+
+      const etiquetasIniciales: Etiqueta[] = this.datosProducto?.etiquetas || [];
+
+      this.datoGroup = this.#fb.group({
+         nombre: [this.datosProducto.nombre || '', Validators.required],
+         sku: [this.datosProducto.sku || '', Validators.required],
+         ean: [this.datosProducto.ean || ''],
+         etiquetas: [etiquetasIniciales],
+         descripcion: [this.datosProducto.descripcion || '']
+      });
+
+   }
+
+
+
 
 
 }

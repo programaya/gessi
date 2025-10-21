@@ -1,0 +1,36 @@
+<!-- <mat-card class="daxa-card mb-25 border-radius bg-white border-none d-block">
+    <mat-card-header>
+        <mat-card-title>
+            <h5 class="mb-0">
+                Chips with Input
+            </h5>
+        </mat-card-title>
+    </mat-card-header>
+    <mat-card-content> -->
+        <mat-form-field>
+            <mat-label>Etiquetas</mat-label>
+            <mat-chip-grid #chipGrid aria-label="Ingrese etiquetas">
+                @for (etiqueta of etiquetas; track etiqueta) {
+                    <mat-chip-row
+                        (removed)="remove(etiqueta)"
+                        [editable]="true"
+                        (edited)="edit(etiqueta, $event)"
+                        [aria-description]="'pulse enter para editar ' + etiqueta.nombre"
+                    >
+                        {{etiqueta.nombre}}
+                        <button matChipRemove [attr.aria-label]="'remover ' + etiqueta.nombre">
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    </mat-chip-row>
+                }
+                <input
+                    placeholder="nueva etiqueta..."
+                    [matChipInputFor]="chipGrid"
+                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                    [matChipInputAddOnBlur]="addOnBlur"
+                    (matChipInputTokenEnd)="add($event)"
+                />
+            </mat-chip-grid>
+        </mat-form-field>
+    <!-- </mat-card-content>
+</mat-card> -->

@@ -55,7 +55,8 @@
                 <div class="col-lg-4">
                     <button mat-stroked-button
                         class="daxa"
-                        (click)="onSave()">
+                        (click)="onSave()"
+                        [disabled]="(botonGuardarHabilitado$ | async) === false">
                         <span>SALVAR</span>
                     </button>
                 </div>                
@@ -65,7 +66,7 @@
 </mat-card>
 
 <mat-tab-group>                  
-  <mat-tab  label = "General" *ngIf="mostrarPestana('general')"> <app-tab-gral-product /> </mat-tab> 
+  <mat-tab  label = "General" *ngIf="mostrarPestana('general')"> <app-tab-gral-product #tabForm></app-tab-gral-product> </mat-tab> 
   <mat-tab  label = "Precios" *ngIf="mostrarPestana('precios')"> Contenido de Precions y Costos </mat-tab> 
   <mat-tab  label = "Inventario" *ngIf="mostrarPestana('inventario')"> Contenido de Existencia </mat-tab> 
     <!-- <app-formulario-inventario [config]="configActual"></app-formulario-inventario> -->

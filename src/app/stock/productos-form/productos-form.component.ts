@@ -1,7 +1,7 @@
 import { Component, inject, Inject, PLATFORM_ID, QueryList, ViewChildren } from '@angular/core';
 import { isPlatformBrowser, NgIf, Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { distinctUntilChanged, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common'; // Requerido para *ngFor
 
 // Material
@@ -68,19 +68,31 @@ export class ProductosFormComponent {
     datoNuevo: Boolean = true
     tituloVentana: any
 
+    // Manejo de Form en tabs
     @ViewChildren('tabForm') tabForms!: QueryList<any>;
     allFormsValid$!: Observable<boolean>
-
     datoGroup!: FormGroup
-    #formService = inject(ProductosFormService)
 
+    // Servicio de Producto
+    #formService = inject(ProductosFormService)
+    private _productoSub!: Subscription;
+
+    // Tipos de Productos
     tipos = TIPOS_PRODUCTOS;
     tipoSeleccionado: string = '';
     configActual: ConfiguracionTipo | null = null;
 
-    private _productoSub!: Subscription;
+    private _botonSub!: Subscription; // Para suscribirnos al estado del botón
 
-    private _unsubscribeAll = new Subject<void>();
+    // Observable para saber si el botón debe estar habilitado
+    botonGuardarHabilitado$ = combineLatest([
+            this.#formService.hayCambios$,
+            this.allFormsValid$ ?? [true] // Usamos [true] como fallback si allFormsValid$ no está listo aún
+        ]).pipe(
+            map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
+        );
+
+   private _unsubscribeAll = new Subject<void>();
 
     #dbService = inject(NgxIndexedDBService);
 
@@ -97,7 +109,6 @@ export class ProductosFormComponent {
         this._unsubscribeAll = new Subject();
 
         this.inicializaForm();
-
  
     }
 
@@ -112,6 +123,7 @@ export class ProductosFormComponent {
 
        //Traer datos
         if (this.id == 'nuevo') {    //Nuevo dato
+
             this.datoNuevo = true
             this.tituloVentana = "Ingresando Producto"
             this.dato = new Productos()
@@ -120,6 +132,7 @@ export class ProductosFormComponent {
             this.construyeForm();
 
         } else {                    //Edita dato
+
             this._productoDB.getProductoById(this.id)
                 .pipe(takeUntil(this._unsubscribeAll))
                 .subscribe((item) => {
@@ -147,35 +160,44 @@ export class ProductosFormComponent {
         }
  
         // Analiza Cambios en productos
-        this._productoSub = this.#formService.producto$.subscribe(producto => { 
+        this._productoSub = this.#formService.producto$
+                                .pipe(takeUntil(this._unsubscribeAll))
+                                .subscribe(producto => { 
 
-                console.log('++++ producto cambiado (vía servicio):', producto);
-
-                // Analiza tipo
+                // Analiza tipo para manejo de pantalla
                 if (producto.tipo !== this.tipoSeleccionado) {
                     this.tipoSeleccionado = producto.tipo || '';
                     const tipoConfig = this.tipos.find(t => t.nombre === this.tipoSeleccionado);
                     this.configActual = tipoConfig ? tipoConfig.plantilla : null;
                 }    
             });    
+
     }
 
     ngAfterViewInit() {
-        // Observar el estado de todos los formularios
-        if (this.allFormsValid$) {
+
+        // Crear el observable allFormsValid$ después de que las vistas hijas estén inicializadas
+        if (this.tabForms) {
             this.allFormsValid$ = this.tabForms.changes.pipe(
-                                    startWith(this.tabForms),
-                                    map(forms => forms.toArray()),
-                                    map(formComponents => formComponents.every((comp: any) => comp.form.valid))
-                    );
+                    startWith(this.tabForms), // Emite la lista inicial
+                    map(forms => forms.toArray()),
+                    map(formComponents => formComponents.every((comp: any) => comp.form?.valid))
+                );
+
+            // Ahora que allFormsValid$ está definido, combineLatest puede usarlo
+            // Actualizamos el observable del botón para que use el valor real de allFormsValid$
+            this.botonGuardarHabilitado$ = combineLatest([
+                    this.#formService.hayCambios$,
+                    this.allFormsValid$ // Ya no es null
+                ]).pipe(
+                    map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
+                );
+
         }
     }
   
 
     ngOnDestroy(): void {
-        // if (isPlatformBrowser(this.platformId) && this.editor) {
-        //     this.editor.destroy();
-        // }
 
         // Unsubscribe from all subscriptions
         this._unsubscribeAll.next();
@@ -194,7 +216,6 @@ export class ProductosFormComponent {
     mostrarPestana(nombre: keyof ConfiguracionTipo['pestañas']): boolean {
         return this.configActual ? this.configActual.pestañas[nombre] : false;
     }
-
 
     inicializaForm(){
         this.datoGroup = new FormGroup({
