@@ -71,30 +71,9 @@ styleUrl: './productos-form-gral.component.scss'
 
 export class ProductosFormGralComponent {
 
-   // // Text Editor
-   // editor!: Editor | null;  // Make it nullable
-   // toolbar: Toolbar = [
-   //    ['bold', 'italic'],
-   //    ['underline', 'strike'],
-   //    ['code', 'blockquote'],
-   //    ['ordered_list', 'bullet_list'],
-   //    [{ heading: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }],
-   //    ['link', 'image'],
-   //    ['text_color', 'background_color'],
-   //    ['align_left', 'align_center', 'align_right', 'align_justify'],
-   // ];
-
-//@ViewChildren('tabForm') tabForms!: QueryList<any>;
-//allFormsValid$!: Observable<boolean>;
-
-
 // datoGroup!: FormGroup
    datosProducto: any     
 
-
-//private _unsubscribeAll: Subject<any>;
-
-//#dbService = inject(NgxIndexedDBService);
    #formService = inject(ProductosFormService)
    #fb = inject(FormBuilder); // Inyecta FormBuilder
 
@@ -121,6 +100,8 @@ export class ProductosFormGralComponent {
 
       // Lee Datos del producto   
       this.datosProducto = this.#formService.getProducto()
+
+      console.log("datos del producto", this.datosProducto)
 
       //? ANALIZAR
       // Inicializa el FormGroup con los campos que necesitas
@@ -274,6 +255,8 @@ export class ProductosFormGralComponent {
    construyeForm(){
 
       const etiquetasIniciales: Etiqueta[] = this.datosProducto?.etiquetas || [];
+
+      console.log("etiquetas iniciales", etiquetasIniciales)
 
       this.datoGroup = this.#fb.group({
          nombre: [this.datosProducto.nombre || '', Validators.required],
