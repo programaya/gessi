@@ -14,7 +14,7 @@ export interface Producto extends SyncItem {
   categoria?: string;   // Campo opcional
   subcategoria?: string; // Campo opcional
   etiquetas?: string[]; // Campo opcional
-  tipo: 'Producto' | 'Servicio' | 'Fabricación Propia' | 'Materia prima'; // Tipo de Producto         //  (ej: "Producto", "Materia prima", "Servicio", "No vendible")
+  tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto   
   estado: 'Activo' | 'Inactivo' | 'Descontinuado'; // Estado del producto
   noVenta: boolean  // Articulo no la la venta
   fechaCreacion: string; // Fecha de creación (ISO 8601)
@@ -70,7 +70,7 @@ export class Productos implements Producto {
   categoria?: string;   // Campo opcional
   subcategoria?: string; // Campo opcional
   etiquetas?: string[]; // Campo opcional
-  tipo: 'Producto' | 'Servicio' | 'Fabricación Propia' | 'Materia prima'; // Tipo de Producto         //  (ej: "Producto", "Materia prima", "Servicio", "No vendible")
+  tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
   estado: 'Activo' | 'Inactivo' | 'Descontinuado'; // Estado del producto
   noVenta: boolean  // Articulo no la la venta
   fechaCreacion: string; // Fecha de creación (ISO 8601)
@@ -100,7 +100,7 @@ export class Productos implements Producto {
     this.categoria = dato.categoria || '';
     this.subcategoria = dato.subcategoria || '';
     this.etiquetas = dato.etiquetas || [];
-    this.tipo = dato.tipo || 'Producto';
+    this.tipo = dato.tipo || 'producto';
     this.estado = dato.estado || 'Activo';
     this.noVenta = dato.noVenta || false;
     this.fechaCreacion = dato.fechaCreacion || new Date().toISOString();

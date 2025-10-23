@@ -46,7 +46,7 @@
                                     [value]="tipoSeleccionado">
                                 <mat-option value="">Selecciona un tipo</mat-option>
                                 <mat-option *ngFor="let tipo of tipos" 
-                                            [value]="tipo.nombre">{{ tipo.nombre }}
+                                            [value]="tipo.id">{{ tipo.nombreMostrar }}
                                 </mat-option>
                             </mat-select>   
                         </mat-form-field>

@@ -27,7 +27,11 @@ import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { MatTabsModule } from "@angular/material/tabs";
 import { ProductosFormService } from './productos.form.service';
 
-import { TIPOS_PRODUCTOS, ConfiguracionTipo } from '../share/tipo-config' 
+import { TIPOS_PRODUCTOS } from '../share/tipo-producto';
+import { DatosTipoProducto, PlantillaTipo } from '../share/tipo-stock.modelo';
+
+//import { ConfiguracionTipo } from './tipo-config'; //ConfiguracionTipo } from '../share/tipo-config' 
+//import { PlantillaTipoProducto } from '../share/tipo-config';
 
 // Tab
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
@@ -80,7 +84,10 @@ export class ProductosFormComponent {
     // Tipos de Productos
     tipos = TIPOS_PRODUCTOS;
     tipoSeleccionado: string = '';
-    configActual: ConfiguracionTipo | null = null;
+    tipoPlantilla: PlantillaTipo | null = null;
+    tipoDato: DatosTipoProducto | null = null;
+
+    //configActual: ConfiguracionTipo | null = null;
 
     private _botonSub!: Subscription; // Para suscribirnos al estado del botón
 
@@ -92,7 +99,7 @@ export class ProductosFormComponent {
             map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
         );
 
-   private _unsubscribeAll = new Subject<void>();
+    private _unsubscribeAll = new Subject<void>();
 
     #dbService = inject(NgxIndexedDBService);
 
@@ -167,8 +174,8 @@ export class ProductosFormComponent {
                 // Analiza tipo para manejo de pantalla
                 if (producto.tipo !== this.tipoSeleccionado) {
                     this.tipoSeleccionado = producto.tipo || '';
-                    const tipoConfig = this.tipos.find(t => t.nombre === this.tipoSeleccionado);
-                    this.configActual = tipoConfig ? tipoConfig.plantilla : null;
+                    const tipoConfig = this.tipos.find(t => t.id === this.tipoSeleccionado);
+                    this.tipoPlantilla = tipoConfig ? tipoConfig.plantilla : null;
                 }    
             });    
 
@@ -213,8 +220,8 @@ export class ProductosFormComponent {
         this.#formService.actualizarCampo("tipo", nuevoTipo);
     }
 
-    mostrarPestana(nombre: keyof ConfiguracionTipo['pestañas']): boolean {
-        return this.configActual ? this.configActual.pestañas[nombre] : false;
+    mostrarPestana(nombre: keyof PlantillaTipo['pestañas']): boolean {
+        return this.tipoPlantilla ? this.tipoPlantilla.pestañas[nombre] : false;
     }
 
     inicializaForm(){

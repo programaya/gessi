@@ -195,6 +195,12 @@ export class AppComponent {
                         return; // NO HACER NADA, PERMITIR ACCESO
                     }
 
+                    // VERIFICAR SI ES RUTA ES LEGAL
+                    if (currentRoute === '/legal-page') {
+                        console.log("Ruta Legal, omitiendo autenticación");
+                        return; // NO HACER NADA, PERMITIR ACCESO
+                    }
+
                     // SI NO ES RUTA DE INVITACIÓN, VERIFICAR AUTENTICACIÓN
                     this._usuarioService.usuarioUID$.subscribe((usuarioID: any) => {
                         if (usuarioID == '') {
