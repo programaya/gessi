@@ -28,21 +28,23 @@ export type FlagTipoProductoKey = keyof typeof FlagsTipoProducto;
 // Tipo para el valor numérico de los flags
 export type FlagsTipoProductoValue = typeof FlagsTipoProducto[keyof typeof FlagsTipoProducto];
 
-interface ConfiguracionCampo {
+export interface ConfiguracionCampo {
   visible?: boolean;
   obligatorio?: boolean;
   editable?: boolean;
+  disable?: boolean;
   valorPredeterminado?: any;
 }
 
-
 export interface PlantillaTipo {
   pestañas: {
-    [nombrePestana: string]: boolean;
+    [nombrePestana: string]: boolean; // true si está visible, false si no
   };
   campos: {
-    [nombreCampo: string]: ConfiguracionCampo;
-  };    
+    [nombrePestana: string]: {
+      [nombreCampo: string]: ConfiguracionCampo;
+    };
+  };
 }
 
 export interface TipoProducto {
@@ -70,15 +72,18 @@ export class TipoProductoUtils {
    * Convierte un objeto de booleanos amigable en un número de permisos
    */
   static fromObjToNumber(datosObj: DatosTipoProducto): number {
+
     let result = 0;
     for (const [key, isActive] of Object.entries(datosObj)) {
-      const flagKey = key.toUpperCase() as FlagTipoProductoKey;
+      const flagKey = key as FlagTipoProductoKey;
+      
       if (isActive && FlagsTipoProducto[flagKey] !== undefined) {
         result |= FlagsTipoProducto[flagKey];
       }
     }
     return result;
   }
+
 
   /**
    * Verifica si un valor de datosTipo tiene activo un flag específico
@@ -87,3 +92,4 @@ export class TipoProductoUtils {
     return (datoNumber & dato) !== 0;
   }
 }
+

@@ -27,14 +27,15 @@ import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { MatTabsModule } from "@angular/material/tabs";
 import { ProductosFormService } from './productos.form.service';
 
-import { TIPOS_PRODUCTOS } from '../share/tipo-producto';
-import { DatosTipoProducto, PlantillaTipo } from '../share/tipo-stock.modelo';
+import { TIPOS_PRODUCTOS } from '../share/tipo/tipo-producto';
+import { DatosTipoProducto, PlantillaTipo } from '../share/tipo/tipo-stock.modelo';
 
 //import { ConfiguracionTipo } from './tipo-config'; //ConfiguracionTipo } from '../share/tipo-config' 
 //import { PlantillaTipoProducto } from '../share/tipo-config';
 
 // Tab
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
+import { TipoService } from '../share/tipo/tipo-stock-service';
 
 
 @Component({
@@ -79,6 +80,8 @@ export class ProductosFormComponent {
 
     // Servicio de Producto
     #formService = inject(ProductosFormService)
+    #tipoService = inject(TipoService)
+
     private _productoSub!: Subscription;
 
     // Tipos de Productos
@@ -171,11 +174,22 @@ export class ProductosFormComponent {
                                 .pipe(takeUntil(this._unsubscribeAll))
                                 .subscribe(producto => { 
 
-                // Analiza tipo para manejo de pantalla
+                // Si el tipo ha cambiado
                 if (producto.tipo !== this.tipoSeleccionado) {
                     this.tipoSeleccionado = producto.tipo || '';
                     const tipoConfig = this.tipos.find(t => t.id === this.tipoSeleccionado);
                     this.tipoPlantilla = tipoConfig ? tipoConfig.plantilla : null;
+
+                    // Salva Datos
+                    this.tipoDato = tipoConfig ? tipoConfig.datos : null;
+                    if (this.tipoDato) {
+                        const tipoDato = this.#tipoService.getDatosNumero(this.tipoDato)   
+                        this.#formService.actualizarCampo("tipoDatos", tipoDato);  
+                    }
+
+                    //this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla);
+                    console.log("PLANTILLA", this.tipoPlantilla)
+                    console.log("DATO", this.tipoDato)
                 }    
             });    
 
@@ -216,7 +230,6 @@ export class ProductosFormComponent {
   // -----------------------------------------------------------------------------------------------------
 
     onTipoChange(nuevoTipo: string): void {
-        console.log('Tipo cambiado:', nuevoTipo);
         this.#formService.actualizarCampo("tipo", nuevoTipo);
     }
 

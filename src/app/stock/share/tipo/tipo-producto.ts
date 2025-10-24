@@ -27,18 +27,26 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         observaciones: true
       },
       campos: {
-        nombre: { visible: true, obligatorio: true },
-        descripcion: { visible: true, obligatorio: false },
-        precio_venta: { visible: true, obligatorio: true },
-        stock_actual: { visible: true, obligatorio: true },
-        ean: { visible: true, obligatorio: false },
-        unidad_medida: { visible: true, valorPredeterminado: "unidad" },
-        iva_alicuota: { visible: true, valorPredeterminado: "21" },
-        exento_de_iva: { visible: true, valorPredeterminado: false }
-      }
+        // General
+        general: {          
+          nombre: { visible: true, obligatorio: true },
+          descripcion: { visible: true, obligatorio: false },
+          precio_venta: { visible: true, obligatorio: true },
+          stock_actual: { visible: true, obligatorio: true },
+          ean: { visible: true, obligatorio: false },
+          unidad_medida: { visible: true, valorPredeterminado: "unidad" },
+          iva_alicuota: { visible: true, valorPredeterminado: "21" },
+          exento_de_iva: { visible: true, valorPredeterminado: false }
+        },
+        // Precios
+        precios: {
+          precio_venta: { visible: true, obligatorio: true },
+          precio_costo: { visible: true, obligatorio  : false },
+        }  
+      },
     }  
   },
-
+    
   // SERVICIO
   { 
     id: "servicio",
@@ -65,14 +73,17 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         // Inventarios, proveedores, fabricación no aplican por defecto
       },
       campos: {
-        nombre: { visible: true, obligatorio: true },
-        descripcion: { visible: true, obligatorio: true },
-        precio_venta: { visible: true, obligatorio: true },
-        // stock_actual, ean, unidad_medida no aplican
-        iva_alicuota: { visible: true, valorPredeterminado: "21" },
-        exento_de_iva: { visible: true, valorPredeterminado: false },
-        duracion: { visible: true, obligatorio: false }, // Horas, días
-        tipo_servicio: { visible: true, obligatorio: false }
+        // General
+        general: {          
+          nombre: { visible: true, obligatorio: true },
+          descripcion: { visible: true, obligatorio: true },
+          precio_venta: { visible: true, obligatorio: true },
+          // stock_actual, ean, unidad_medida no aplican
+          iva_alicuota: { visible: true, valorPredeterminado: "21" },
+          exento_de_iva: { visible: true, valorPredeterminado: false },
+          duracion: { visible: true, obligatorio: false }, // Horas, días
+          tipo_servicio: { visible: true, obligatorio: false }
+        }
       }
     }  
   },
@@ -102,15 +113,18 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         observaciones: true
       },
       campos: {
-        nombre: { visible: true, obligatorio: true },
-        descripcion: { visible: true, obligatorio: false },
-        precio_venta: { visible: true, obligatorio: true },
-        stock_actual: { visible: true, obligatorio: true },
-        ean: { visible: true, obligatorio: false },
-        unidad_medida: { visible: true, valorPredeterminado: "unidad" },
-        iva_alicuota: { visible: true, valorPredeterminado: "21" },
-        exento_de_iva: { visible: true, valorPredeterminado: false },
-        formula_produccion: { visible: true, obligatorio: true } // Referencia a la receta
+        // General
+        general: {          
+          nombre: { visible: true, obligatorio: true },
+          descripcion: { visible: true, obligatorio: false },
+          precio_venta: { visible: true, obligatorio: true },
+          stock_actual: { visible: true, obligatorio: true },
+          ean: { visible: true, obligatorio: false },
+          unidad_medida: { visible: true, valorPredeterminado: "unidad" },
+          iva_alicuota: { visible: true, valorPredeterminado: "21" },
+          exento_de_iva: { visible: true, valorPredeterminado: false },
+          formula_produccion: { visible: true, obligatorio: true } // Referencia a la receta
+        }
       }
     }  
   },
@@ -140,16 +154,19 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         observaciones: true
       },
       campos: {
-        nombre: { visible: true, obligatorio: true },
-        descripcion: { visible: true, obligatorio: false },
-        precio_costo: { visible: true, obligatorio: true }, // Más relevante que venta
-        stock_actual: { visible: true, obligatorio: true },
-        ean: { visible: true, obligatorio: false },
-        unidad_medida: { visible: true, valorPredeterminado: "unidad" }, // o kg, litro
-        iva_alicuota: { visible: true, valorPredeterminado: "21" }, // Para costo
-        exento_de_iva: { visible: true, valorPredeterminado: false },
-        proveedor: { visible: true, obligatorio: true },
-        categoria_interna: { visible: true, obligatorio: true } // Para clasificación
+        // General
+        general: {          
+          nombre: { visible: true, obligatorio: true },
+          descripcion: { visible: true, obligatorio: false },
+          precio_costo: { visible: true, obligatorio: true }, // Más relevante que venta
+          stock_actual: { visible: true, obligatorio: true },
+          ean: { visible: true, obligatorio: false },
+          unidad_medida: { visible: true, valorPredeterminado: "unidad" }, // o kg, litro
+          iva_alicuota: { visible: true, valorPredeterminado: "21" }, // Para costo
+          exento_de_iva: { visible: true, valorPredeterminado: false },
+          proveedor: { visible: true, obligatorio: true },
+          categoria_interna: { visible: true, obligatorio: true } // Para clasificación
+        }
       }
     }  
   }
