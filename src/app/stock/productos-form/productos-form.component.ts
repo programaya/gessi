@@ -93,16 +93,17 @@ export class ProductosFormComponent {
     //configActual: ConfiguracionTipo | null = null;
 
     private _botonSub!: Subscription; // Para suscribirnos al estado del botón
+    private _unsubscribeAll = new Subject<void>();
 
     // Observable para saber si el botón debe estar habilitado
     botonGuardarHabilitado$ = combineLatest([
             this.#formService.hayCambios$,
             this.allFormsValid$ ?? [true] // Usamos [true] como fallback si allFormsValid$ no está listo aún
-        ]).pipe(
+        ]).pipe(takeUntil(this._unsubscribeAll)).pipe(
             map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
         );
 
-    private _unsubscribeAll = new Subject<void>();
+
 
     #dbService = inject(NgxIndexedDBService);
 
@@ -210,7 +211,7 @@ export class ProductosFormComponent {
             this.botonGuardarHabilitado$ = combineLatest([
                     this.#formService.hayCambios$,
                     this.allFormsValid$ // Ya no es null
-                ]).pipe(
+                ]).pipe(takeUntil(this._unsubscribeAll)).pipe(
                     map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
                 );
 

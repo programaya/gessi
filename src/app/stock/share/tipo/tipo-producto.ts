@@ -5,7 +5,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
   // PRODUCTO
   { 
     id: "producto",
-    nombreMostrar: "Producto",
+    nombreMostrar: "📦 Producto",
     datos: {
       gestionaStock: true,
       esServicio: false,
@@ -14,7 +14,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       requiereVencimiento: false,
       usaVariantes: false,
       esDigital: false,
-      esPesoVariable: false
+      esPesoVariable: false,
     },
     plantilla: {
       pestañas: {
@@ -50,7 +50,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
   // SERVICIO
   { 
     id: "servicio",
-    nombreMostrar: "Servicio",
+    nombreMostrar: "🛠️ Servicio",
     datos: {
       gestionaStock: false,
       esServicio: true,
@@ -59,7 +59,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       requiereVencimiento: false,
       usaVariantes: false,
       esDigital: false,
-      esPesoVariable: false
+      esPesoVariable: false,
     },    
     plantilla: {
       pestañas: {
@@ -91,7 +91,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
   // FABRICADO
   { 
     id: "fabricado",
-    nombreMostrar: "Producto Fabricado",
+    nombreMostrar: "🏭 Producto Fabricado",
     datos: {
       gestionaStock: true, // El producto terminado tiene stock
       esServicio: false,
@@ -100,7 +100,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       requiereVencimiento: false,
       usaVariantes: false,
       esDigital: false,
-      esPesoVariable: false
+      esPesoVariable: false,
     },
     plantilla: {
       pestañas: {
@@ -132,21 +132,21 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
   // INSUMO
   { 
     id: "insumo",
-    nombreMostrar: "Insumo / Materia Prima",
+    nombreMostrar: "🧱 Insumo / Materia Prima",
     datos: {
       gestionaStock: true, // Tiene stock interno
       esServicio: false,
       esFabricado: false, // No es fabricado aquí
-      esMateriaPrima: true, // Es un insumo
+      esMateriaPrima: true, // Es un insumo  NO SE VENDE
       requiereVencimiento: false, // Puede tener, opcional
       usaVariantes: false, // Puede tener, opcional
       esDigital: false,
-      esPesoVariable: true // Común en insumos
+      esPesoVariable: true, // Común en insumos
     }, 
     plantilla: {
       pestañas: {
         general: true,
-        precios: true,  // Costo
+        precios: false,  // Costo
         inventario: true,
         proveedores: true, // Muy importante
         comercializacion: false,  // No se vende al público

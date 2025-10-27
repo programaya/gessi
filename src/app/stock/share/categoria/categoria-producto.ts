@@ -2,172 +2,314 @@ import { CategoriaProducto } from "./categoria-stock.modelo";
 
 //? PLANTILLAS
 export const CATEGORIAS_PRODUCTOS: CategoriaProducto[] = [
-  // PRODUCTO
+  // 1 OFICINA
   { 
-    id: "producto",
-    nombreMostrar: "Producto",
+    id: "oficina",
+    nombreMostrar: "🗂️ Oficina y Administración",
+    subcategorias: [
+          "Papelería",
+          "Equipos de oficina",
+          "Mobiliario de oficina",
+          "Suministros impresión",
+          "Organización y archivo"
+        ],
     datos: {
-      gestionaStock: true,
-      esServicio: false,
-      esFabricado: false,
-      esMateriaPrima: false,
-      requiereVencimiento: false,
-      usaVariantes: false,
-      esDigital: false,
-      esPesoVariable: false
+      // gestionaStock: true,
+      // esServicio: false,
+
     },
     plantilla: {
       pestañas: {
-        general: true,
-        precios: true,
-        inventario: true,
-        proveedores: true, // Opcional, dependiendo del producto
-        comercializacion: true,
-        impuestos: true,
-        observaciones: true
+        // general: true,
       },
       campos: {
         // General
         general: {          
-          nombre: { visible: true, obligatorio: true },
-          descripcion: { visible: true, obligatorio: false },
-          precio_venta: { visible: true, obligatorio: true },
-          stock_actual: { visible: true, obligatorio: true },
-          ean: { visible: true, obligatorio: false },
-          unidad_medida: { visible: true, valorPredeterminado: "unidad" },
-          iva_alicuota: { visible: true, valorPredeterminado: "21" },
-          exento_de_iva: { visible: true, valorPredeterminado: false }
+          // nombre: { visible: true, obligatorio: true },
+
         },
-        // Precios
-        precios: {
-          precio_venta: { visible: true, obligatorio: true },
-          precio_costo: { visible: true, obligatorio  : false },
-        }  
       },
     }  
   },
     
-  // SERVICIO
+  // 2 LIMPIEZA
   { 
-    id: "servicio",
-    nombreMostrar: "Servicio",
+    id: "limpieza",
+    nombreMostrar: "🧼 Limpieza e Higiene",
+    subcategorias: [
+          "Productos de limpieza",
+          "Insumos sanitarios",
+          "Equipos de limpieza",
+          "Higiene personal",
+          "Desinfección ",
+          "Gestión de residuos"
+        ],
     datos: {
-      gestionaStock: false,
-      esServicio: true,
-      esFabricado: false,
-      esMateriaPrima: false,
-      requiereVencimiento: false,
-      usaVariantes: false,
-      esDigital: false,
-      esPesoVariable: false
-    },    
-    plantilla: {
-      pestañas: {
-        general: true,
-        precios: true,
-        inventario: false,
-        proveedores: true,
-        comercializacion: true, // Descripción detallada, duración
-        impuestos: true,
-        observaciones: true
-        // Inventarios, proveedores, fabricación no aplican por defecto
-      },
-      campos: {
-        // General
-        general: {          
-          nombre: { visible: true, obligatorio: true },
-          descripcion: { visible: true, obligatorio: true },
-          precio_venta: { visible: true, obligatorio: true },
-          // stock_actual, ean, unidad_medida no aplican
-          iva_alicuota: { visible: true, valorPredeterminado: "21" },
-          exento_de_iva: { visible: true, valorPredeterminado: false },
-          duracion: { visible: true, obligatorio: false }, // Horas, días
-          Categoria_servicio: { visible: true, obligatorio: false }
-        }
-      }
-    }  
-  },
-
-  // FABRICADO
-  { 
-    id: "fabricado",
-    nombreMostrar: "Producto Fabricado",
-    datos: {
-      gestionaStock: true, // El producto terminado tiene stock
-      esServicio: false,
-      esFabricado: true,
-      esMateriaPrima: false, // No es insumo, es el resultado
-      requiereVencimiento: false,
-      usaVariantes: false,
-      esDigital: false,
-      esPesoVariable: false
     },
     plantilla: {
       pestañas: {
-        general: true,
-        precios: true,
-        inventario: true,
-        fabricacion: true, // Pestaña clave para fórmula
-        comercializacion: true,
-        impuestos: true,
-        observaciones: true
       },
       campos: {
-        // General
         general: {          
-          nombre: { visible: true, obligatorio: true },
-          descripcion: { visible: true, obligatorio: false },
-          precio_venta: { visible: true, obligatorio: true },
-          stock_actual: { visible: true, obligatorio: true },
-          ean: { visible: true, obligatorio: false },
-          unidad_medida: { visible: true, valorPredeterminado: "unidad" },
-          iva_alicuota: { visible: true, valorPredeterminado: "21" },
-          exento_de_iva: { visible: true, valorPredeterminado: false },
-          formula_produccion: { visible: true, obligatorio: true } // Referencia a la receta
-        }
-      }
+        },
+      },
     }  
   },
 
-  // INSUMO
+  // 3 INDUSTRIA
   { 
-    id: "insumo",
-    nombreMostrar: "Insumo / Materia Prima",
+    id: "industria",
+    nombreMostrar: "🔧 Mantenimiento e Industria",
+    subcategorias: [
+          "Herramientas manuales",
+          "Herramientas eléctricas",
+          "Lubricantes y grasas",
+          "Piezas de repuesto",
+          "Equipos de medición",
+          "Mantenimiento predictivo"
+        ],
     datos: {
-      gestionaStock: true, // Tiene stock interno
-      esServicio: false,
-      esFabricado: false, // No es fabricado aquí
-      esMateriaPrima: true, // Es un insumo
-      requiereVencimiento: false, // Puede tener, opcional
-      usaVariantes: false, // Puede tener, opcional
-      esDigital: false,
-      esPesoVariable: true // Común en insumos
-    }, 
+    },
     plantilla: {
       pestañas: {
-        general: true,
-        precios: true,  // Costo
-        inventario: true,
-        proveedores: true, // Muy importante
-        comercializacion: false,  // No se vende al público
-        impuestos: true, // Costo, no venta
-        observaciones: true
       },
       campos: {
-        // General
         general: {          
-          nombre: { visible: true, obligatorio: true },
-          descripcion: { visible: true, obligatorio: false },
-          precio_costo: { visible: true, obligatorio: true }, // Más relevante que venta
-          stock_actual: { visible: true, obligatorio: true },
-          ean: { visible: true, obligatorio: false },
-          unidad_medida: { visible: true, valorPredeterminado: "unidad" }, // o kg, litro
-          iva_alicuota: { visible: true, valorPredeterminado: "21" }, // Para costo
-          exento_de_iva: { visible: true, valorPredeterminado: false },
-          proveedor: { visible: true, obligatorio: true },
-          categoria_interna: { visible: true, obligatorio: true } // Para clasificación
-        }
-      }
+        },
+      },
     }  
-  }
-];
+  },
+
+  // 4 TECNOLOGIA
+  { 
+    id: "tecnologia",
+    nombreMostrar: "💻 Tecnología y Comunicaciones",
+    subcategorias: [
+          "Hardware",
+          "Software",
+          "Redes y conectividad",
+          "Dispositivos móviles",
+          "Soporte técnico",
+          "Laptops y Notebooks",
+          "Impresoras y escáneres",
+          "Monitores y accesorios"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+  // 5 FERRETERIA
+  { 
+    id: "ferreteria",
+    nombreMostrar: "🏗️ Construcción y Ferretería",
+    subcategorias: [
+          "Materiales de construcción",
+          "Fijaciones y anclajes",
+          "Pinturas y acabados",
+          "Plomería",
+          "Electricidad",
+          "Equipos de obra"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+  // 6 QUIMICOS
+  { 
+    id: "quimicos",
+    nombreMostrar: "🧪 Químicos y Laboratorio",
+    subcategorias: [
+          "Reactivos químicos",
+          "Materiales de laboratorio",
+          "Equipos de análisis",
+          "Drogas"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+  // 2 SALUD
+  { 
+    id: "salud",
+    nombreMostrar: "🩺 Salud y Seguridad",
+    subcategorias: [
+          "Protección personal (EPP)",
+          "Primeros auxilios",
+          "Consultas médicas",
+          "Medicamentos y productos",
+          "Servicios médicos",
+          "Señalización de seguridad",
+          "Equipos médicos básicos",
+          "Capacitación en seguridad",
+          "Control de acceso"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+  // 8 ALMACEN
+  { 
+    id: "almacen",
+    nombreMostrar: "🚚 Logística y Almacén",
+    subcategorias: [
+          "Embalaje y packaging",
+          "Estanterías y racks",
+          "Etiquetado e identificación",
+          "Gestión de inventario",
+          "Equipos de carga",
+          "Transportes y Fletes"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+  // 9 COMIDA
+  { 
+    id: "comida",
+    nombreMostrar: "🍽️ Gastronomía y Bebidas",
+    subcategorias: [
+          "Alimentos frescos",
+          "Alimentos procesados",
+          "Bebidas no alcohólicas",
+          "Bebidas alcohólicas",
+          "Productos de elaboración propia",
+          "Insumos para producción alimentaria",
+          "Snacks y golosinas",
+          "Alimentos orgánicos o especiales",
+          "Equipos de cocina",
+          "Vajilla y utensilios",
+          "Conservación de alimentos",
+          "Servicios de catering"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+  // 10 AGRO
+  { 
+    id: "agro",
+    nombreMostrar: "🌱 Agricultura y Jardinería",
+    subcategorias: [
+          "Semillas y plantas",
+          "Fertilizantes y abonos",
+          "Herramientas de jardín",
+          "Riego y sistemas de agua",
+          "Protección de cultivos",
+          "Maquinaria agrícola"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+  // 11 ROPA
+  { 
+    id: "ropa",
+    nombreMostrar: "👕 Ropa y Calzado",
+    subcategorias: [
+          "Ropa casual",
+          "Ropa formal",
+          "Ropa de trabajo / uniformes",
+          "Calzado casual",
+          "Calzado formal",
+          "Calzado de seguridad",
+          "Accesorios (cinturones, medias, guantes, etc.)",
+          "Prendas de elaboración propia",
+          "Ropa Deportiva",
+          "Calzado Deportivo"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+  // 12 AUTOMOTOR
+  { 
+    id: "automotor",
+    nombreMostrar: "🚗 Automotor y Repuestos",
+    subcategorias: [
+          "Repuestos mecánicos",
+          "Repuestos eléctricos y electrónicos",
+          "Neumáticos y ruedas",
+          "Lubricantes y fluidos",
+          "Accesorios para vehículos",
+          "Herramientas automotrices",
+          "Piezas de elaboración propia",
+          "Servicios de mantenimiento y reparación"
+        ],
+    datos: {
+    },
+    plantilla: {
+      pestañas: {
+      },
+      campos: {
+        general: {          
+        },
+      },
+    }  
+  },
+
+]  
+

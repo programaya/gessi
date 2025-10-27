@@ -42,7 +42,6 @@ import { UsuariosComponent } from './perfil/usuarios-equipo/usuarios-equipo.comp
 import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.component';
 import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
 import { LegalComponent } from './legal/legal.component';
-import { CategoriaListComponent } from './stock/categoria/categoria-list/categoria-list.component';
 
 
 
@@ -74,10 +73,8 @@ export const routes: Routes = [
         component: StockPageComponent,
         canActivate: [SesionGuard],
         children: [
-            //{path: '', component: EProductsGridComponent},
             {path: 'productos', component: ProductosListComponent},
-            {path: 'categorias', component: CategoriaListComponent},
-
+            {path: 'edita-producto/:id', component: ProductosFormComponent},
  
         ]
     },

@@ -8,9 +8,10 @@ import { Component,
     PLATFORM_ID } from '@angular/core';
 
 import { map, Observable, startWith, Subscription } from 'rxjs';
-import { isPlatformBrowser, NgIf, Location } from '@angular/common';
+import { isPlatformBrowser, NgIf, Location, CommonModule } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
+
 
 // Material
 import { MatTabsModule } from '@angular/material/tabs';
@@ -39,6 +40,7 @@ import { ProductosFormService } from '../productos.form.service';
 import { ProductosChipsComponent } from './chips-with-input/productos-chips.component';
 import { Etiqueta } from './chips-with-input/productos-chips.component';
 import { MatDialog } from '@angular/material/dialog';
+import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 
 
 @Component({
@@ -50,6 +52,7 @@ imports: [
 //   FileUploadModule, 
 //   NgxEditorModule, 
    NgIf,
+   CommonModule, 
    
    // Material
    MatTabsModule,
@@ -86,11 +89,15 @@ export class ProductosFormGralComponent {
 
   private _unsubscribeAll = new Subject<void>();
 
-   // Tipos de Productos
-   //tipos = TIPOS_PRODUCTOS;
+   // Categorias de Productos
+   categorias = CATEGORIAS_PRODUCTOS;
+   // Añadir propiedad para subcategorías actuales
+   subcategorias: string[] = [];
    categoriaSeleccionada: string = '';
-   //tipoPlantilla: PlantillaTipo | null = null;
-   //tipoDato: DatosTipoProducto | null = null;
+   subcategoriaSeleccionada: string = '';
+
+   // Opciones para el estado
+   estados: ('Activo' | 'Inactivo' | 'Descontinuado')[] = ['Activo', 'Inactivo', 'Descontinuado'];
 
 
    constructor(
@@ -253,6 +260,8 @@ export class ProductosFormGralComponent {
          descripcion: new FormControl(),
 
          categoria: new FormControl(),
+         subcategoria: new FormControl({value: '', disabled: true}),
+         estado: new FormControl(),
 
       });
 
@@ -263,6 +272,24 @@ export class ProductosFormGralComponent {
       const etiquetasIniciales: Etiqueta[] = this.datosProducto?.etiquetas || [];
 
       console.log("etiquetas iniciales", etiquetasIniciales)
+      console.log("categoria iniciales", this.categorias)
+
+      // Obtener la categoría inicial y la subcategoría inicial
+      const categoriaInicial = this.datosProducto?.categoria || '';
+      let subcategoriaInicial = this.datosProducto?.subcategoria || ''; // Asumiendo que tu modelo Producto también tiene 'subcategoria'
+      this.subcategorias = []; // Inicializar
+
+      if (categoriaInicial) {
+         // Si hay una categoría inicial, cargar las subcategorías correspondientes
+         const cat = this.categorias.find(c => c.id === categoriaInicial);
+         if (cat && cat.subcategorias) {
+             this.subcategorias = cat.subcategorias;
+             // Si la subcategoría inicial no está en la lista, limpiarla
+             if (subcategoriaInicial && !this.subcategorias.includes(subcategoriaInicial)) {
+                 subcategoriaInicial = '';
+             }
+         }
+      }
 
       this.datoGroup = this.#fb.group({
 
@@ -272,10 +299,40 @@ export class ProductosFormGralComponent {
          etiquetas: [etiquetasIniciales],
          descripcion: [this.datosProducto.descripcion || ''],
 
-         categoria: [this.datosProducto.categoria || ''],
-
+         categoria: [categoriaInicial],
+         subcategoria: [{value: subcategoriaInicial, disabled: !categoriaInicial}], // Deshabilitar si no hay categoría
+         estado: [this.datosProducto.estado || ''],
       });
 
+      // Suscribirse a cambios en el campo 'categoria' para actualizar subcategorías y habilitar/deshabilitar el select
+      this.datoGroup.get('categoria')?.valueChanges
+                        .pipe(takeUntil(this._unsubscribeAll))
+                        .subscribe(categoriaId => {
+                           this._onCategoriaChangeFromForm(categoriaId);
+                        });
+   }
+
+   // Método para manejar el cambio de categoría desde el formulario
+   private _onCategoriaChangeFromForm(categoriaId: string): void {
+      if (categoriaId) {
+            const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
+            if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
+               this.subcategorias = categoriaSeleccionada.subcategorias;
+               this.datoGroup.get('subcategoria')?.enable(); // Habilitar el select de subcategoría
+               // Opcional: Limpiar la subcategoría seleccionada si ya no es válida
+               if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
+                  this.datoGroup.get('subcategoria')?.setValue(''); // O un valor por defecto
+               }
+            } else {
+               this.subcategorias = [];
+               this.datoGroup.get('subcategoria')?.disable(); // Deshabilitar si no hay subcategorías
+               this.datoGroup.get('subcategoria')?.setValue(''); // Limpiar valor
+            }
+      } else {
+            this.subcategorias = [];
+            this.datoGroup.get('subcategoria')?.disable(); // Deshabilitar si no hay categoría
+            this.datoGroup.get('subcategoria')?.setValue(''); // Limpiar valor
+      }
    }
 
    // Añadir la propiedad para acceder al FormControl de etiquetas con el tipo correcto
@@ -294,42 +351,9 @@ export class ProductosFormGralComponent {
    onCategoriaChange(nuevaCategoria: string): void {
       this.#formService.actualizarCampo("categoria", nuevaCategoria);
 
-      if (nuevaCategoria === 'suma_nuevo') {
-         // Si se selecciona la opción "Agregar nuevo..."
-         this.openAgregarCategoriaDialog();
-         // Opcional: Deseleccionar la opción "Agregar nuevo..." inmediatamente
-         // this.datoGroup.get('tipo')?.setValue(''); // Esto limpia la selección
-      }
+      // Actualizar el FormControl de subcategoría también
+      this._onCategoriaChangeFromForm(nuevaCategoria)
 
-   }
-
-   openAgregarCategoriaDialog(): void {
-      // const dialogRef = this.dialog.open(NuevoTipoDialogComponent, {
-      //    width: '400px', // Ancho del diálogo
-      //    // Puedes pasar datos si es necesario con 'data'
-      //    // data: { nombre: this.nombreInicial },
-      // });
-
-      // dialogRef.afterClosed().subscribe((nuevoTipoNombre: string | undefined) => {
-      //    console.log('El diálogo de agregar tipo se cerró');
-      //    if (nuevoTipoNombre) {
-      //    // Si se proporcionó un nombre válido desde el diálogo
-      //    const nuevoTipo: Tipo = { nombre: nuevoTipoNombre };
-      //    this.tipos.push(nuevoTipo);
-      //    // Opcional: Seleccionar el nuevo tipo recién agregado
-      //    this.datoGroup.get('tipo')?.setValue(nuevoTipo.nombre);
-      //    // Opcional: Lógica adicional, como guardar en backend
-      //    console.log('Nuevo tipo agregado:', nuevoTipo);
-      //    // Aquí puedes llamar a un servicio para persistir el nuevo tipo
-      //    // this.tipoService.crearTipo(nuevoTipo).subscribe(...);
-      //    } else {
-      //    // Si se canceló o no se ingresó un nombre, limpiar la selección del select
-      //    // Solo si la selección actual es 'add_new' y no se agregó nada
-      //    if (this.datoGroup.get('tipo')?.value === 'add_new') {
-      //          this.datoGroup.get('tipo')?.setValue(''); // Limpia la selección
-      //    }
-      //    }
-      // });
    }
 
 }

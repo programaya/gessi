@@ -99,6 +99,7 @@
                         Clasificación
                     </h5>
                     <div class="row">
+                        <!-- CATEGORIA -->
                         <div class="col-sm-6 col-lg-12">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
@@ -117,14 +118,84 @@
                                         <mat-option *ngFor="let categoria of categorias" 
                                                     [value]="categoria.id">{{ categoria.nombreMostrar }}
                                         </mat-option>     
-
-                                        <!-- Opción para agregar nuevo -->
-                                        <mat-option value="suma_nuevo">Agregar Nueva Categoria...</mat-option>
                                     </mat-select>
                                 </mat-form-field>
                             </div>
                         </div>
-                    </div>    
+                        <!-- SUBCATEGORIA -->
+                        <div class="col-sm-6 col-lg-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Subcategoria
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Subcategoria
+                                    </mat-label>
+                                    <mat-select
+                                            placeholder="Subcategoria"
+                                            formControlName="subcategoria"
+                                            [value]="subcategoriaSeleccionada">
+                                        <mat-option value="">Selecciona una subcategoria</mat-option>
+                                        <mat-option *ngFor="let subcat of subcategorias"
+                                                    [value]="subcat">{{ subcat }}
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <!-- ESTADO -->
+                        <div class="col-sm-6 col-lg-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Estado
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Estado
+                                    </mat-label>
+                                    <mat-select
+                                            placeholder="Estado"
+                                            formControlName="estado">
+                                        <mat-option *ngFor="let estado of estados"
+                                                    [value]="estado">{{ estado }}
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>  
+                    <!-- NUEVA SECCIÓN: Información Adicional (No Editable) -->
+                    <!-- <div class="row">
+                        <h5 class="title mt-0">
+                            Información del Producto
+                        </h5>
+                        <div class="col-sm-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Fecha de Creación
+                                </label>
+                                <p>{{ datosProducto?.fechaCreacion || 'No disponible' }}</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Última Modificación
+                                </label>
+                                <p>{{ datosProducto?.fechaModificacion || 'No disponible' }}</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Usuario
+                                </label>
+                                <p>{{ datosProducto?.usuario || 'No disponible' }}</p>
+                            </div>
+                        </div>
+                    </div> -->
+ 
                 </div>    
             </div>
         </form>

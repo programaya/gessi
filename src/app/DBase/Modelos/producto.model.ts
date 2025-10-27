@@ -13,6 +13,7 @@ export interface Producto extends SyncItem {
   ean: string;          // Código de barras EAN
   categoria?: string;   // Campo opcional
   subcategoria?: string; // Campo opcional
+  categoriaDatos: number
   etiquetas?: string[]; // Campo opcional
   tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
   tipoDatos: number 
@@ -70,6 +71,7 @@ export class Productos implements Producto {
   ean: string;          // Código de barras EAN
   categoria?: string;   // Campo opcional
   subcategoria?: string; // Campo opcional
+  categoriaDatos: number
   etiquetas?: string[]; // Campo opcional
   tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
   tipoDatos: number 
@@ -101,6 +103,7 @@ export class Productos implements Producto {
     this.ean = dato.ean || '';
     this.categoria = dato.categoria || '';
     this.subcategoria = dato.subcategoria || '';
+    this.categoriaDatos = dato.categoriaDatos || 0;
     this.etiquetas = dato.etiquetas || [];
     this.tipo = dato.tipo || '';
     this.tipoDatos = dato.tipoDato || 0;

@@ -1,6 +1,6 @@
 // flags Categoria Producto
 export const FlagsCategoriaProducto = {
-  // gestionaStock:        1 << 0,  // 1
+  gestionaStock:        1 << 0,  // 1
   // esServicio:           1 << 1,  // 2
   // esFabricado:          1 << 2,  // 4
   // esMateriaPrima:       1 << 3,  // 8 Puede ser útil para 'insumo' o 'fabricado'
@@ -12,7 +12,7 @@ export const FlagsCategoriaProducto = {
 
 // DATOS Categoria 
 export interface DatosCategoriaProducto {
-  // gestionaStock:        boolean
+  //gestionaStock:        boolean
   // esServicio:           boolean
   // esFabricado:          boolean
   // esMateriaPrima:       boolean
@@ -50,8 +50,8 @@ export interface PlantillaCategoria {
 export interface CategoriaProducto {
   id: string; // 'producto', 'servicio', 'fabricado', 'insumo'
   nombreMostrar: string;
+  subcategorias: string[];
   datos: DatosCategoriaProducto;
-  tipoProductoAsociado: string
   plantilla: PlantillaCategoria;
 }
 
