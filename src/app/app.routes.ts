@@ -42,6 +42,7 @@ import { UsuariosComponent } from './perfil/usuarios-equipo/usuarios-equipo.comp
 import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.component';
 import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
 import { LegalComponent } from './legal/legal.component';
+import { CategoriaListComponent } from './stock/categoria/categoria-list/categoria-list.component';
 
 
 
@@ -75,9 +76,8 @@ export const routes: Routes = [
         children: [
             //{path: '', component: EProductsGridComponent},
             {path: 'productos', component: ProductosListComponent},
-            // {path: 'product-details', component: EProductDetailsComponent},
-            // {path: 'create-product', component: ECreateProductComponent},
-            {path: 'edita-producto/:id', component: ProductosFormComponent},
+            {path: 'categorias', component: CategoriaListComponent},
+
  
         ]
     },

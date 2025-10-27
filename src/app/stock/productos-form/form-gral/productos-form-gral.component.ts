@@ -38,6 +38,7 @@ import { ProductosFormService } from '../productos.form.service';
 // Chips
 import { ProductosChipsComponent } from './chips-with-input/productos-chips.component';
 import { Etiqueta } from './chips-with-input/productos-chips.component';
+import { MatDialog } from '@angular/material/dialog';
 
 
 @Component({
@@ -58,7 +59,7 @@ imports: [
    FormsModule, 
    MatFormFieldModule, 
    MatInputModule, 
-   //MatSelectModule, 
+   MatSelectModule, 
    // MatDatepickerModule, 
    // MatNativeDateModule,
    
@@ -85,6 +86,12 @@ export class ProductosFormGralComponent {
 
   private _unsubscribeAll = new Subject<void>();
 
+   // Tipos de Productos
+   //tipos = TIPOS_PRODUCTOS;
+   categoriaSeleccionada: string = '';
+   //tipoPlantilla: PlantillaTipo | null = null;
+   //tipoDato: DatosTipoProducto | null = null;
+
 
    constructor(
       //@Inject(PLATFORM_ID) private platformId: Object,
@@ -94,6 +101,7 @@ export class ProductosFormGralComponent {
    //      private _dbService: NgxIndexedDBService,
       //private _formBuilder: FormBuilder,
    //       private _location: Location
+      private dialog: MatDialog,
    ) {
 
       this._unsubscribeAll = new Subject();
@@ -128,6 +136,10 @@ export class ProductosFormGralComponent {
       this._productoSub = this.#formService.producto$
                               .pipe(takeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
+
+         console.log('[HIJO - FormComponent] Producto recibido del servicio:', producto);
+         
+         
          // Puedes actualizar valores del formulario si cambian externamente
          // o si el producto cambia globalmente y este formulario debe reflejarlo.
          // this.form.patchValue({
@@ -227,17 +239,40 @@ export class ProductosFormGralComponent {
    }
 
    // -----------------------------------------------------------------------------------------------------
-   //* Metodos
+   //* Inicialización y Construcción del Formulario
    // -----------------------------------------------------------------------------------------------------
 
    inicializaForm(){
 
       this.datoGroup = new FormGroup({
+
          nombre: new FormControl(),
          sku: new FormControl(),
          ean: new FormControl(),
          etiquetas: new FormControl(),
          descripcion: new FormControl(),
+
+         categoria: new FormControl(),
+
+      });
+
+   }
+
+   construyeForm(){
+
+      const etiquetasIniciales: Etiqueta[] = this.datosProducto?.etiquetas || [];
+
+      console.log("etiquetas iniciales", etiquetasIniciales)
+
+      this.datoGroup = this.#fb.group({
+
+         nombre: [this.datosProducto.nombre || '', Validators.required],
+         sku: [this.datosProducto.sku || '', Validators.required],
+         ean: [this.datosProducto.ean || ''],
+         etiquetas: [etiquetasIniciales],
+         descripcion: [this.datosProducto.descripcion || ''],
+
+         categoria: [this.datosProducto.categoria || ''],
 
       });
 
@@ -252,24 +287,49 @@ export class ProductosFormGralComponent {
       return this.datoGroup.get('etiquetas') as FormControl<Etiqueta[] | null>;
    }
 
-   construyeForm(){
+   // -----------------------------------------------------------------------------------------------------
+   //* Metodos
+   // -----------------------------------------------------------------------------------------------------
 
-      const etiquetasIniciales: Etiqueta[] = this.datosProducto?.etiquetas || [];
+   onCategoriaChange(nuevaCategoria: string): void {
+      this.#formService.actualizarCampo("categoria", nuevaCategoria);
 
-      console.log("etiquetas iniciales", etiquetasIniciales)
-
-      this.datoGroup = this.#fb.group({
-         nombre: [this.datosProducto.nombre || '', Validators.required],
-         sku: [this.datosProducto.sku || '', Validators.required],
-         ean: [this.datosProducto.ean || ''],
-         etiquetas: [etiquetasIniciales],
-         descripcion: [this.datosProducto.descripcion || '']
-      });
+      if (nuevaCategoria === 'suma_nuevo') {
+         // Si se selecciona la opción "Agregar nuevo..."
+         this.openAgregarCategoriaDialog();
+         // Opcional: Deseleccionar la opción "Agregar nuevo..." inmediatamente
+         // this.datoGroup.get('tipo')?.setValue(''); // Esto limpia la selección
+      }
 
    }
 
+   openAgregarCategoriaDialog(): void {
+      // const dialogRef = this.dialog.open(NuevoTipoDialogComponent, {
+      //    width: '400px', // Ancho del diálogo
+      //    // Puedes pasar datos si es necesario con 'data'
+      //    // data: { nombre: this.nombreInicial },
+      // });
 
-
-
+      // dialogRef.afterClosed().subscribe((nuevoTipoNombre: string | undefined) => {
+      //    console.log('El diálogo de agregar tipo se cerró');
+      //    if (nuevoTipoNombre) {
+      //    // Si se proporcionó un nombre válido desde el diálogo
+      //    const nuevoTipo: Tipo = { nombre: nuevoTipoNombre };
+      //    this.tipos.push(nuevoTipo);
+      //    // Opcional: Seleccionar el nuevo tipo recién agregado
+      //    this.datoGroup.get('tipo')?.setValue(nuevoTipo.nombre);
+      //    // Opcional: Lógica adicional, como guardar en backend
+      //    console.log('Nuevo tipo agregado:', nuevoTipo);
+      //    // Aquí puedes llamar a un servicio para persistir el nuevo tipo
+      //    // this.tipoService.crearTipo(nuevoTipo).subscribe(...);
+      //    } else {
+      //    // Si se canceló o no se ingresó un nombre, limpiar la selección del select
+      //    // Solo si la selección actual es 'add_new' y no se agregó nada
+      //    if (this.datoGroup.get('tipo')?.value === 'add_new') {
+      //          this.datoGroup.get('tipo')?.setValue(''); // Limpia la selección
+      //    }
+      //    }
+      // });
+   }
 
 }

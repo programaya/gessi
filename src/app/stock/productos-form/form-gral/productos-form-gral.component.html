@@ -102,22 +102,30 @@
                         <div class="col-sm-6 col-lg-12">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    Rol
+                                    Categoria
                                 </label>
-                                <!-- <mat-form-field>
+                                <mat-form-field>
                                     <mat-label>
-                                        Rol (solo informa)
+                                        Categoria
                                     </mat-label>
-                                    <input matInput
-                                            placeholder="Rol"
-                                            value="{{datoEquipo?.rol}}"
-                                            [disabled]="true"> 
+                                    <mat-select
+                                            placeholder="Categoria"
+                                            formControlName="categoria"
+                                            (valueChange)="onCategoriaChange($event)"
+                                            [value]="categoriaSeleccionada">
+                                        <mat-option value="">Selecciona una categoria</mat-option>
+                                        <mat-option *ngFor="let categoria of categorias" 
+                                                    [value]="categoria.id">{{ categoria.nombreMostrar }}
+                                        </mat-option>     
 
-                                </mat-form-field> -->
+                                        <!-- Opción para agregar nuevo -->
+                                        <mat-option value="suma_nuevo">Agregar Nueva Categoria...</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </div>    
+                </div>    
             </div>
         </form>
     </mat-card-content>
