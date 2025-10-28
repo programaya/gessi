@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, combineLatest, map, Observable, startWith } from 'rxjs';
 import { Producto, Productos } from '@dbTabla/producto.model';
-import { FormGroup } from '@angular/forms'; 
+import { FormGroup } from '@angular/forms'; // Asegúrate de importar FormGroup
 
 @Injectable({
   providedIn: 'root'
@@ -47,7 +47,7 @@ export class ProductosFormService {
 
   // Método para actualizar el producto actual
   setProducto(producto: Producto): void {
-    this._productoSource.next(producto);
+    this._productoSource.next({ ...producto }); // Hacemos una copia al actualizar
   }
 
   getProducto(): Producto {
@@ -70,7 +70,7 @@ export class ProductosFormService {
     // Una forma más robusta es comparar clave por clave
     const keys = Object.keys(prod1) as (keyof Producto)[];
     for (const key of keys) {
-      if (prod1[key] !== prod2[key]) {
+      if (JSON.stringify(prod1[key]) !== JSON.stringify(prod2[key])) { // Comparar JSON para manejar arrays/objetos
         return true; // Encontró una diferencia
       }
     }
@@ -83,8 +83,10 @@ export class ProductosFormService {
    * Registra un FormGroup hijo para que su estado de validez sea monitoreado.
    * @param id Identificador único para este formulario hijo (ej. 'general', 'precios').
    * @param formGroup El FormGroup del componente hijo.
+   * @returns La suscripción al statusChanges del formulario para que el componente pueda cancelarla.
    */
-  registrarForm(id: string, formGroup: FormGroup): void {
+  registrarForm(id: string, formGroup: FormGroup) {
+    console.log(`[Servicio] Registrando formulario hijo: ${id}`);
     // Observa el statusChanges del formulario hijo
     const validacion$ = formGroup.statusChanges.pipe(
       startWith(formGroup.valid), // Emite el estado actual inmediatamente
@@ -92,13 +94,21 @@ export class ProductosFormService {
     );
 
     // Suscribe y actualiza el estado en el servicio
-    validacion$.subscribe(esValido => {
+    const subscription = validacion$.subscribe(esValido => {
       const validacionesActuales = this._validacionFormsSource.value;
       this._validacionFormsSource.next({
         ...validacionesActuales,
         [id]: esValido
       });
+      console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
     });
+
+    // No devolvemos la suscripción aquí, se manejará internamente si es necesario
+    // o se puede devolver si el componente padre lo maneja, pero es más limpio internamente
+    // o que el componente lo maneje externamente como se hace abajo.
+    // Por ahora, la suscripción se maneja internamente y se cancela en desRegistrarForm.
+    // Para que el componente la maneje, devolvemos la subscription.
+    return subscription;
   }
 
   /**
@@ -106,9 +116,11 @@ export class ProductosFormService {
    * @param id El identificador único con el que fue registrado el formulario.
    */
   desRegistrarForm(id: string): void {
+    console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
     const validacionesActuales = this._validacionFormsSource.value;
     // Elimina la clave del formulario del objeto de estados
     delete validacionesActuales[id];
     this._validacionFormsSource.next({ ...validacionesActuales });
+    console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
   }
 }

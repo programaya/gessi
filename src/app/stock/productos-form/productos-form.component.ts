@@ -1,6 +1,6 @@
 import { Component, inject, Inject, OnDestroy, OnInit, PLATFORM_ID, QueryList, ViewChildren } from '@angular/core';
 import { isPlatformBrowser, NgIf, Location } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms'; // Importa AbstractControl
 import { combineLatest, distinctUntilChanged, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common'; // Requerido para *ngFor
 
@@ -30,7 +30,7 @@ import { ProductosFormService } from './productos.form.service';
 import { TIPOS_PRODUCTOS } from '../share/tipo/tipo-producto';
 import { DatosTipoProducto, PlantillaTipo } from '../share/tipo/tipo-stock.modelo';
 
-//import { ConfiguracionTipo } from './tipo-config'; //ConfiguracionTipo } from '../share/tipo-config' 
+//import { ConfiguracionTipo } from './tipo-config'; //ConfiguracionTipo } from '../share/tipo-config'
 //import { PlantillaTipoProducto } from '../share/tipo-config';
 
 // Tab
@@ -83,6 +83,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     #tipoService = inject(TipoService)
 
     private _productoSub!: Subscription;
+    private _formValidSubscription: Subscription | undefined; // Nuevo: Para manejar la suscripción al estado del form padre
 
     // Tipos de Productos
     tipos = TIPOS_PRODUCTOS;
@@ -96,18 +97,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     private _unsubscribeAll = new Subject<void>();
 
     botonGuardarHabilitado$!: Observable<boolean>;
-
-
-
-    // Observable para saber si el botón debe estar habilitado
-    // botonGuardarHabilitado$ = combineLatest([
-    //         this.#formService.hayCambios$,
-    //         this.allFormsValid$ ?? [true] // Usamos [true] como fallback si allFormsValid$ no está listo aún
-    //     ]).pipe(takeUntil(this._unsubscribeAll)).pipe(
-    //         map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
-    //     );
-
-
 
     #dbService = inject(NgxIndexedDBService);
 
@@ -124,7 +113,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         this._unsubscribeAll = new Subject();
 
         this.inicializaForm();
- 
+
     }
 
   // -----------------------------------------------------------------------------------------------------
@@ -167,13 +156,13 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     if (item == undefined) {    //Nuevo dato
                         this.datoNuevo = true
                         this.tituloVentana = "Ingresando Producto"
-                        this.dato = new Productos() 
+                        this.dato = new Productos()
 
                     } else {                    //Edita dato
                         this.datoNuevo = false
                         this.tituloVentana = "Editando Producto"
                         this.dato = item
-                    
+
                     }
 
                     console.log("DATOS", this.dato)
@@ -183,11 +172,11 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     this.construyeForm();
             })
         }
- 
+
         // Analiza Cambios en productos
         this._productoSub = this.#formService.producto$
                                 .pipe(takeUntil(this._unsubscribeAll))
-                                .subscribe(producto => { 
+                                .subscribe(producto => {
 
                 // Si el tipo ha cambiado
                 if (producto.tipo !== this.tipoSeleccionado) {
@@ -198,15 +187,15 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     // Salva Datos
                     this.tipoDato = tipoConfig ? tipoConfig.datos : null;
                     if (this.tipoDato) {
-                        const tipoDato = this.#tipoService.getDatosNumero(this.tipoDato)   
-                        this.#formService.actualizarCampo("tipoDatos", tipoDato);  
+                        const tipoDato = this.#tipoService.getDatosNumero(this.tipoDato)
+                        this.#formService.actualizarCampo("tipoDatos", tipoDato);
                     }
 
                     //this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla);
                     console.log("PLANTILLA", this.tipoPlantilla)
                     console.log("DATO", this.tipoDato)
-                }    
-            });    
+                }
+            });
 
     }
 
@@ -231,13 +220,17 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
         // }
     }
-  
+
 
     ngOnDestroy(): void {
 
         // Cancelar suscripciones
         this._botonSub?.unsubscribe(); // Suscripción al estado del botón
         this._productoSub?.unsubscribe();
+        // Cancelar la suscripción específica del formulario padre
+        this._formValidSubscription?.unsubscribe();
+        // Des-registrar el formulario padre del servicio
+        this.#formService.desRegistrarForm('padre_datos'); // Usar el mismo ID que en registrarForm
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();
     }
@@ -255,20 +248,35 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     }
 
     inicializaForm(){
-        this.datoGroup = new FormGroup({
-            tipo: new FormControl(),
+        // Asegura que el form esté inicializado antes de registrarlo, aunque vacío temporalmente
+        this.datoGroup = this._formBuilder.group({
+            // Inicializar con valores vacíos o por defecto si es necesario para la estructura
+            // Por ejemplo, si 'tipo' es el único campo aquí:
+            tipo: [''], // Inicialmente vacío, se llenará en construyeForm
         });
+        // No registres aquí, porque el form aún no tiene los valores correctos ni validadores si aplica
     }
 
     construyeForm(){
 
+        // Reiniciar el form con los valores actuales del dato
         if (this.datoGroup){
         this.datoGroup.reset();
         }
 
+        // Construir el form con los datos del producto y validadores
         this.datoGroup = this._formBuilder.group({
-            tipo: [this.dato.tipo, Validators.required],
-        })
+            tipo: [this.dato.tipo || '', Validators.required], // Asumiendo 'tipo' necesita validación
+            // Añadir otros campos del formulario padre aquí si existen
+        });
+
+        // Registrar el FormGroup padre en el servicio
+        // IMPORTANTE: Asegúrate de que 'this.datoGroup' esté completamente construido antes de registrar.
+        // La mejor ubicación es aquí, justo después de construirlo.
+        if (this._formValidSubscription) {
+             this._formValidSubscription.unsubscribe(); // Cancelar la anterior si existía
+        }
+        this._formValidSubscription = this.#formService.registrarForm('padre_datos', this.datoGroup); // Usar un ID único
 
     }
 

@@ -1,16 +1,17 @@
-import { Component, 
-    ViewChildren, 
-    QueryList, 
-    OnInit, 
-    OnDestroy, 
-    inject, 
-    Inject, 
+import { Component,
+    ViewChildren,
+    QueryList,
+    OnInit,
+    AfterViewInit, // Importa AfterViewInit
+    OnDestroy,
+    inject,
+    Inject,
     PLATFORM_ID } from '@angular/core';
 
-import { map, Observable, startWith, Subscription } from 'rxjs';
+import { map, Observable, startWith, Subscription, Subject, takeUntil } from 'rxjs';
 import { isPlatformBrowser, NgIf, Location, CommonModule } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators as AngularValidators } from '@angular/forms'; // Renombrar Validators de Angular para evitar conflicto
+import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil } from 'rxjs'; // Renombrar Subject también si hay conflicto
 
 
 // Material
@@ -26,7 +27,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { FileUploadModule, FileUploadValidators } from '@iplab/ngx-file-upload';
-import { NgxEditorModule, Editor, Toolbar, Validators } from 'ngx-editor';
+import { NgxEditorModule, Editor, Toolbar } from 'ngx-editor'; // Quitar Validators de NgxEditorModule si lo importas aquí
 
 //Datos
 import { Producto  } from '@dbTabla/producto.model'
@@ -47,25 +48,25 @@ import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 selector: 'app-tab-gral-product',
 standalone: true,
 imports: [
-   RouterLink, 
-   ReactiveFormsModule, 
-//   FileUploadModule, 
-//   NgxEditorModule, 
+   RouterLink,
+   ReactiveFormsModule,
+//   FileUploadModule,
+//   NgxEditorModule,
    NgIf,
-   CommonModule, 
-   
+   CommonModule,
+
    // Material
    MatTabsModule,
-   MatCardModule, 
-   // MatMenuModule, 
-   MatButtonModule, 
-   FormsModule, 
-   MatFormFieldModule, 
-   MatInputModule, 
-   MatSelectModule, 
-   // MatDatepickerModule, 
+   MatCardModule,
+   // MatMenuModule,
+   MatButtonModule,
+   FormsModule,
+   MatFormFieldModule,
+   MatInputModule,
+   MatSelectModule,
+   // MatDatepickerModule,
    // MatNativeDateModule,
-   
+
    ProductosChipsComponent,
 
 ],
@@ -73,10 +74,10 @@ templateUrl: './productos-form-gral.component.html',
 styleUrl: './productos-form-gral.component.scss'
 })
 
-export class ProductosFormGralComponent {
+export class ProductosFormGralComponent implements OnInit, AfterViewInit, OnDestroy { // Implementa OnDestroy y AfterViewInit
 
 // datoGroup!: FormGroup
-   datosProducto: any     
+   datosProducto: any
 
    #formService = inject(ProductosFormService)
    #fb = inject(FormBuilder); // Inyecta FormBuilder
@@ -86,8 +87,9 @@ export class ProductosFormGralComponent {
 
   private _productoSub!: Subscription;
   private _formChangesSub!: Subscription; // Para escuchar cambios en el formulario
+  private _formValidSubscription: Subscription | undefined; // Nuevo: Para manejar la suscripción al estado del form hijo
 
-  private _unsubscribeAll = new Subject<void>();
+  private _unsubscribeAll = new RxjsSubject<void>(); // Renombrar Subject si hay conflicto
 
    // Categorias de Productos
    categorias = CATEGORIAS_PRODUCTOS;
@@ -111,9 +113,9 @@ export class ProductosFormGralComponent {
       private dialog: MatDialog,
    ) {
 
-      this._unsubscribeAll = new Subject();
+      this._unsubscribeAll = new RxjsSubject();
 
-      // Lee Datos del producto   
+      // Lee Datos del producto
       this.datosProducto = this.#formService.getProducto()
 
       console.log("datos del producto", this.datosProducto)
@@ -121,8 +123,8 @@ export class ProductosFormGralComponent {
       //? ANALIZAR
       // Inicializa el FormGroup con los campos que necesitas
       // this.datoGroup = this.#fb.group({
-      //    campoEspecifico: ['', Validators.required], // Ejemplo de validador
-      //    otroCampo: [0, Validators.min(1)],
+      //    campoEspecifico: ['', AngularValidators.required], // Ejemplo de validador
+      //    otroCampo: [0, AngularValidators.min(1)],
       //    // Añade más controles según tus necesidades
       //  });
 
@@ -136,17 +138,17 @@ export class ProductosFormGralComponent {
    ngOnInit(): void {
 
       this.inicializaForm();
-      this.construyeForm();
+      this.construyeForm(); // Llama a construyeForm antes de registrar
 
       // Opcional: Suscribirse al producto del servicio para inicializar el formulario
       // o reaccionar a cambios externos si es necesario.
       this._productoSub = this.#formService.producto$
-                              .pipe(takeUntil(this._unsubscribeAll))
+                              .pipe(rxjsTakeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
 
          console.log('[HIJO - FormComponent] Producto recibido del servicio:', producto);
-         
-         
+
+
          // Puedes actualizar valores del formulario si cambian externamente
          // o si el producto cambia globalmente y este formulario debe reflejarlo.
          // this.form.patchValue({
@@ -159,7 +161,7 @@ export class ProductosFormGralComponent {
 
       // Crucial: Escuchar cambios en el FormGroup
       this._formChangesSub = this.datoGroup.valueChanges
-                                 .pipe(takeUntil(this._unsubscribeAll))
+                                 .pipe(rxjsTakeUntil(this._unsubscribeAll))
                                  .subscribe(formValues => {
          console.log('[HIJO - FormComponent] Valores del formulario cambiaron:', formValues);
 
@@ -168,42 +170,19 @@ export class ProductosFormGralComponent {
          const etiquetasActualizadas: Etiqueta[] = formValues.etiquetas || [];
          const datosParaActualizar = {
                      ...formValues,
-                     etiquetas: etiquetasActualizadas 
+                     etiquetas: etiquetasActualizadas
                      };
 
-         // Aquí actualizas el estado central en el servicio.
-         // Puedes hacerlo campo por campo si es complejo,
-         // o enviar el objeto completo si es simple y no afecta otros campos.
-         // Opción 1: Actualizar campo por campo (recomendado si solo hay unos pocos campos específicos)
-         // Asumiendo que `formValues` contiene solo los campos relevantes para este hijo
-         // y que el padre/método del servicio sabe cómo integrarlos en el producto global.
-         // Este es un ejemplo simplificado. Puedes necesitar una estrategia más específica
-         // para mapear los campos del hijo al producto global.
-
-         // Por ejemplo, si el hijo maneja solo una parte del producto, podrías tener
-         // una estrategia como:
-         // const productoActual = this.#formService.getProducto();
-         // const productoActualizado = { ...productoActual, ...formValues };
-         // this.#formService.setProducto(productoActualizado);
-
-         // Opción 2 (más común y segura si el hijo maneja una parte específica):
-         // Define un objeto con los campos específicos de este hijo y actualízalos en el servicio.
-         // Esto implica que el padre o el servicio sepa qué campos pertenecen a qué hijo.
-         // Por ejemplo, si el padre sabe que este hijo maneja 'parteDelProductoA':
-         // this.#formService.actualizarCampo('parteDelProductoA', formValues);
-
-         // Opción 3 (la más directa para este flujo de validación/cambio):
-         // Si el formulario del hijo refleja directamente campos del Producto global,
-         // puedes iterar sobre los valores del formulario y actualizarlos uno por uno.
-         // Esto asume que las claves del FormGroup coinciden con las claves del Producto.
-         // Si no coinciden, necesitas un mapeo.
-
-         // Ejemplo asumiendo coincidencia directa de claves (ajusta según tu modelo):
-         Object.keys(formValues).forEach(key => {
-         // Solo actualiza si el valor ha cambiado realmente o si el campo pertenece a este hijo
-         // (puedes agregar lógica de mapeo aquí si las claves no coinciden directamente)
-         const valorActual = formValues[key];
-      });  
+         // Iterar y actualizar campos específicos del producto global en el servicio
+         Object.keys(datosParaActualizar).forEach(key => {
+         const valorActual = datosParaActualizar[key as keyof typeof datosParaActualizar];
+              // Solo actualiza si pertenece a la responsabilidad de este hijo o si es seguro actualizarlo aquí
+              // Por simplicidad, actualizamos todos los campos del hijo en el producto global
+              // Asegúrate de que las claves coincidan con las de Producto
+              if (key in this.datosProducto) { // Verifica que la clave sea válida para Producto
+                  this.#formService.actualizarCampo(key as keyof Producto, valorActual);
+              }
+      });
       });
 
    }
@@ -241,11 +220,13 @@ export class ProductosFormGralComponent {
       // }
 
       // Des-registrar este formulario hijo del servicio
-      this.#formService.desRegistrarForm('general');
+      this.#formService.desRegistrarForm('general_datos'); // Usar el mismo ID que en registrarForm
 
       // Unsubscribe from all subscriptions
       this._productoSub?.unsubscribe();
       this._formChangesSub?.unsubscribe();
+      // Cancelar la suscripción específica del formulario hijo
+      this._formValidSubscription?.unsubscribe(); // Cancelar la suscripción de validación
 
       this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
@@ -257,6 +238,7 @@ export class ProductosFormGralComponent {
 
    inicializaForm(){
 
+      // Inicializa la estructura básica del form (sin valores ni validadores si dependen de datos)
       this.datoGroup = new FormGroup({
 
          nombre: new FormControl(),
@@ -297,10 +279,11 @@ export class ProductosFormGralComponent {
          }
       }
 
+      // Construir el form con los valores y validadores
       this.datoGroup = this.#fb.group({
 
-         nombre: [this.datosProducto.nombre || '', Validators.required],
-         sku: [this.datosProducto.sku || '', Validators.required],
+         nombre: [this.datosProducto.nombre || '', AngularValidators.required], // Usar AngularValidators
+         sku: [this.datosProducto.sku || '', AngularValidators.required],      // Usar AngularValidators
          ean: [this.datosProducto.ean || ''],
          etiquetas: [etiquetasIniciales],
          descripcion: [this.datosProducto.descripcion || ''],
@@ -310,9 +293,17 @@ export class ProductosFormGralComponent {
          estado: [this.datosProducto.estado || ''],
       });
 
+      // Registrar el FormGroup hijo en el servicio *después* de construirlo completamente
+      // IMPORTANTE: Asegúrate de que 'this.datoGroup' esté completamente construido antes de registrar.
+      // La mejor ubicación es aquí, justo después de construirlo.
+      if (this._formValidSubscription) {
+           this._formValidSubscription.unsubscribe(); // Cancelar la anterior si existía
+      }
+      this._formValidSubscription = this.#formService.registrarForm('general_datos', this.datoGroup); // Usar un ID único
+
       // Suscribirse a cambios en el campo 'categoria' para actualizar subcategorías y habilitar/deshabilitar el select
       this.datoGroup.get('categoria')?.valueChanges
-                        .pipe(takeUntil(this._unsubscribeAll))
+                        .pipe(rxjsTakeUntil(this._unsubscribeAll))
                         .subscribe(categoriaId => {
                            this._onCategoriaChangeFromForm(categoriaId);
                         });
