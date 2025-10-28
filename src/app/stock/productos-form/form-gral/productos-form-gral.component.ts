@@ -1,40 +1,33 @@
 import { Component,
-    ViewChildren,
-    QueryList,
     OnInit,
     AfterViewInit, // Importa AfterViewInit
     OnDestroy,
     inject,
-    Inject,
-    PLATFORM_ID } from '@angular/core';
+   } from '@angular/core';
 
-import { map, Observable, startWith, Subscription, Subject, takeUntil } from 'rxjs';
-import { isPlatformBrowser, NgIf, Location, CommonModule } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators as AngularValidators } from '@angular/forms'; // Renombrar Validators de Angular para evitar conflicto
-import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil } from 'rxjs'; // Renombrar Subject también si hay conflicto
+import { Subscription } from 'rxjs';
+import { NgIf, CommonModule } from '@angular/common';
+import { FormBuilder, 
+         FormControl, 
+         FormGroup, 
+         FormsModule, 
+         ReactiveFormsModule, 
+         Validators as AngularValidators } from '@angular/forms'; // Renombrar Validators de Angular para evitar conflicto
+import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil } from 'rxjs'
 
 
 // Material
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 
-import { RouterLink, ActivatedRoute } from '@angular/router';
-import { FileUploadModule, FileUploadValidators } from '@iplab/ngx-file-upload';
-import { NgxEditorModule, Editor, Toolbar } from 'ngx-editor'; // Quitar Validators de NgxEditorModule si lo importas aquí
+import { RouterLink } from '@angular/router';
 
 //Datos
 import { Producto  } from '@dbTabla/producto.model'
-import { ProductoService } from '@dbIx/producto.service'
-import { SyncService } from '@dbSync/sync.service'
-import { faker } from '@faker-js/faker';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ProductosFormService } from '../productos.form.service';
 
 // Chips
@@ -42,6 +35,8 @@ import { ProductosChipsComponent } from './chips-with-input/productos-chips.comp
 import { Etiqueta } from './chips-with-input/productos-chips.component';
 import { MatDialog } from '@angular/material/dialog';
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
+import { TipoService } from '../../share/tipo/tipo-stock-service';
+import { PlantillaTipo } from '../../share/tipo/tipo-stock.modelo';
 
 
 @Component({
@@ -50,22 +45,17 @@ standalone: true,
 imports: [
    RouterLink,
    ReactiveFormsModule,
-//   FileUploadModule,
-//   NgxEditorModule,
    NgIf,
    CommonModule,
 
    // Material
    MatTabsModule,
    MatCardModule,
-   // MatMenuModule,
    MatButtonModule,
    FormsModule,
    MatFormFieldModule,
    MatInputModule,
    MatSelectModule,
-   // MatDatepickerModule,
-   // MatNativeDateModule,
 
    ProductosChipsComponent,
 
@@ -74,22 +64,25 @@ templateUrl: './productos-form-gral.component.html',
 styleUrl: './productos-form-gral.component.scss'
 })
 
-export class ProductosFormGralComponent implements OnInit, AfterViewInit, OnDestroy { // Implementa OnDestroy y AfterViewInit
+export class ProductosFormGralComponent implements OnInit, OnDestroy { 
 
-// datoGroup!: FormGroup
+   // Datos del producto
    datosProducto: any
 
+   // injectar servicio
    #formService = inject(ProductosFormService)
-   #fb = inject(FormBuilder); // Inyecta FormBuilder
+   #fb = inject(FormBuilder); 
+   #tipoService = inject(TipoService)
+   tipoPlantilla: PlantillaTipo | null = null;
 
    // Define tu FormGroup
    datoGroup!: FormGroup;
 
-  private _productoSub!: Subscription;
-  private _formChangesSub!: Subscription; // Para escuchar cambios en el formulario
-  private _formValidSubscription: Subscription | undefined; // Nuevo: Para manejar la suscripción al estado del form hijo
+   private _productoSub!: Subscription;
+   private _formChangesSub!: Subscription; 
+   private _formValidSubscription: Subscription | undefined; 
 
-  private _unsubscribeAll = new RxjsSubject<void>(); // Renombrar Subject si hay conflicto
+   private _unsubscribeAll = new RxjsSubject<void>(); 
 
    // Categorias de Productos
    categorias = CATEGORIAS_PRODUCTOS;
@@ -101,33 +94,12 @@ export class ProductosFormGralComponent implements OnInit, AfterViewInit, OnDest
    // Opciones para el estado
    estados: ('Activo' | 'Inactivo' | 'Descontinuado')[] = ['Activo', 'Inactivo', 'Descontinuado'];
 
-
-   constructor(
-      //@Inject(PLATFORM_ID) private platformId: Object,
-      // private _route: ActivatedRoute,
-      // private _productoDB: ProductoService,
-      // private _syncService: SyncService,
-   //      private _dbService: NgxIndexedDBService,
-      //private _formBuilder: FormBuilder,
-   //       private _location: Location
-      private dialog: MatDialog,
-   ) {
+   constructor() {
 
       this._unsubscribeAll = new RxjsSubject();
 
       // Lee Datos del producto
       this.datosProducto = this.#formService.getProducto()
-
-      console.log("datos del producto", this.datosProducto)
-
-      //? ANALIZAR
-      // Inicializa el FormGroup con los campos que necesitas
-      // this.datoGroup = this.#fb.group({
-      //    campoEspecifico: ['', AngularValidators.required], // Ejemplo de validador
-      //    otroCampo: [0, AngularValidators.min(1)],
-      //    // Añade más controles según tus necesidades
-      //  });
-
 
    }
 
@@ -137,8 +109,8 @@ export class ProductosFormGralComponent implements OnInit, AfterViewInit, OnDest
 
    ngOnInit(): void {
 
-      this.inicializaForm();
-      this.construyeForm(); // Llama a construyeForm antes de registrar
+      this.inicializaForm()
+      this.construyeForm() 
 
       // Opcional: Suscribirse al producto del servicio para inicializar el formulario
       // o reaccionar a cambios externos si es necesario.
@@ -148,18 +120,9 @@ export class ProductosFormGralComponent implements OnInit, AfterViewInit, OnDest
 
          console.log('[HIJO - FormComponent] Producto recibido del servicio:', producto);
 
-
-         // Puedes actualizar valores del formulario si cambian externamente
-         // o si el producto cambia globalmente y este formulario debe reflejarlo.
-         // this.form.patchValue({
-         //   campoEspecifico: producto.campoEspecifico,
-         //   otroCampo: producto.otroCampo,
-         // });
-         // En este caso, asumimos que los hijos manejan su parte localmente,
-         // y el padre decide qué parte del producto le interesa a cada hijo.
       });
 
-      // Crucial: Escuchar cambios en el FormGroup
+      // Escuchar cambios en el FormGroup
       this._formChangesSub = this.datoGroup.valueChanges
                                  .pipe(rxjsTakeUntil(this._unsubscribeAll))
                                  .subscribe(formValues => {
@@ -171,7 +134,7 @@ export class ProductosFormGralComponent implements OnInit, AfterViewInit, OnDest
          const datosParaActualizar = {
                      ...formValues,
                      etiquetas: etiquetasActualizadas
-                     };
+                  };
 
          // Iterar y actualizar campos específicos del producto global en el servicio
          Object.keys(datosParaActualizar).forEach(key => {
@@ -187,37 +150,7 @@ export class ProductosFormGralComponent implements OnInit, AfterViewInit, OnDest
 
    }
 
-   ngAfterViewInit() {
-
-      // asigna valor de id
-      //this.id = this._route.snapshot.params['id']
-
-   //    console.log("ingreso form", this.id)
-
-      // if (isPlatformBrowser(this.platformId)) {
-      //     // Initialize the editor only in the browser
-      //     //this.editor = new Editor();
-      // }
-
-      //this.inicializaForm();
-
-      //Traer datos
-
-
-         // Observar el estado de todos los formularios
-      // this.allFormsValid$ = this.tabForms.changes.pipe(
-      //         startWith(this.tabForms),
-      //         map(forms => forms.toArray()),
-      //         map(formComponents => formComponents.every((comp: any) => comp.form.valid))
-      //     );
-
-
-   }
-
    ngOnDestroy(): void {
-      // if (isPlatformBrowser(this.platformId) && this.editor) {
-      //     this.editor.destroy();
-      // }
 
       // Des-registrar este formulario hijo del servicio
       this.#formService.desRegistrarForm('general_datos'); // Usar el mismo ID que en registrarForm
@@ -294,8 +227,6 @@ export class ProductosFormGralComponent implements OnInit, AfterViewInit, OnDest
       });
 
       // Registrar el FormGroup hijo en el servicio *después* de construirlo completamente
-      // IMPORTANTE: Asegúrate de que 'this.datoGroup' esté completamente construido antes de registrar.
-      // La mejor ubicación es aquí, justo después de construirlo.
       if (this._formValidSubscription) {
            this._formValidSubscription.unsubscribe(); // Cancelar la anterior si existía
       }

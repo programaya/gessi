@@ -30,10 +30,10 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         // General
         general: {          
           nombre: { visible: true, obligatorio: true },
-          descripcion: { visible: true, obligatorio: false },
+          descripcion: { visible: false, obligatorio: false },
           precio_venta: { visible: true, obligatorio: true },
           stock_actual: { visible: true, obligatorio: true },
-          ean: { visible: true, obligatorio: false },
+          ean: { visible: true, obligatorio: true },
           unidad_medida: { visible: true, valorPredeterminado: "unidad" },
           iva_alicuota: { visible: true, valorPredeterminado: "21" },
           exento_de_iva: { visible: true, valorPredeterminado: false }

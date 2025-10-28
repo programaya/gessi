@@ -58,7 +58,13 @@ export class TipoService {
       plantilla: PlantillaTipo,
       datosIniciales?: any
     ): void {
+
+      console.log("formGroup", formGroup)
+      console.log("1 plantilla", plantilla)
       const { pestañas, campos } = plantilla;
+
+      console.log("2 campos", campos)
+
 
       Object.keys(campos).forEach(nombrePestana => {
         // Verificar si la pestaña está visible
@@ -68,10 +74,18 @@ export class TipoService {
 
         const camposDePestana = campos[nombrePestana];
 
+        console.log("3 camposDePestana", camposDePestana)
+
         Object.keys(camposDePestana).forEach(nombreCampo => {
+          console.log("nombreCampo", nombreCampo)
+
           const control = formGroup.get(nombreCampo);
+          console.log("control", control)
+
           if (control) {
             const configCampo = camposDePestana[nombreCampo];
+
+            console.log("4 configCampo", configCampo)
 
             // Aplicar valor predeterminado si no tiene valor y existe config.valorPredeterminado
             if (control.value === null || control.value === undefined || control.value === '') {
@@ -94,6 +108,7 @@ export class TipoService {
             const validadorRequeridoIndex = validadoresActuales.findIndex(v => this.isValidatorRequired(v));
 
             if (configCampo.obligatorio === true) {
+              console.log("obligatorio ***********************")
               if (validadorRequeridoIndex === -1) {
                 validadoresActuales.push(Validators.required);
               }

@@ -191,8 +191,10 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                         this.#formService.actualizarCampo("tipoDatos", tipoDato);
                     }
 
-                    //this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla);
-                    console.log("PLANTILLA", this.tipoPlantilla)
+                    if (this.tipoPlantilla) {
+                        this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla);
+                    }
+                    console.log("PLANTILLA =============", this.tipoPlantilla)
                     console.log("DATO", this.tipoDato)
                 }
             });
@@ -250,8 +252,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     inicializaForm(){
         // Asegura que el form esté inicializado antes de registrarlo, aunque vacío temporalmente
         this.datoGroup = this._formBuilder.group({
-            // Inicializar con valores vacíos o por defecto si es necesario para la estructura
-            // Por ejemplo, si 'tipo' es el único campo aquí:
             tipo: [''], // Inicialmente vacío, se llenará en construyeForm
         });
         // No registres aquí, porque el form aún no tiene los valores correctos ni validadores si aplica
@@ -271,8 +271,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         });
 
         // Registrar el FormGroup padre en el servicio
-        // IMPORTANTE: Asegúrate de que 'this.datoGroup' esté completamente construido antes de registrar.
-        // La mejor ubicación es aquí, justo después de construirlo.
         if (this._formValidSubscription) {
              this._formValidSubscription.unsubscribe(); // Cancelar la anterior si existía
         }
