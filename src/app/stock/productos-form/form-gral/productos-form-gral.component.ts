@@ -240,7 +240,13 @@ export class ProductosFormGralComponent {
       //     this.editor.destroy();
       // }
 
+      // Des-registrar este formulario hijo del servicio
+      this.#formService.desRegistrarForm('general');
+
       // Unsubscribe from all subscriptions
+      this._productoSub?.unsubscribe();
+      this._formChangesSub?.unsubscribe();
+
       this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
    }

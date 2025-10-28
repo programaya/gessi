@@ -1,6 +1,6 @@
-import { Component, inject, Inject, PLATFORM_ID, QueryList, ViewChildren } from '@angular/core';
+import { Component, inject, Inject, OnDestroy, OnInit, PLATFORM_ID, QueryList, ViewChildren } from '@angular/core';
 import { isPlatformBrowser, NgIf, Location } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { combineLatest, distinctUntilChanged, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common'; // Requerido para *ngFor
 
@@ -65,7 +65,7 @@ import { TipoService } from '../share/tipo/tipo-stock-service';
     templateUrl: './productos-form.component.html',
     styleUrl: './productos-form.component.scss'
 })
-export class ProductosFormComponent {
+export class ProductosFormComponent implements OnInit, OnDestroy {
 
     //variables
     id: any
@@ -74,8 +74,8 @@ export class ProductosFormComponent {
     tituloVentana: any
 
     // Manejo de Form en tabs
-    @ViewChildren('tabForm') tabForms!: QueryList<any>;
-    allFormsValid$!: Observable<boolean>
+    // @ViewChildren('tabForm') tabForms!: QueryList<any>;
+    // allFormsValid$!: Observable<boolean>
     datoGroup!: FormGroup
 
     // Servicio de Producto
@@ -95,13 +95,17 @@ export class ProductosFormComponent {
     private _botonSub!: Subscription; // Para suscribirnos al estado del botón
     private _unsubscribeAll = new Subject<void>();
 
+    botonGuardarHabilitado$!: Observable<boolean>;
+
+
+
     // Observable para saber si el botón debe estar habilitado
-    botonGuardarHabilitado$ = combineLatest([
-            this.#formService.hayCambios$,
-            this.allFormsValid$ ?? [true] // Usamos [true] como fallback si allFormsValid$ no está listo aún
-        ]).pipe(takeUntil(this._unsubscribeAll)).pipe(
-            map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
-        );
+    // botonGuardarHabilitado$ = combineLatest([
+    //         this.#formService.hayCambios$,
+    //         this.allFormsValid$ ?? [true] // Usamos [true] como fallback si allFormsValid$ no está listo aún
+    //     ]).pipe(takeUntil(this._unsubscribeAll)).pipe(
+    //         map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
+    //     );
 
 
 
@@ -128,6 +132,16 @@ export class ProductosFormComponent {
   // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
+
+        // Asignar el observable del servicio
+        this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
+
+        // Suscribirse al observable del botón si es necesario para otros fines
+        this._botonSub = this.botonGuardarHabilitado$
+                        .pipe(distinctUntilChanged())
+                        .subscribe(habilitado => {
+                            console.log('Estado del botón Guardar:', habilitado);
+                        });
 
         // asigna valor de id
         this.id = this._route.snapshot.params['id']
@@ -198,30 +212,32 @@ export class ProductosFormComponent {
 
     ngAfterViewInit() {
 
-        // Crear el observable allFormsValid$ después de que las vistas hijas estén inicializadas
-        if (this.tabForms) {
-            this.allFormsValid$ = this.tabForms.changes.pipe(
-                    startWith(this.tabForms), // Emite la lista inicial
-                    map(forms => forms.toArray()),
-                    map(formComponents => formComponents.every((comp: any) => comp.form?.valid))
-                );
+        // // Crear el observable allFormsValid$ después de que las vistas hijas estén inicializadas
+        // if (this.tabForms) {
+        //     this.allFormsValid$ = this.tabForms.changes.pipe(
+        //             startWith(this.tabForms), // Emite la lista inicial
+        //             map(forms => forms.toArray()),
+        //             map(formComponents => formComponents.every((comp: any) => comp.form?.valid))
+        //         );
 
-            // Ahora que allFormsValid$ está definido, combineLatest puede usarlo
-            // Actualizamos el observable del botón para que use el valor real de allFormsValid$
-            this.botonGuardarHabilitado$ = combineLatest([
-                    this.#formService.hayCambios$,
-                    this.allFormsValid$ // Ya no es null
-                ]).pipe(takeUntil(this._unsubscribeAll)).pipe(
-                    map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
-                );
+        //     // Ahora que allFormsValid$ está definido, combineLatest puede usarlo
+        //     // Actualizamos el observable del botón para que use el valor real de allFormsValid$
+        //     this.botonGuardarHabilitado$ = combineLatest([
+        //             this.#formService.hayCambios$,
+        //             this.allFormsValid$ // Ya no es null
+        //         ]).pipe(takeUntil(this._unsubscribeAll)).pipe(
+        //             map(([hayCambios, formulariosValidos]) => hayCambios && formulariosValidos)
+        //         );
 
-        }
+        // }
     }
   
 
     ngOnDestroy(): void {
 
-        // Unsubscribe from all subscriptions
+        // Cancelar suscripciones
+        this._botonSub?.unsubscribe(); // Suscripción al estado del botón
+        this._productoSub?.unsubscribe();
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();
     }
@@ -251,7 +267,7 @@ export class ProductosFormComponent {
         }
 
         this.datoGroup = this._formBuilder.group({
-            tipo: [this.dato.tipo],
+            tipo: [this.dato.tipo, Validators.required],
         })
 
     }
@@ -265,10 +281,10 @@ export class ProductosFormComponent {
   // -----------------------------------------------------------------------------------------------------
 
     onSave() {
-        if (this.allFormsValid$) {
+        //if (this.allFormsValid$) {
         console.log('Guardando datos...');
         // Aquí puedes tomar los datos de cada formulario o del servicio
-        }
+       // }
     }
 
     sumaDato() {

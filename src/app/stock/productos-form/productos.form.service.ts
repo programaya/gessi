@@ -1,7 +1,8 @@
 // productos.form.service.ts
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, combineLatest, map } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, startWith } from 'rxjs';
 import { Producto, Productos } from '@dbTabla/producto.model';
+import { FormGroup } from '@angular/forms'; 
 
 @Injectable({
   providedIn: 'root'
@@ -19,6 +20,20 @@ export class ProductosFormService {
   // Observable para saber si ha habido cambios
   hayCambios$ = combineLatest([this.producto$, this.productoOriginal$]).pipe(
     map(([actual, original]) => this._productosSonDiferentes(actual, original))
+  );
+
+  // BehaviorSubject para el estado de validez de los formularios hijos
+  private _validacionFormsSource = new BehaviorSubject<Record<string, boolean>>({});
+  private _validacionForms$ = this._validacionFormsSource.asObservable();
+
+  // Observable que combina si hay cambios Y si todos los formularios hijos son válidos
+  botonGuardarHabilitado$: Observable<boolean> = combineLatest([
+    this.hayCambios$,
+    this._validacionForms$.pipe(
+      map(validaciones => Object.values(validaciones).every(v => v)) // Verifica que todos sean true
+    )
+  ]).pipe(
+    map(([hayCambios, todosValidos]) => hayCambios && todosValidos)
   );
 
   constructor() {}
@@ -62,4 +77,38 @@ export class ProductosFormService {
     return false; // Son idénticos
   }
 
+  // --- NUEVOS MÉTODOS PARA VALIDACIÓN DE FORMULARIOS HIJOS ---
+
+  /**
+   * Registra un FormGroup hijo para que su estado de validez sea monitoreado.
+   * @param id Identificador único para este formulario hijo (ej. 'general', 'precios').
+   * @param formGroup El FormGroup del componente hijo.
+   */
+  registrarForm(id: string, formGroup: FormGroup): void {
+    // Observa el statusChanges del formulario hijo
+    const validacion$ = formGroup.statusChanges.pipe(
+      startWith(formGroup.valid), // Emite el estado actual inmediatamente
+      map(status => status === 'VALID')
+    );
+
+    // Suscribe y actualiza el estado en el servicio
+    validacion$.subscribe(esValido => {
+      const validacionesActuales = this._validacionFormsSource.value;
+      this._validacionFormsSource.next({
+        ...validacionesActuales,
+        [id]: esValido
+      });
+    });
+  }
+
+  /**
+   * Des-registra un FormGroup hijo del monitoreo de validez.
+   * @param id El identificador único con el que fue registrado el formulario.
+   */
+  desRegistrarForm(id: string): void {
+    const validacionesActuales = this._validacionFormsSource.value;
+    // Elimina la clave del formulario del objeto de estados
+    delete validacionesActuales[id];
+    this._validacionFormsSource.next({ ...validacionesActuales });
+  }
 }
