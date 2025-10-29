@@ -1,6 +1,6 @@
+// tipo-stock-service.ts
 import { Injectable } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
-
 import {
   FlagsTipoProducto,
   FlagsTipoProductoValue,
@@ -9,8 +9,7 @@ import {
   ConfiguracionCampo,
   PlantillaTipo,
   TipoProducto
-} from './tipo-stock.modelo';
-
+} from './tipo-stock.modelo'; // Asegúrate que la ruta sea correcta
 
 @Injectable({
   providedIn: 'root'
@@ -53,77 +52,95 @@ export class TipoService {
   }
 
   // Nuevo método: Aplicar configuración de campos
+  /**
+   * Aplica configuración de campos a un FormGroup específico.
+   * @param formGroup El FormGroup a modificar.
+   * @param plantilla La plantilla con las configuraciones.
+   * @param nombrePestana Opcional. Si se proporciona, solo aplica la configuración para los campos de esta pestaña.
+   * @param datosIniciales Opcional. Datos iniciales para establecer valores predeterminados si no existen.
+   */
   aplicarConfiguracion(
-      formGroup: FormGroup,
-      plantilla: PlantillaTipo,
-      datosIniciales?: any
-    ): void {
+    formGroup: FormGroup,
+    plantilla: PlantillaTipo,
+    nombrePestana?: string, // <-- Nuevo parámetro opcional
+    datosIniciales?: any
+  ): void {
 
-      console.log("formGroup", formGroup)
-      console.log("1 plantilla", plantilla)
-      const { pestañas, campos } = plantilla;
+    console.log("Aplicando configuración a FormGroup:", formGroup);
+    console.log("Plantilla recibida:", plantilla);
 
-      console.log("2 campos", campos)
+    const { pestañas, campos } = plantilla;
 
+    // Si se especifica una pestaña, solo aplicamos a esa
+    const pestañasAProcesar = nombrePestana ? { [nombrePestana]: pestañas[nombrePestana] } : pestañas;
+    const camposAProcesar = nombrePestana ? { [nombrePestana]: campos[nombrePestana] } : campos;
 
-      Object.keys(campos).forEach(nombrePestana => {
-        // Verificar si la pestaña está visible
-        if (pestañas[nombrePestana] !== true) {
-          return; // Saltar si la pestaña no es visible
-        }
+    Object.keys(pestañasAProcesar).forEach(nombrePestanaInterna => {
+      // Verificar si la pestaña está visible (si no se especificó nombrePestana, ignora este chequeo)
+      if (nombrePestana === undefined && pestañasAProcesar[nombrePestanaInterna] !== true) {
+        return; // Saltar si la pestaña no es visible y no se está filtrando específicamente
+      }
 
-        const camposDePestana = campos[nombrePestana];
+      const camposDePestana = camposAProcesar[nombrePestanaInterna];
+      if (!camposDePestana) {
+        console.warn(`No se encontraron campos para la pestaña: ${nombrePestanaInterna} en la plantilla.`);
+        return;
+      }
 
-        console.log("3 camposDePestana", camposDePestana)
+      console.log(`Procesando campos para pestaña: ${nombrePestanaInterna}`, camposDePestana);
 
-        Object.keys(camposDePestana).forEach(nombreCampo => {
-          console.log("nombreCampo", nombreCampo)
+      Object.keys(camposDePestana).forEach(nombreCampo => {
+        const control = formGroup.get(nombreCampo);
+        console.log(`Campo: ${nombreCampo}, Control encontrado: ${!!control}`);
 
-          const control = formGroup.get(nombreCampo);
-          console.log("control", control)
+        if (control) {
+          const configCampo = camposDePestana[nombreCampo];
+          console.log(`Configuración para ${nombreCampo}:`, configCampo);
 
-          if (control) {
-            const configCampo = camposDePestana[nombreCampo];
-
-            console.log("4 configCampo", configCampo)
-
-            // Aplicar valor predeterminado si no tiene valor y existe config.valorPredeterminado
-            if (control.value === null || control.value === undefined || control.value === '') {
-              if (configCampo.valorPredeterminado !== undefined) {
-                control.setValue(configCampo.valorPredeterminado);
-              } else if (datosIniciales && datosIniciales[nombreCampo] !== undefined) {
-                control.setValue(datosIniciales[nombreCampo]);
-              }
+          // Aplicar valor predeterminado si no tiene valor y existe config.valorPredeterminado
+          if (control.value === null || control.value === undefined || control.value === '') {
+            if (configCampo.valorPredeterminado !== undefined) {
+              console.log(`Aplicando valor predeterminado para ${nombreCampo}:`, configCampo.valorPredeterminado);
+              control.setValue(configCampo.valorPredeterminado);
+            } else if (datosIniciales && datosIniciales[nombreCampo] !== undefined) {
+              console.log(`Aplicando valor inicial para ${nombreCampo}:`, datosIniciales[nombreCampo]);
+              control.setValue(datosIniciales[nombreCampo]);
             }
-
-            // Aplicar estado (enable/disable)
-            if (configCampo.disable === true) {
-              control.disable({ emitEvent: false });
-            } else if (configCampo.disable === false) {
-              control.enable({ emitEvent: false });
-            }
-
-            // Aplicar validación (required)
-            const validadoresActuales = control.validator ? [control.validator] : [];
-            const validadorRequeridoIndex = validadoresActuales.findIndex(v => this.isValidatorRequired(v));
-
-            if (configCampo.obligatorio === true) {
-              console.log("obligatorio ***********************")
-              if (validadorRequeridoIndex === -1) {
-                validadoresActuales.push(Validators.required);
-              }
-            } else if (configCampo.obligatorio === false) {
-              if (validadorRequeridoIndex !== -1) {
-                validadoresActuales.splice(validadorRequeridoIndex, 1);
-              }
-            }
-
-            const nuevoValidador = Validators.compose(validadoresActuales);
-            control.setValidators(nuevoValidador);
-            control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
           }
-        });
+
+          // Aplicar estado (enable/disable)
+          if (configCampo.disable === true) {
+            console.log(`Deshabilitando campo ${nombreCampo}`);
+            control.disable({ emitEvent: false });
+          } else if (configCampo.disable === false) {
+            console.log(`Habilitando campo ${nombreCampo}`);
+            control.enable({ emitEvent: false });
+          }
+
+          // Aplicar validación (required)
+          const validadoresActuales = control.validator ? [control.validator] : [];
+          const validadorRequeridoIndex = validadoresActuales.findIndex(v => this.isValidatorRequired(v));
+
+          if (configCampo.obligatorio === true) {
+            console.log(`Haciendo ${nombreCampo} obligatorio.`);
+            if (validadorRequeridoIndex === -1) {
+              validadoresActuales.push(Validators.required);
+            }
+          } else if (configCampo.obligatorio === false) {
+            console.log(`Haciendo ${nombreCampo} opcional.`);
+            if (validadorRequeridoIndex !== -1) {
+              validadoresActuales.splice(validadorRequeridoIndex, 1);
+            }
+          }
+
+          const nuevoValidador = Validators.compose(validadoresActuales);
+          control.setValidators(nuevoValidador);
+          control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
+        } else {
+          console.warn(`Control no encontrado en el FormGroup para el campo: ${nombreCampo}`);
+        }
       });
+    });
   }
 
   private isValidatorRequired(validator: any): boolean {
@@ -136,16 +153,3 @@ export class TipoService {
     }
   }
 }
-
-  // Métodos específicos para cada permiso (opcional pero muy legible)
-//   tienePermisoFactura(permsNumber: number): boolean {
-//     return this.tienePermisoPorNombre(permsNumber, 'factura');
-//   }
-
-//   tienePermisoStock(permsNumber: number): boolean {
-//     return this.tienePermisoPorNombre(permsNumber, 'stock');
-//   }
-
-//   // Agrega más métodos específicos aquí si lo deseas
-//   // tienePermisoCompras(permsNumber: number): boolean { ... }
-// }

@@ -72,7 +72,8 @@
 
 <mat-tab-group>                  
   <mat-tab  label = "General" *ngIf="mostrarPestana('general')"> <app-tab-gral-product #tabForm></app-tab-gral-product> </mat-tab> 
-  <mat-tab  label = "Precios" *ngIf="mostrarPestana('precios')"> Contenido de Precions y Costos </mat-tab> 
-  <mat-tab  label = "Inventario" *ngIf="mostrarPestana('inventario')"> Contenido de Existencia </mat-tab> 
+  <mat-tab  label = "Precios" *ngIf="mostrarPestana('precios')"> <app-tab-precio-product #tabForm></app-tab-precio-product> </mat-tab> 
+  <mat-tab  label = "Inventario" *ngIf="mostrarPestana('inventario')">  <app-tab-stock-product #tabForm></app-tab-stock-product> </mat-tab> 
+  <mat-tab  label = "Impuestos" *ngIf="mostrarPestana('impuestos')"> contenido Impuestos  </mat-tab> 
     <!-- <app-formulario-inventario [config]="configActual"></app-formulario-inventario> -->
 </mat-tab-group>
