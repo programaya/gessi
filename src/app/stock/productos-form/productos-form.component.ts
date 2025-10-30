@@ -32,7 +32,11 @@ import { ProductosFormStockComponent } from './form-stock/productos-form-stock.c
     MatTabsModule,
     MatButtonModule,
     MatSelectModule,
-    ProductosFormGralComponent
+
+    // Pestañas
+    ProductosFormGralComponent,
+    ProductosFormPrecioComponent,
+    ProductosFormStockComponent,
 ],
     templateUrl: './productos-form.component.html',
     styleUrl: './productos-form.component.scss'

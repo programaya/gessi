@@ -11,6 +11,7 @@ export interface Producto extends SyncItem {
   descripcion: string;  // Descripción detallada
   sku: string;          // Stock Keeping Unit (unidad de control de existencias)
   ean: string;          // Código de barras EAN
+  datos: number
   categoria?: string;   // Campo opcional
   subcategoria?: string; // Campo opcional
   categoriaDatos: number
@@ -22,6 +23,13 @@ export interface Producto extends SyncItem {
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
   usuario: string; // Usuario que creó o modificó el producto
+
+  // Precios
+  precioPublico: number
+  precioxMayor: number
+  iva: number
+  costo: number
+
 }
 
 //Esquema
@@ -69,6 +77,7 @@ export class Productos implements Producto {
   descripcion: string;  // Descripción detallada
   sku: string;          // Stock Keeping Unit (unidad de control de existencias)
   ean: string;          // Código de barras EAN
+  datos: number
   categoria?: string;   // Campo opcional
   subcategoria?: string; // Campo opcional
   categoriaDatos: number
@@ -80,6 +89,17 @@ export class Productos implements Producto {
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
   usuario: string; // Usuario que creó o modificó el producto
+
+  // Precios
+  precioPublico: number
+  precioxMayor: number
+  iva: number
+  costo: number
+
+
+  // cantidad minima para facturar por precioxMayor
+  // iva
+  // costo
 
   //Sincronizacion
   createdAt!: '';
@@ -101,6 +121,7 @@ export class Productos implements Producto {
     this.descripcion = dato.descripcion || '';
     this.sku = dato.sku || '';
     this.ean = dato.ean || '';
+    this.datos = dato.datos || 0;
     this.categoria = dato.categoria || '';
     this.subcategoria = dato.subcategoria || '';
     this.categoriaDatos = dato.categoriaDatos || 0;
@@ -108,10 +129,19 @@ export class Productos implements Producto {
     this.tipo = dato.tipo || '';
     this.tipoDatos = dato.tipoDato || 0;
     this.estado = dato.estado || 'Activo';
+
     this.noVenta = dato.noVenta || false;
     this.fechaCreacion = dato.fechaCreacion || new Date().toISOString();
     this.fechaModificacion = dato.fechaModificacion || new Date().toISOString();
     this.usuario = dato.usuario || '';
+
+    // Precios
+    this.precioPublico = dato.precioPublico || 0
+    this.precioxMayor = dato.precioxMayor || 0
+    this.iva = dato.iva || 5      // por defecto 5 = 21%
+    this.costo = dato.costo || 0
+
+    
 
     // Sincronizacion
     this.createdAt = dato.createdAt || '';

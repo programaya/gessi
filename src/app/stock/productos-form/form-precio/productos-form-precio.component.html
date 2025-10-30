@@ -5,92 +5,51 @@
     <mat-card-content>
         <form [formGroup]="datoGroup">
             <div class="row">
-                <div class="col-lg-8">
+                <div class="col-lg-6">
                     <h5 class="title mt-0">
-                        Datos Generales
+                        Precios de Venta
                     </h5>
-                    <div class="row">
+                    <div class="col">
 
-                        <!-- NOMBRE -->
-                        <div class="col-sm-6">
+                        <!-- PUBLICO -->
+                        <div class="col-sm-3">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    Nombre
+                                    Precio Público
                                 </label>
                                 <mat-form-field>
                                     <mat-label>
-                                        Nombre
+                                        Precio Público
                                     </mat-label>
                                     <input matInput 
-                                           placeholder="Nombre"
-                                           formControlName="nombre"
+                                           placeholder="Público"
+                                           formControlName="precioPublico"
                                            required>
                                 </mat-form-field>
 
                             </div>
                         </div>
 
-                        <!-- CODIGO -->
-                        <div class="col-sm-6">
+                        <!-- xMAYOR -->
+                        <div class="col-sm-2">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    Código o SKU del producto
+                                    Precio Mayorista
                                 </label>
                                 <mat-form-field>
                                     <mat-label>
-                                        Código / SKU
+                                        Precio Mayorista
                                     </mat-label>
                                     <input matInput 
-                                            placeholder="Código / SKU"
-                                            formControlName="sku"
-                                            required>
+                                           placeholder="Mayorista"
+                                           formControlName="precioxMayor"
+                                           required>
                                 </mat-form-field>
 
-                            </div>
-                        </div>
-
-                        <!-- EAN -->
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Código de Barras
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Código de Barras
-                                    </mat-label>
-                                    <input matInput 
-                                            placeholder="Código EAN"
-                                            formControlName="ean">
-                                </mat-form-field>
-                            </div>
-                        </div>
-
-
-
-                        <!-- Descripcion Corta -->
-                        <div class="col-sm-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Descripción
-                                </label>
-                                <mat-form-field class="textarea">
-                                    <mat-label>
-                                        Detalle aquí el producto....
-                                    </mat-label>
-                                    <textarea matInput
-                                              placeholder="Descripción"
-                                              formControlName="descripcion"></textarea>
-                                </mat-form-field>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-lg-4">
-                    <h5 class="title mt-0">
-                        Clasificación
-                    </h5>
-                    <div class="row">
+                    <div class="col">
                         <!-- CATEGORIA -->
                         <div class="col-sm-6 col-lg-12">
                             <div class="mb-25">
@@ -106,14 +65,26 @@
                                             formControlName="categoria"
                                             (valueChange)="onCategoriaChange($event)"
                                             [value]="categoriaSeleccionada">
-                                        <mat-option value="">Selecciona una categoria</mat-option>
-                                        <mat-option *ngFor="let categoria of categorias" 
-                                                    [value]="categoria.id">{{ categoria.nombreMostrar }}
+                                        <mat-option *ngFor="let alicuota of alicuotas" 
+                                                    [value]="alicuota.cod">{{ alicuota.nombre }}
                                         </mat-option>     
                                     </mat-select>
                                 </mat-form-field>
                             </div>
-                        </div>
+                        </div> 
+                    </div>
+               </div>
+                
+
+
+
+
+                <div class="col-lg-6">
+                    <h5 class="title mt-0">
+                        Costos
+                    </h5>
+                    <div class="row">
+
                         <!-- SUBCATEGORIA -->
                         <div class="col-sm-6 col-lg-12">
                             <div class="mb-25">

@@ -1,9 +1,10 @@
+
 // productos-form-gral.component.ts
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NgIf, CommonModule } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators as AngularValidators } from '@angular/forms'; // Añadir FormControl
-import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil } from 'rxjs'
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators as AngularValidators, AbstractControl } from '@angular/forms'; // Añadir AbstractControl
+import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil, distinctUntilChanged } from 'rxjs' // Importa distinctUntilChanged
 
 // Material
 import { MatTabsModule } from '@angular/material/tabs';
@@ -12,6 +13,9 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+
 
 import { RouterLink } from '@angular/router';
 
@@ -22,6 +26,7 @@ import { ProductosChipsComponent, Etiqueta } from './chips-with-input/productos-
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 import { TipoService } from '../../share/tipo/tipo-stock-service';
 import { PlantillaTipo } from '../../share/tipo/tipo-stock.modelo';
+import { DatosStockService } from '../../share/datos/datos-stock-service';
 
 @Component({
 selector: 'app-tab-gral-product',
@@ -36,10 +41,11 @@ imports: [
    MatTabsModule,
    MatCardModule,
    MatButtonModule,
-   // FormsModule, // No es necesario si solo usas Reactive Forms
    MatFormFieldModule,
    MatInputModule,
    MatSelectModule,
+   MatButtonToggleModule,
+   MatSlideToggleModule,
 
    ProductosChipsComponent, // Asegúrate de importar el componente que define Etiqueta
 
@@ -57,6 +63,8 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    #formService = inject(ProductosFormService)
    #fb = inject(FormBuilder);
    #tipoService = inject(TipoService)
+   #datosService = inject(DatosStockService)
+
    tipoPlantilla: PlantillaTipo | null = null;
 
    // Define tu FormGroup
@@ -75,8 +83,18 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    categoriaSeleccionada: string = '';
    subcategoriaSeleccionada: string = '';
 
+   // Datos Balanza
+   eanBalanza:  boolean = false     
+   balanzaUnid: boolean = false     
+   pesoGr:      boolean = false
+
    // Opciones para el estado
    estados: ('Activo' | 'Inactivo' | 'Descontinuado')[] = ['Activo', 'Inactivo', 'Descontinuado'];
+
+   // Propiedades para controlar la visibilidad
+   mostrarBalanzaUnid: boolean = false;
+   // pesoGr se muestra solo cuando balanzaUnid es false
+   mostrarPesoGr: boolean = true; // Inicialmente true, pero se actualizará con el valor de balanzaUnid
 
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
@@ -102,6 +120,14 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
                               .pipe(rxjsTakeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
          console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+
+         // Datos
+         if (producto.datos) {
+            this.eanBalanza = this.#datosService.tieneDatoPorNombre(producto.datos, 'eanBalanza');
+            this.balanzaUnid = this.#datosService.tieneDatoPorNombre(producto.datos, 'balanzaUnid');
+            this.pesoGr = this.#datosService.tieneDatoPorNombre(producto.datos, 'pesoGr');
+         }
+
       });
 
       this.inicializaForm()
@@ -132,6 +158,9 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          categoria: new FormControl(),
          subcategoria: new FormControl({value: '', disabled: true}),
          estado: new FormControl(),
+         eanBalanza:  new FormControl(),
+         balanzaUnid: new FormControl(),
+         pesoGr:    new FormControl(),
       });
    }
 
@@ -142,9 +171,6 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
       // Asumiendo que datosProducto.etiquetas es string[] y Etiqueta tiene { nombre: string }
       // Si Etiqueta tiene otra estructura, ajusta el mapeo
       const etiquetasIniciales: Etiqueta[] = (datosActuales?.etiquetas || []).map((nombre: string) => ({ nombre } as Etiqueta));
-
-      console.log("etiquetas iniciales", etiquetasIniciales)
-      console.log("categoria iniciales", this.categorias)
 
       const categoriaInicial = datosActuales?.categoria || '';
       let subcategoriaInicial = datosActuales?.subcategoria || '';
@@ -164,15 +190,26 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          this.datoGroup.reset();
       }
 
+      // Determinar el valor inicial de EAN según eanBalanza
+      let eanInicial = datosActuales.ean || '';
+      const eanBalanzaInicial = this.eanBalanza; // Usar el valor obtenido del servicio
+      if (eanBalanzaInicial) {
+         // Si es para balanza, formatear el EAN a 6 dígitos
+         eanInicial = this.formatEanForBalanza(eanInicial);
+      }
+
       this.datoGroup = this.#fb.group({
          nombre: [datosActuales.nombre || '', AngularValidators.required],
          sku: [datosActuales.sku || '', AngularValidators.required],
-         ean: [datosActuales.ean || ''],
+         ean: [eanInicial, eanBalanzaInicial ? [AngularValidators.required, this.eanNumericoValidator] : null], // Validación condicional
          etiquetas: [etiquetasIniciales], // Ahora es del tipo correcto
          descripcion: [datosActuales.descripcion || ''],
          categoria: [categoriaInicial],
          subcategoria: [{value: subcategoriaInicial, disabled: !categoriaInicial}],
          estado: [datosActuales.estado || ''],
+         eanBalanza:  [eanBalanzaInicial || false],
+         balanzaUnid: [this.balanzaUnid || false],
+         pesoGr:      [this.pesoGr || false],
       });
 
       if (this.tipoPlantilla) {
@@ -193,6 +230,26 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
                            this._onCategoriaChangeFromForm(categoriaId);
                         });
 
+      // --- NUEVA LÓGICA: Suscripción a eanBalanza ---
+      this.datoGroup.get('eanBalanza')?.valueChanges
+                        .pipe(
+                            rxjsTakeUntil(this._unsubscribeAll),
+                            distinctUntilChanged() // Solo reacciona si el valor cambia
+                        )
+                        .subscribe(valorEanBalanza => {
+                           this._onEanBalanzaChange(valorEanBalanza);
+                        });
+
+      // --- NUEVA LÓGICA: Suscripción a balanzaUnid ---
+      this.datoGroup.get('balanzaUnid')?.valueChanges
+                        .pipe(
+                            rxjsTakeUntil(this._unsubscribeAll),
+                            distinctUntilChanged() // Solo reacciona si el valor cambia
+                        )
+                        .subscribe(valorBalanzaUnid => {
+                           this._onBalanzaUnidChange(valorBalanzaUnid);
+                        });
+
       if (this._formChangesSub) {
           this._formChangesSub.unsubscribe();
       }
@@ -204,8 +261,15 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          // Asumiendo que formValues.etiquetas es Etiqueta[] y necesitas un string[]
          const etiquetasActualizadas: string[] = (formValues.etiquetas || []).map((etiqueta: Etiqueta) => etiqueta.nombre);
 
+         // Procesar EAN antes de actualizar
+         let eanParaActualizar = formValues.ean;
+         if (formValues.eanBalanza) {
+             eanParaActualizar = this.formatEanForBalanza(formValues.ean);
+         }
+
          const datosParaActualizar = {
                      ...formValues,
+                     ean: eanParaActualizar, // Usar el EAN procesado
                      etiquetas: etiquetasActualizadas // Asignar el array de strings
                   };
 
@@ -217,6 +281,10 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
              }
          });
       });
+
+      // Inicializar visibilidad basada en valores iniciales
+      this._onEanBalanzaChange(eanBalanzaInicial);
+      this._onBalanzaUnidChange(this.datoGroup.get('balanzaUnid')?.value); // Usar el valor del form control
    }
 
    private _onCategoriaChangeFromForm(categoriaId: string): void {
@@ -239,6 +307,58 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
             this.datoGroup.get('subcategoria')?.setValue('');
       }
    }
+
+   // Manejo de visibilidad y validación ---
+   private _onEanBalanzaChange(valor: boolean): void {
+      this.mostrarBalanzaUnid = valor; // Mostrar balanzaUnid solo si eanBalanza es true
+   
+      // Si eanBalanza es false, forzar que pesoGr no se muestre
+      if (!valor) {
+          this.mostrarPesoGr = false;
+      } else {
+          // Si eanBalanza es true, calcular pesoGr basado en balanzaUnid
+          this.mostrarPesoGr = !this.datoGroup.get('balanzaUnid')?.value; // Usar el valor actual de balanzaUnid
+      }
+   
+      const eanControl = this.datoGroup.get('ean');
+      if (valor) { // Si eanBalanza es true
+          // Aplicar validación numérica y longitud de 6
+          eanControl?.setValidators([AngularValidators.required, this.eanNumericoValidator]);
+          // Formatear el valor actual si es numérico o convertible
+          let valorActual = eanControl?.value;
+          if (valorActual !== null && valorActual !== undefined) {
+              eanControl?.setValue(this.formatEanForBalanza(valorActual), { emitEvent: false }); // No emitir evento para evitar bucles
+          }
+      } else { // Si eanBalanza es false
+          // Quitar validación numérica
+          eanControl?.clearValidators();
+          // No formatear, dejar como alfanumérico
+      }
+      eanControl?.updateValueAndValidity(); // Actualizar estado de validación
+   }
+
+   private _onBalanzaUnidChange(valor: boolean): void {
+      // pesoGr se muestra solo cuando balanzaUnid es false
+      this.mostrarPesoGr = this.mostrarBalanzaUnid && !valor
+      
+   }
+
+   // Validador personalizado para EAN numérico de 6 dígitos
+   private eanNumericoValidator(control: AbstractControl): { [key: string]: any } | null {
+       const value = control.value;
+       if (!value) return null; // Si está vacío, dejar que required maneje el error
+       const isValid = /^\d{1,6}$/.test(value.toString());
+       return isValid ? null : { eanNumericoInvalido: true };
+   }
+
+   // Función para formatear EAN a 6 dígitos con ceros a la izquierda
+   private formatEanForBalanza(value: any): string {
+       if (value === null || value === undefined) return '000000';
+       let numValue = parseInt(value, 10);
+       if (isNaN(numValue)) return '000000';
+       return numValue.toString().padStart(6, '0');
+   }
+
 
    // Añadir la propiedad para acceder al FormControl de etiquetas con el tipo correcto
    get etiquetasFormControl(): FormControl<Etiqueta[] | null> {

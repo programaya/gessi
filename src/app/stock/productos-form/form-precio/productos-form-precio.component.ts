@@ -21,6 +21,7 @@ import { ProductosFormService } from '../productos.form.service';
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 import { TipoService } from '../../share/tipo/tipo-stock-service';
 import { PlantillaTipo } from '../../share/tipo/tipo-stock.modelo';
+import { alicuotas } from '@base/src/app/common/service/afip/afip.interfase';
 
 @Component({
 selector: 'app-tab-precio-product',
@@ -74,6 +75,9 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
 
    // Opciones para el estado
    estados: ('Activo' | 'Inactivo' | 'Descontinuado')[] = ['Activo', 'Inactivo', 'Descontinuado'];
+
+   // IVA
+   alicuotas: any = alicuotas
 
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
