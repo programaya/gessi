@@ -21,17 +21,17 @@
                                     <mat-label>
                                         Precio Público
                                     </mat-label>
-                                    <input matInput 
-                                           placeholder="Público"
-                                           formControlName="precioPublico"
-                                           required>
+                                    <input
+                                      matInput
+                                      placeholder="$0.00"
+                                      formControlName="precioPublico"
+                                      required/>
                                 </mat-form-field>
-
                             </div>
                         </div>
 
                         <!-- xMAYOR -->
-                        <div class="col-sm-2">
+                        <div class="col-sm-3">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Precio Mayorista
@@ -40,12 +40,13 @@
                                     <mat-label>
                                         Precio Mayorista
                                     </mat-label>
-                                    <input matInput 
+                                    <input matInput
+                                           type="number"
                                            placeholder="Mayorista"
                                            formControlName="precioxMayor"
-                                           required>
+                                           [value]="formatCurrency(datoGroup.get('precioxMayor')?.value)"
+                                           (blur)="formatPrecio('precioxMayor')">
                                 </mat-form-field>
-
                             </div>
                         </div>
                     </div>
@@ -56,7 +57,7 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Categoria
                                 </label>
-                                <mat-form-field>
+                                <!-- <mat-form-field>
                                     <mat-label>
                                         Categoria
                                     </mat-label>
@@ -69,7 +70,7 @@
                                                     [value]="alicuota.cod">{{ alicuota.nombre }}
                                         </mat-option>     
                                     </mat-select>
-                                </mat-form-field>
+                                </mat-form-field> -->
                             </div>
                         </div> 
                     </div>
@@ -91,7 +92,7 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Subcategoria
                                 </label>
-                                <mat-form-field>
+                                <!-- <mat-form-field>
                                     <mat-label>
                                         Subcategoria
                                     </mat-label>
@@ -104,7 +105,7 @@
                                                     [value]="subcat">{{ subcat }}
                                         </mat-option>
                                     </mat-select>
-                                </mat-form-field>
+                                </mat-form-field> -->
                             </div>
                         </div>
                         <!-- ESTADO -->
@@ -113,7 +114,7 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Estado
                                 </label>
-                                <mat-form-field>
+                                <!-- <mat-form-field>
                                     <mat-label>
                                         Estado
                                     </mat-label>
@@ -124,7 +125,7 @@
                                                     [value]="estado">{{ estado }}
                                         </mat-option>
                                     </mat-select>
-                                </mat-form-field>
+                                </mat-form-field> -->
                             </div>
                         </div>
                     </div>  

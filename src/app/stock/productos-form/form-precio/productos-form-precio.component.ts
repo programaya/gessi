@@ -1,5 +1,5 @@
 // productos-form-gral.component.ts
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, AfterViewInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NgIf, CommonModule } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators as AngularValidators } from '@angular/forms'; // Añadir FormControl
@@ -46,7 +46,7 @@ templateUrl: './productos-form-precio.component.html',
 styleUrl: './productos-form-precio.component.scss'
 })
 
-export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
+export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterViewInit {
 
    // Datos del producto
    datosProducto: any
@@ -119,20 +119,48 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
       this._unsubscribeAll.complete();
    }
 
+   ngAfterViewInit() {
+      // Suscribirse al cambio de valor del control y formatearlo
+      this.datoGroup.get('precioPublico')?.valueChanges
+      .pipe(rxjsTakeUntil(this._unsubscribeAll))
+      .subscribe((value) => {
+        if (typeof value === 'number' && !isNaN(value)) {
+          // Formatear a 2 decimales y actualizar sin emitir evento para evitar bucles
+          const formattedValue = parseFloat(value.toFixed(2));
+          if (formattedValue !== value) {
+            this.datoGroup.get('precioPublico')?.setValue(formattedValue, { emitEvent: false });
+          }
+        }
+      });
+
+      this.datoGroup.get('precioxMayor')?.valueChanges
+      .pipe(rxjsTakeUntil(this._unsubscribeAll))
+      .subscribe((value) => {
+        if (typeof value === 'number' && !isNaN(value)) {
+          // Formatear a 2 decimales y actualizar sin emitir evento para evitar bucles
+          const formattedValue = parseFloat(value.toFixed(2));
+          if (formattedValue !== value) {
+            this.datoGroup.get('precioxMayor')?.setValue(formattedValue, { emitEvent: false });
+          }
+        }
+      });
+    }
+
    // -----------------------------------------------------------------------------------------------------
    //* Inicialización y Construcción del Formulario
    // -----------------------------------------------------------------------------------------------------
 
    inicializaForm(){
       this.datoGroup = new FormGroup({
-         nombre: new FormControl(),
-         sku: new FormControl(),
-         ean: new FormControl(),
-         etiquetas: new FormControl(), // Asegúrate que este campo sea FormControl<Etiqueta[] | null>
-         descripcion: new FormControl(),
-         categoria: new FormControl(),
-         subcategoria: new FormControl({value: '', disabled: true}),
-         estado: new FormControl(),
+         precioPublico: new FormControl(),
+         precioxMayor: new FormControl(),
+         // sku: new FormControl(),
+         // ean: new FormControl(),
+         // etiquetas: new FormControl(), // Asegúrate que este campo sea FormControl<Etiqueta[] | null>
+         // descripcion: new FormControl(),
+         // categoria: new FormControl(),
+         // subcategoria: new FormControl({value: '', disabled: true}),
+         // estado: new FormControl(),
       });
    }
 
@@ -140,32 +168,33 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
       const datosActuales = this.#formService.getProducto();
       this.datosProducto = datosActuales;
 
-      const categoriaInicial = datosActuales?.categoria || '';
-      let subcategoriaInicial = datosActuales?.subcategoria || '';
-      this.subcategorias = [];
+      // const categoriaInicial = datosActuales?.categoria || '';
+      // let subcategoriaInicial = datosActuales?.subcategoria || '';
+      // this.subcategorias = [];
 
-      if (categoriaInicial) {
-         const cat = this.categorias.find(c => c.id === categoriaInicial);
-         if (cat && cat.subcategorias) {
-             this.subcategorias = cat.subcategorias;
-             if (subcategoriaInicial && !this.subcategorias.includes(subcategoriaInicial)) {
-                 subcategoriaInicial = '';
-             }
-         }
-      }
+      // if (categoriaInicial) {
+      //    const cat = this.categorias.find(c => c.id === categoriaInicial);
+      //    if (cat && cat.subcategorias) {
+      //        this.subcategorias = cat.subcategorias;
+      //        if (subcategoriaInicial && !this.subcategorias.includes(subcategoriaInicial)) {
+      //            subcategoriaInicial = '';
+      //        }
+      //    }
+      // }
 
       if (this.datoGroup) {
          this.datoGroup.reset();
       }
 
       this.datoGroup = this.#fb.group({
-         nombre: [datosActuales.nombre || '', AngularValidators.required],
-         sku: [datosActuales.sku || '', AngularValidators.required],
-         ean: [datosActuales.ean || ''],
-         descripcion: [datosActuales.descripcion || ''],
-         categoria: [categoriaInicial],
-         subcategoria: [{value: subcategoriaInicial, disabled: !categoriaInicial}],
-         estado: [datosActuales.estado || ''],
+         precioPublico: [datosActuales.precioPublico || '0'],
+         precioxMayor: [datosActuales.precioxMayor || '0'],
+         // sku: [datosActuales.sku || '', AngularValidators.required],
+         // ean: [datosActuales.ean || ''],
+         // descripcion: [datosActuales.descripcion || ''],
+         // categoria: [categoriaInicial],
+         // subcategoria: [{value: subcategoriaInicial, disabled: !categoriaInicial}],
+         // estado: [datosActuales.estado || ''],
       });
 
       if (this.tipoPlantilla) {
@@ -178,17 +207,19 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
       if (this._formValidSubscription) {
            this._formValidSubscription.unsubscribe();
       }
+
       this._formValidSubscription = this.#formService.registrarForm('general_datos', this.datoGroup);
 
-      this.datoGroup.get('categoria')?.valueChanges
-                        .pipe(rxjsTakeUntil(this._unsubscribeAll))
-                        .subscribe(categoriaId => {
-                           this._onCategoriaChangeFromForm(categoriaId);
-                        });
+      // this.datoGroup.get('categoria')?.valueChanges
+      //                   .pipe(rxjsTakeUntil(this._unsubscribeAll))
+      //                   .subscribe(categoriaId => {
+      //                      this._onCategoriaChangeFromForm(categoriaId);
+      //                   });
 
       if (this._formChangesSub) {
           this._formChangesSub.unsubscribe();
       }
+
       this._formChangesSub = this.datoGroup.valueChanges
                                  .pipe(rxjsTakeUntil(this._unsubscribeAll))
                                  .subscribe(formValues => {
@@ -208,34 +239,73 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
       });
    }
 
-   private _onCategoriaChangeFromForm(categoriaId: string): void {
-      if (categoriaId) {
-            const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
-            if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
-               this.subcategorias = categoriaSeleccionada.subcategorias;
-               this.datoGroup.get('subcategoria')?.enable();
-               if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
-                  this.datoGroup.get('subcategoria')?.setValue('');
-               }
-            } else {
-               this.subcategorias = [];
-               this.datoGroup.get('subcategoria')?.disable();
-               this.datoGroup.get('subcategoria')?.setValue('');
-            }
-      } else {
-            this.subcategorias = [];
-            this.datoGroup.get('subcategoria')?.disable();
-            this.datoGroup.get('subcategoria')?.setValue('');
-      }
-   }
+   // private _onCategoriaChangeFromForm(categoriaId: string): void {
+   //    if (categoriaId) {
+   //          const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
+   //          if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
+   //             this.subcategorias = categoriaSeleccionada.subcategorias;
+   //             this.datoGroup.get('subcategoria')?.enable();
+   //             if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
+   //                this.datoGroup.get('subcategoria')?.setValue('');
+   //             }
+   //          } else {
+   //             this.subcategorias = [];
+   //             this.datoGroup.get('subcategoria')?.disable();
+   //             this.datoGroup.get('subcategoria')?.setValue('');
+   //          }
+   //    } else {
+   //          this.subcategorias = [];
+   //          this.datoGroup.get('subcategoria')?.disable();
+   //          this.datoGroup.get('subcategoria')?.setValue('');
+   //    }
+   // }
 
    // -----------------------------------------------------------------------------------------------------
    //* Metodos
    // -----------------------------------------------------------------------------------------------------
 
-   onCategoriaChange(nuevaCategoria: string): void {
-      this.#formService.actualizarCampo("categoria", nuevaCategoria);
-      this._onCategoriaChangeFromForm(nuevaCategoria)
-   }
+   // onCategoriaChange(nuevaCategoria: string): void {
+   //    this.#formService.actualizarCampo("categoria", nuevaCategoria);
+   //    this._onCategoriaChangeFromForm(nuevaCategoria)
+   // }
 
+   formatPrecio(controlName: string) {
+      const control = this.datoGroup.get(controlName);
+      const value = control?.value;
+    
+      if (value != null && !isNaN(value)) {
+        control?.setValue(parseFloat(value.toFixed(2)), { emitEvent: false });
+      }
+    }
+
+    formatCurrency(value: number | string | null | undefined): string {
+      if (value == null || value === '') {
+        return '';
+      }
+    
+      const num = typeof value === 'string' ? parseFloat(value) : value;
+    
+      if (isNaN(num)) {
+        return '';
+      }
+    
+      // Formato de moneda: $1,500.00
+      return new Intl.NumberFormat('es-AR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        style: 'currency',
+        currency: 'ARS', // Cambia a USD o tu moneda si es necesario
+      }).format(num);
+    }
+
+    onInput(event: any) {
+      const rawValue = event.target.value;
+      const numericValue = parseFloat(rawValue);
+  
+      if (!isNaN(numericValue)) {
+        this.datoGroup.get('precioPublico')?.setValue(numericValue);
+      } else {
+        this.datoGroup.get('precioPublico')?.setValue(null);
+      }
+    }
 }
