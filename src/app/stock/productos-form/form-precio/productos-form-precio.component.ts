@@ -12,6 +12,10 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+
+import { NgxCurrencyDirective } from "ngx-currency";
 
 import { RouterLink } from '@angular/router';
 
@@ -22,6 +26,7 @@ import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 import { TipoService } from '../../share/tipo/tipo-stock-service';
 import { PlantillaTipo } from '../../share/tipo/tipo-stock.modelo';
 import { alicuotas } from '@base/src/app/common/service/afip/afip.interfase';
+import { DatosStockService } from '../../share/datos/datos-stock-service';
 
 @Component({
 selector: 'app-tab-precio-product',
@@ -40,6 +45,9 @@ imports: [
    MatFormFieldModule,
    MatInputModule,
    MatSelectModule,
+   MatButtonToggleModule,
+   MatSlideToggleModule,
+   NgxCurrencyDirective,
 
 ],
 templateUrl: './productos-form-precio.component.html',
@@ -55,6 +63,8 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
    #formService = inject(ProductosFormService)
    #fb = inject(FormBuilder);
    #tipoService = inject(TipoService)
+   #datosService = inject(DatosStockService)
+
    tipoPlantilla: PlantillaTipo | null = null;
 
    // Define tu FormGroup
@@ -72,6 +82,11 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
    subcategorias: string[] = [];
    categoriaSeleccionada: string = '';
    subcategoriaSeleccionada: string = '';
+
+   // Datos Precios
+   enDolares: boolean = false
+   mayorista: boolean = false
+
 
    // Opciones para el estado
    estados: ('Activo' | 'Inactivo' | 'Descontinuado')[] = ['Activo', 'Inactivo', 'Descontinuado'];
@@ -103,6 +118,14 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
                               .pipe(rxjsTakeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
          console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+
+         // Datos
+         if (producto.datos) {
+          this.enDolares = this.#datosService.tieneDatoPorNombre(producto.datos, 'enDolares');
+          this.mayorista = this.#datosService.tieneDatoPorNombre(producto.datos, 'mayorista');
+       }
+
+
       });
 
       this.inicializaForm()
@@ -152,7 +175,9 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
 
    inicializaForm(){
       this.datoGroup = new FormGroup({
+         enDolares: new FormControl(),
          precioPublico: new FormControl(),
+         mayorista: new FormControl(),
          precioxMayor: new FormControl(),
          // sku: new FormControl(),
          // ean: new FormControl(),
@@ -187,7 +212,9 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
       }
 
       this.datoGroup = this.#fb.group({
+         enDolares: [this.enDolares || false],
          precioPublico: [datosActuales.precioPublico || '0'],
+         mayorista: [this.mayorista || false],
          precioxMayor: [datosActuales.precioxMayor || '0'],
          // sku: [datosActuales.sku || '', AngularValidators.required],
          // ean: [datosActuales.ean || ''],

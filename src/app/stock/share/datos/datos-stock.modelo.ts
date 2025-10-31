@@ -4,6 +4,9 @@ export const FlagsDatosProducto = {
   eanBalanza:           1 << 1,  // 2
   balanzaUnid:          1 << 2,  // 4
   pesoGr:               1 << 3,  // 8 
+  enDolares:            1 << 4,  // 16
+  mayorista:            1 << 5,  // 32
+
 } as const;
 
 // DATOS TIPO 
@@ -12,6 +15,8 @@ export interface DatosProducto {
   eanBalanza:           boolean     // Codigo impreso x balanza
   balanzaUnid:          boolean     // Peso x balanza
   pesoGr:               boolean     // Peso en Kg
+  enDolares:            boolean     // Precio en Dolares
+  mayorista:            boolean     // Mayorista
 
 }
   

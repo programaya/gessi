@@ -39,6 +39,7 @@
     "ng-apexcharts": "^1.15.0",
     "ng2-pdf-viewer": "^10.4.0",
     "ngx-color-picker": "^17.0.0",
+    "ngx-currency": "^19.0.0",
     "ngx-editor": "^18.0.0",
     "ngx-indexed-db": "^20.0.1",
     "ngx-material-timepicker": "^13.1.1",
