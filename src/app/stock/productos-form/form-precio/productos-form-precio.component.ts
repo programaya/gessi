@@ -133,7 +133,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
    }
 
    ngOnDestroy(): void {
-      this.#formService.desRegistrarForm('general_datos');
+      this.#formService.desRegistrarForm('stk_datos');
       this._productoSub?.unsubscribe();
       this._formChangesSub?.unsubscribe();
       this._plantillaSub?.unsubscribe();
@@ -235,7 +235,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
            this._formValidSubscription.unsubscribe();
       }
 
-      this._formValidSubscription = this.#formService.registrarForm('general_datos', this.datoGroup);
+      this._formValidSubscription = this.#formService.registrarForm('stk_datos', this.datoGroup);
 
       // this.datoGroup.get('categoria')?.valueChanges
       //                   .pipe(rxjsTakeUntil(this._unsubscribeAll))

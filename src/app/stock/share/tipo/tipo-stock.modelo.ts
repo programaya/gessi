@@ -1,3 +1,5 @@
+// src/app/path/to/modelo/tipo-stock.modelo.ts
+
 // flags Tipo Producto
 export const FlagsTipoProducto = {
   gestionaStock:        1 << 0,  // 1
@@ -62,8 +64,8 @@ export class TipoProductoUtils {
   static fromNumberToObj(datosNumber: number): DatosTipoProducto {
     const result: Partial<DatosTipoProducto> = {};
     for (const [key, value] of Object.entries(FlagsTipoProducto) as [FlagTipoProductoKey, FlagsTipoProductoValue][]) {
-      // El nombre de la clave debe coincidir con la interfaz DatosTipoProducto
-      (result as any)[key.toLowerCase()] = (datosNumber & value) !== 0;
+      // CORRECCIÓN: Usar la clave tal cual está definida en FlagsTipoProducto
+      (result as any)[key] = (datosNumber & value) !== 0; // <-- Cambiado de key.toLowerCase() a key
     }
     return result as DatosTipoProducto;
   }
@@ -72,7 +74,6 @@ export class TipoProductoUtils {
    * Convierte un objeto de booleanos amigable en un número de permisos
    */
   static fromObjToNumber(datosObj: DatosTipoProducto): number {
-
     let result = 0;
     for (const [key, isActive] of Object.entries(datosObj)) {
       const flagKey = key as FlagTipoProductoKey;
@@ -92,4 +93,3 @@ export class TipoProductoUtils {
     return (datoNumber & dato) !== 0;
   }
 }
-

@@ -1,3 +1,4 @@
+// tipo-producto.ts
 import { TipoProducto } from "./tipo-stock.modelo";
 
 //? PLANTILLAS
@@ -31,7 +32,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         general: {          
           nombre: { visible: true, obligatorio: true },
           descripcion: { visible: false, obligatorio: false },
-          precio_venta: { visible: true, obligatorio: true },
+          precioPublico: { visible: true, obligatorio: true },
           stock_actual: { visible: true, obligatorio: true },
           ean: { visible: true, obligatorio: true },
           unidad_medida: { visible: true, valorPredeterminado: "unidad" },

@@ -19,8 +19,8 @@ import { TipoService } from '../share/tipo/tipo-stock-service'; // Importa TipoS
 
 // Pestañas de formulario de producto
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
-import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component';
-import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
+import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component'
+//import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
 
 @Component({
     selector: 'app-e-edit-product',
@@ -36,7 +36,7 @@ import { ProductosFormStockComponent } from './form-stock/productos-form-stock.c
     // Pestañas
     ProductosFormGralComponent,
     ProductosFormPrecioComponent,
-    ProductosFormStockComponent,
+    //ProductosFormStockComponent,
 ],
     templateUrl: './productos-form.component.html',
     styleUrl: './productos-form.component.scss'
@@ -170,7 +170,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         this._botonSub?.unsubscribe();
         this._productoSub?.unsubscribe();
         this._formValidSubscription?.unsubscribe();
-        this.#formService.desRegistrarForm('padre_datos');
+        this.#formService.desRegistrarForm('stk_datos');
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();
     }
@@ -209,7 +209,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         if (this._formValidSubscription) {
              this._formValidSubscription.unsubscribe(); // Cancelar la anterior si existía
         }
-        this._formValidSubscription = this.#formService.registrarForm('padre_datos', this.datoGroup);
+        this._formValidSubscription = this.#formService.registrarForm('stk_datos', this.datoGroup);
     }
 
     private _retornaPagAnterior(){

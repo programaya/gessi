@@ -1,6 +1,6 @@
-// tipo-stock-service.ts
+// src/app/path/to/service/tipo-stock-service.ts
 import { Injectable } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormGroup, Validators } from '@angular/forms';
 import {
   FlagsTipoProducto,
   FlagsTipoProductoValue,
@@ -62,7 +62,7 @@ export class TipoService {
   aplicarConfiguracion(
     formGroup: FormGroup,
     plantilla: PlantillaTipo,
-    nombrePestana?: string, // <-- Nuevo parámetro opcional
+    nombrePestana?: string, 
     datosIniciales?: any
   ): void {
 
@@ -78,6 +78,7 @@ export class TipoService {
     Object.keys(pestañasAProcesar).forEach(nombrePestanaInterna => {
       // Verificar si la pestaña está visible (si no se especificó nombrePestana, ignora este chequeo)
       if (nombrePestana === undefined && pestañasAProcesar[nombrePestanaInterna] !== true) {
+        console.log(`[TipoService] Pestaña '${nombrePestanaInterna}' no visible, saltando.`);
         return; // Saltar si la pestaña no es visible y no se está filtrando específicamente
       }
 
@@ -151,5 +152,18 @@ export class TipoService {
     } catch {
       return false;
     }
+  }
+
+  // Método auxiliar para aplicar solo obligatoriedad (opcional, mejora la robustez)
+  private _aplicarObligatoriedad(control: AbstractControl, esObligatorio: boolean): void {
+    let validators = control.validator ? [control.validator] : [];
+    validators = validators.filter(v => v !== Validators.required);
+
+    if (esObligatorio) {
+      validators.push(Validators.required);
+    }
+
+    control.setValidators(validators.length > 0 ? Validators.compose(validators) : null);
+    control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
   }
 }
