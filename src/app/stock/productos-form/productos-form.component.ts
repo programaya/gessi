@@ -59,7 +59,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     #tipoService = inject(TipoService) // Inyecta TipoService
 
     private _productoSub!: Subscription;
-    private _formValidSubscription: Subscription | undefined;
+//    private _formValidSubscription: Subscription | undefined;
 
     // Tipos de Productos
     tipos = TIPOS_PRODUCTOS;
@@ -67,10 +67,10 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     tipoPlantilla: PlantillaTipo | null = null;
     tipoDato: DatosTipoProducto | null = null;
 
-    private _botonSub!: Subscription;
+//    private _botonSub!: Subscription;
     private _unsubscribeAll = new Subject<void>();
 
-    botonGuardarHabilitado$!: Observable<boolean>;
+//    botonGuardarHabilitado$!: Observable<boolean>;
 
     #dbService = inject(NgxIndexedDBService);
 
@@ -90,14 +90,14 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         // Asignar el observable del servicio
-        this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
+ //       this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
 
         // Suscribirse al observable del botón si es necesario para otros fines
-        this._botonSub = this.botonGuardarHabilitado$
-                        .pipe(distinctUntilChanged())
-                        .subscribe(habilitado => {
-                            console.log('Estado del botón Guardar:', habilitado);
-                        });
+        // this._botonSub = this.botonGuardarHabilitado$
+        //                 .pipe(distinctUntilChanged())
+        //                 .subscribe(habilitado => {
+        //                     console.log('Estado del botón Guardar:', habilitado);
+        //                 });
 
         // asigna valor de id
         this.id = this._route.snapshot.params['id']
@@ -107,7 +107,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
             this.datoNuevo = true
             this.tituloVentana = "Ingresando Producto"
             this.dato = new Productos()
-            this.#formService.setProducto(this.dato)
+            this.#formService.setProductoOriginal(this.dato)
             this.construyeForm();
         } else {                    //Edita dato
             this._productoDB.getProductoById(this.id)
@@ -126,7 +126,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     }
 
                     console.log("DATOS", this.dato)
-                    this.#formService.setProducto(this.dato)
+                    this.#formService.setProductoOriginal(this.dato)
                     this.construyeForm();
             })
         }
@@ -135,6 +135,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         this._productoSub = this.#formService.producto$
                                 .pipe(takeUntil(this._unsubscribeAll))
                                 .subscribe(producto => {
+
                 // Si el tipo ha cambiado
                 if (producto.tipo !== this.tipoSeleccionado) {
                     this.tipoSeleccionado = producto.tipo || '';
@@ -167,10 +168,10 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         // Cancelar suscripciones
-        this._botonSub?.unsubscribe();
+//        this._botonSub?.unsubscribe();
         this._productoSub?.unsubscribe();
-        this._formValidSubscription?.unsubscribe();
-        this.#formService.desRegistrarForm('stk_datos');
+//        this._formValidSubscription?.unsubscribe();
+//        this.#formService.desRegistrarForm('stk_datos');
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();
     }
@@ -206,10 +207,10 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         });
 
         // Registrar el FormGroup padre en el servicio
-        if (this._formValidSubscription) {
-             this._formValidSubscription.unsubscribe(); // Cancelar la anterior si existía
-        }
-        this._formValidSubscription = this.#formService.registrarForm('stk_datos', this.datoGroup);
+        // if (this._formValidSubscription) {
+        //      this._formValidSubscription.unsubscribe(); // Cancelar la anterior si existía
+        // }
+        // this._formValidSubscription = this.#formService.registrarForm('stk_datos', this.datoGroup);
     }
 
     private _retornaPagAnterior(){

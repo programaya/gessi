@@ -24,6 +24,9 @@
                                            placeholder="Nombre"
                                            formControlName="nombre"
                                            required>
+                                        <mat-error>
+                                            <span>El nombre es requerido.</span>
+                                        </mat-error>
                                 </mat-form-field>
 
                             </div>
@@ -43,6 +46,9 @@
                                             placeholder="Código / SKU"
                                             formControlName="sku"
                                             required>
+                                        <mat-error>
+                                            <span>El SKU es requerido.</span>
+                                        </mat-error>                            
                                 </mat-form-field>
 
                             </div>
@@ -63,8 +69,11 @@
                                             formControlName="ean">
                                     <!-- Mostrar error de validación si aplica -->
                                     <mat-error *ngIf="datoGroup.get('ean')?.invalid && datoGroup.get('ean')?.touched">
-                                        <span *ngIf="datoGroup.get('ean')?.errors?.['required']">El EAN es requerido.</span>
-                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanNumericoInvalido']">El EAN debe ser numérico y tener máximo 6 dígitos.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['required']">El Código EAN es requerido.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanNoNumerico']">El Código EAN debe ser numérico.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanLongInvalida']">El Código debe ser de 8 o 13 dígitos.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanBalanzaCero']"> El Código EAN no puede ser cero.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanBalanzaLongInvalida']"> El Código debe ser máximo de 6 dígitos.</span>
                                     </mat-error>
                                 </mat-form-field>
                             </div>

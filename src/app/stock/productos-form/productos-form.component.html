@@ -58,10 +58,16 @@
 
                     <button mat-stroked-button
                         class="daxa"
+                        (click)="onSave()">
+                        <span>SALVAR</span>
+                    </button> 
+
+                    <!-- <button mat-stroked-button
+                        class="daxa"
                         (click)="onSave()"
                         [disabled]="(botonGuardarHabilitado$ | async) === false">
                         <span>SALVAR</span>
-                    </button>                        
+                    </button>                         -->
 
 
                 </div>                
