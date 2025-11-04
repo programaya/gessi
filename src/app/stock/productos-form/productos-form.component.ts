@@ -20,6 +20,7 @@ import { TipoService } from '../share/tipo/tipo-stock-service'; // Importa TipoS
 // Pestañas de formulario de producto
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
 import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component'
+import { DatosStockService } from '../share/datos/datos-stock-service';
 //import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
 
 @Component({
@@ -57,6 +58,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     // Servicio de Producto
     #formService = inject(ProductosFormService)
     #tipoService = inject(TipoService) // Inyecta TipoService
+    #datosService = inject(DatosStockService)
 
     private _productoSub!: Subscription;
 //    private _formValidSubscription: Subscription | undefined;
@@ -108,6 +110,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
             this.tituloVentana = "Ingresando Producto"
             this.dato = new Productos()
             this.#formService.setProductoOriginal(this.dato)
+            this.#datosService.init(this.dato.datos || 0);
             this.construyeForm();
         } else {                    //Edita dato
             this._productoDB.getProductoById(this.id)
@@ -127,6 +130,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
                     console.log("DATOS", this.dato)
                     this.#formService.setProductoOriginal(this.dato)
+                    this.#datosService.init(this.dato.datos || 0);
                     this.construyeForm();
             })
         }
@@ -160,10 +164,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     console.log("DATO", this.tipoDato)
                 }
             });
-    }
-
-    ngAfterViewInit() {
-        // ... (lógica de tabs si aplica)
     }
 
     ngOnDestroy(): void {

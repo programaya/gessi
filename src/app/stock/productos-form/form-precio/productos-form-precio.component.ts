@@ -107,7 +107,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
       this._plantillaSub = this.#formService.plantillaTipo$
                                 .pipe(rxjsTakeUntil(this._unsubscribeAll))
                                 .subscribe(plantilla => {
-          console.log('[HIJO - FormGral] Plantilla recibida del servicio:', plantilla);
+ //         console.log('[HIJO - FormGral] Plantilla recibida del servicio:', plantilla);
           this.tipoPlantilla = plantilla;
           if (this.datoGroup) {
              this.construyeForm();
@@ -117,7 +117,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
       this._productoSub = this.#formService.producto$
                               .pipe(rxjsTakeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
-         console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+  //       console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
 
          // Datos
          if (producto.datos) {
@@ -133,7 +133,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
    }
 
    ngOnDestroy(): void {
-      this.#formService.desRegistrarForm('stk_datos');
+//      this.#formService.desRegistrarForm('stk_datos');
       this._productoSub?.unsubscribe();
       this._formChangesSub?.unsubscribe();
       this._plantillaSub?.unsubscribe();
@@ -225,17 +225,17 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
       });
 
       if (this.tipoPlantilla) {
-         console.log('[HIJO - FormGral] Aplicando configuración para pestaña general con plantilla:', this.tipoPlantilla);
+ //        console.log('[HIJO - FormGral] Aplicando configuración para pestaña general con plantilla:', this.tipoPlantilla);
          this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla, 'general', datosActuales);
       } else {
-         console.log('[HIJO - FormGral] No hay plantilla para aplicar configuración.');
+//         console.log('[HIJO - FormGral] No hay plantilla para aplicar configuración.');
       }
 
       if (this._formValidSubscription) {
            this._formValidSubscription.unsubscribe();
       }
 
-      this._formValidSubscription = this.#formService.registrarForm('stk_datos', this.datoGroup);
+//      this._formValidSubscription = this.#formService.registrarForm('stk_datos', this.datoGroup);
 
       // this.datoGroup.get('categoria')?.valueChanges
       //                   .pipe(rxjsTakeUntil(this._unsubscribeAll))
@@ -250,7 +250,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
       this._formChangesSub = this.datoGroup.valueChanges
                                  .pipe(rxjsTakeUntil(this._unsubscribeAll))
                                  .subscribe(formValues => {
-         console.log('[HIJO - FormGral] Valores del formulario cambiaron:', formValues);
+//         console.log('[HIJO - FormGral] Valores del formulario cambiaron:', formValues);
 
          const datosParaActualizar = {
                      ...formValues

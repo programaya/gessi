@@ -6,13 +6,21 @@ import {
   DatoProductoUtils,
   FlagsDatoProductoValue
 } from './datos-stock.modelo'; // Asegúrate que la ruta sea correcta
+import { initial } from 'lodash';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DatosStockService {
 
-  // Métodos antiguos para manejar datos (flags)
+  objetoDatos!: DatosProducto;
+
+  constructor() { }
+
+  init(datoNumeroActual: number): DatosProducto {
+    return this.objetoDatos = this.getDatoObj(datoNumeroActual);
+  }
+
   /**
    * Verifica si un valor de datos tiene activo un flag específico
    * @deprecated Use los métodos específicos como  el método genérico con key

@@ -88,7 +88,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
       this._plantillaSub = this.#formService.plantillaTipo$
                                 .pipe(rxjsTakeUntil(this._unsubscribeAll))
                                 .subscribe(plantilla => {
-          console.log('[HIJO - FormGral] Plantilla recibida del servicio:', plantilla);
+//          console.log('[HIJO - FormGral] Plantilla recibida del servicio:', plantilla);
           this.tipoPlantilla = plantilla;
           if (this.datoGroup) {
              this.construyeForm();
@@ -98,7 +98,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
       this._productoSub = this.#formService.producto$
                               .pipe(rxjsTakeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
-         console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+//         console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
       });
 
       this.inicializaForm()
@@ -165,10 +165,10 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
       });
 
       if (this.tipoPlantilla) {
-         console.log('[HIJO - FormGral] Aplicando configuración para pestaña general con plantilla:', this.tipoPlantilla);
+ //        console.log('[HIJO - FormGral] Aplicando configuración para pestaña general con plantilla:', this.tipoPlantilla);
          this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla, 'general', datosActuales);
       } else {
-         console.log('[HIJO - FormGral] No hay plantilla para aplicar configuración.');
+ //        console.log('[HIJO - FormGral] No hay plantilla para aplicar configuración.');
       }
 
       if (this._formValidSubscription) {
@@ -188,7 +188,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
       this._formChangesSub = this.datoGroup.valueChanges
                                  .pipe(rxjsTakeUntil(this._unsubscribeAll))
                                  .subscribe(formValues => {
-         console.log('[HIJO - FormGral] Valores del formulario cambiaron:', formValues);
+//         console.log('[HIJO - FormGral] Valores del formulario cambiaron:', formValues);
 
          const datosParaActualizar = {
                      ...formValues

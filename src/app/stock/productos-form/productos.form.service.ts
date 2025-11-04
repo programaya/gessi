@@ -91,30 +91,30 @@ export class ProductosFormService {
   }
 
   // --- MÉTODOS PARA VALIDACIÓN DE FORMULARIOS HIJOS ---
-  registrarForm(id: string, formGroup: FormGroup) {
-    console.log(`[Servicio] Registrando formulario hijo: ${id}`);
-    const validacion$ = formGroup.statusChanges.pipe(
-      startWith(formGroup.valid),
-      map(status => status === 'VALID')
-    );
+  // registrarForm(id: string, formGroup: FormGroup) {
+  //   console.log(`[Servicio] Registrando formulario hijo: ${id}`);
+  //   const validacion$ = formGroup.statusChanges.pipe(
+  //     startWith(formGroup.valid),
+  //     map(status => status === 'VALID')
+  //   );
 
-    const subscription = validacion$.subscribe(esValido => {
-      const validacionesActuales = this._validacionFormsSource.value;
-      this._validacionFormsSource.next({
-        ...validacionesActuales,
-        [id]: esValido
-      });
-      console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
-    });
+  //   const subscription = validacion$.subscribe(esValido => {
+  //     const validacionesActuales = this._validacionFormsSource.value;
+  //     this._validacionFormsSource.next({
+  //       ...validacionesActuales,
+  //       [id]: esValido
+  //     });
+  //     console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
+  //   });
 
-    return subscription;
-  }
+  //   return subscription;
+  // }
 
-  desRegistrarForm(id: string): void {
-    console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
-    const validacionesActuales = this._validacionFormsSource.value;
-    delete validacionesActuales[id];
-    this._validacionFormsSource.next({ ...validacionesActuales });
-    console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
-  }
+  // desRegistrarForm(id: string): void {
+  //   console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
+  //   const validacionesActuales = this._validacionFormsSource.value;
+  //   delete validacionesActuales[id];
+  //   this._validacionFormsSource.next({ ...validacionesActuales });
+  //   console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
+  // }
 }

@@ -27,6 +27,7 @@ import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 import { TipoService } from '../../share/tipo/tipo-stock-service';
 import { PlantillaTipo } from '../../share/tipo/tipo-stock.modelo';
 import { DatosStockService } from '../../share/datos/datos-stock-service';
+import { da } from '@faker-js/faker';
 
 @Component({
 selector: 'app-tab-gral-product',
@@ -96,6 +97,8 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    // pesoGr se muestra solo cuando balanzaUnid es false
    mostrarPesoGr: boolean = true; // Inicialmente true, pero se actualizará con el valor de balanzaUnid
 
+   // Nueva propiedad para almacenar el valor anterior de cada control
+   private _valoresAnteriores: { [key: string]: any } = {};
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
       this.datosProducto = this.#formService.getProducto()
@@ -106,20 +109,20 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    // -----------------------------------------------------------------------------------------------------
 
    ngOnInit(): void {
-      this._plantillaSub = this.#formService.plantillaTipo$
-                                .pipe(rxjsTakeUntil(this._unsubscribeAll))
-                                .subscribe(plantilla => {
-          console.log('[HIJO - FormGral] Plantilla recibida del servicio:', plantilla);
-          this.tipoPlantilla = plantilla;
-          if (this.datoGroup) {
-             this.construyeForm();
-          }
-      });
+      // this._plantillaSub = this.#formService.plantillaTipo$
+      //                           .pipe(rxjsTakeUntil(this._unsubscribeAll))
+      //                           .subscribe(plantilla => {
+      //     console.log('[HIJO - FormGral] Plantilla recibida del servicio:', plantilla);
+      //     this.tipoPlantilla = plantilla;
+      //     if (this.datoGroup) {
+      //        this.construyeForm();
+      //     }
+      // });
 
       this._productoSub = this.#formService.producto$
                               .pipe(rxjsTakeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
-         console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+ //        console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
 
          // Datos
          if (producto.datos) {
@@ -186,16 +189,16 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          }
       }
 
-      if (this.datoGroup) {
-         this.datoGroup.reset();
-      }
-
       // Determinar el valor inicial de EAN según eanBalanza
       let eanInicial = datosActuales.ean || '';
       const eanBalanzaInicial = this.eanBalanza; // Usar el valor obtenido del servicio
       if (eanBalanzaInicial) {
          // Si es para balanza, formatear el EAN a 6 dígitos
          eanInicial = this._formatEanForBalanza(eanInicial);
+      }
+
+      if (this.datoGroup) {
+         this.datoGroup.reset();
       }
 
       this.datoGroup = this.#fb.group({
@@ -212,12 +215,19 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          pesoGr:      [this.pesoGr || false],
       });
 
-      if (this.tipoPlantilla) {
-         console.log('[HIJO - FormGral] Aplicando configuración para pestaña general con plantilla:', this.tipoPlantilla);
-         this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla, 'general', datosActuales);
-      } else {
-         console.log('[HIJO - FormGral] No hay plantilla para aplicar configuración.');
-      }
+      // Inicializar los valores anteriores con los valores iniciales
+      this._valoresAnteriores = {};
+      Object.keys(this.datoGroup.controls).forEach(key => {
+         this._valoresAnteriores[key] = this.datoGroup.get(key)?.value;
+      });
+
+      
+//       if (this.tipoPlantilla) {
+// //         console.log('[HIJO - FormGral] Aplicando configuración para pestaña general con plantilla:', this.tipoPlantilla);
+//          this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla, 'general', datosActuales);
+//       } else {
+// //         console.log('[HIJO - FormGral] No hay plantilla para aplicar configuración.');
+//       }
 
       // if (this._formValidSubscription) {
       //      this._formValidSubscription.unsubscribe();
@@ -250,9 +260,9 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
                            this._onBalanzaUnidChange(valorBalanzaUnid);
                         });
 
-      if (this._formChangesSub) {
-          this._formChangesSub.unsubscribe();
-      }
+      // if (this._formChangesSub) {
+      //     this._formChangesSub.unsubscribe();
+      // }
 
       this._formChangesSub = this.datoGroup.valueChanges
                                  .pipe(
@@ -276,33 +286,61 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          //    this._onBalanzaUnidChange(formValues.balanzaUnid);
          // }
 
+         console.log('FormGral:', formValues);
+         // Actualizar datos del Producto
+         this.#datosService.objetoDatos.eanBalanza = formValues.eanBalanza
+         const datoProducto = this.#datosService.getDatosNumero(this.#datosService.objetoDatos);
 
          const datosParaActualizar = {
                      ...formValues,
-         //             ean: eanParaActualizar, // Usar el EAN procesado
+                     datos: datoProducto,
+                     // ean: eanParaActualizar // Usar el EAN procesado
          //             etiquetas: etiquetasActualizadas // Asignar el array de strings
                   };
 
          Object.keys(datosParaActualizar).forEach(key => {
-             const valorActual = datosParaActualizar[key as keyof typeof datosParaActualizar];
+            const valorActual = datosParaActualizar[key as keyof typeof datosParaActualizar];
+            const control = this.datoGroup.get(key);
 
-             if (key in datosActuales) {
+            // Verificar si el campo existe en el formulario y si su valor ha cambiado
+            if (control && valorActual !== this._valoresAnteriores[key]) {
+               // 1. Detectar y mostrar el campo que cambió y su nuevo valor
+               console.log(`Campo '${key}' cambió de '${this._valoresAnteriores[key]}' a '${valorActual}'`);
 
-               // console.log("key:", key, " valorActual:", valorActual, " valorAnterior:", datosActuales[key as keyof typeof datosActuales]);
+               // 2. Actualizar el valor almacenado para la próxima comparación
+               this._valoresAnteriores[key] = valorActual;
 
-               // if (key === 'eanBalanza') {
-               //    console.log('eanBalanza cambiado a:', valorActual);
-               //    this._onEanBalanzaChange(valorActual);
-               // }   
+               // 3. Actualizar el servicio solo si el campo existe en el modelo Producto
+               if (key in this.datosProducto) {
+                     //console.log(`HIJO - Actualizando ${key} valor:`, valorActual);
+                     this.#formService.actualizarCampo(key as keyof Producto, valorActual);
+               }
+            }
+         });         
 
-               // if (key === 'balanzaUnid') {
-               //    this._onBalanzaUnidChange(valorActual);
-               // }
+      //    Object.keys(datosParaActualizar).forEach(key => {
+      //        const valorActual = datosParaActualizar[key as keyof typeof datosParaActualizar];
 
-               //console.log(`HIJO - Actualizando ${key} valor:`, valorActual);
-               this.#formService.actualizarCampo(key as keyof Producto, valorActual);
-             }
-         });
+      //        if (key in datosActuales) {
+
+      //          if (valorActual != datosActuales[key as keyof typeof datosActuales]) {
+
+      //          console.log("key:", key, " valorActual:", valorActual, " valorAnterior:", datosActuales[key as keyof typeof datosActuales]);
+             
+      //          // if (key === 'eanBalanza') {
+      //          //    console.log('eanBalanza cambiado a:', valorActual);
+      //          //    this._onEanBalanzaChange(valorActual);
+      //          // }   
+
+      //          // if (key === 'balanzaUnid') {
+      //          //    this._onBalanzaUnidChange(valorActual);
+      //          // }
+
+      //          //console.log(`HIJO - Actualizando ${key} valor:`, valorActual);
+      //          this.#formService.actualizarCampo(key as keyof Producto, valorActual); 
+      //        }
+      //        }
+      //    });
       });
 
       //Inicializar visibilidad basada en valores iniciales
