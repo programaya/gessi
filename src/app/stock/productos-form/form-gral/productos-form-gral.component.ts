@@ -63,19 +63,19 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    // injectar servicio
    #formService = inject(ProductosFormService)
    #fb = inject(FormBuilder);
-   #tipoService = inject(TipoService)
    #datosService = inject(DatosStockService)
 
    tipoPlantilla: PlantillaTipo | null = null;
 
-   // Define tu FormGroup
+   // Define tu FormGroup local
    datoGroup!: FormGroup;
 
    private _productoCambio!: Subscription;
    private _formChanges!: Subscription;
-   // private _formValidSubscription: Subscription | undefined;
-  // private _plantillaSub!: Subscription;
+   //formInvalido: boolean = false;
 
+   // Suscripciones y observables 
+   private _formValidationSub!: Subscription;
    private _unsubscribeAll = new RxjsSubject<void>();
 
    // Categorias de Productos
@@ -88,9 +88,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    eanBalanza:  boolean = false     
    balanzaUnid: boolean = false     
    pesoGr:      boolean = false
-
-   // Opciones para el estado
-   estados: ('Activo' | 'Inactivo' | 'Descontinuado')[] = ['Activo', 'Inactivo', 'Descontinuado'];
+   inactivo:    boolean = false
 
    // Balanza la visibilidad
    mostrarBalanzaUnid: boolean = false;
@@ -122,6 +120,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
             this.eanBalanza = this.#datosService.tieneDatoPorNombre(producto.datos, 'eanBalanza');
             this.balanzaUnid = this.#datosService.tieneDatoPorNombre(producto.datos, 'balanzaUnid');
             this.pesoGr = this.#datosService.tieneDatoPorNombre(producto.datos, 'pesoGr');
+            this.inactivo = this.#datosService.tieneDatoPorNombre(producto.datos, 'inactivo');
          }
 
       });
@@ -131,9 +130,9 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    }
 
    ngOnDestroy(): void {
- //     this._productoSub?.unsubscribe();
- //     this._formChangesSub?.unsubscribe();
-  //    this._plantillaSub?.unsubscribe();
+      this._formValidationSub?.unsubscribe();
+      this.#formService.desRegistrarForm('gral');
+
       this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
    }
@@ -151,7 +150,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          descripcion:   new FormControl(),
          categoria:     new FormControl(),
          subcategoria:  new FormControl({value: '', disabled: true}),
-         estado:        new FormControl(),
+         inactivo:      new FormControl(),
          eanBalanza:    new FormControl(),
          balanzaUnid:   new FormControl(),
          pesoGr:        new FormControl(),
@@ -162,10 +161,11 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
       const datosActuales = this.#formService.getProducto();
       this.datosProducto = datosActuales;
 
-      // Asumiendo que datosProducto.etiquetas es string[] y Etiqueta tiene { nombre: string }
-      // Si Etiqueta tiene otra estructura, ajusta el mapeo
+      //? Datos Iniciales
+      // Etiquetas
       const etiquetasIniciales: Etiqueta[] = (datosActuales?.etiquetas || []).map((nombre: string) => ({ nombre } as Etiqueta));
 
+      // Categorias
       const categoriaInicial = datosActuales?.categoria || '';
       let subcategoriaInicial = datosActuales?.subcategoria || '';
       this.subcategorias = [];
@@ -188,7 +188,12 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          eanInicial = this._formatEanForBalanza(eanInicial);
       }
 
+      // Reinicializa Form
       if (this.datoGroup) {
+         // Si el form se reconstruye, desregistrar el anterior para evitar fugas
+         this._formValidationSub?.unsubscribe();
+         this.#formService.desRegistrarForm('gral');
+         
          this.datoGroup.reset();
       }
 
@@ -200,11 +205,15 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          descripcion:   [datosActuales.descripcion || ''],
          categoria:     [categoriaInicial],
          subcategoria:  [{value: subcategoriaInicial, disabled: !categoriaInicial}],
-         estado:        [datosActuales.estado || ''],
+         inactivo:      [this.inactivo || false],
          eanBalanza:    [eanBalanzaInicial || false],
          balanzaUnid:   [this.balanzaUnid || false],
          pesoGr:        [this.pesoGr || false],
       });
+
+
+      // Registrar el formulario en el servicio para la validación centralizada
+      this._formValidationSub = this.#formService.registrarForm('gral', this.datoGroup);
 
       // Inicializar los valores anteriores con los valores iniciales
       this._valoresAnteriores = {};
@@ -212,14 +221,13 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          this._valoresAnteriores[key] = this.datoGroup.get(key)?.value;
       });
 
-
-
-//       // --- categoria ---
-//       this.datoGroup.get('categoria')?.valueChanges
-//                         .pipe(rxjsTakeUntil(this._unsubscribeAll))
-//                         .subscribe(categoriaId => {
-// //                           this._onCategoriaChangeFromForm(categoriaId);
-//                         });
+      //? Suscripción a los cambios
+      // --- categoria ---
+      this.datoGroup.get('categoria')?.valueChanges
+                        .pipe(rxjsTakeUntil(this._unsubscribeAll))
+                        .subscribe(categoriaId => {
+                           this._onCategoriaChangeFromForm(categoriaId);
+                        });
 
       // --- eanBalanza ---
       this.datoGroup.get('eanBalanza')?.valueChanges
@@ -246,86 +254,86 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
           this._formChanges.unsubscribe();
       }
 
+      // Lectura de cambios en el form
       this._formChanges = this.datoGroup.valueChanges
-                                 .pipe(
-                                    rxjsTakeUntil(this._unsubscribeAll),
-                                    distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr))
-                                 )
-                                 .subscribe(formValues => {
+                              .pipe(
+                                 rxjsTakeUntil(this._unsubscribeAll),
+                                 distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr))
+                              )
+                              .subscribe(formValues => {
 
-         console.log('FormGral:', formValues);
+                     //? DATOS ------------------------------------------------------------
+                     // Aplicar reglas antes de procesar los cambios de datos del Producto
+                     const eanBalanzaActual = formValues.eanBalanza;
+                     const balanzaUnidActual = formValues.balanzaUnid;
+                     const pesoGrActual = formValues.pesoGr;
 
-         //? DATOS ------------------------------------------------------------
-         // Aplicar reglas antes de procesar los cambios de datos del Producto
-         const eanBalanzaActual = formValues.eanBalanza;
-         const balanzaUnidActual = formValues.balanzaUnid;
-         const pesoGrActual = formValues.pesoGr;
+                     // Regla 1: Si eanBalanza es false, tanto balanzaUnid como pesoGr deben ser false
+                     if (!eanBalanzaActual && (balanzaUnidActual || pesoGrActual)) {
+                        // Forzar los valores en el formulario si no coinciden con la regla
+                        if (this.datoGroup.get('balanzaUnid')?.value !== false) {
+                           this.datoGroup.get('balanzaUnid')?.setValue(false, { emitEvent: false }); // No emitir evento para evitar loop
+                        }
+                        if (this.datoGroup.get('pesoGr')?.value !== false) {
+                           this.datoGroup.get('pesoGr')?.setValue(false, { emitEvent: false });
+                        }
+                        // Actualizar las variables locales para reflejar el cambio forzado
+                        formValues.balanzaUnid = false;
+                        formValues.pesoGr = false;
+                     }
+                     // Regla 2: Si balanzaUnid es true, pesoGr debe ser false
+                     else if (balanzaUnidActual && pesoGrActual) {
+                        // Forzar pesoGr a false en el formulario
+                        if (this.datoGroup.get('pesoGr')?.value !== false) {
+                           this.datoGroup.get('pesoGr')?.setValue(false, { emitEvent: false });
+                        }
+                        // Actualizar la variable local
+                        formValues.pesoGr = false;
+                     }  
 
-         // Regla 1: Si eanBalanza es false, tanto balanzaUnid como pesoGr deben ser false
-         if (!eanBalanzaActual && (balanzaUnidActual || pesoGrActual)) {
-             // Forzar los valores en el formulario si no coinciden con la regla
-             if (this.datoGroup.get('balanzaUnid')?.value !== false) {
-                 this.datoGroup.get('balanzaUnid')?.setValue(false, { emitEvent: false }); // No emitir evento para evitar loop
-             }
-             if (this.datoGroup.get('pesoGr')?.value !== false) {
-                 this.datoGroup.get('pesoGr')?.setValue(false, { emitEvent: false });
-             }
-             // Actualizar las variables locales para reflejar el cambio forzado
-             formValues.balanzaUnid = false;
-             formValues.pesoGr = false;
-         }
-         // Regla 2: Si balanzaUnid es true, pesoGr debe ser false
-         else if (balanzaUnidActual && pesoGrActual) {
-             // Forzar pesoGr a false en el formulario
-             if (this.datoGroup.get('pesoGr')?.value !== false) {
-                 this.datoGroup.get('pesoGr')?.setValue(false, { emitEvent: false });
-             }
-             // Actualizar la variable local
-             formValues.pesoGr = false;
-         }  
+                     // Actualizar datos del Producto
+                     this.#datosService.objetoDatos.eanBalanza  = formValues.eanBalanza
+                     this.#datosService.objetoDatos.balanzaUnid = formValues.balanzaUnid
+                     this.#datosService.objetoDatos.pesoGr      = formValues.pesoGr
+                     this.#datosService.objetoDatos.inactivo    = formValues.inactivo
+                     const datoProducto = this.#datosService.getDatosNumero(this.#datosService.objetoDatos);
+                     //? fin DATOS ------------------------------------------------------------
 
-         // Actualizar datos del Producto
-         this.#datosService.objetoDatos.eanBalanza = formValues.eanBalanza
-         this.#datosService.objetoDatos.balanzaUnid = formValues.balanzaUnid
-         this.#datosService.objetoDatos.pesoGr = formValues.pesoGr
-         const datoProducto = this.#datosService.getDatosNumero(this.#datosService.objetoDatos);
-         //? fin DATOS ------------------------------------------------------------
+                     // - todos los datos a actualizar
+                     const datosParaActualizar = {
+                                 ...formValues,
+                                 datos: datoProducto,
+                                 //etiquetas: etiquetasActualizadas // Asignar el array de strings
+                              };
 
-         // - todos los datos a actualizar
-         const datosParaActualizar = {
-                     ...formValues,
-                     datos: datoProducto,
-         //             etiquetas: etiquetasActualizadas // Asignar el array de strings
-                  };
+                     Object.keys(datosParaActualizar).forEach(key => {
+                        const valorActual = datosParaActualizar[key as keyof typeof datosParaActualizar];
+                        const control = this.datoGroup.get(key);
 
-         Object.keys(datosParaActualizar).forEach(key => {
-            const valorActual = datosParaActualizar[key as keyof typeof datosParaActualizar];
-            const control = this.datoGroup.get(key);
+                        // Verificar si el campo existe en el formulario y si su valor ha cambiado
+                        if (control && valorActual !== this._valoresAnteriores[key]) {
+                           // 1. Detectar y mostrar el campo que cambió y su nuevo valor
+                           console.log(`Campo '${key}' cambió de '${this._valoresAnteriores[key]}' a '${valorActual}'`);
 
-            // Verificar si el campo existe en el formulario y si su valor ha cambiado
-            if (control && valorActual !== this._valoresAnteriores[key]) {
-               // 1. Detectar y mostrar el campo que cambió y su nuevo valor
-               console.log(`Campo '${key}' cambió de '${this._valoresAnteriores[key]}' a '${valorActual}'`);
+                           // 2. Actualizar el valor almacenado para la próxima comparación
+                           this._valoresAnteriores[key] = valorActual;
 
-               // 2. Actualizar el valor almacenado para la próxima comparación
-               this._valoresAnteriores[key] = valorActual;
+                           // 3. Actualizar el servicio solo si el campo existe en el modelo Producto
+                           if (key in this.datosProducto) {
+                              console.log(`HIJO - Actualizando ${key} valor:`, valorActual);
+                              this.#formService.actualizarCampo(key as keyof Producto, valorActual);
+                           } 
 
-               // 3. Actualizar el servicio solo si el campo existe en el modelo Producto
-               if (key in this.datosProducto) {
-                  console.log(`HIJO - Actualizando ${key} valor:`, valorActual);
-                  this.#formService.actualizarCampo(key as keyof Producto, valorActual);
-               } 
+                           // 4. Casos especiales: campos que afectan el campo 'datos'
+                           else if (key === 'eanBalanza' || key === 'balanzaUnid' || key === 'pesoGr') {
+                              // Si uno de estos campos cambia, actualizamos el campo 'datos' resultante
+                              console.log(`HIJO - Campo '${key}' cambió, actualizando campo 'datos' a:`, datoProducto);
+                              this.#formService.actualizarCampo('datos', datoProducto);
+                           }
+                        }
+                     });         
 
-               // 4. Casos especiales: campos que afectan el campo 'datos'
-               else if (key === 'eanBalanza' || key === 'balanzaUnid' || key === 'pesoGr') {
-                  // Si uno de estos campos cambia, actualizamos el campo 'datos' resultante
-                  console.log(`HIJO - Campo '${key}' cambió, actualizando campo 'datos' a:`, datoProducto);
-                  this.#formService.actualizarCampo('datos', datoProducto);
-               }
-            }
-         });         
-
-      });
+               });
 
       //Inicializar visibilidad basada en valores iniciales
       this._onEanBalanzaChange(eanBalanzaInicial);
@@ -356,8 +364,6 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          // No balanza: opcional + validador EAN-8/13
          eanControl.setValidators([this._eanGeneralValidator.bind(this)]);
 
-         // ❌ NO formatear → dejar el valor tal como está
-         // (ni siquiera quitar ceros a la izquierda)
       }
 
       eanControl.updateValueAndValidity({ onlySelf: true });
@@ -454,7 +460,27 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
 
    onCategoriaChange(nuevaCategoria: string): void {
       this.#formService.actualizarCampo("categoria", nuevaCategoria);
- //     this._onCategoriaChangeFromForm(nuevaCategoria)
+      this._onCategoriaChangeFromForm(nuevaCategoria)
    }
 
+   private _onCategoriaChangeFromForm(categoriaId: string): void {
+      if (categoriaId) {
+            const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
+            if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
+               this.subcategorias = categoriaSeleccionada.subcategorias;
+               this.datoGroup.get('subcategoria')?.enable();
+               if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
+                  this.datoGroup.get('subcategoria')?.setValue('');
+               }
+            } else {
+               this.subcategorias = [];
+               this.datoGroup.get('subcategoria')?.disable();
+               this.datoGroup.get('subcategoria')?.setValue('');
+            }
+      } else {
+            this.subcategorias = [];
+            this.datoGroup.get('subcategoria')?.disable();
+            this.datoGroup.get('subcategoria')?.setValue('');
+      }
+   }
 }

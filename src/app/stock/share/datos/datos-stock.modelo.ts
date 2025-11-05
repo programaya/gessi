@@ -6,6 +6,7 @@ export const FlagsDatosProducto = {
   pesoGr:               1 << 3,  // 8 
   enDolares:            1 << 4,  // 16
   mayorista:            1 << 5,  // 32
+  inactivo:             1 << 6,  // 64
 
 } as const;
 
@@ -17,6 +18,7 @@ export interface DatosProducto {
   pesoGr:               boolean     // Peso en Kg
   enDolares:            boolean     // Precio en Dolares
   mayorista:            boolean     // Mayorista
+  inactivo:             boolean     // Inactivo
 
 }
   

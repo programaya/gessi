@@ -1,9 +1,10 @@
+
 // productos-form-gral.component.ts
 import { Component, OnInit, OnDestroy, inject, AfterViewInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NgIf, CommonModule } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators as AngularValidators } from '@angular/forms'; // Añadir FormControl
-import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil } from 'rxjs'
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms'; // Añadir AbstractControl
+import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil, distinctUntilChanged } from 'rxjs' // Importa distinctUntilChanged
 
 // Material
 import { MatTabsModule } from '@angular/material/tabs';
@@ -15,9 +16,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
-import { NgxCurrencyDirective } from "ngx-currency";
 
 import { RouterLink } from '@angular/router';
+import { NgxCurrencyDirective } from "ngx-currency";
+
 
 //Datos
 import { Producto  } from '@dbTabla/producto.model'
@@ -41,7 +43,6 @@ imports: [
    MatTabsModule,
    MatCardModule,
    MatButtonModule,
-   // FormsModule, // No es necesario si solo usas Reactive Forms
    MatFormFieldModule,
    MatInputModule,
    MatSelectModule,
@@ -54,7 +55,7 @@ templateUrl: './productos-form-precio.component.html',
 styleUrl: './productos-form-precio.component.scss'
 })
 
-export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterViewInit {
+export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
 
    // Datos del producto
    datosProducto: any
@@ -62,37 +63,29 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
    // injectar servicio
    #formService = inject(ProductosFormService)
    #fb = inject(FormBuilder);
-   #tipoService = inject(TipoService)
    #datosService = inject(DatosStockService)
 
    tipoPlantilla: PlantillaTipo | null = null;
 
-   // Define tu FormGroup
+   // Define tu FormGroup local
    datoGroup!: FormGroup;
 
-   private _productoSub!: Subscription;
-   private _formChangesSub!: Subscription;
-   private _formValidSubscription: Subscription | undefined;
-   private _plantillaSub!: Subscription;
-
+   private _productoCambio!: Subscription;
+   private _formChanges!: Subscription;
+   
+   // Suscripciones y observables 
+   private _formValidationSub!: Subscription;
    private _unsubscribeAll = new RxjsSubject<void>();
-
-   // Categorias de Productos
-   categorias = CATEGORIAS_PRODUCTOS;
-   subcategorias: string[] = [];
-   categoriaSeleccionada: string = '';
-   subcategoriaSeleccionada: string = '';
 
    // Datos Precios
    enDolares: boolean = false
    mayorista: boolean = false
 
-
-   // Opciones para el estado
-   estados: ('Activo' | 'Inactivo' | 'Descontinuado')[] = ['Activo', 'Inactivo', 'Descontinuado'];
-
    // IVA
    alicuotas: any = alicuotas
+
+   // Nueva propiedad para almacenar el valor anterior de cada control
+   private _valoresAnteriores: { [key: string]: any } = {};
 
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
@@ -104,27 +97,18 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
    // -----------------------------------------------------------------------------------------------------
 
    ngOnInit(): void {
-      this._plantillaSub = this.#formService.plantillaTipo$
-                                .pipe(rxjsTakeUntil(this._unsubscribeAll))
-                                .subscribe(plantilla => {
- //         console.log('[HIJO - FormGral] Plantilla recibida del servicio:', plantilla);
-          this.tipoPlantilla = plantilla;
-          if (this.datoGroup) {
-             this.construyeForm();
-          }
-      });
 
-      this._productoSub = this.#formService.producto$
+      // Cambios en el form
+      this._productoCambio = this.#formService.producto$
                               .pipe(rxjsTakeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
-  //       console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+ //        console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
 
          // Datos
          if (producto.datos) {
-          this.enDolares = this.#datosService.tieneDatoPorNombre(producto.datos, 'enDolares');
-          this.mayorista = this.#datosService.tieneDatoPorNombre(producto.datos, 'mayorista');
-       }
-
+            this.enDolares = this.#datosService.tieneDatoPorNombre(producto.datos, 'enDolares');
+            this.mayorista = this.#datosService.tieneDatoPorNombre(producto.datos, 'mayorista');
+          }
 
       });
 
@@ -133,41 +117,12 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
    }
 
    ngOnDestroy(): void {
-//      this.#formService.desRegistrarForm('stk_datos');
-      this._productoSub?.unsubscribe();
-      this._formChangesSub?.unsubscribe();
-      this._plantillaSub?.unsubscribe();
-      this._formValidSubscription?.unsubscribe();
+      this._formValidationSub?.unsubscribe();
+      this.#formService.desRegistrarForm('precio');
+
       this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
    }
-
-   ngAfterViewInit() {
-      // Suscribirse al cambio de valor del control y formatearlo
-      this.datoGroup.get('precioPublico')?.valueChanges
-      .pipe(rxjsTakeUntil(this._unsubscribeAll))
-      .subscribe((value) => {
-        if (typeof value === 'number' && !isNaN(value)) {
-          // Formatear a 2 decimales y actualizar sin emitir evento para evitar bucles
-          const formattedValue = parseFloat(value.toFixed(2));
-          if (formattedValue !== value) {
-            this.datoGroup.get('precioPublico')?.setValue(formattedValue, { emitEvent: false });
-          }
-        }
-      });
-
-      this.datoGroup.get('precioxMayor')?.valueChanges
-      .pipe(rxjsTakeUntil(this._unsubscribeAll))
-      .subscribe((value) => {
-        if (typeof value === 'number' && !isNaN(value)) {
-          // Formatear a 2 decimales y actualizar sin emitir evento para evitar bucles
-          const formattedValue = parseFloat(value.toFixed(2));
-          if (formattedValue !== value) {
-            this.datoGroup.get('precioxMayor')?.setValue(formattedValue, { emitEvent: false });
-          }
-        }
-      });
-    }
 
    // -----------------------------------------------------------------------------------------------------
    //* Inicialización y Construcción del Formulario
@@ -175,17 +130,10 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
 
    inicializaForm(){
       this.datoGroup = new FormGroup({
-         enDolares: new FormControl(),
+         enDolares:     new FormControl(),
          precioPublico: new FormControl(),
-         mayorista: new FormControl(),
-         precioxMayor: new FormControl(),
-         // sku: new FormControl(),
-         // ean: new FormControl(),
-         // etiquetas: new FormControl(), // Asegúrate que este campo sea FormControl<Etiqueta[] | null>
-         // descripcion: new FormControl(),
-         // categoria: new FormControl(),
-         // subcategoria: new FormControl({value: '', disabled: true}),
-         // estado: new FormControl(),
+         mayorista:     new FormControl(),
+         precioxMayor:  new FormControl(),
       });
    }
 
@@ -193,146 +141,144 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy, AfterVie
       const datosActuales = this.#formService.getProducto();
       this.datosProducto = datosActuales;
 
-      // const categoriaInicial = datosActuales?.categoria || '';
-      // let subcategoriaInicial = datosActuales?.subcategoria || '';
-      // this.subcategorias = [];
+      //? Datos Iniciales
+      // Determinar el valor inicial de Mayorista
+      const mayoristaInicial = this.mayorista; // Usar el valor obtenido del servicio
 
-      // if (categoriaInicial) {
-      //    const cat = this.categorias.find(c => c.id === categoriaInicial);
-      //    if (cat && cat.subcategorias) {
-      //        this.subcategorias = cat.subcategorias;
-      //        if (subcategoriaInicial && !this.subcategorias.includes(subcategoriaInicial)) {
-      //            subcategoriaInicial = '';
-      //        }
-      //    }
-      // }
-
+      // Reinicializa Form
       if (this.datoGroup) {
+         // Si el form se reconstruye, desregistrar el anterior para evitar fugas
+         this._formValidationSub?.unsubscribe();
+         this.#formService.desRegistrarForm('precio');
+         
          this.datoGroup.reset();
       }
 
       this.datoGroup = this.#fb.group({
-         enDolares: [this.enDolares || false],
-         precioPublico: [datosActuales.precioPublico || '0'],
-         mayorista: [this.mayorista || false],
-         precioxMayor: [datosActuales.precioxMayor || '0'],
-         // sku: [datosActuales.sku || '', AngularValidators.required],
-         // ean: [datosActuales.ean || ''],
-         // descripcion: [datosActuales.descripcion || ''],
-         // categoria: [categoriaInicial],
-         // subcategoria: [{value: subcategoriaInicial, disabled: !categoriaInicial}],
-         // estado: [datosActuales.estado || ''],
+         enDolares:     [this.enDolares || false],
+         precioPublico: [datosActuales.precioPublico || '', [Validators.required]],
+         mayorista:     [this.mayorista || false],
+         precioxMayor:  [datosActuales.precioxMayor, mayoristaInicial ? [Validators.required] : null],
+  
       });
 
-      if (this.tipoPlantilla) {
- //        console.log('[HIJO - FormGral] Aplicando configuración para pestaña general con plantilla:', this.tipoPlantilla);
-         this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla, 'general', datosActuales);
-      } else {
-//         console.log('[HIJO - FormGral] No hay plantilla para aplicar configuración.');
-      }
+      // Registrar el formulario en el servicio para la validación centralizada
+      this._formValidationSub = this.#formService.registrarForm('precio', this.datoGroup);
 
-      if (this._formValidSubscription) {
-           this._formValidSubscription.unsubscribe();
-      }
-
-//      this._formValidSubscription = this.#formService.registrarForm('stk_datos', this.datoGroup);
-
-      // this.datoGroup.get('categoria')?.valueChanges
-      //                   .pipe(rxjsTakeUntil(this._unsubscribeAll))
-      //                   .subscribe(categoriaId => {
-      //                      this._onCategoriaChangeFromForm(categoriaId);
-      //                   });
-
-      if (this._formChangesSub) {
-          this._formChangesSub.unsubscribe();
-      }
-
-      this._formChangesSub = this.datoGroup.valueChanges
-                                 .pipe(rxjsTakeUntil(this._unsubscribeAll))
-                                 .subscribe(formValues => {
-//         console.log('[HIJO - FormGral] Valores del formulario cambiaron:', formValues);
-
-         const datosParaActualizar = {
-                     ...formValues
-                  };
-
-         Object.keys(datosParaActualizar).forEach(key => {
-             const valorActual = datosParaActualizar[key as keyof typeof datosParaActualizar];
-             // Asegúrate de que 'etiquetas' sea parte del modelo Producto
-             if (key in datosActuales) {
-                 this.#formService.actualizarCampo(key as keyof Producto, valorActual);
-             }
-         });
+      // Inicializar los valores anteriores con los valores iniciales
+      this._valoresAnteriores = {};
+      Object.keys(this.datoGroup.controls).forEach(key => {
+         this._valoresAnteriores[key] = this.datoGroup.get(key)?.value;
       });
+
+      //? Suscripción a los cambios de estado
+      // --- mayorista ---
+      this.datoGroup.get('mayorista')?.valueChanges
+                        .pipe(
+                            rxjsTakeUntil(this._unsubscribeAll),
+                            distinctUntilChanged() // Solo reacciona si el valor cambia
+                        )
+                        .subscribe(valorMayorista => {
+                           this._onMayoristaChange(valorMayorista);
+                        })
+
+      // Evita posible error de doble suscripcion                  
+      if (this._formChanges) {
+          this._formChanges.unsubscribe();
+      }
+
+      this._formChanges = this.datoGroup.valueChanges
+                              .pipe(
+                                 rxjsTakeUntil(this._unsubscribeAll),
+                                 distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr))
+                              )
+                              .subscribe(formValues => {
+
+                                 console.log("formValues: ", formValues)
+
+                        // Si el precioPublico es cero vaciar         
+                        if (this.datoGroup.get('precioPublico')?.value == '0') {
+                           this.datoGroup.get('precioPublico')?.setValue(null, { emitEvent: false }); // No emitir evento para evitar loop                          
+                        }        
+
+                        // Si el precioPublico es cero vaciar         
+                        if (this.datoGroup.get('precioxMayor')?.value == '0') {
+                           this.datoGroup.get('precioxMayor')?.setValue(null, { emitEvent: false }); // No emitir evento para evitar loop                          
+                        }        
+                     
+
+                     //? DATOS ------------------------------------------------------------
+                     // Aplicar reglas antes de procesar los cambios de datos del Producto
+                     const enDolares = formValues.enDolares;
+                     const mayorista = formValues.mayorista;
+
+                     // Actualizar datos del Producto
+                     this.#datosService.objetoDatos.enDolares = enDolares
+                     this.#datosService.objetoDatos.mayorista = mayorista
+                      const datoProducto = this.#datosService.getDatosNumero(this.#datosService.objetoDatos);
+                     //? fin DATOS ------------------------------------------------------------
+
+                     // - todos los datos a actualizar
+                     const datosParaActualizar = {
+                                 ...formValues,
+                                 datos: datoProducto,
+                              };
+
+                     Object.keys(datosParaActualizar).forEach(key => {
+                        const valorActual = datosParaActualizar[key as keyof typeof datosParaActualizar];
+                        const control = this.datoGroup.get(key);
+
+                        // Verificar si el campo existe en el formulario y si su valor ha cambiado
+                        if (control && valorActual !== this._valoresAnteriores[key]) {
+                           // 1. Detectar y mostrar el campo que cambió y su nuevo valor
+                           console.log(`Campo '${key}' cambió de '${this._valoresAnteriores[key]}' a '${valorActual}'`);
+
+                           // 2. Actualizar el valor almacenado para la próxima comparación
+                           this._valoresAnteriores[key] = valorActual;
+
+                           // 3. Actualizar el servicio solo si el campo existe en el modelo Producto
+                           if (key in this.datosProducto) {
+                              this.#formService.actualizarCampo(key as keyof Producto, valorActual);
+                           } 
+
+                           // 4. Casos especiales: campos que afectan el campo 'datos'
+                           else if (key === 'eanBalanza' || key === 'balanzaUnid' || key === 'pesoGr') {
+                              // Si uno de estos campos cambia, actualizamos el campo 'datos' resultante
+                               this.#formService.actualizarCampo('datos', datoProducto);
+                           }
+                        }
+                     });         
+
+               });
+
+      //Inicializar visibilidad basada en valores iniciales
+      this._onMayoristaChange(mayoristaInicial);
    }
 
-   // private _onCategoriaChangeFromForm(categoriaId: string): void {
-   //    if (categoriaId) {
-   //          const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
-   //          if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
-   //             this.subcategorias = categoriaSeleccionada.subcategorias;
-   //             this.datoGroup.get('subcategoria')?.enable();
-   //             if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
-   //                this.datoGroup.get('subcategoria')?.setValue('');
-   //             }
-   //          } else {
-   //             this.subcategorias = [];
-   //             this.datoGroup.get('subcategoria')?.disable();
-   //             this.datoGroup.get('subcategoria')?.setValue('');
-   //          }
-   //    } else {
-   //          this.subcategorias = [];
-   //          this.datoGroup.get('subcategoria')?.disable();
-   //          this.datoGroup.get('subcategoria')?.setValue('');
-   //    }
-   // }
+// ? Datos ---------------------------------------------------------------
+   private _onMayoristaChange(valor: boolean): void {
+
+      const precioxMayorControl = this.datoGroup.get('precioxMayor');
+      if (!precioxMayorControl) return;
+
+      if (valor) {
+         // Mayorista: obligatorio
+         precioxMayorControl.setValidators([Validators.required]);
+
+      } else {
+         // No balanza: opcional + validador EAN-8/13
+         precioxMayorControl.setValidators([]);
+
+      }
+
+      precioxMayorControl.updateValueAndValidity({ onlySelf: true });
+   }
+
+// ? fin Datos ---------------------------------------------------------------
 
    // -----------------------------------------------------------------------------------------------------
    //* Metodos
    // -----------------------------------------------------------------------------------------------------
 
-   // onCategoriaChange(nuevaCategoria: string): void {
-   //    this.#formService.actualizarCampo("categoria", nuevaCategoria);
-   //    this._onCategoriaChangeFromForm(nuevaCategoria)
-   // }
-
-   formatPrecio(controlName: string) {
-      const control = this.datoGroup.get(controlName);
-      const value = control?.value;
-    
-      if (value != null && !isNaN(value)) {
-        control?.setValue(parseFloat(value.toFixed(2)), { emitEvent: false });
-      }
-    }
-
-    formatCurrency(value: number | string | null | undefined): string {
-      if (value == null || value === '') {
-        return '';
-      }
-    
-      const num = typeof value === 'string' ? parseFloat(value) : value;
-    
-      if (isNaN(num)) {
-        return '';
-      }
-    
-      // Formato de moneda: $1,500.00
-      return new Intl.NumberFormat('es-AR', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-        style: 'currency',
-        currency: 'ARS', // Cambia a USD o tu moneda si es necesario
-      }).format(num);
-    }
-
-    onInput(event: any) {
-      const rawValue = event.target.value;
-      const numericValue = parseFloat(rawValue);
   
-      if (!isNaN(numericValue)) {
-        this.datoGroup.get('precioPublico')?.setValue(numericValue);
-      } else {
-        this.datoGroup.get('precioPublico')?.setValue(null);
-      }
-    }
 }

@@ -50,31 +50,26 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     datoNuevo: Boolean = true
     tituloVentana: any
 
-    // Manejo de Form en tabs
-    // @ViewChildren('tabForm') tabForms!: QueryList<any>;
-    // allFormsValid$!: Observable<boolean>
     datoGroup!: FormGroup
 
-    // Servicio de Producto
+    // Servicios 
     #formService = inject(ProductosFormService)
     #tipoService = inject(TipoService) // Inyecta TipoService
     #datosService = inject(DatosStockService)
+    #dbService = inject(NgxIndexedDBService);
 
+    // Suscripciones y Observables
     private _productoSub!: Subscription;
-//    private _formValidSubscription: Subscription | undefined;
+    private _formValidSub: Subscription | undefined;
+
+    private _unsubscribeAll = new Subject<void>();
+    botonGuardarHabilitado$!: Observable<boolean>;
 
     // Tipos de Productos
     tipos = TIPOS_PRODUCTOS;
     tipoSeleccionado: string = '';
     tipoPlantilla: PlantillaTipo | null = null;
     tipoDato: DatosTipoProducto | null = null;
-
-//    private _botonSub!: Subscription;
-    private _unsubscribeAll = new Subject<void>();
-
-//    botonGuardarHabilitado$!: Observable<boolean>;
-
-    #dbService = inject(NgxIndexedDBService);
 
     constructor(
         private _route: ActivatedRoute,
@@ -91,15 +86,8 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
   // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
-        // Asignar el observable del servicio
- //       this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
-
-        // Suscribirse al observable del botón si es necesario para otros fines
-        // this._botonSub = this.botonGuardarHabilitado$
-        //                 .pipe(distinctUntilChanged())
-        //                 .subscribe(habilitado => {
-        //                     console.log('Estado del botón Guardar:', habilitado);
-        //                 });
+        // Asignar el observable de Boton Salvar
+         this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
 
         // asigna valor de id
         this.id = this._route.snapshot.params['id']
@@ -109,9 +97,12 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
             this.datoNuevo = true
             this.tituloVentana = "Ingresando Producto"
             this.dato = new Productos()
+
+            // Inicializa
             this.#formService.setProductoOriginal(this.dato)
             this.#datosService.init(this.dato.datos || 0);
             this.construyeForm();
+
         } else {                    //Edita dato
             this._productoDB.getProductoById(this.id)
                 .pipe(takeUntil(this._unsubscribeAll))
@@ -128,7 +119,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                         this.dato = item
                     }
 
-                    console.log("DATOS", this.dato)
+                    // Inicializa
                     this.#formService.setProductoOriginal(this.dato)
                     this.#datosService.init(this.dato.datos || 0);
                     this.construyeForm();
@@ -155,23 +146,16 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
                     // NOTIFICAR LA PLANTILLA AL SERVICIO
                     this.#formService.setPlantillaTipo(this.tipoPlantilla);
-
-                    // La aplicación de configuración global ya no se hace aquí para los campos de los hijos
-                    // if (this.tipoPlantilla) {
-                    //     this.#tipoService.aplicarConfiguracion(this.datoGroup, this.tipoPlantilla);
-                    // }
-                    console.log("PLANTILLA =============", this.tipoPlantilla)
-                    console.log("DATO", this.tipoDato)
                 }
             });
     }
 
     ngOnDestroy(): void {
         // Cancelar suscripciones
-//        this._botonSub?.unsubscribe();
         this._productoSub?.unsubscribe();
-//        this._formValidSubscription?.unsubscribe();
-//        this.#formService.desRegistrarForm('stk_datos');
+        this._formValidSub?.unsubscribe();
+        this.#formService.desRegistrarForm('stk_datos'); // desregistro form local
+
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();
     }
@@ -207,10 +191,10 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         });
 
         // Registrar el FormGroup padre en el servicio
-        // if (this._formValidSubscription) {
-        //      this._formValidSubscription.unsubscribe(); // Cancelar la anterior si existía
-        // }
-        // this._formValidSubscription = this.#formService.registrarForm('stk_datos', this.datoGroup);
+        if (this._formValidSub) {
+            this._formValidSub.unsubscribe(); // Cancelar la anterior si existía
+        }
+       this._formValidSub = this.#formService.registrarForm('stk_datos', this.datoGroup); //Registra form local
     }
 
     private _retornaPagAnterior(){
@@ -225,5 +209,4 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         console.log('Guardando datos...');
     }
 
-    // ... (otros métodos de guardado/borrado)
 }

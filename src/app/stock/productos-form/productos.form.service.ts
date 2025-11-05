@@ -1,6 +1,7 @@
 // productos.form.service.ts
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, combineLatest, map, Observable, startWith } from 'rxjs';
+//import { BehaviorSubject, combineLatest, map, Observable, startWith } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, startWith, Subscription } from 'rxjs';
 import { Producto, Productos } from '@dbTabla/producto.model';
 import { FormGroup } from '@angular/forms';
 import { PlantillaTipo } from '../share/tipo/tipo-stock.modelo'; // Asegúrate que la ruta sea correcta
@@ -33,13 +34,14 @@ export class ProductosFormService {
 
   // Observable que combina si hay cambios Y si todos los formularios hijos son válidos
   botonGuardarHabilitado$: Observable<boolean> = combineLatest([
-    this.hayCambios$,
-    this._validacionForms$.pipe(
-      map(validaciones => Object.values(validaciones).every(v => v)) // Verifica que todos sean true
-    )
-  ]).pipe(
-    map(([hayCambios, todosValidos]) => hayCambios && todosValidos)
-  );
+        this.hayCambios$,
+        this._validacionForms$
+        .pipe(
+          map(validaciones => Object.values(validaciones).every(v => v)) // Verifica que todos sean true
+        )])
+        .pipe(
+          map(([hayCambios, todosValidos]) => hayCambios && todosValidos)
+        );
 
   constructor() {}
 
@@ -91,30 +93,30 @@ export class ProductosFormService {
   }
 
   // --- MÉTODOS PARA VALIDACIÓN DE FORMULARIOS HIJOS ---
-  // registrarForm(id: string, formGroup: FormGroup) {
-  //   console.log(`[Servicio] Registrando formulario hijo: ${id}`);
-  //   const validacion$ = formGroup.statusChanges.pipe(
-  //     startWith(formGroup.valid),
-  //     map(status => status === 'VALID')
-  //   );
+  registrarForm(id: string, formGroup: FormGroup): Subscription {
+    console.log(`[Servicio] Registrando formulario hijo: ${id}`);
+    const validacion$ = formGroup.statusChanges.pipe(
+      startWith(formGroup.status), // Usar status para asegurar el valor inicial correcto
+      map(status => status === 'VALID')
+    );
+  
+    const subscription = validacion$.subscribe(esValido => {
+      const validacionesActuales = this._validacionFormsSource.value;
+      this._validacionFormsSource.next({
+            ...validacionesActuales,
+            [id]: esValido
+      });
+      console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
+    });
 
-  //   const subscription = validacion$.subscribe(esValido => {
-  //     const validacionesActuales = this._validacionFormsSource.value;
-  //     this._validacionFormsSource.next({
-  //       ...validacionesActuales,
-  //       [id]: esValido
-  //     });
-  //     console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
-  //   });
+    return subscription;
+  }
 
-  //   return subscription;
-  // }
-
-  // desRegistrarForm(id: string): void {
-  //   console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
-  //   const validacionesActuales = this._validacionFormsSource.value;
-  //   delete validacionesActuales[id];
-  //   this._validacionFormsSource.next({ ...validacionesActuales });
-  //   console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
-  // }
+  desRegistrarForm(id: string): void {
+    console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
+    const validacionesActuales = { ...this._validacionFormsSource.value };
+    delete validacionesActuales[id];
+    this._validacionFormsSource.next(validacionesActuales);
+    console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
+  }
 }

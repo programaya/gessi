@@ -18,8 +18,6 @@ export interface Producto extends SyncItem {
   etiquetas?: string[]; // Campo opcional
   tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
   tipoDatos: number 
-  estado: 'Activo' | 'Inactivo' | 'Descontinuado'; // Estado del producto
-  noVenta: boolean  // Articulo no la la venta
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
   usuario: string; // Usuario que creó o modificó el producto
@@ -84,8 +82,6 @@ export class Productos implements Producto {
   etiquetas?: string[]; // Campo opcional
   tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
   tipoDatos: number 
-  estado: 'Activo' | 'Inactivo' | 'Descontinuado'; // Estado del producto
-  noVenta: boolean  // Articulo no la la venta
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
   usuario: string; // Usuario que creó o modificó el producto
@@ -128,9 +124,7 @@ export class Productos implements Producto {
     this.etiquetas = dato.etiquetas || [];
     this.tipo = dato.tipo || '';
     this.tipoDatos = dato.tipoDato || 0;
-    this.estado = dato.estado || 'Activo';
 
-    this.noVenta = dato.noVenta || false;
     this.fechaCreacion = dato.fechaCreacion || new Date().toISOString();
     this.fechaModificacion = dato.fechaModificacion || new Date().toISOString();
     this.usuario = dato.usuario || '';

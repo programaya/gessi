@@ -45,14 +45,20 @@
                             </div>
                         </div>
 
-                        <!-- xMAYOR -->
+                        <!-- MAYORISTA -->
                         <div class="col-sm-3">
                             <div class="mb-25">
-                                <!-- <label class="main-label d-block lh-1 text-black">
-                                    Precio Mayorista
-                                </label> -->
                                 <mat-slide-toggle formControlName="mayorista">Precio Mayorista</mat-slide-toggle>
-                                <mat-form-field *ngIf="datoGroup.get('mayorista')?.value">
+                            </div>
+                        </div>
+                        
+                        <!-- xMAYOR -->
+                        <div class="col-sm-3">
+                            <div class="mb-25" *ngIf="datoGroup.get('mayorista')?.value">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Precio Mayorista
+                                </label>      
+                                <mat-form-field>
                                     <mat-label>
                                         Precio Mayorista
                                     </mat-label>
