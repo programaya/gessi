@@ -21,20 +21,20 @@ export class TipoService {
    * Verifica si un valor de datos tiene activo un flag específico
    * @deprecated Use los métodos específicos como  el método genérico con key
    */
-  estaActivo(datos: number, dato: FlagsTipoProductoValue): boolean {
-    return TipoProductoUtils.estaActivo(datos, dato);
-  }
+  // estaActivo(datos: number, dato: FlagsTipoProductoValue): boolean {
+  //   return TipoProductoUtils.estaActivo(datos, dato);
+  // }
 
   /**
    * Verifica si un dato está activo usando una clave de string
    */
   tieneDatoPorNombre(datoNumber: number, datoNombre: keyof DatosTipoProducto): boolean {
-    const flag = (FlagsTipoProducto as any)[datoNombre.toUpperCase()];
-    if (flag === undefined) {
+    const flagValue = FlagsTipoProducto[datoNombre as keyof typeof FlagsTipoProducto];
+    if (flagValue === undefined) {
       console.warn(`Dato desconocido: ${datoNombre}`);
       return false;
     }
-    return TipoProductoUtils.estaActivo(datoNumber, flag);
+    return TipoProductoUtils.estaActivo(datoNumber, flagValue);
   }
 
   /**
@@ -56,7 +56,7 @@ export class TipoService {
    * Aplica configuración de campos a un FormGroup específico.
    * @param formGroup El FormGroup a modificar.
    * @param plantilla La plantilla con las configuraciones.
-   * @param nombrePestana Opcional. Si se proporciona, solo aplica la configuración para los campos de esta pestaña.
+   * @param nombrePestana Opcional. Si se proporciona, solo aplica la configuración para los campos de esa pestaña.
    * @param datosIniciales Opcional. Datos iniciales para establecer valores predeterminados si no existen.
    */
   aplicarConfiguracion(
@@ -69,79 +69,128 @@ export class TipoService {
     console.log("Aplicando configuración a FormGroup:", formGroup);
     console.log("Plantilla recibida:", plantilla);
 
-    const { pestañas, campos } = plantilla;
+    const { pestañas, campos: camposPlantilla } = plantilla;
 
-    // Si se especifica una pestaña, solo aplicamos a esa
-    const pestañasAProcesar = nombrePestana ? { [nombrePestana]: pestañas[nombrePestana] } : pestañas;
-    const camposAProcesar = nombrePestana ? { [nombrePestana]: campos[nombrePestana] } : campos;
+    // Si se especifica la pestana, procesa solamente la pestaña, sino se procesa todas las pestañas
+    const tabsToProcess = nombrePestana ? { [nombrePestana]: pestañas[nombrePestana] } : pestañas;
 
-    Object.keys(pestañasAProcesar).forEach(nombrePestanaInterna => {
-      // Verificar si la pestaña está visible (si no se especificó nombrePestana, ignora este chequeo)
-      if (nombrePestana === undefined && pestañasAProcesar[nombrePestanaInterna] !== true) {
-        console.log(`[TipoService] Pestaña '${nombrePestanaInterna}' no visible, saltando.`);
-        return; // Saltar si la pestaña no es visible y no se está filtrando específicamente
-      }
+    // Colecciona todos los Campos que son parte de la actual plantilla a procesar.
+    const allFieldNamesInTemplate = new Set<string>();
 
-      const camposDePestana = camposAProcesar[nombrePestanaInterna];
-      if (!camposDePestana) {
-        console.warn(`No se encontraron campos para la pestaña: ${nombrePestanaInterna} en la plantilla.`);
+    Object.keys(tabsToProcess).forEach(currentTabName => {
+      // chequea si la pestana es visible. Si no es así, y no lo estamos tratando explícitamente, omítalo.
+      if (nombrePestana === undefined && !pestañas[currentTabName]) {
+        console.log(`[TipoService] Pestaña '${currentTabName}' no visible en la plantilla, saltando.`);
         return;
       }
 
-      console.log(`Procesando campos para pestaña: ${nombrePestanaInterna}`, camposDePestana);
+      const fieldsInTab = camposPlantilla[currentTabName];
+      if (!fieldsInTab) {
+        console.warn(`No se encontraron campos para la pestaña: ${currentTabName} en la plantilla.`);
+        return;
+      }
 
-      Object.keys(camposDePestana).forEach(nombreCampo => {
-        const control = formGroup.get(nombreCampo);
-        console.log(`Campo: ${nombreCampo}, Control encontrado: ${!!control}`);
+      console.log(`Procesando campos para pestaña: ${currentTabName}`, fieldsInTab);
+
+      Object.keys(fieldsInTab).forEach(fieldName => {
+        allFieldNamesInTemplate.add(fieldName);
+        const control = formGroup.get(fieldName);
+        console.log(`Campo: ${fieldName}, Control encontrado: ${!!control}`);
 
         if (control) {
-          const configCampo = camposDePestana[nombreCampo];
-          console.log(`Configuración para ${nombreCampo}:`, configCampo);
+          const fieldConfig = fieldsInTab[fieldName];
+          console.log(`Configuración para ${fieldName}:`, fieldConfig);
 
-          // Aplicar valor predeterminado si no tiene valor y existe config.valorPredeterminado
-          if (control.value === null || control.value === undefined || control.value === '') {
-            if (configCampo.valorPredeterminado !== undefined) {
-              console.log(`Aplicando valor predeterminado para ${nombreCampo}:`, configCampo.valorPredeterminado);
-              control.setValue(configCampo.valorPredeterminado);
-            } else if (datosIniciales && datosIniciales[nombreCampo] !== undefined) {
-              console.log(`Aplicando valor inicial para ${nombreCampo}:`, datosIniciales[nombreCampo]);
-              control.setValue(datosIniciales[nombreCampo]);
+          //1. Gestionar la visibilidad (aunque esto normalmente se maneja en la plantilla mediante `esVisible`).
+          //Si un campo no es visible, debe deshabilitarse y, potencialmente, restablecerse.
+          const isVisible = !(fieldConfig && fieldConfig.visible === false);
+
+          // 2. Lógica para aplicar el valor predeterminado (`valorPredeterminado`)
+          const configHasDefault = Object.prototype.hasOwnProperty.call(fieldConfig, 'valorPredeterminado');
+          let shouldOverride = false;
+          let overrideValue: any;
+
+          if (!isVisible) {
+            // Prioridad 1: Si el campo no es visible, SIEMPRE se debe sobreescribir/restablecer.
+            shouldOverride = true;
+            overrideValue = configHasDefault ? fieldConfig.valorPredeterminado : this.getSensibleDefault(control.value);
+          } else if (configHasDefault) {
+            // Prioridad 2: Si el campo ES visible y la plantilla especifica un valor, se asume que la plantilla tiene precedencia.
+            shouldOverride = true;
+            overrideValue = fieldConfig.valorPredeterminado;
+ 
+          }
+
+          if (shouldOverride && control.value !== overrideValue) {
+            console.log(`Campo '${fieldName}' forzado por plantilla a:`, overrideValue, `(era: ${control.value})`);
+            control.setValue(overrideValue, { emitEvent: true });
+          
+          // Caso 3: Fallback a datos iniciales si el campo está vacío y no se aplicó ningún valor de plantilla.
+          } else if (!shouldOverride && datosIniciales && datosIniciales[fieldName] !== undefined && (control.value === null || control.value === undefined || control.value === '')) {
+            console.log(`Aplicando valor inicial para ${fieldName}:`, datosIniciales[fieldName]);
+            control.setValue(datosIniciales[fieldName], { emitEvent: true });
+          }
+
+          // 3. Aplicar el estado de deshabilitado/editable
+          // La propiedad `disable` tiene prioridad. Si `editable` es `false`, implica que el campo debe deshabilitarse.
+          let shouldBeDisabled = false;
+          if (fieldConfig.disable === true) {
+            shouldBeDisabled = true;
+          } else if (fieldConfig.editable === false) {
+            shouldBeDisabled = true;
+          }
+
+          if (shouldBeDisabled) {
+            if (control.enabled) {
+              console.log(`Deshabilitando campo ${fieldName}`);
+              control.disable({ emitEvent: false });
+            }
+          } else {
+            if (control.disabled) {
+              console.log(`Habilitando campo ${fieldName}`);
+              control.enable({ emitEvent: false });
             }
           }
 
-          // Aplicar estado (enable/disable)
-          if (configCampo.disable === true) {
-            console.log(`Deshabilitando campo ${nombreCampo}`);
-            control.disable({ emitEvent: false });
-          } else if (configCampo.disable === false) {
-            console.log(`Habilitando campo ${nombreCampo}`);
-            control.enable({ emitEvent: false });
+          // 4. Aplica Validacion (required)
+          const currentValidators = control.validator ? [control.validator] : [];
+          let newValidators = currentValidators.filter(v => v !== Validators.required); // Remove existing required validator
+
+          if (fieldConfig.obligatorio === true) {
+            console.log(`Haciendo ${fieldName} obligatorio.`);
+            newValidators.push(Validators.required);
+          } else {
+            console.log(`Haciendo ${fieldName} opcional.`);
           }
 
-          // Aplicar validación (required)
-          const validadoresActuales = control.validator ? [control.validator] : [];
-          const validadorRequeridoIndex = validadoresActuales.findIndex(v => this.isValidatorRequired(v));
-
-          if (configCampo.obligatorio === true) {
-            console.log(`Haciendo ${nombreCampo} obligatorio.`);
-            if (validadorRequeridoIndex === -1) {
-              validadoresActuales.push(Validators.required);
-            }
-          } else if (configCampo.obligatorio === false) {
-            console.log(`Haciendo ${nombreCampo} opcional.`);
-            if (validadorRequeridoIndex !== -1) {
-              validadoresActuales.splice(validadorRequeridoIndex, 1);
-            }
+          // Re-compone validadores y actualiza
+          const composedValidators = newValidators.length > 0 ? Validators.compose(newValidators) : null;
+          if (control.validator !== composedValidators) { // Only update if validators actually changed
+            control.setValidators(composedValidators);
+            control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
           }
-
-          const nuevoValidador = Validators.compose(validadoresActuales);
-          control.setValidators(nuevoValidador);
-          control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
         } else {
-          console.warn(`Control no encontrado en el FormGroup para el campo: ${nombreCampo}`);
+          console.warn(`Control no encontrado en el FormGroup para el campo: ${fieldName}`);
         }
       });
     });
+  }
+
+  // Helper to determine a sensible default based on current value type
+  private getSensibleDefault(currentValue: any): any {
+    if (typeof currentValue === 'boolean') {
+      return false;
+    }
+    if (typeof currentValue === 'number') {
+      return 0;
+    }
+    if (typeof currentValue === 'string') {
+      return '';
+    }
+    if (Array.isArray(currentValue)) {
+      return [];
+    }
+    return null; // Fallback for other types
   }
 
   private isValidatorRequired(validator: any): boolean {
@@ -154,16 +203,4 @@ export class TipoService {
     }
   }
 
-  // Método auxiliar para aplicar solo obligatoriedad (opcional, mejora la robustez)
-  private _aplicarObligatoriedad(control: AbstractControl, esObligatorio: boolean): void {
-    let validators = control.validator ? [control.validator] : [];
-    validators = validators.filter(v => v !== Validators.required);
-
-    if (esObligatorio) {
-      validators.push(Validators.required);
-    }
-
-    control.setValidators(validators.length > 0 ? Validators.compose(validators) : null);
-    control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
-  }
 }

@@ -17,17 +17,18 @@ export interface Producto extends SyncItem {
   categoriaDatos: number
   etiquetas?: string[]; // Campo opcional
   tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
-  tipoDatos: number 
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
   usuario: string; // Usuario que creó o modificó el producto
 
   // Precios
-  precioPublico: number
-  precioxMayor: number
-  iva: number
-  costo: number
-
+  precioPublico:   number
+  margenPublico:   number
+  descuentoMaximo: number
+  precioxMayor:    number
+  margenxMayor:    number
+  minimoxMayor:    number
+  costo:           number
 }
 
 //Esquema
@@ -87,10 +88,13 @@ export class Productos implements Producto {
   usuario: string; // Usuario que creó o modificó el producto
 
   // Precios
-  precioPublico: number
-  precioxMayor: number
-  iva: number
-  costo: number
+  precioPublico:   number
+  margenPublico:   number
+  descuentoMaximo: number
+  precioxMayor:    number
+  margenxMayor:    number
+  minimoxMayor:    number
+  costo:           number
 
 
   // cantidad minima para facturar por precioxMayor
@@ -131,9 +135,15 @@ export class Productos implements Producto {
 
     // Precios
     this.precioPublico = dato.precioPublico || 0
-    this.precioxMayor = dato.precioxMayor || 0
-    this.iva = dato.iva || 5      // por defecto 5 = 21%
+    this.margenPublico = dato.margenPublico || 0
+    this.descuentoMaximo = dato.descuentoMaximo || 0
+    this.precioxMayor = dato.precioxMayor || 0  
+    this.margenxMayor = dato.margenxMayor || 0
+    this.minimoxMayor = dato.minimoxMayor || 0
     this.costo = dato.costo || 0
+
+
+    //this.iva = dato.iva || 5      // por defecto 5 = 21%
 
     
 

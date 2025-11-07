@@ -11,7 +11,8 @@ import { Location } from '@angular/common'; // Importa Location
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { MatTabsModule } from "@angular/material/tabs";
 import { TIPOS_PRODUCTOS } from '../share/tipo/tipo-producto';
-import { DatosTipoProducto, PlantillaTipo } from '../share/tipo/tipo-stock.modelo';
+import { DatosTipoProducto, PlantillaTipo, TipoProductoId } from '../share/tipo/tipo-stock.modelo';
+
 import { Producto, Productos } from '@dbTabla/producto.model';
 import { ProductoService } from '@dbIx/producto.service';
 import { ProductosFormService } from './productos.form.service';
@@ -19,9 +20,7 @@ import { TipoService } from '../share/tipo/tipo-stock-service'; // Importa TipoS
 
 // Pestañas de formulario de producto
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
-import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component'
-import { DatosStockService } from '../share/datos/datos-stock-service';
-//import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
+import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component';//import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
 
 @Component({
     selector: 'app-e-edit-product',
@@ -55,7 +54,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     // Servicios 
     #formService = inject(ProductosFormService)
     #tipoService = inject(TipoService) // Inyecta TipoService
-    #datosService = inject(DatosStockService)
     #dbService = inject(NgxIndexedDBService);
 
     // Suscripciones y Observables
@@ -100,7 +98,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
             // Inicializa
             this.#formService.setProductoOriginal(this.dato)
-            this.#datosService.init(this.dato.datos || 0);
             this.construyeForm();
 
         } else {                    //Edita dato
@@ -121,7 +118,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
                     // Inicializa
                     this.#formService.setProductoOriginal(this.dato)
-                    this.#datosService.init(this.dato.datos || 0);
                     this.construyeForm();
             })
         }
@@ -131,23 +127,16 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                                 .pipe(takeUntil(this._unsubscribeAll))
                                 .subscribe(producto => {
 
-                // Si el tipo ha cambiado
+                // Si el tipo ha cambiado, actualizamos la plantilla
                 if (producto.tipo !== this.tipoSeleccionado) {
                     this.tipoSeleccionado = producto.tipo || '';
                     const tipoConfig = this.tipos.find(t => t.id === this.tipoSeleccionado);
                     this.tipoPlantilla = tipoConfig ? tipoConfig.plantilla : null;
-
-                    // Salva Datos
-                    this.tipoDato = tipoConfig ? tipoConfig.datos : null;
-                    if (this.tipoDato) {
-                        const tipoDato = this.#tipoService.getDatosNumero(this.tipoDato)
-                        this.#formService.actualizarCampo("tipoDatos", tipoDato);
-                    }
-
                     // NOTIFICAR LA PLANTILLA AL SERVICIO
                     this.#formService.setPlantillaTipo(this.tipoPlantilla);
                 }
             });
+        
     }
 
     ngOnDestroy(): void {
@@ -164,8 +153,18 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
   //* Metodos
   // -----------------------------------------------------------------------------------------------------
 
-    onTipoChange(nuevoTipo: string): void {
-        this.#formService.actualizarCampo("tipo", nuevoTipo);
+    onTipoChange(nuevoTipo: TipoProductoId): void {
+
+        const tipoConfig = this.tipos.find(t => t.id === nuevoTipo);
+        if (tipoConfig) {
+            const datoNumero = this.#tipoService.getDatosNumero(tipoConfig.datos);
+            
+           // Actualizar 'tipo' y 'datos' con los valores por defecto del nuevo tipo.
+            this.#formService.actualizarProductoCompleto({
+                tipo: nuevoTipo,
+                datos: datoNumero
+            });
+        }
     }
 
     mostrarPestana(nombre: keyof PlantillaTipo['pestañas']): boolean {

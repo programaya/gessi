@@ -4,7 +4,8 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, combineLatest, map, Observable, startWith, Subscription } from 'rxjs';
 import { Producto, Productos } from '@dbTabla/producto.model';
 import { FormGroup } from '@angular/forms';
-import { PlantillaTipo } from '../share/tipo/tipo-stock.modelo'; // Asegúrate que la ruta sea correcta
+import { DatosTipoProducto, PlantillaTipo } from '../share/tipo/tipo-stock.modelo'; // Asegúrate que la ruta sea correcta
+import { TipoService } from '../share/tipo/tipo-stock-service';
 
 @Injectable({
   providedIn: 'root'
@@ -43,13 +44,24 @@ export class ProductosFormService {
           map(([hayCambios, todosValidos]) => hayCambios && todosValidos)
         );
 
-  constructor() {}
+  constructor(
+        private _tipoService: TipoService) 
+    {}
 
   // Método para cargar el producto original
   setProductoOriginal(producto: Producto): void {
     console.log('[Servicio] Cargando producto original:', producto);
     this._productoOriginalSource.next({ ...producto });
     this._productoSource.next({ ...producto });
+  }
+
+  // Actualiza un solo flag dentro del campo 'datos'
+  actualizarDatoFlag(flagName: keyof DatosTipoProducto, value: boolean): void {
+    const currentProducto = this._productoSource.getValue();
+    const datosObj = this._tipoService.getTipoObj(currentProducto.datos || 0);
+    datosObj[flagName] = value;
+    const newDatosNumber = this._tipoService.getDatosNumero(datosObj);
+    this.actualizarCampo('datos', newDatosNumber);
   }
 
   // Método para actualizar el producto actual
@@ -72,9 +84,19 @@ export class ProductosFormService {
   }
 
   // Al actualizar cualquier campo:
-  actualizarCampo(campo: keyof Producto, valor: any): void {
+  actualizarCampo<K extends keyof Producto>(
+            campo: K,
+            valor: Producto[K]
+          ): void {
+
     const actual = this._productoSource.getValue();
     this._productoSource.next({ ...actual, [campo]: valor });
+  }
+
+  // Al actualizar varios campos a la vez
+  actualizarProductoCompleto(datos: Partial<Producto>): void {
+    const actual = this._productoSource.getValue();
+    this._productoSource.next({ ...actual, ...datos });
   }
 
   crearVacio(): Producto {

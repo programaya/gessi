@@ -46,7 +46,7 @@
                         </div>
 
                         <!-- MAYORISTA -->
-                        <div class="col-sm-3">
+                        <div class="col-sm-3" *ngIf="esVisible('mayorista')">
                             <div class="mb-25">
                                 <mat-slide-toggle formControlName="mayorista">Precio Mayorista</mat-slide-toggle>
                             </div>
@@ -54,7 +54,7 @@
                         
                         <!-- xMAYOR -->
                         <div class="col-sm-3">
-                            <div class="mb-25" *ngIf="datoGroup.get('mayorista')?.value">
+                            <div class="mb-25" *ngIf="datoGroup.get('mayorista')?.value && esVisible('precioxMayor')">
                                 <label class="main-label d-block lh-1 text-black">
                                     Precio Mayorista
                                 </label>      

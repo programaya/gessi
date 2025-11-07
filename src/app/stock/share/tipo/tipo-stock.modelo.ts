@@ -5,11 +5,19 @@ export const FlagsTipoProducto = {
   gestionaStock:        1 << 0,  // 1
   esServicio:           1 << 1,  // 2
   esFabricado:          1 << 2,  // 4
-  esMateriaPrima:       1 << 3,  // 8 Puede ser útil para 'insumo' o 'fabricado'
-  requiereVencimiento:  1 << 4,  // 16
-  usaVariantes:         1 << 5,  // 32
-  esDigital:            1 << 6,  // 64
-  esPesoVariable:       1 << 7,  // 128;
+  esMateriaPrima:       1 << 3,  // 8 
+  inactivo:             1 << 4,  // 16  
+  eanBalanza:           1 << 5,  // 32
+  balanzaUnid:          1 << 6,  // 64
+  pesoGr:               1 << 7,  // 128
+  enDolares:            1 << 8,  // 256
+  mayorista:            1 << 9,  // 512
+  actualizaCosto:       1 << 10, // 1024
+  actualizaPrecio:      1 << 11, // 2048
+
+
+  // requiereVencimiento:  1 << 12, // 4096 
+  // esDigital:            1 << 13, // 8192
 } as const;
 
 // DATOS TIPO 
@@ -18,12 +26,19 @@ export interface DatosTipoProducto {
   esServicio:           boolean
   esFabricado:          boolean
   esMateriaPrima:       boolean
-  requiereVencimiento:  boolean
-  usaVariantes:         boolean
-  esDigital:            boolean
-  esPesoVariable:       boolean
+  inactivo:             boolean
+  eanBalanza:           boolean
+  balanzaUnid:          boolean
+  pesoGr:               boolean
+  enDolares:            boolean
+  mayorista:            boolean 
+  actualizaCosto:       boolean
+  actualizaPrecio:      boolean
+ 
+
 }
   
+
 // Tipo para las claves de los flags
 export type FlagTipoProductoKey = keyof typeof FlagsTipoProducto;
   
@@ -49,8 +64,10 @@ export interface PlantillaTipo {
   };
 }
 
+export type TipoProductoId = 'producto' | 'servicio' | 'fabricado' | 'insumo';
+
 export interface TipoProducto {
-  id: string; // 'producto', 'servicio', 'fabricado', 'insumo'
+  id: TipoProductoId;
   nombreMostrar: string;
   datos: DatosTipoProducto;
   plantilla: PlantillaTipo;
