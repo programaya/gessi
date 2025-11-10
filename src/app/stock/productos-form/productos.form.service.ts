@@ -5,7 +5,7 @@ import { BehaviorSubject, combineLatest, map, Observable, startWith, Subscriptio
 import { Producto, Productos } from '@dbTabla/producto.model';
 import { FormGroup } from '@angular/forms';
 import { DatosTipoProducto, PlantillaTipo } from '../share/tipo/tipo-stock.modelo'; // Asegúrate que la ruta sea correcta
-import { TipoService } from '../share/tipo/tipo-stock-service';
+import { TipoService } from '../share/tipo/tipo-stock.service';
 
 @Injectable({
   providedIn: 'root'

@@ -41,8 +41,10 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         },
         // Precios
         precios: {
-          precioPublico: { visible: true, obligatorio: true },
-          precio_costo: { visible: true, obligatorio  : false },
+          costoProducto :  { visible: true, disable: true, soloLectura: true, obligatorio: false },
+          costoAdicional:  { visible: true, disable: true, soloLectura: true, obligatorio: false },
+          //costoTotal:      { disable: false, soloLectura: false, obligatorio: false },
+          costoPromedio:   { disable: true, soloLectura: true, obligatorio: false },
         }  
       },
     }  
@@ -91,6 +93,14 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
           precioPublico: { visible: true, obligatorio: true },
           mayorista: { visible: false, valorPredeterminado: false },
           precioxMayor: { visible: false, valorPredeterminado: null },
+          margenxMayor: { visible: false, valorPredeterminado: null },
+          minimoxMayor: { visible: false, valorPredeterminado: null },
+          // costos
+          costoProducto :  { visible: false, valorPredeterminado: null },
+          costoAdicional:  { visible: false, valorPredeterminado: null },
+          //costoTotal:      { disable: false, soloLectura: false, obligatorio: false },
+          costoPromedio:   { visible: false, valorPredeterminado: null },
+
         },
       }
     }  

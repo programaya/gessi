@@ -19,7 +19,7 @@ import { RouterLink } from '@angular/router';
 import { Producto  } from '@dbTabla/producto.model'
 import { ProductosFormService } from '../productos.form.service';
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
-import { TipoService } from '../../share/tipo/tipo-stock-service';
+import { TipoService } from '../../share/tipo/tipo-stock.service';
 import { PlantillaTipo } from '../../share/tipo/tipo-stock.modelo';
 
 @Component({

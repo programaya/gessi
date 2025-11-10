@@ -1,5 +1,6 @@
 // src/app/path/to/service/tipo-stock-service.ts
 import { Injectable } from '@angular/core';
+import Ajv, { Schema } from 'ajv';
 import { AbstractControl, FormGroup, Validators } from '@angular/forms';
 import {
   FlagsTipoProducto,
@@ -15,6 +16,44 @@ import {
   providedIn: 'root'
 })
 export class TipoService {
+
+  private ajv = new Ajv();
+  private plantillaSchema: Schema;
+
+  constructor() {
+    // Se define un esquema válido para la estructura de PlantillaTipo.
+    // Usamos el tipo `Schema` de AJV, que es más flexible que `JSONSchemaType`
+    // y evita los conflictos con TypeScript para tipos complejos como `any`.
+    this.plantillaSchema = {
+      type: 'object',
+      properties: {
+        pestañas: {
+          type: 'object',
+          additionalProperties: { type: 'boolean' }
+        },
+        campos: {
+          type: 'object',
+          additionalProperties: {
+            type: 'object',
+            additionalProperties: {
+              type: 'object',
+              properties: {
+                visible: { type: 'boolean' },
+                obligatorio: { type: 'boolean' },
+                soloLectura: { type: 'boolean' },
+                disable: { type: 'boolean' },
+                // `valorPredeterminado` puede ser de cualquier tipo, por eso no se especifica `type`.
+                valorPredeterminado: {}
+              },
+              additionalProperties: false
+            }
+          }
+        }
+      },
+      required: ['pestañas', 'campos'],
+      additionalProperties: false
+    };
+  }
 
   // Métodos antiguos para manejar datos (flags)
   /**
@@ -65,6 +104,14 @@ export class TipoService {
     nombrePestana?: string, 
     datosIniciales?: any
   ): void {
+
+    // 1. Validar la plantilla con AJV antes de procesarla
+    const validate = this.ajv.compile(this.plantillaSchema);
+    if (!validate(plantilla)) {
+      console.error('[TipoService] La plantilla proporcionada no es válida:', validate.errors);
+      // Detenemos la ejecución para evitar errores inesperados en el formulario.
+      return;
+    }
 
     console.log("Aplicando configuración a FormGroup:", formGroup);
     console.log("Plantilla recibida:", plantilla);
@@ -136,7 +183,7 @@ export class TipoService {
           let shouldBeDisabled = false;
           if (fieldConfig.disable === true) {
             shouldBeDisabled = true;
-          } else if (fieldConfig.editable === false) {
+          } else if (fieldConfig.soloLectura === false) {
             shouldBeDisabled = true;
           }
 

@@ -48,7 +48,7 @@ export type FlagsTipoProductoValue = typeof FlagsTipoProducto[keyof typeof Flags
 export interface ConfiguracionCampo {
   visible?: boolean;
   obligatorio?: boolean;
-  editable?: boolean;
+  soloLectura?: boolean;
   disable?: boolean;
   valorPredeterminado?: any;
 }

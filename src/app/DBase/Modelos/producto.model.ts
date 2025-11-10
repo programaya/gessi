@@ -28,7 +28,10 @@ export interface Producto extends SyncItem {
   precioxMayor:    number
   margenxMayor:    number
   minimoxMayor:    number
-  costo:           number
+  costoProducto:   number
+  costoAdicional:  number
+  costoTotal:      number
+  costoPromedio:   number
 }
 
 //Esquema
@@ -94,8 +97,10 @@ export class Productos implements Producto {
   precioxMayor:    number
   margenxMayor:    number
   minimoxMayor:    number
-  costo:           number
-
+  costoProducto :   number
+  costoAdicional:  number
+  costoTotal:      number
+  costoPromedio:   number
 
   // cantidad minima para facturar por precioxMayor
   // iva
@@ -140,7 +145,10 @@ export class Productos implements Producto {
     this.precioxMayor = dato.precioxMayor || 0  
     this.margenxMayor = dato.margenxMayor || 0
     this.minimoxMayor = dato.minimoxMayor || 0
-    this.costo = dato.costo || 0
+    this.costoProducto = dato.costoProducto || 0
+    this.costoAdicional = dato.costoAdicional || 0
+    this.costoTotal = dato.costoTotal || 0
+    this.costoPromedio = dato.costoPromedio || 0
 
 
     //this.iva = dato.iva || 5      // por defecto 5 = 21%

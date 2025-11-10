@@ -16,7 +16,7 @@ import { DatosTipoProducto, PlantillaTipo, TipoProductoId } from '../share/tipo/
 import { Producto, Productos } from '@dbTabla/producto.model';
 import { ProductoService } from '@dbIx/producto.service';
 import { ProductosFormService } from './productos.form.service';
-import { TipoService } from '../share/tipo/tipo-stock-service'; // Importa TipoService
+import { TipoService } from '../share/tipo/tipo-stock.service'; // Importa TipoService
 
 // Pestañas de formulario de producto
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';

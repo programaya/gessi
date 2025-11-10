@@ -24,7 +24,7 @@ import { Producto  } from '@dbTabla/producto.model'
 import { ProductosFormService } from '../productos.form.service';
 import { ProductosChipsComponent, Etiqueta } from './chips-with-input/productos-chips.component';
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
-import { TipoService } from '../../share/tipo/tipo-stock-service';
+import { TipoService } from '../../share/tipo/tipo-stock.service';
 import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../share/tipo/tipo-stock.modelo';
 
 @Component({
