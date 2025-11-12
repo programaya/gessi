@@ -5,190 +5,240 @@
     <mat-card-content>
         <form [formGroup]="datoGroup">
             <div class="row">
-                <div class="col-lg-8">
+
+            <!-- EXISTENCIAS -->
+                <div class="col-lg-6">
+
+                    <!-- EXISTENCIA -->
                     <h5 class="title mt-0">
-                        Datos Generales
+                        Existencia
                     </h5>
-                    <div class="row">
+                    <div class="col">
 
-                        <!-- NOMBRE -->
-                        <div class="col-sm-6">
+                        <!-- FILA GESTIONA STOCK  Y STOCK NEGATIVO -->
+                        <div class="row">
+                            <!-- GESTIONA STOCK -->
+                            <div class="col-sm-3">
+                                <div class="mb-25">
+                                    <mat-label>
+                                        Gestionar Stock
+                                    </mat-label>
+                                    <div>
+                                        <mat-button-toggle-group formControlName="gestionaStock" matTooltip="Gestionar el inventario en Compras y Ventas" aria-label="Gestiona Stock">
+                                            <mat-button-toggle [value]="false">No</mat-button-toggle>
+                                            <mat-button-toggle [value]="true">Si</mat-button-toggle>
+                                        </mat-button-toggle-group>
+                                    </div>
+                                </div>
+                            </div> 
+
+                            <!-- STOCK NEGATIVO -->
+                            <div class="col-sm-4">
+                                <div class="mb-25">
+                                    <mat-label>
+                                        Permite Existencia Negativa
+                                    </mat-label>
+                                    <div>
+                                        <mat-button-toggle-group formControlName="stockNegativo" matTooltip="Gestionar el inventario en Compras y Ventas" aria-label="Gestiona Stock">
+                                            <mat-button-toggle [value]="false">No</mat-button-toggle>
+                                            <mat-button-toggle [value]="true">Si</mat-button-toggle>
+                                        </mat-button-toggle-group>
+                                    </div>
+                                </div>
+                            </div> 
+                        </div>  
+
+                        <!-- EXISTENCIA -->
+                        <div class="col-sm-3">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    Nombre
+                                    Existencias
                                 </label>
                                 <mat-form-field>
                                     <mat-label>
-                                        Nombre
+                                        Existencias
                                     </mat-label>
-                                    <input matInput 
-                                           placeholder="Nombre"
-                                           formControlName="nombre"
-                                           required>
-                                </mat-form-field>
-
-                            </div>
-                        </div>
-
-                        <!-- CODIGO -->
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Código o SKU del producto
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Código / SKU
-                                    </mat-label>
-                                    <input matInput 
-                                            placeholder="Código / SKU"
-                                            formControlName="sku"
-                                            required>
-                                </mat-form-field>
-
-                            </div>
-                        </div>
-
-                        <!-- EAN -->
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Código de Barras
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Código de Barras
-                                    </mat-label>
-                                    <input matInput 
-                                            placeholder="Código EAN"
-                                            formControlName="ean">
+                                    <input
+                                    matInput
+                                    placeholder="0"
+                                    [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
+                                    formControlName="stock"/>
                                 </mat-form-field>
                             </div>
+                        </div> 
+
+                        <!-- FILA MINIMO Y MAXIMO -->
+                        <div class="row">
+                            <!-- MINIMO -->
+                            <div class="col-sm-3">
+                                <div class="mb-25">
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Stock Mínimo
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Stock Mínimo
+                                        </mat-label>
+                                        <input
+                                        matInput
+                                        placeholder="0"
+                                        [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
+                                        formControlName="stkMinimo"/>
+                                    </mat-form-field>
+                                </div>
+                            </div>  
+                            <!-- MAXIMO -->
+                            <div class="col-sm-3">
+                                <div class="mb-25">
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Stock Máximo
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Stock Máximo
+                                        </mat-label>
+                                        <input
+                                        matInput
+                                        placeholder="0"
+                                        [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
+                                        formControlName="stkMaximo"/>
+                                    </mat-form-field>
+                                </div>
+                            </div>                                
                         </div>
-
-
-
-                        <!-- Descripcion Corta -->
-                        <div class="col-sm-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Descripción
-                                </label>
-                                <mat-form-field class="textarea">
-                                    <mat-label>
-                                        Detalle aquí el producto....
-                                    </mat-label>
-                                    <textarea matInput
-                                              placeholder="Descripción"
-                                              formControlName="descripcion"></textarea>
-                                </mat-form-field>
-                            </div>
-                        </div>
+                        
                     </div>
                 </div>
-                <div class="col-lg-4">
+
+                
+
+            <!-- UBICACION -->
+                <div class="col-lg-6">
                     <h5 class="title mt-0">
-                        Clasificación
+                        Unidades de Medida
                     </h5>
-                    <div class="row">
-                        <!-- CATEGORIA -->
-                        <div class="col-sm-6 col-lg-12">
+                    <div class="col">
+
+                        <!-- FILA UNIDAD COMPRA Y VENTA -->
+                        <div class="row">
+                            <!-- UNIDAD VENTA -->
+                            <div class="col-sm-3">
+                                <div class="mb-25">
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Unidad Venta
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Unidad Venta
+                                        </mat-label>
+                                        <input
+                                        matInput
+                                        formControlName="unidVenta"/>
+                                    </mat-form-field>
+                                </div>
+                            </div>  
+                            <!-- UNIDAD COMPRA -->
+                            <div class="col-sm-3">
+                                <div class="mb-25">
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Unidad Compra
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Unidad Compra
+                                        </mat-label>
+                                        <input
+                                        matInput
+                                        formControlName="unidCompra"/>
+                                    </mat-form-field>
+                                </div>
+                            </div>                                
+                        </div>
+
+                        <!-- FACTOR -->
+                        <div class="col-sm-3">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    Categoria
+                                    Factor de Conversión
                                 </label>
                                 <mat-form-field>
                                     <mat-label>
-                                        Categoria
+                                        Factor Unidad
                                     </mat-label>
-                                    <mat-select
-                                            placeholder="Categoria"
-                                            formControlName="categoria"
-                                            (valueChange)="onCategoriaChange($event)"
-                                            [value]="categoriaSeleccionada">
-                                        <mat-option value="">Selecciona una categoria</mat-option>
-                                        <mat-option *ngFor="let categoria of categorias" 
-                                                    [value]="categoria.id">{{ categoria.nombreMostrar }}
-                                        </mat-option>     
-                                    </mat-select>
+                                    <input
+                                    matInput
+                                    matTooltip="Factor de Conversión entre las Unidades de Compra y Venta "
+                                    placeholder="0"
+                                    [currencyMask]="{prefix: '', thousands: '.', decimal: ',', precision: 6 }"
+                                    formControlName="factor"/>
                                 </mat-form-field>
                             </div>
-                        </div>
-                        <!-- SUBCATEGORIA -->
-                        <div class="col-sm-6 col-lg-12">
+                        </div>                         
+                    </div>
+
+                    <!-- UBICACION -->
+                    <h5 class="title mt-0">
+                        Ubicación y Almacenamiento
+                    </h5>
+                    <div class="col">
+
+                        <div class="row">
+
+                            <!-- PESO -->
+                            <div class="col-sm-3">
+                                <div class="mb-25">
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Peso
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Peso
+                                        </mat-label>
+                                        <input
+                                        matInput
+                                        formControlName="peso"/>
+                                    </mat-form-field>
+                                </div>
+                            </div>  
+
+                            <!-- DIMENSION -->
+                            <div class="col-sm-3">
+                                <div class="mb-25">
+                                    <label class="main-label d-block lh-1 text-black">
+                                        Dimensión o Volumen
+                                    </label>
+                                    <mat-form-field>
+                                        <mat-label>
+                                            Dimensión
+                                        </mat-label>
+                                        <input
+                                        matInput
+                                        formControlName="volumen"/>
+                                    </mat-form-field>
+                                </div>
+                            </div>    
+                        </div>         
+
+                       <!-- UBICACION -->
+                       <div class="col-sm-8">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    Subcategoria
+                                    Ubicación
                                 </label>
                                 <mat-form-field>
                                     <mat-label>
-                                        Subcategoria
+                                        Ubicación
                                     </mat-label>
-                                    <mat-select
-                                            placeholder="Subcategoria"
-                                            formControlName="subcategoria"
-                                            [value]="subcategoriaSeleccionada">
-                                        <mat-option value="">Selecciona una subcategoria</mat-option>
-                                        <mat-option *ngFor="let subcat of subcategorias"
-                                                    [value]="subcat">{{ subcat }}
-                                        </mat-option>
-                                    </mat-select>
+                                    <textarea
+                                        matInput
+                                        formControlName="ubicacion">
+                                    </textarea>
+                                
                                 </mat-form-field>
                             </div>
-                        </div>
-                        <!-- ESTADO -->
-                        <div class="col-sm-6 col-lg-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Estado
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Estado
-                                    </mat-label>
-                                    <mat-select
-                                            placeholder="Estado"
-                                            formControlName="estado">
-                                        <mat-option *ngFor="let estado of estados"
-                                                    [value]="estado">{{ estado }}
-                                        </mat-option>
-                                    </mat-select>
-                                </mat-form-field>
-                            </div>
-                        </div>
-                    </div>  
-                    <!-- NUEVA SECCIÓN: Información Adicional (No Editable) -->
-                    <!-- <div class="row">
-                        <h5 class="title mt-0">
-                            Información del Producto
-                        </h5>
-                        <div class="col-sm-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Fecha de Creación
-                                </label>
-                                <p>{{ datosProducto?.fechaCreacion || 'No disponible' }}</p>
-                            </div>
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Última Modificación
-                                </label>
-                                <p>{{ datosProducto?.fechaModificacion || 'No disponible' }}</p>
-                            </div>
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Usuario
-                                </label>
-                                <p>{{ datosProducto?.usuario || 'No disponible' }}</p>
-                            </div>
-                        </div>
-                    </div> -->
- 
-                </div>    
+                       </div>                                         
+                    </div>
+                </div>
             </div>
         </form>
     </mat-card-content>

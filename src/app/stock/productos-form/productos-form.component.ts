@@ -20,7 +20,9 @@ import { TipoService } from '../share/tipo/tipo-stock.service'; // Importa TipoS
 
 // Pestañas de formulario de producto
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
-import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component';//import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
+import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component';
+import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
+import { ProductosFormImpComponent } from './form-imp/productos-form-imp.component';
 
 @Component({
     selector: 'app-e-edit-product',
@@ -36,7 +38,8 @@ import { ProductosFormPrecioComponent } from './form-precio/productos-form-preci
     // Pestañas
     ProductosFormGralComponent,
     ProductosFormPrecioComponent,
-    //ProductosFormStockComponent,
+    ProductosFormStockComponent,
+    ProductosFormImpComponent
 ],
     templateUrl: './productos-form.component.html',
     styleUrl: './productos-form.component.scss'

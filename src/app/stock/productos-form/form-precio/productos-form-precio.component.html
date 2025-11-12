@@ -13,20 +13,38 @@
                     </h5>
                     <div class="col">
 
-                        <!-- MONEDA -->
-                        <div class="col-sm-3">
-                            <div class="mb-25">
-                                <mat-label>
-                                    Moneda
-                                </mat-label>
-                                <div>
-                                    <mat-button-toggle-group formControlName="enDolares" aria-label="Balanza">
-                                        <mat-button-toggle [value]="false">Pesos</mat-button-toggle>
-                                        <mat-button-toggle [value]="true">Dolares</mat-button-toggle>
-                                    </mat-button-toggle-group>
+                        <!-- FILA MONEDA y CAMBIO PRECIO -->
+                        <div class="row">
+                            <!-- MONEDA -->
+                            <div class="col-sm-3">
+                                <div class="mb-25">
+                                    <mat-label>
+                                        Moneda
+                                    </mat-label>
+                                    <div>
+                                        <mat-button-toggle-group formControlName="enDolares" aria-label="Balanza">
+                                            <mat-button-toggle [value]="false">Pesos</mat-button-toggle>
+                                            <mat-button-toggle [value]="true">Dolares</mat-button-toggle>
+                                        </mat-button-toggle-group>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+
+                            <!-- CAMBIO PRECIO -->
+                            <div class="col-sm-4" *ngIf="esVisible('costoProducto')">
+                                <div class="mb-25">
+                                    <mat-label>
+                                        Cambio Precio con Compra
+                                    </mat-label>
+                                    <div>
+                                        <mat-button-toggle-group formControlName="actualizaPrecio" matTooltip="Actualiza Precios y Costos con la Compra" aria-label="Actualiza">
+                                            <mat-button-toggle [value]="false">No</mat-button-toggle>
+                                            <mat-button-toggle [value]="true">Si</mat-button-toggle>
+                                        </mat-button-toggle-group>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>    
 
                         <!-- FILA PRECIO PUBLICO Y MARGEN PUBLICO -->
                         <div class="row">
@@ -76,7 +94,7 @@
                                     <label class="main-label d-block lh-1 text-black">
                                         Precio con Descuento
                                     </label>
-                                    <mat-form-field>
+                                    <mat-form-field >
                                         <mat-label>
                                             Precio con Descuento
                                         </mat-label>
@@ -101,6 +119,7 @@
                                         </mat-label>
                                         <input
                                         matInput
+                                        matTooltip="Descuento Máximo Permitido"
                                         placeholder="% 0.00"
                                         [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
                                         formControlName="descuentoMaximo"/>
@@ -190,10 +209,10 @@
                             <div class="col-sm-3">
                                 <div class="mb-25">
                                     <label class="main-label d-block lh-1 text-black">
-                                        Costo Producto
+                                        {{txtCostoProducto}}
                                     </label>
                                     <mat-form-field>
-                                        <mat-label>Costo Producto</mat-label>
+                                        <mat-label>{{txtCostoProducto}}</mat-label>
                                         <input
                                             matInput
                                             placeholder="$ 0.00"
@@ -210,10 +229,10 @@
                             <div class="col-sm-3" *ngIf="esVisible('costoAdicional')">
                                 <div class="mb-25">
                                     <label class="main-label d-block lh-1 text-black">
-                                        Costo Adicional
-                                    </label>
-                                    <mat-form-field>
-                                        <mat-label>Costo Adicional</mat-label>
+                                        {{txtCostoAdicional}}
+                                    </label>    
+                                        <mat-form-field>
+                                        <mat-label>{{txtCostoAdicional}}</mat-label>
                                         <input
                                             matInput
                                             placeholder="$ 0.00"
@@ -231,11 +250,10 @@
                         <div class="col-sm-3">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    <span *ngIf="datoGroup.get('tipo')?.value === 'producto'">Costo Reposición</span>
-                                    <span *ngIf="datoGroup.get('tipo')?.value === 'servicio'">Costo Operativo</span>
-                                </label>
+                                    {{txtCostoTotal}}
+                                 </label>
                                 <mat-form-field>
-                                    <mat-label>Costo Reposición</mat-label>
+                                    <mat-label>{{txtCostoTotal}}</mat-label>
                                     <input
                                         matInput
                                         placeholder="$ 0.00"

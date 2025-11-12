@@ -12,8 +12,8 @@ export const FlagsTipoProducto = {
   pesoGr:               1 << 7,  // 128
   enDolares:            1 << 8,  // 256
   mayorista:            1 << 9,  // 512
-  actualizaCosto:       1 << 10, // 1024
-  actualizaPrecio:      1 << 11, // 2048
+  actualizaPrecio:      1 << 10, // 1024
+  stockNegativo:        1 << 11, // 2048
 
 
   // requiereVencimiento:  1 << 12, // 4096 
@@ -32,9 +32,8 @@ export interface DatosTipoProducto {
   pesoGr:               boolean
   enDolares:            boolean
   mayorista:            boolean 
-  actualizaCosto:       boolean
   actualizaPrecio:      boolean
- 
+  stockNegativo:        boolean
 
 }
   

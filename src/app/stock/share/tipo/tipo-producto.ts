@@ -19,8 +19,8 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       pesoGr:               false,
       enDolares:            false,
       mayorista:            false, 
-      actualizaCosto:       true,
       actualizaPrecio:      true,
+      stockNegativo:        false,
     },
     plantilla: {
       pestañas: {
@@ -45,6 +45,15 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
           costoAdicional:  { visible: true, disable: true, soloLectura: true, obligatorio: false },
           //costoTotal:      { disable: false, soloLectura: false, obligatorio: false },
           costoPromedio:   { disable: true, soloLectura: true, obligatorio: false },
+        },
+        // Inventario
+        stock: {
+          stock:      { visible: true, obligatorio: false },
+          stkMinimo:  { visible: true, obligatorio: false },
+        },
+        // Impuestos
+        imp: {
+          iva:      { visible: true, obligatorio: true },
         }  
       },
     }  
@@ -65,8 +74,8 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       pesoGr:               false,
       enDolares:            false,
       mayorista:            false, 
-      actualizaCosto:       false,
       actualizaPrecio:      false,
+      stockNegativo:        false,
     },    
     plantilla: {
       pestañas: {
@@ -102,6 +111,15 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
           costoPromedio:   { visible: false, valorPredeterminado: null },
 
         },
+        // Inventario
+        stock: {
+          stock:      { visible: true, obligatorio: false },
+          stkMinimo:  { visible: true, obligatorio: false },
+        },
+        // Impuestos
+        imp: {
+          iva:      { visible: true, obligatorio: true },
+        }  
       }
     }  
   },
@@ -121,8 +139,8 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       pesoGr:               false,
       enDolares:            false,
       mayorista:            false, 
-      actualizaCosto:       false,
       actualizaPrecio:      false,
+      stockNegativo:        false,
     },
     plantilla: {
       pestañas: {
@@ -145,7 +163,16 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         // Precios
         precios: {
             precioPublico: { visible: true, obligatorio: true },
-        }
+        },
+        // Inventario
+        stock: {
+          stock:      { visible: true, obligatorio: false },
+          stkMinimo:  { visible: true, obligatorio: false },
+        },
+        // Impuestos
+        imp: {
+          iva:      { visible: true, obligatorio: true },
+        }  
       }
     }  
   },
@@ -165,8 +192,8 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
       pesoGr:               false,
       enDolares:            false,
       mayorista:            false, 
-      actualizaCosto:       false,
       actualizaPrecio:      false,
+      stockNegativo:        false,
     }, 
     plantilla: {
       pestañas: {
@@ -189,7 +216,16 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         // Precios
         precios: {
             precio_costo: { visible: true, obligatorio: true }, // Más relevante que venta
-        }
+        },
+        // Inventario
+        stock: {
+          stock:      { visible: true, obligatorio: false },
+          stkMinimo:  { visible: true, obligatorio: false },
+        },
+        // Impuestos
+        imp: {
+          iva:      { visible: true, obligatorio: true },
+        }  
       }
     }  
   }

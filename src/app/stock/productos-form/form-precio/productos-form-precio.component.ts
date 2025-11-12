@@ -29,29 +29,29 @@ import { TipoService } from '../../share/tipo/tipo-stock.service';
 import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../share/tipo/tipo-stock.modelo';
 import { alicuotas } from '@base/src/app/common/service/afip/afip.interfase';
 import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from "@angular/material/tooltip";
 
 @Component({
 selector: 'app-tab-precio-product',
 standalone: true,
 imports: [
-   RouterLink,
-   ReactiveFormsModule,
-   NgIf,
-   CommonModule,
-
-   // Material
-   MatTabsModule,
-   MatCardModule,
-   MatButtonModule,
-   MatFormFieldModule,
-   MatInputModule,
-   MatSelectModule,
-   MatButtonToggleModule,
-   MatSlideToggleModule,
-   MatInputModule,
-   MatIcon,
-   NgxCurrencyDirective,
-
+    RouterLink,
+    ReactiveFormsModule,
+    NgIf,
+    CommonModule,
+    // Material
+    MatTabsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonToggleModule,
+    MatSlideToggleModule,
+    MatInputModule,
+    MatIcon,
+    NgxCurrencyDirective,
+    MatTooltip
 ],
 templateUrl: './productos-form-precio.component.html',
 styleUrl: './productos-form-precio.component.scss'
@@ -85,9 +85,12 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
    // Datos Precios
    enDolares: boolean = false
    mayorista: boolean = false
+   actualizaPrecio: boolean = true
 
-   // IVA
-   alicuotas: any = alicuotas
+   // Texto campos
+   txtCostoProducto: string  = "Costo Producto"
+   txtCostoAdicional: string = "Costo Adicional"
+   txtCostoTotal: string     = "Costo Reposición"
 
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
@@ -122,10 +125,31 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
                               .subscribe(producto => {
          console.log('[HIJO - PRECIO] Producto recibido del servicio:', producto);
 
+         this.datosProducto = producto;
+
+         // Texto de Campos
+         if (this.datosProducto.tipo == "servicio") {
+            this.txtCostoProducto  = "Costo Producto"
+            this.txtCostoAdicional = "Costo Adicional"
+            this.txtCostoTotal     = "Costo Operativo"
+
+         } else if (this.datosProducto.tipo == "fabricado") {
+            this.txtCostoProducto  = "Costo Insumos"
+            this.txtCostoAdicional = "Costo Mano de Obra"
+            this.txtCostoTotal     = "Costo Total"
+
+         } else {
+            this.txtCostoProducto  = "Costo Producto"
+            this.txtCostoAdicional = "Costo Adicional"
+            this.txtCostoTotal     = "Costo Reposición"
+   
+         }   
+
          // Datos
          if (producto.datos) {
             this.enDolares = this.#tipoService.tieneDatoPorNombre(producto.datos, 'enDolares');
             this.mayorista = this.#tipoService.tieneDatoPorNombre(producto.datos, 'mayorista');
+            this.actualizaPrecio = this.#tipoService.tieneDatoPorNombre(producto.datos, 'actualizaPrecio');
           }
 
       });
@@ -153,9 +177,11 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
       //? Datos Iniciales
       // Determinar el valor inicial de Mayorista
       const mayoristaInicial = this.mayorista; // Usar el valor obtenido del servicio
+      const actualizaPrecioInicial = this.actualizaPrecio;
 
-     // Inicializa o actualiza el FormGroup
-     if (!this.datoGroup) {
+
+      // Inicializa o actualiza el FormGroup
+      if (!this.datoGroup) {
         this.datoGroup = this.#fb.group({
 
 
@@ -171,8 +197,11 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
          costoProducto:   [datosActuales.costoProducto || '', [Validators.min(0.01)]],
          costoAdicional:  [datosActuales.costoAdicional || '', [Validators.min(0.01)]],
          costoTotal:      [datosActuales.costoTotal || '', [Validators.min(0.01)]],
-         costoPromedio:   [datosActuales.costoPromedio || '', [Validators.min(0.01)]]
+         costoPromedio:   [datosActuales.costoPromedio || '', [Validators.min(0.01)]],
+         actualizaPrecio: [this.actualizaPrecio || true]
+
         });
+
       } else {
         this.datoGroup.patchValue(datosActuales, { emitEvent: false });
 
@@ -196,7 +225,8 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
       //* Suscripción para campos que son flags de 'datos'
       ([
          'enDolares', 
-         'mayorista'
+         'mayorista', 
+         'actualizaPrecio',
       ] as const).forEach(flagName => {
          this.datoGroup.get(flagName)?.valueChanges.pipe(
             rxjsTakeUntil(this._unsubscribeAll),
@@ -226,6 +256,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
             rxjsTakeUntil(this._unsubscribeAll),
             distinctUntilChanged()
          ).subscribe(value => {
+
             // Si el precio es '0', trátalo como nulo para activar el validador 'required'
             const valorAEnviar = (value === 0 || value === '0') ? null : value;
             this.#formService.actualizarCampo(fieldName, valorAEnviar);
@@ -234,16 +265,73 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
             if (fieldName === 'precioPublico' || fieldName === 'descuentoMaximo') {
                this.calcularPublicoConDescuento();
             }
+
+            // Si cambia el precio público o el costo, recalcular
+            if (fieldName === 'costoTotal') {
+               this._calcularPrecioPublico();
+               this._calcularMargenPublico();
+               this._calcularPrecioxMayor();
+               this._calcularMargenxMayor();
+            }
+
+            if (fieldName === 'precioPublico') {
+               this._calcularMargenPublico();
+            }
+
+            if (fieldName === 'precioxMayor') {
+               this._calcularMargenxMayor();
+            }
+
+            if (fieldName === 'margenPublico') {
+               this._calcularPrecioPublico();
+            }
+
+            if (fieldName === 'margenxMayor') {
+               this._calcularPrecioxMayor();
+            }
+
+         
          });
       });
    }
 
+   //? Calculos
    private calcularPublicoConDescuento(): void {
       const precio = this.datoGroup.get('precioPublico')?.value || 0;
       const descuento = this.datoGroup.get('descuentoMaximo')?.value || 0;
       const precioConDescuento = precio - (precio * (descuento / 100));
       this.datoGroup.get('publicoConDescuento')?.setValue(precioConDescuento.toFixed(2), { emitEvent: false });
    }
+
+   private _calcularPrecioPublico(): void {
+      const costo = this.datoGroup.get('costoTotal')?.value || 0;
+      const margen = this.datoGroup.get('margenPublico')?.value || 0;
+      const precioPublico = costo + (costo * (margen / 100));
+      this.datoGroup.get('precioPublico')?.setValue(precioPublico.toFixed(2), { emitEvent: false });
+   }   
+
+   private _calcularMargenPublico(): void {
+      const costo = this.datoGroup.get('costoTotal')?.value || 0;
+      const precioPublico = this.datoGroup.get('precioPublico')?.value || 0;
+      const margenPublico = ((precioPublico - costo) / costo) * 100;
+      this.datoGroup.get('margenPublico')?.setValue(margenPublico.toFixed(2), { emitEvent: false });
+   }   
+
+   private _calcularPrecioxMayor(): void {
+      const costo = this.datoGroup.get('costoTotal')?.value || 0;
+      const margen = this.datoGroup.get('margenxMayor')?.value || 0;
+      const precioxMayor = costo + (costo * (margen / 100));
+      this.datoGroup.get('precioxMayor')?.setValue(precioxMayor.toFixed(2), { emitEvent: false });
+   }   
+
+   private _calcularMargenxMayor(): void {
+      const costo = this.datoGroup.get('costoTotal')?.value || 0;
+      const precioxMayor = this.datoGroup.get('precioxMayor')?.value || 0;
+      const margenxMayor = ((precioxMayor - costo) / costo) * 100;
+      this.datoGroup.get('margenxMayor')?.setValue(margenxMayor.toFixed(2), { emitEvent: false });
+   }   
+
+ 
 
 // ? Datos ---------------------------------------------------------------
    private _onMayoristaChange(valor: boolean): void {

@@ -1,0 +1,303 @@
+
+// productos-form-gral.component.ts
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { NgIf, CommonModule } from '@angular/common';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms'; // Añadir AbstractControl
+import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil, distinctUntilChanged } from 'rxjs' // Importa distinctUntilChanged
+
+// Material
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+
+
+import { RouterLink } from '@angular/router';
+import { NgxCurrencyDirective } from "ngx-currency";
+
+
+//Datos
+import { Producto  } from '@dbTabla/producto.model'
+import { ProductosFormService } from '../productos.form.service';
+import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
+import { TipoService } from '../../share/tipo/tipo-stock.service';
+import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../share/tipo/tipo-stock.modelo';
+import { alicuotas } from '@base/src/app/common/service/afip/afip.interfase';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from "@angular/material/tooltip";
+
+@Component({
+selector: 'app-tab-imp-product',
+standalone: true,
+imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    NgIf,
+    CommonModule,
+    // Material
+    MatTabsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonToggleModule,
+    MatSlideToggleModule,
+    MatInputModule,
+    MatIcon,
+    NgxCurrencyDirective,
+    MatTooltip
+],
+templateUrl: './productos-form-imp.component.html',
+styleUrl: './productos-form-imp.component.scss'
+})
+
+export class ProductosFormImpComponent implements OnInit, OnDestroy {
+
+   // Datos del producto
+   datosProducto: any
+
+   // injectar servicio
+   #formService = inject(ProductosFormService)
+   #fb = inject(FormBuilder);
+   #cdr = inject(ChangeDetectorRef); // Inyectar ChangeDetectorRef
+   #tipoService = inject(TipoService)
+
+   // Propiedad para almacenar la configuración de los campos de esta pestaña
+   camposConfig: { [nombreCampo: string]: ConfiguracionCampo } = {};
+
+   tipoPlantilla: PlantillaTipo | null = null;
+
+   // Define tu FormGroup local
+   datoGroup!: FormGroup;
+
+   private _productoCambio!: Subscription;
+   
+   // Suscripciones y observables 
+   private _formValidationSub!: Subscription;
+   private _unsubscribeAll = new RxjsSubject<void>();
+
+   alicuotas = alicuotas
+
+   // Datos Precios
+   // enDolares: boolean = false
+   // mayorista: boolean = false
+   // actualizaPrecio: boolean = true
+
+   // Texto campos
+   // txtCostoProducto: string  = "Costo Producto"
+   // txtCostoAdicional: string = "Costo Adicional"
+   // txtCostoTotal: string     = "Costo Reposición"
+
+   constructor() {
+      this._unsubscribeAll = new RxjsSubject();
+      this.datosProducto = this.#formService.getProducto()
+   }
+
+   // -----------------------------------------------------------------------------------------------------
+   //* Ciclo de Vida
+   // -----------------------------------------------------------------------------------------------------
+
+   ngOnInit(): void {
+
+      // Suscribirse a los cambios de plantilla para saber qué campos mostrar/ocultar
+      this.#formService.plantillaTipo$
+         .pipe(rxjsTakeUntil(this._unsubscribeAll))
+         .subscribe(plantilla => {
+            if (plantilla && plantilla.campos['imp']) {
+               this.camposConfig = plantilla.campos['imp'];
+               this.#tipoService.aplicarConfiguracion(this.datoGroup, plantilla, 'imp', this.datosProducto);
+               this.#cdr.detectChanges(); // Forzar detección de cambios
+            } else {
+               this.camposConfig = {}; // Si no hay plantilla, se resetea
+               this.#tipoService.aplicarConfiguracion(this.datoGroup, { pestañas: {}, campos: { imp: {} } }, 'imp', this.datosProducto);
+               this.#cdr.detectChanges(); // Forzar detección de cambios
+
+            }
+         });
+
+      // Cambios en el form
+      this._productoCambio = this.#formService.producto$
+                              .pipe(rxjsTakeUntil(this._unsubscribeAll))
+                              .subscribe(producto => {
+         console.log('[HIJO - PRECIO] Producto recibido del servicio:', producto);
+
+         this.datosProducto = producto;
+
+         // Texto de Campos
+         // if (this.datosProducto.tipo == "servicio") {
+         //    this.txtCostoProducto  = "Costo Producto"
+         //    this.txtCostoAdicional = "Costo Adicional"
+         //    this.txtCostoTotal     = "Costo Operativo"
+
+         // } else if (this.datosProducto.tipo == "fabricado") {
+         //    this.txtCostoProducto  = "Costo Insumos"
+         //    this.txtCostoAdicional = "Costo Mano de Obra"
+         //    this.txtCostoTotal     = "Costo Total"
+
+         // } else {
+         //    this.txtCostoProducto  = "Costo Producto"
+         //    this.txtCostoAdicional = "Costo Adicional"
+         //    this.txtCostoTotal     = "Costo Reposición"
+   
+         // }   
+
+         // Datos
+         // if (producto.datos) {
+         //    this.enDolares = this.#tipoService.tieneDatoPorNombre(producto.datos, 'enDolares');
+         //    this.mayorista = this.#tipoService.tieneDatoPorNombre(producto.datos, 'mayorista');
+         //    this.actualizaPrecio = this.#tipoService.tieneDatoPorNombre(producto.datos, 'actualizaPrecio');
+         //  }
+
+      });
+
+ //     this.inicializaForm()
+      this.construyeForm()
+   }
+
+
+   ngOnDestroy(): void {
+      this._formValidationSub?.unsubscribe();
+
+      this._unsubscribeAll.next();
+      this._unsubscribeAll.complete();
+   }
+
+   // -----------------------------------------------------------------------------------------------------
+   //* Inicialización y Construcción del Formulario
+   // -----------------------------------------------------------------------------------------------------
+
+   construyeForm(){
+      const datosActuales = this.#formService.getProducto();
+      this.datosProducto = datosActuales;
+
+      //? Datos Iniciales
+      // Determinar el valor inicial de Mayorista
+      // const mayoristaInicial = this.mayorista; // Usar el valor obtenido del servicio
+      // const actualizaPrecioInicial = this.actualizaPrecio;
+
+
+      // Inicializa o actualiza el FormGroup
+      if (!this.datoGroup) {
+        this.datoGroup = this.#fb.group({
+
+         iva:      [datosActuales.iva || 5, [Validators.required]],
+         ingBr:    [datosActuales.ingBr || '', [Validators.min(0.01)]],
+         impIntI:  [datosActuales.impIntI || '', [Validators.min(0.01)]],
+         impIntP:  [datosActuales.impIntP || '', [Validators.min(0.01)]],
+         PersIva:  [datosActuales.PersIva || '', [Validators.min(0.01)]],
+         PersIB:   [datosActuales.PersIB || '', [Validators.min(0.01)]],
+         PersGan:  [datosActuales.PersGan || '', [Validators.min(0.01)]],
+         ImpNac:   [datosActuales.ImpNac || '', [Validators.min(0.01)]],
+         ImpMun:   [datosActuales.ImpMun || '', [Validators.min(0.01)]],
+         ImpPrv:   [datosActuales.ImpPrv || '', [Validators.min(0.01)]]
+        });
+
+      } else {
+        this.datoGroup.patchValue(datosActuales, { emitEvent: false });
+
+      };
+
+
+      // Registrar el formulario en el servicio para la validación centralizada
+      this._formValidationSub = this.#formService.registrarForm('imp', this.datoGroup);
+
+      //? Suscripción a los cambios de cada campo para notificar al servicio
+      this.suscribirACambiosDeCampos();
+
+      //Inicializar visibilidad basada en valores iniciales
+//      this._onMayoristaChange(mayoristaInicial);
+
+      // Calcular el valor inicial del descuento
+//      this.calcularPublicoConDescuento();
+   }
+
+   private suscribirACambiosDeCampos(): void {
+      //* Suscripción para campos que son flags de 'datos'
+      // ([
+      //    'enDolares', 
+      //    'mayorista', 
+      //    'actualizaPrecio',
+      // ] as const).forEach(flagName => {
+      //    this.datoGroup.get(flagName)?.valueChanges.pipe(
+      //       rxjsTakeUntil(this._unsubscribeAll),
+      //       distinctUntilChanged()
+      //    ).subscribe(value => {
+      //       this.#formService.actualizarDatoFlag(flagName, value);
+      //       if (flagName === 'mayorista') {
+      //          this._onMayoristaChange(value);
+      //       }
+      //    });
+      // });
+
+      // Suscripción para campos directos del producto
+      ([
+         'iva', 
+         'ingBr', 
+         'impIntI',
+         'impIntP', 
+         'PersIva', 
+         'PersIB', 
+         'PersGan',
+         'ImpNac',
+         'ImpMun',
+         'ImpPrv',
+      ] as const).forEach(fieldName => {
+         this.datoGroup.get(fieldName)?.valueChanges.pipe(
+            rxjsTakeUntil(this._unsubscribeAll),
+            distinctUntilChanged()
+         ).subscribe(value => {
+
+            // Si el precio es '0', trátalo como nulo para activar el validador 'required'
+            const valorAEnviar = (value === 0 || value === '0') ? null : value;
+            this.#formService.actualizarCampo(fieldName, valorAEnviar);
+
+            // Si cambia el precio público o el descuento, recalcular
+            // if (fieldName === 'precioPublico' || fieldName === 'descuentoMaximo') {
+            //    this.calcularPublicoConDescuento();
+            // }
+
+        
+         });
+      });
+   }
+
+
+   // -----------------------------------------------------------------------------------------------------
+   //* Metodos
+   // -----------------------------------------------------------------------------------------------------
+
+   /**
+    * Helper para el template HTML. Verifica si un campo debe ser visible
+    * según la plantilla del tipo de producto actual.
+    * @param nombreCampo El nombre del campo a verificar.
+    * @returns `true` si el campo debe ser visible, `false` en caso contrario.
+    */
+   esVisible(nombreCampo: string): boolean {
+      const config = this.camposConfig[nombreCampo];
+      return !(config && config.visible === false);
+   }
+
+   soloLectura(nombreCampo: string): boolean {
+      const config = this.camposConfig[nombreCampo];
+      return !(config && config.soloLectura === false);
+   }
+
+   esDisable(nombreCampo: string): boolean {
+      const config = this.camposConfig[nombreCampo];
+      return !(config && config.disable === false);
+   }
+
+   esObligatorio(nombreCampo: string): boolean {
+      const config = this.camposConfig[nombreCampo];
+      return !(config && config.obligatorio === false);
+   }
+
+
+  
+}

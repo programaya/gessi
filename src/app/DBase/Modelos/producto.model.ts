@@ -32,6 +32,35 @@ export interface Producto extends SyncItem {
   costoAdicional:  number
   costoTotal:      number
   costoPromedio:   number
+
+  // Existencia
+  stock:      number
+  stkMinimo:  number
+  stkMaximo:  number
+  unidCompra: string
+  unidVenta:  string
+  factor:     number
+  ubicacion:  string
+  peso:       string
+  volumen:    string
+//  tiempoEntrega: string
+//  disponible: 'tienda' | 'onLine'
+
+  //Impuestos
+  iva:      number
+  ingBr:    number
+  impIntI:  number  // Impuesto interno monto fijo
+  impIntP:  number  // Impuesto interno porcentaje
+  PersIva:  number
+  PersIB:   number
+  PersGan:  number
+  ImpNac:   number
+  ImpMun:   number
+  ImpPrv:   number
+
+  
+
+
 }
 
 //Esquema
@@ -97,14 +126,33 @@ export class Productos implements Producto {
   precioxMayor:    number
   margenxMayor:    number
   minimoxMayor:    number
-  costoProducto :   number
+  costoProducto :  number
   costoAdicional:  number
   costoTotal:      number
   costoPromedio:   number
 
-  // cantidad minima para facturar por precioxMayor
-  // iva
-  // costo
+  // Existencia
+  stock:      number
+  stkMinimo:  number
+  stkMaximo:  number
+  unidCompra: string
+  unidVenta:  string
+  factor:     number
+  ubicacion:  string
+  peso:       string
+  volumen:    string
+
+  //Impuestos
+  iva:      number
+  ingBr:    number
+  impIntI:  number  // Impuesto interno monto fijo
+  impIntP:  number  // Impuesto interno porcentaje
+  PersIva:  number
+  PersIB:   number
+  PersGan:  number
+  ImpNac:   number
+  ImpMun:   number
+  ImpPrv:   number
 
   //Sincronizacion
   createdAt!: '';
@@ -150,10 +198,30 @@ export class Productos implements Producto {
     this.costoTotal = dato.costoTotal || 0
     this.costoPromedio = dato.costoPromedio || 0
 
+    // Existencia
+    this.stock = dato.stock || 0
+    this.stkMinimo = dato.stkMinimo || 0
+    this.stkMaximo = dato.stkMaximo || 0
+    this.unidCompra = dato.unidCompra || 'Unid.'
+    this.unidVenta = dato.unidVenta || 'Unid.'
+    this.factor = dato.factor || 1
+    this.ubicacion = dato.ubicacion || ''
+    this.peso = dato.peso || ''
+    this.volumen = dato.volumen || ''
 
-    //this.iva = dato.iva || 5      // por defecto 5 = 21%
+    //Impuestos
+    this.iva = dato.iva || 5      // por defecto 5 = 21%
+    this.ingBr = dato.ingBr || 0
+    this.impIntI = dato.impIntI || 0
+    this.impIntP = dato.impIntP || 0
+    this.PersIva = dato.PercIva || 0
+    this.PersIB = dato.PercIB || 0
+    this.PersGan = dato.PerGan || 0
+    this.ImpNac = dato.ImpNac || 0
+    this.ImpMun = dato.ImpMun || 0
+    this.ImpPrv = dato.ImpPrv || 0
 
-    
+  
 
     // Sincronizacion
     this.createdAt = dato.createdAt || '';
