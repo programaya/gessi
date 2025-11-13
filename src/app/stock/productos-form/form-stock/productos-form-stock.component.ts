@@ -86,6 +86,8 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
    gestionaStock: boolean = true
    stockNegativo: boolean = false
 
+   // Texto campos
+   txtUnidad: string  = "Unidad Venta"
 
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
@@ -98,6 +100,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
    ngOnInit(): void {
 
+      this.construyeForm()
       // Suscribirse a los cambios de plantilla para saber qué campos mostrar/ocultar
       this.#formService.plantillaTipo$
          .pipe(rxjsTakeUntil(this._unsubscribeAll))
@@ -105,10 +108,12 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
             if (plantilla && plantilla.campos['stock']) {
                this.camposConfig = plantilla.campos['stock'];
                this.#tipoService.aplicarConfiguracion(this.datoGroup, plantilla, 'stock', this.datosProducto);
+               this._aplicarDisableCampos()
                this.#cdr.detectChanges(); // Forzar detección de cambios
             } else {
                this.camposConfig = {}; // Si no hay plantilla, se resetea
                this.#tipoService.aplicarConfiguracion(this.datoGroup, { pestañas: {}, campos: { stock: {} } }, 'stock', this.datosProducto);
+               this._aplicarDisableCampos()
                this.#cdr.detectChanges(); // Forzar detección de cambios
 
             }
@@ -122,6 +127,16 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
          this.datosProducto = producto;
 
+         // Texto de Campos
+         if (this.datosProducto.tipo == "insumo") {
+            this.txtUnidad = "Unidad de Uso"
+
+         } else {
+            this.txtUnidad = "Unidad Venta"
+ 
+         }   
+
+
          // Datos
          if (producto.datos) {
             this.gestionaStock = this.#tipoService.tieneDatoPorNombre(producto.datos, 'gestionaStock');
@@ -131,7 +146,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
       });
 
  //     this.inicializaForm()
-      this.construyeForm()
+
    }
 
 
@@ -177,7 +192,9 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
       };
 
-
+      //Cambios en el estado de los campos
+      this._aplicarDisableCampos();
+      
       // Registrar el formulario en el servicio para la validación centralizada
       this._formValidationSub = this.#formService.registrarForm('stock', this.datoGroup);
 
@@ -187,6 +204,22 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
       //Inicializar visibilidad basada en valores iniciales
       // this._onGestionaStockChange(gestionaStockInicial);
 
+   }
+
+   private _aplicarDisableCampos(): void {
+      Object.keys(this.camposConfig).forEach(nombreCampo => {
+        const config = this.camposConfig[nombreCampo];
+        const control = this.datoGroup.get(nombreCampo);
+    
+        if (control) {
+          if (config && config.disable === true) {
+            control.disable({ emitEvent: false });
+          } else {
+            control.enable({ emitEvent: false });
+          }
+
+        }
+      });
    }
 
    private suscribirACambiosDeCampos(): void {

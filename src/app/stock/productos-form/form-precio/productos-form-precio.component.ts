@@ -103,6 +103,8 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
 
    ngOnInit(): void {
 
+      this.construyeForm()
+
       // Suscribirse a los cambios de plantilla para saber qué campos mostrar/ocultar
       this.#formService.plantillaTipo$
          .pipe(rxjsTakeUntil(this._unsubscribeAll))
@@ -110,10 +112,14 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
             if (plantilla && plantilla.campos['precios']) {
                this.camposConfig = plantilla.campos['precios'];
                this.#tipoService.aplicarConfiguracion(this.datoGroup, plantilla, 'precios', this.datosProducto);
+
+               this._aplicarDisableCampos()
                this.#cdr.detectChanges(); // Forzar detección de cambios
             } else {
                this.camposConfig = {}; // Si no hay plantilla, se resetea
                this.#tipoService.aplicarConfiguracion(this.datoGroup, { pestañas: {}, campos: { precios: {} } }, 'precios', this.datosProducto);
+
+               this._aplicarDisableCampos()
                this.#cdr.detectChanges(); // Forzar detección de cambios
 
             }
@@ -154,8 +160,6 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
 
       });
 
- //     this.inicializaForm()
-      this.construyeForm()
    }
 
 
@@ -207,6 +211,8 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
 
       };
 
+      //Cambios en el estado de los campos
+      this._aplicarDisableCampos();
 
       // Registrar el formulario en el servicio para la validación centralizada
       this._formValidationSub = this.#formService.registrarForm('precio', this.datoGroup);
@@ -220,6 +226,24 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
       // Calcular el valor inicial del descuento
       this.calcularPublicoConDescuento();
    }
+
+   private _aplicarDisableCampos(): void {
+      Object.keys(this.camposConfig).forEach(nombreCampo => {
+        const config = this.camposConfig[nombreCampo];
+        const control = this.datoGroup.get(nombreCampo);
+    
+        if (control) {
+          if (config && config.disable === true) {
+            control.disable({ emitEvent: false });
+          } else {
+            control.enable({ emitEvent: false });
+          }
+
+        }
+      });
+   }
+
+
 
    private suscribirACambiosDeCampos(): void {
       //* Suscripción para campos que son flags de 'datos'
@@ -373,11 +397,6 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
    soloLectura(nombreCampo: string): boolean {
       const config = this.camposConfig[nombreCampo];
       return !(config && config.soloLectura === false);
-   }
-
-   esDisable(nombreCampo: string): boolean {
-      const config = this.camposConfig[nombreCampo];
-      return !(config && config.disable === false);
    }
 
    esObligatorio(nombreCampo: string): boolean {

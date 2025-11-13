@@ -75,6 +75,7 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
 
    // Define tu FormGroup local
    datoGroup!: FormGroup;
+   //datoGroup: FormGroup = new FormGroup({});
 
    private _productoCambio!: Subscription;
    
@@ -97,6 +98,7 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
       this.datosProducto = this.#formService.getProducto()
+      
    }
 
    // -----------------------------------------------------------------------------------------------------
@@ -105,6 +107,8 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
 
    ngOnInit(): void {
 
+      this.construyeForm()
+
       // Suscribirse a los cambios de plantilla para saber qué campos mostrar/ocultar
       this.#formService.plantillaTipo$
          .pipe(rxjsTakeUntil(this._unsubscribeAll))
@@ -112,10 +116,12 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
             if (plantilla && plantilla.campos['imp']) {
                this.camposConfig = plantilla.campos['imp'];
                this.#tipoService.aplicarConfiguracion(this.datoGroup, plantilla, 'imp', this.datosProducto);
+               this._aplicarDisableCampos()
                this.#cdr.detectChanges(); // Forzar detección de cambios
             } else {
                this.camposConfig = {}; // Si no hay plantilla, se resetea
                this.#tipoService.aplicarConfiguracion(this.datoGroup, { pestañas: {}, campos: { imp: {} } }, 'imp', this.datosProducto);
+               this._aplicarDisableCampos()
                this.#cdr.detectChanges(); // Forzar detección de cambios
 
             }
@@ -156,8 +162,7 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
 
       });
 
- //     this.inicializaForm()
-      this.construyeForm()
+
    }
 
 
@@ -203,6 +208,8 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
 
       };
 
+      //Cambios en el estado de los campos
+      this._aplicarDisableCampos();
 
       // Registrar el formulario en el servicio para la validación centralizada
       this._formValidationSub = this.#formService.registrarForm('imp', this.datoGroup);
@@ -215,6 +222,22 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
 
       // Calcular el valor inicial del descuento
 //      this.calcularPublicoConDescuento();
+   }
+
+   private _aplicarDisableCampos(): void {
+      Object.keys(this.camposConfig).forEach(nombreCampo => {
+        const config = this.camposConfig[nombreCampo];
+        const control = this.datoGroup.get(nombreCampo);
+    
+        if (control) {
+          if (config && config.disable === true) {
+            control.disable({ emitEvent: false });
+          } else {
+            control.enable({ emitEvent: false });
+          }
+
+        }
+      });
    }
 
    private suscribirACambiosDeCampos(): void {

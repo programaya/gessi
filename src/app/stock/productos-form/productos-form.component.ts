@@ -184,7 +184,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     construyeForm(){
         // Reiniciar el form con los valores actuales del dato
         if (this.datoGroup){
-        this.datoGroup.reset();
+            this.datoGroup.reset();
         }
 
         // Construir el form con los datos del producto y validadores

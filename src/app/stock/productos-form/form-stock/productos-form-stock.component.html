@@ -125,11 +125,11 @@
                             <div class="col-sm-3">
                                 <div class="mb-25">
                                     <label class="main-label d-block lh-1 text-black">
-                                        Unidad Venta
+                                       {{txtUnidad}}
                                     </label>
                                     <mat-form-field>
                                         <mat-label>
-                                            Unidad Venta
+                                           {{txtUnidad}}
                                         </mat-label>
                                         <input
                                         matInput
@@ -138,7 +138,7 @@
                                 </div>
                             </div>  
                             <!-- UNIDAD COMPRA -->
-                            <div class="col-sm-3">
+                            <div class="col-sm-3"  *ngIf="esVisible('unidCompra')">
                                 <div class="mb-25">
                                     <label class="main-label d-block lh-1 text-black">
                                         Unidad Compra
@@ -156,7 +156,7 @@
                         </div>
 
                         <!-- FACTOR -->
-                        <div class="col-sm-3">
+                        <div class="col-sm-3"  *ngIf="esVisible('unidCompra')">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Factor de Conversión

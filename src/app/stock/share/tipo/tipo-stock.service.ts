@@ -66,6 +66,11 @@ export class TipoService {
     datosIniciales?: any
   ): void {
 
+    if (!formGroup) {
+      console.warn('[TipoService] FormGroup es undefined. No se puede aplicar configuración.');
+      return;
+    }
+
     console.log("Aplicando configuración a FormGroup:", formGroup);
     console.log("Plantilla recibida:", plantilla);
 
@@ -78,6 +83,9 @@ export class TipoService {
     const allFieldNamesInTemplate = new Set<string>();
 
     Object.keys(tabsToProcess).forEach(currentTabName => {
+
+      console.log("pestaña", nombrePestana)
+      
       // chequea si la pestana es visible. Si no es así, y no lo estamos tratando explícitamente, omítalo.
       if (nombrePestana === undefined && !pestañas[currentTabName]) {
         console.log(`[TipoService] Pestaña '${currentTabName}' no visible en la plantilla, saltando.`);

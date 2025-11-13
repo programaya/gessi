@@ -41,6 +41,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         },
         // Precios
         precios: {
+          publicoConDescuento :  { visible: true, disable: true, soloLectura: true, obligatorio: false },
           costoProducto :  { visible: true, disable: true, soloLectura: true, obligatorio: false },
           costoAdicional:  { visible: true, disable: true, soloLectura: true, obligatorio: false },
           //costoTotal:      { disable: false, soloLectura: false, obligatorio: false },
@@ -100,6 +101,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         // Precios
         precios: {
           precioPublico: { visible: true, obligatorio: true },
+          publicoConDescuento :  { visible: true, disable: true, soloLectura: true, obligatorio: false },
           mayorista: { visible: false, valorPredeterminado: false },
           precioxMayor: { visible: false, valorPredeterminado: null },
           margenxMayor: { visible: false, valorPredeterminado: null },
@@ -163,11 +165,13 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         // Precios
         precios: {
             precioPublico: { visible: true, obligatorio: true },
+            publicoConDescuento :  { visible: true, disable: true, soloLectura: true, obligatorio: false },
         },
         // Inventario
         stock: {
           stock:      { visible: true, obligatorio: false },
           stkMinimo:  { visible: true, obligatorio: false },
+          unidCompra: { visible: false, obligatorio: false }
         },
         // Impuestos
         imp: {
@@ -198,7 +202,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
     plantilla: {
       pestañas: {
         general:          true,
-        precios:          false,  // Costo
+        precios:          true,  // Costo
         inventario:       true,
         proveedores:      true, // Muy importante
         comercializacion: false,  // No se vende al público
@@ -215,7 +219,9 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         },
         // Precios
         precios: {
-            precio_costo: { visible: true, obligatorio: true }, // Más relevante que venta
+            precioPublico: { visible: false, obligatorio: false },
+            precio_costo: { visible: true, obligatorio: false }, 
+            mayorista: { visible: false, obligatorio: false },
         },
         // Inventario
         stock: {
@@ -224,7 +230,7 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         },
         // Impuestos
         imp: {
-          iva:      { visible: true, obligatorio: true },
+          alicuoivataIva:      { visible: true, obligatorio: true },
         }  
       }
     }  
