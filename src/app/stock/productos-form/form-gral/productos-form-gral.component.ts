@@ -125,7 +125,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
       this._productoCambio = this.#formService.producto$
                               .pipe(rxjsTakeUntil(this._unsubscribeAll))
                               .subscribe(producto => {
- //        console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+    //     console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
 
          // Datos
          if (producto.datos) {
@@ -420,7 +420,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    onCategoriaChange(nuevaCategoria: string): void {
       this.#formService.actualizarCampo("categoria", nuevaCategoria);
       this._onCategoriaChangeFromForm(nuevaCategoria)
-  }
+   }
 
    private _onCategoriaChangeFromForm(categoriaId: string): void {
       // Esta lógica ahora es llamada únicamente desde la suscripción reactiva del formulario.

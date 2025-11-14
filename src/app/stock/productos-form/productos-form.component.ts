@@ -1,5 +1,5 @@
 // productos-form.component.ts
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -139,26 +139,15 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
             })
         }
 
-        // Analiza Cambios en productos
-        this._productoSub = this.#formService.producto$
-                                .pipe(takeUntil(this._unsubscribeAll))
-                                .subscribe(producto => {
 
-                // Si el tipo ha cambiado, actualizamos la plantilla
-                if (producto.tipo !== this.tipoSeleccionado) {
-                    this.tipoSeleccionado = producto.tipo || '';
-                    const tipoConfig = this.tipos.find(t => t.id === this.tipoSeleccionado);
-                    this.tipoPlantilla = tipoConfig ? tipoConfig.plantilla : null;
-                    // NOTIFICAR LA PLANTILLA AL SERVICIO
-                    this.#formService.setPlantillaTipo(this.tipoPlantilla);
-                }
-            });
         
     }
 
+
+
     ngOnDestroy(): void {
         // Cancelar suscripciones
-        this._productoSub?.unsubscribe();
+        this._productoSub.unsubscribe();
         this._formValidSub?.unsubscribe();
         this.#formService.desRegistrarForm('stk_datos'); // desregistro form local
 
@@ -196,6 +185,9 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     }
 
     construyeForm(){
+
+        this.actualizaPlantilla()
+
         // Reiniciar el form con los valores actuales del dato
         if (this.datoGroup){
             this.datoGroup.reset();
@@ -217,6 +209,24 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         this._location.back();
     }
 
+    actualizaPlantilla(): void {
+        // Analiza Cambios en productos
+        this._productoSub = this.#formService.producto$
+                                .pipe(takeUntil(this._unsubscribeAll))
+                                .subscribe(producto => {
+
+                                    console.log("PRODUCTO RECIBIDO", producto)
+
+                // Si el tipo ha cambiado, actualizamos la plantilla
+                if (producto.tipo !== this.tipoSeleccionado) {
+                    this.tipoSeleccionado = producto.tipo || '';
+                    const tipoConfig = this.tipos.find(t => t.id === this.tipoSeleccionado);
+                    this.tipoPlantilla = tipoConfig ? tipoConfig.plantilla : null;
+                    // NOTIFICAR LA PLANTILLA AL SERVICIO
+                    this.#formService.setPlantillaTipo(this.tipoPlantilla);
+                }
+            });        
+    }
   // -----------------------------------------------------------------------------------------------------
   //* Alta Baja y Modificacion
   // -----------------------------------------------------------------------------------------------------

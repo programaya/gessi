@@ -71,7 +71,7 @@ export class ProductosFormService {
 
   // Nuevo: Método para actualizar la plantilla del tipo actual
   setPlantillaTipo(plantilla: PlantillaTipo | null): void {
-    console.log('[Servicio] Actualizando plantilla tipo:', plantilla);
+//    console.log('[Servicio] Actualizando plantilla tipo:', plantilla);
     this._plantillaTipoSource.next(plantilla);
   }
 
@@ -116,7 +116,7 @@ export class ProductosFormService {
 
   // --- MÉTODOS PARA VALIDACIÓN DE FORMULARIOS HIJOS ---
   registrarForm(id: string, formGroup: FormGroup): Subscription {
-    console.log(`[Servicio] Registrando formulario hijo: ${id}`);
+    // console.log(`[Servicio] Registrando formulario hijo: ${id}`);
     const validacion$ = formGroup.statusChanges.pipe(
       startWith(formGroup.status), // Usar status para asegurar el valor inicial correcto
       map(status => status === 'VALID')
@@ -128,17 +128,17 @@ export class ProductosFormService {
             ...validacionesActuales,
             [id]: esValido
       });
-      console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
+     // console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
     });
 
     return subscription;
   }
 
   desRegistrarForm(id: string): void {
-    console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
+ //   console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
     const validacionesActuales = { ...this._validacionFormsSource.value };
     delete validacionesActuales[id];
     this._validacionFormsSource.next(validacionesActuales);
-    console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
+  //  console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
   }
 }
