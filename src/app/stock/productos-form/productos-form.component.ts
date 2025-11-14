@@ -1,20 +1,31 @@
 // productos-form.component.ts
-import { Component, inject, OnDestroy, OnInit, ViewChildren } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { combineLatest, distinctUntilChanged, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { RouterLink, ActivatedRoute } from '@angular/router';
+import { Location } from '@angular/common';
+
+// Material
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink, ActivatedRoute } from '@angular/router';
-import { Location } from '@angular/common'; // Importa Location
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { MatTabsModule } from "@angular/material/tabs";
-import { TIPOS_PRODUCTOS } from '../share/tipo/tipo-producto';
-import { DatosTipoProducto, PlantillaTipo, TipoProductoId } from '../share/tipo/tipo-stock.modelo';
 
+
+// Datos
+import { TIPOS_PRODUCTOS } from '../share/tipo/tipo-producto';
+import { 
+        DatosTipoProducto, 
+        PlantillaTipo, 
+        TipoProductoId 
+    } from '../share/tipo/tipo-stock.modelo';
 import { Producto, Productos } from '@dbTabla/producto.model';
 import { ProductoService } from '@dbIx/producto.service';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { SyncService } from '@dbSync/sync.service'
+
+// Service
 import { ProductosFormService } from './productos.form.service';
 import { TipoService } from '../share/tipo/tipo-stock.service'; // Importa TipoService
 
@@ -30,6 +41,8 @@ import { ProductosFormImpComponent } from './form-imp/productos-form-imp.compone
     CommonModule,
     RouterLink,
     ReactiveFormsModule,
+
+    // Material
     MatCardModule,
     MatTabsModule,
     MatButtonModule,
@@ -56,7 +69,8 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
     // Servicios 
     #formService = inject(ProductosFormService)
-    #tipoService = inject(TipoService) // Inyecta TipoService
+    #tipoService = inject(TipoService) 
+    #syncService = inject(SyncService)
     #dbService = inject(NgxIndexedDBService);
 
     // Suscripciones y Observables
@@ -208,7 +222,19 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
   // -----------------------------------------------------------------------------------------------------
 
     onSave() {
-        console.log('Guardando datos...');
+
+        let producto = this.#formService.getProducto();
+
+        console.log('Guardando datos...', producto)
+
+        // Salvar
+        producto = this.#syncService.preparaParaSync(producto);
+        this.#dbService.add('productos', producto)
+            .subscribe((key) => {
+                console.log('key: ', key);
+                
+                this._retornaPagAnterior();
+            });
     }
 
 }

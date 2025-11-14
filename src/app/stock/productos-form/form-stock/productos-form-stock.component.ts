@@ -145,8 +145,6 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
       });
 
- //     this.inicializaForm()
-
    }
 
 
@@ -176,7 +174,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
          gestionaStock: [gestionaStockInicial || true],
          stockNegativo: [stockNegativoInicial || false],
-         stock:      [datosActuales.stock || '', [Validators.required, Validators.min(0.001)]],
+         stock:      [datosActuales.stock || '', [Validators.min(0.001)]],
          stkMinimo:  [datosActuales.stkMinimo || '', [Validators.min(0.001)]],
          stkMaximo:  [datosActuales.stkMaximo || '', [Validators.min(0.001)]],
          unidCompra: [datosActuales.unidCompra || ''],
@@ -310,11 +308,6 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
    soloLectura(nombreCampo: string): boolean {
       const config = this.camposConfig[nombreCampo];
       return !(config && config.soloLectura === false);
-   }
-
-   esDisable(nombreCampo: string): boolean {
-      const config = this.camposConfig[nombreCampo];
-      return !(config && config.disable === false);
    }
 
    esObligatorio(nombreCampo: string): boolean {

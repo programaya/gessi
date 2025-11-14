@@ -232,12 +232,18 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
         const config = this.camposConfig[nombreCampo];
         const control = this.datoGroup.get(nombreCampo);
     
+        //! ANALIZAR
+         console.log(`Configuración para ${nombreCampo}:`, config);
+         console.log(`Control para ${nombreCampo}:`, control)
+
         if (control) {
           if (config && config.disable === true) {
             control.disable({ emitEvent: false });
           } else {
             control.enable({ emitEvent: false });
           }
+
+
 
         }
       });

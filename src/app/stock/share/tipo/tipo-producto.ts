@@ -49,8 +49,8 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         },
         // Inventario
         stock: {
-          stock:      { visible: true, obligatorio: false },
-          stkMinimo:  { visible: true, obligatorio: false },
+          // stock:      { visible: true, obligatorio: false },
+          // stkMinimo:  { visible: true, obligatorio: false },
         },
         // Impuestos
         imp: {
@@ -115,8 +115,8 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         },
         // Inventario
         stock: {
-          stock:      { visible: true, obligatorio: false },
-          stkMinimo:  { visible: true, obligatorio: false },
+          // stock:      { visible: true, obligatorio: false },
+          // stkMinimo:  { visible: true, obligatorio: false },
         },
         // Impuestos
         imp: {
@@ -166,11 +166,12 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         precios: {
             precioPublico: { visible: true, obligatorio: true },
             publicoConDescuento :  { visible: true, disable: true, soloLectura: true, obligatorio: false },
-        },
+            costoProducto :  { visible: true, disable: true, soloLectura: true, obligatorio: false },
+            costoAdicional:  { visible: true, disable: true, soloLectura: true, obligatorio: false },
+            costoTotal:      { visible: true, disable: false, soloLectura: false, obligatorio: false },
+          },
         // Inventario
         stock: {
-          stock:      { visible: true, obligatorio: false },
-          stkMinimo:  { visible: true, obligatorio: false },
           unidCompra: { visible: false, obligatorio: false }
         },
         // Impuestos
@@ -220,13 +221,17 @@ export const TIPOS_PRODUCTOS: TipoProducto[] = [
         // Precios
         precios: {
             precioPublico: { visible: false, obligatorio: false },
-            precio_costo: { visible: true, obligatorio: false }, 
-            mayorista: { visible: false, obligatorio: false },
+            mayorista: { visible: false, obligatorio: false },    
+            costoProducto :  { visible: true, disable: true, soloLectura: true, obligatorio: false },
+            costoAdicional:  { visible: true, disable: true, soloLectura: true, obligatorio: false },
+
         },
         // Inventario
         stock: {
-          stock:      { visible: true, obligatorio: false },
-          stkMinimo:  { visible: true, obligatorio: false },
+
+
+          // stock:      { visible: true, obligatorio: false },
+          // stkMinimo:  { visible: true, obligatorio: false },
         },
         // Impuestos
         imp: {

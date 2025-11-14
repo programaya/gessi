@@ -172,27 +172,7 @@ export class ProductosListComponent implements OnInit {
         this.dataSource.filter = filterValue.trim().toLowerCase();
     }
 
-    //? Provisorio de pruebas
-    creaDatosFaker() {
 
-    //     for (let index = 0; index < 10; index++) {
-    //         let producto: Producto = {
-    //             id: "_prueba" + Math.random().toString(36).substr(2, 11),
-    //             titulo: faker.commerce.productName(),
-    //             descripcion: faker.commerce.productDescription(),
-    //             sku: faker.commerce.isbn(),
-    //             precio: Number(faker.commerce.price()),
-    //         };
-
-    //         producto = this._syncService.preparaParaSync(producto);
-
-
-    //         (this.dbService.addProducto(producto)).subscribe((key) => {
-    // console.log('key: ', key);
-//   });
-            
-            
-//         }
-    }
+    
 
 }
