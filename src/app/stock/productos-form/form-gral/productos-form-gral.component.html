@@ -1,0 +1,236 @@
+<!-- Edit Perfil -->
+<mat-card 
+    class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
+    <mat-card-content>
+        <form [formGroup]="datoGroup">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h5 class="title mt-0">
+                        Datos Generales
+                    </h5>
+                    <div class="row">
+
+                        <!-- NOMBRE -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Nombre
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Nombre
+                                    </mat-label>
+                                    <input matInput 
+                                           placeholder="Nombre"
+                                           formControlName="nombre"
+                                           required>
+                                        <mat-error>
+                                            <span>El nombre es requerido.</span>
+                                        </mat-error>
+                                </mat-form-field>
+
+                            </div>
+                        </div>
+
+                        <!-- CODIGO -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Código o SKU del producto
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Código / SKU
+                                    </mat-label>
+                                    <input matInput 
+                                            placeholder="Código / SKU"
+                                            formControlName="sku"
+                                            required>
+                                        <mat-error>
+                                            <span>El SKU es requerido.</span>
+                                        </mat-error>                            
+                                </mat-form-field>
+
+                            </div>
+                        </div>
+
+                        <!-- EAN -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Código de Barras
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Código de Barras
+                                    </mat-label>
+                                    <input matInput 
+                                            placeholder="Código EAN"
+                                            formControlName="ean">
+                                    <!-- Mostrar error de validación si aplica -->
+                                    <mat-error *ngIf="datoGroup.get('ean')?.invalid && datoGroup.get('ean')?.touched">
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['required']">El Código EAN es requerido.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanNoNumerico']">El Código EAN debe ser numérico.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanLongInvalida']">El Código debe ser de 8 o 13 dígitos.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanBalanzaCero']"> El Código EAN no puede ser cero.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanBalanzaLongInvalida']"> El Código debe ser máximo de 6 dígitos.</span>
+                                    </mat-error>
+                                </mat-form-field>
+                            </div>
+                        </div>
+
+                        <!-- BALANZA -->
+
+                        <div class="col-sm-6" *ngIf="esVisible('eanBalanza')">
+                            <div class="row mb-5">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Código Impreso por Balanza
+                                </label>
+                                <mat-slide-toggle formControlName="eanBalanza">Balanza</mat-slide-toggle>
+                            </div>
+
+                            <!-- Botón Toggle Balanza Unid - Mostrar solo si eanBalanza es true -->
+                            <div *ngIf="mostrarBalanzaUnid">
+                                <mat-button-toggle-group formControlName="balanzaUnid" aria-label="Balanza">
+                                    <mat-button-toggle [value]="false">Peso</mat-button-toggle>
+                                    <mat-button-toggle [value]="true">Unidad</mat-button-toggle>
+                                </mat-button-toggle-group>
+                            </div>
+
+                            <!-- Botón Toggle Peso Gr - Mostrar solo si eanBalanza es true Y balanzaUnid es true -->
+                            <div *ngIf="mostrarPesoGr">
+                                <mat-button-toggle-group formControlName="pesoGr" aria-label="Balanza">
+                                    <mat-button-toggle [value]="false">Kg.</mat-button-toggle>
+                                    <mat-button-toggle [value]="true">Gr.</mat-button-toggle>
+                                </mat-button-toggle-group>
+                            </div>
+                        </div>
+
+
+                        <!-- Descripcion Corta -->
+                        <div class="col-sm-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Descripción
+                                </label>
+                                <mat-form-field class="textarea">
+                                    <mat-label>
+                                        Detalle aquí el producto....
+                                    </mat-label>
+                                    <textarea matInput
+                                              placeholder="Descripción"
+                                              formControlName="descripcion"></textarea>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <h5 class="title mt-0">
+                        Clasificación
+                    </h5>
+                    <div class="row">
+                        <!-- CATEGORIA -->
+                        <div class="col-sm-6 col-lg-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Categoria
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Categoria
+                                    </mat-label>
+                                    <mat-select
+                                            placeholder="Categoria"
+                                            formControlName="categoria"
+                                            (valueChange)="onCategoriaChange($event)"
+                                            [value]="categoriaSeleccionada">
+                                        <mat-option value="">Selecciona una categoria</mat-option>
+                                        <mat-option *ngFor="let categoria of categorias" 
+                                                    [value]="categoria.id">{{ categoria.nombreMostrar }}
+                                        </mat-option>     
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <!-- SUBCATEGORIA -->
+                        <div class="col-sm-6 col-lg-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Subcategoria
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Subcategoria
+                                    </mat-label>
+                                    <mat-select
+                                            placeholder="Subcategoria"
+                                            formControlName="subcategoria"
+                                            [value]="subcategoriaSeleccionada">
+                                        <mat-option value="">Selecciona una subcategoria</mat-option>
+                                        <mat-option *ngFor="let subcat of subcategorias"
+                                                    [value]="subcat">{{ subcat }}
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <!-- ETIQUETAS -->
+                        <div class="col-sm-6 col-lg-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Etiquetas
+                                </label>
+                                <app-producto-chips-input [etiquetasControl]="etiquetasFormControl"></app-producto-chips-input>
+                            </div>
+                        </div>
+
+                        <!-- ESTADO -->
+                        <div class="col-sm-6 col-lg-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Estado
+                                </label>
+                                <mat-button-toggle-group formControlName="inactivo" aria-label="Estado">
+                                    <mat-button-toggle [value]="false">Activo</mat-button-toggle>
+                                    <mat-button-toggle [value]="true">Inactivo</mat-button-toggle>
+                                </mat-button-toggle-group>
+                            </div>
+                        </div>
+                    </div>  
+                    <!-- NUEVA SECCIÓN: Información Adicional (No Editable) -->
+                    <!-- <div class="row">
+                        <h5 class="title mt-0">
+                            Información del Producto
+                        </h5>
+                        <div class="col-sm-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Fecha de Creación
+                                </label>
+                                <p>{{ datosProducto?.fechaCreacion || 'No disponible' }}</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Última Modificación
+                                </label>
+                                <p>{{ datosProducto?.fechaModificacion || 'No disponible' }}</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Usuario
+                                </label>
+                                <p>{{ datosProducto?.usuario || 'No disponible' }}</p>
+                            </div>
+                        </div>
+                    </div> -->
+ 
+                </div>    
+            </div>
+        </form>
+    </mat-card-content>
+</mat-card>
