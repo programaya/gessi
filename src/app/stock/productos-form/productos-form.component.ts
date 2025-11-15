@@ -239,12 +239,20 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
         // Salvar
         producto = this.#syncService.preparaParaSync(producto);
+
+        if (this.datoNuevo) {
         this.#dbService.add('productos', producto)
             .subscribe((key) => {
                 console.log('key: ', key);
-                
+
                 this._retornaPagAnterior();
             });
+        } else {
+            this.#dbService.update('productos', producto)
+                .subscribe(() => {
+                    this._retornaPagAnterior();
+                });
+        }
     }
 
 }
