@@ -1,54 +1,63 @@
-import { Component, inject, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser, NgIf, Location } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
+// productos-form.component.ts
+import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { RouterLink, ActivatedRoute } from '@angular/router';
+import { Location } from '@angular/common';
 
 // Material
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTabsModule } from "@angular/material/tabs";
 
-import { RouterLink, ActivatedRoute } from '@angular/router';
-import { FileUploadModule, FileUploadValidators } from '@iplab/ngx-file-upload';
-import { NgxEditorModule, Editor, Toolbar } from 'ngx-editor';
 
-//Datos
-import { Producto, ProductoIni } from '@dbTabla/producto.model'
-import { ProductoService } from '@dbIx/producto.service'
-import { SyncService } from '@dbSync/sync.service'
-import { faker } from '@faker-js/faker';
+// Datos
+import { TIPOS_PRODUCTOS } from '../share/tipo/tipo-producto';
+import { 
+        DatosTipoProducto, 
+        PlantillaTipo, 
+        TipoProductoId 
+    } from '../share/tipo/tipo-stock.modelo';
+import { Producto, Productos } from '@dbTabla/producto.model';
+import { ProductoService } from '@dbIx/producto.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { SyncService } from '@dbSync/sync.service'
+
+// Service
+import { ProductosFormService } from './productos.form.service';
+import { TipoService } from '../share/tipo/tipo-stock.service'; // Importa TipoService
+
+// Pestañas de formulario de producto
+import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
+import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component';
+import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
+import { ProductosFormImpComponent } from './form-imp/productos-form-imp.component';
 
 @Component({
     selector: 'app-e-edit-product',
     imports: [
-        RouterLink, 
-        ReactiveFormsModule, 
-        FileUploadModule, 
-        NgxEditorModule, 
-        NgIf,
-        
-        // Material
-        MatCardModule, 
-        MatMenuModule, 
-        MatButtonModule, 
-        FormsModule, 
-        MatFormFieldModule, 
-        MatInputModule, 
-        MatSelectModule, 
-        MatDatepickerModule, 
-        MatNativeDateModule, 
+    CommonModule,
+    RouterLink,
+    ReactiveFormsModule,
 
-    ],
+    // Material
+    MatCardModule,
+    MatTabsModule,
+    MatButtonModule,
+    MatSelectModule,
+
+    // Pestañas
+    ProductosFormGralComponent,
+    ProductosFormPrecioComponent,
+    ProductosFormStockComponent,
+    ProductosFormImpComponent
+],
     templateUrl: './productos-form.component.html',
     styleUrl: './productos-form.component.scss'
 })
-export class ProductosFormComponent {
+export class ProductosFormComponent implements OnInit, OnDestroy {
 
     //variables
     id: any
@@ -58,219 +67,192 @@ export class ProductosFormComponent {
 
     datoGroup!: FormGroup
 
-    private _unsubscribeAll: Subject<any>;
-
+    // Servicios 
+    #formService = inject(ProductosFormService)
+    #tipoService = inject(TipoService) 
+    #syncService = inject(SyncService)
     #dbService = inject(NgxIndexedDBService);
 
+    // Suscripciones y Observables
+    private _productoSub!: Subscription;
+    private _formValidSub: Subscription | undefined;
+
+    private _unsubscribeAll = new Subject<void>();
+    botonGuardarHabilitado$!: Observable<boolean>;
+
+    // Tipos de Productos
+    tipos = TIPOS_PRODUCTOS;
+    tipoSeleccionado: string = '';
+    tipoPlantilla: PlantillaTipo | null = null;
+    tipoDato: DatosTipoProducto | null = null;
+
     constructor(
-        @Inject(PLATFORM_ID) private platformId: Object,
         private _route: ActivatedRoute,
         private _productoDB: ProductoService,
-        private _syncService: SyncService,
-//        private _dbService: NgxIndexedDBService,
         private _formBuilder: FormBuilder,
         private _location: Location
     ) {
-
         this._unsubscribeAll = new Subject();
+        this.inicializaForm();
     }
-
-    // Select Value
-    productTypeSelected = 'option1';
-    brandTypeSelected = 'option1';
-    categorySelected = 'option1';
-    vendorSelected = 'option1';
-    collectionSelected = 'option1';
-
-    // Text Editor
-    editor!: Editor | null;  // Make it nullable
-    toolbar: Toolbar = [
-        ['bold', 'italic'],
-        ['underline', 'strike'],
-        ['code', 'blockquote'],
-        ['ordered_list', 'bullet_list'],
-        [{ heading: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }],
-        ['link', 'image'],
-        ['text_color', 'background_color'],
-        ['align_left', 'align_center', 'align_right', 'align_justify'],
-    ];
 
   // -----------------------------------------------------------------------------------------------------
   //* Ciclo de Vida
   // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
+        // Asignar el observable de Boton Salvar
+         this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
 
         // asigna valor de id
         this.id = this._route.snapshot.params['id']
 
-        console.log("ingreso form", this.id)
+       //Traer datos
+        if (this.id == 'nuevo') {    //Nuevo dato
+            this.datoNuevo = true
+            this.tituloVentana = "Ingresando Producto"
+            this.dato = new Productos()
 
-        if (isPlatformBrowser(this.platformId)) {
-            // Initialize the editor only in the browser
-            this.editor = new Editor();
+            // Inicializa
+            this.#formService.setProductoOriginal(this.dato)
+            this.construyeForm();
+
+        } else {                    //Edita dato
+            this._productoDB.getProductoById(this.id)
+                .pipe(takeUntil(this._unsubscribeAll))
+                .subscribe((item) => {
+                    console.log("ITEM TRAIDO", item)
+
+                    if (item == undefined) {    //Nuevo dato
+                        this.datoNuevo = true
+                        this.tituloVentana = "Ingresando Producto"
+                        this.dato = new Productos()
+                    } else {                    //Edita dato
+                        this.datoNuevo = false
+                        this.tituloVentana = "Editando Producto"
+                        this.dato = item
+                    }
+
+                    // Inicializa
+                    this.#formService.setProductoOriginal(this.dato)
+                    this.construyeForm();
+            })
         }
 
-        this.inicializaForm();
 
-        //Traer datos
-        this._productoDB.getProductoById(this.id)
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe((item) => {
-
-                if (item == undefined) {    //Nuevo dato
-                    this.datoNuevo = true
-                    this.tituloVentana = "Ingresando Producto"
-                    this.dato = new ProductoIni() 
-
-                } else {                    //Edita dato
-                    this.datoNuevo = false
-                    this.tituloVentana = "Editando Producto"
-                    this.dato = item
-                   
-                }
-
-                console.log("DATOS", this.dato)
-
-                this.construyeForm();
-        })
-
-
+        
     }
 
-    ngOnDestroy(): void {
-        if (isPlatformBrowser(this.platformId) && this.editor) {
-            this.editor.destroy();
-        }
 
-        // Unsubscribe from all subscriptions
-        // this._unsubscribeAll.next();
-        // this._unsubscribeAll.complete();
+
+    ngOnDestroy(): void {
+        // Cancelar suscripciones
+        this._productoSub.unsubscribe();
+        this._formValidSub?.unsubscribe();
+        this.#formService.desRegistrarForm('stk_datos'); // desregistro form local
+
+        this._unsubscribeAll.next();
+        this._unsubscribeAll.complete();
     }
 
   // -----------------------------------------------------------------------------------------------------
   //* Metodos
   // -----------------------------------------------------------------------------------------------------
 
-    inicializaForm(){
-        this.datoGroup = new FormGroup({
-            id: new FormControl(),
-            nombre: new FormControl(),
-            descripcion: new FormControl(),
-            sku: new FormControl(),
-            precio: new FormControl(),
-            categoria: new FormControl(),
-            imagenUrl: new FormControl(), 
-        });
+    onTipoChange(nuevoTipo: TipoProductoId): void {
 
+        const tipoConfig = this.tipos.find(t => t.id === nuevoTipo);
+        if (tipoConfig) {
+            const datoNumero = this.#tipoService.getDatosNumero(tipoConfig.datos);
+            
+           // Actualizar 'tipo' y 'datos' con los valores por defecto del nuevo tipo.
+            this.#formService.actualizarProductoCompleto({
+                tipo: nuevoTipo,
+                datos: datoNumero
+            });
+        }
+    }
+
+    mostrarPestana(nombre: keyof PlantillaTipo['pestañas']): boolean {
+        return this.tipoPlantilla ? this.tipoPlantilla.pestañas[nombre] : false;
+    }
+
+    inicializaForm(){
+        // Asegura que el form esté inicializado antes de registrarlo, aunque vacío temporalmente
+        this.datoGroup = this._formBuilder.group({
+            tipo: [''], // Inicialmente vacío, se llenará en construyeForm
+        });
     }
 
     construyeForm(){
 
+        this.actualizaPlantilla()
+
+        // Reiniciar el form con los valores actuales del dato
         if (this.datoGroup){
-        this.datoGroup.reset();
+            this.datoGroup.reset();
         }
 
+        // Construir el form con los datos del producto y validadores
         this.datoGroup = this._formBuilder.group({
-            id: [this.dato.id],
-            nombre: [this.dato.nombre],
-            descripcion: [this.dato.descripcion],
-            sku: [this.dato.sku],
-            precio: [this.dato.precio],
-            categoria: [this.dato.categoria],
-            imagenUrl: [this.dato.imagenUrl], 
-        })
+            tipo: [this.dato.tipo || '', Validators.required], // Asumiendo 'tipo' necesita validación
+        });
 
+        // Registrar el FormGroup padre en el servicio
+        if (this._formValidSub) {
+            this._formValidSub.unsubscribe(); // Cancelar la anterior si existía
+        }
+       this._formValidSub = this.#formService.registrarForm('stk_datos', this.datoGroup); //Registra form local
     }
 
     private _retornaPagAnterior(){
         this._location.back();
     }
 
+    actualizaPlantilla(): void {
+        // Analiza Cambios en productos
+        this._productoSub = this.#formService.producto$
+                                .pipe(takeUntil(this._unsubscribeAll))
+                                .subscribe(producto => {
+
+                                    console.log("PRODUCTO RECIBIDO", producto)
+
+                // Si el tipo ha cambiado, actualizamos la plantilla
+                if (producto.tipo !== this.tipoSeleccionado) {
+                    this.tipoSeleccionado = producto.tipo || '';
+                    const tipoConfig = this.tipos.find(t => t.id === this.tipoSeleccionado);
+                    this.tipoPlantilla = tipoConfig ? tipoConfig.plantilla : null;
+                    // NOTIFICAR LA PLANTILLA AL SERVICIO
+                    this.#formService.setPlantillaTipo(this.tipoPlantilla);
+                }
+            });        
+    }
   // -----------------------------------------------------------------------------------------------------
   //* Alta Baja y Modificacion
   // -----------------------------------------------------------------------------------------------------
 
-    sumaDato() {
+    onSave() {
 
-        let datos = this.datoGroup.getRawValue();
+        let producto = this.#formService.getProducto();
 
-        datos = this._syncService.preparaParaSync(datos);
+        console.log('Guardando datos...', producto)
 
-        //! PROVISORIO
-//        datos.sku = this._syncService.generaId()
+        // Salvar
+        producto = this.#syncService.preparaParaSync(producto);
 
-        console.log("DATOS A INGRESAR", datos)
+        if (this.datoNuevo) {
+        this.#dbService.add('productos', producto)
+            .subscribe((key) => {
+                console.log('key: ', key);
 
-        this.#dbService.add('productos', datos).subscribe({
-            next: (key) => {
-                //todo poner un alerta avisando de que esta guardado
-                //todo tal vez que el alerta lo haga el de sincronozacion
-                console.log('Guardado:', key);
-
-                this._syncService.notificarCambio()  //Notificacion de cambio para iniciar syncronizacion
-
-                this._retornaPagAnterior() // volver a pagina anterior
-            },
-            error: (event: Event) => {
-                //todo poner una alerta de error
-                const request = event.target as IDBRequest;
-                if (request.error?.name === 'ConstraintError') {
-                    console.error('Clave duplicada');
-                } else {
-                    console.error('Otro error de IndexedDB:', request.error);
-                }
-            }
-        });
-
-    }
-
-    borraDato() {
-
-        //todo hacer borrado
-
-    //     this.confirmaBorrado = this._matDialog.open(DipsConfirmDialogComponent, {
-    //       disableClose: false
-    //     } );
-
-    //     this.confirmaBorrado.componentInstance.confirmMessage = 'Está seguro que quiere borrar?';
-
-    //     this.confirmaBorrado.afterClosed().subscribe(respuesta => {
-    //         if ( respuesta ) {
-    //           this._archivoDatabase.borraDato(this.id);
-    //           this.retornaPagAnterior();
-    //         }
-
-    //         this.confirmaBorrado = null;
-
-    //     });
-
-    }
-
-    salvaDato() {
-        let datos = this.datoGroup.getRawValue();
-
-        datos = this._syncService.preparaParaSync(datos);
-
-        this.#dbService.update('productos', datos).subscribe({
-            next: (key) => {
-                //todo poner un alerta avisando de que esta guardado
-                console.log('Salvado:', key);
-
-                this._syncService.notificarCambio()  //Notificacion de cambio para iniciar syncronizacion
-
-                this._retornaPagAnterior() // volver a pagina anterior
-            },
-            error: (event: Event) => {
-                //todo poner una alerta de error
-                const request = event.target as IDBRequest;
-                if (request.error?.name === 'ConstraintError') {
-                    console.error('Clave duplicada');
-                } else {
-                    console.error('Otro error de IndexedDB:', request.error);
-                }
-            }
-        });
+                this._retornaPagAnterior();
+            });
+        } else {
+            this.#dbService.update('productos', producto)
+                .subscribe(() => {
+                    this._retornaPagAnterior();
+                });
+        }
     }
 
 }

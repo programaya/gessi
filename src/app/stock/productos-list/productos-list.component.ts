@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIf } from '@angular/common';
 
@@ -6,7 +6,8 @@ import { NgIf } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+//import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatSortModule, MatSort } from '@angular/material/sort'
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -26,9 +27,8 @@ import { ProductoService } from '@dbIx/producto.service'
 import { faker } from '@faker-js/faker';
 import { SyncService } from '../../DBase/sync/sync.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
-import { CloudFunctionsService } from '../../common/service/cloudFunctions/cloudFunctions.service';
-
-
+import { MatSelectModule } from '@angular/material/select';
+import { CATEGORIAS_PRODUCTOS } from '../share/categoria/categoria-producto';
 
 @Component({
     selector: 'app-productos-list',
@@ -48,11 +48,13 @@ import { CloudFunctionsService } from '../../common/service/cloudFunctions/cloud
         MatProgressSpinnerModule,
         MatIcon,
         MatSort,
+        MatSelectModule
     ],
     templateUrl: './productos-list.component.html',
-    styleUrl: './productos-list.component.scss'
+    styleUrl: './productos-list.component.scss',
 })
-export class ProductosListComponent implements OnInit {
+
+export class ProductosListComponent implements OnInit, AfterViewInit {
 
     cargandoDatos = true
     #dbService = inject(NgxIndexedDBService);
@@ -68,7 +70,7 @@ export class ProductosListComponent implements OnInit {
         'precio', 
         // 'revenue', 
         // 'rating', 
-        'action'
+
     ];
 
     //filas: Producto[] = []
@@ -83,14 +85,13 @@ export class ProductosListComponent implements OnInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-   // @ViewChild(MatPaginator) paginator!: MatPaginator;
-
+   // Categorias de Productos
+ //  categorias = CATEGORIAS_PRODUCTOS;
 
     constructor(
         public themeService: CustomizerSettingsService,
         private dbService: ProductoService,
         private _syncService: SyncService,
-        private _cloud: CloudFunctionsService
 
     ) {
 
@@ -109,16 +110,35 @@ export class ProductosListComponent implements OnInit {
         
     }
 
+    // ========================================================================
+    //* Ciclo de Vida
+    // ========================================================================
+
     ngOnInit(): void {
         this.cargandoDatos = true
 
         this.#dbService.getAll<Producto>('productos').subscribe(
             (productos) => {
-                console.log("listado", productos)
-              this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
-              this.dataSource.paginator = this.paginator; // Asigna el paginador
-              this.dataSource.sort = this.sort;       // Asigna el ordenamiento
-              this.cargandoDatos = false
+              //  console.log("listado", productos)
+                this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
+                this.dataSource.paginator = this.paginator; // Asigna el paginador
+                this.dataSource.sort = this.sort;       // Asigna el ordenamiento
+
+                // Asigna el predicado de filtro personalizado para buscar en múltiples campos.
+                this.dataSource.filterPredicate = (data: any, filter: string): boolean => {
+                    const searchString = filter.trim().toLowerCase();
+
+                    const nombreMatch = (data.nombre || '').toLowerCase().includes(searchString);
+                    const skuMatch = (data.sku || '').toLowerCase().includes(searchString);
+
+                    // Búsqueda en un campo de tipo array.
+                    const arrayFieldMatch = Array.isArray(data.etiquetas)
+                        && data.etiquetas.some((item: string) => (item || '').toLowerCase().includes(searchString));
+
+                    return nombreMatch || skuMatch || arrayFieldMatch;
+                };
+
+                this.cargandoDatos = false
             },
             error => {
               console.error('Error al cargar productos:', error);
@@ -126,9 +146,6 @@ export class ProductosListComponent implements OnInit {
             }
           );
 
-        this._cloud.callHelloWorld().subscribe(response => {
-            console.log('Respuesta de Cloud Function:', response);
-            });  
 
         // this.dbService.getAllProductos().subscribe(
         //     (productos: Producto[]) => {
@@ -144,10 +161,12 @@ export class ProductosListComponent implements OnInit {
         //   );
     }
 
-    // ngAfterViewInit() {
+    ngAfterViewInit() {
 
-    //    this.dataSource.paginator = this.paginator;
-    // }
+       this.dataSource.paginator = this.paginator;
+       this.dataSource.sort = this.sort;
+
+    }
 
     /** Whether the number of selected elements matches the total number of rows. */
     // isAllSelected() {
@@ -175,31 +194,18 @@ export class ProductosListComponent implements OnInit {
 
     // Search Filter
     applyFilter(event: Event) {
+       // console.log("evento", event)
+
         const filterValue = (event.target as HTMLInputElement).value;
+
+      //  console.log("filterValue", filterValue)
         this.dataSource.filter = filterValue.trim().toLowerCase();
     }
 
-    //? Provisorio de pruebas
-    creaDatosFaker() {
-
-    //     for (let index = 0; index < 10; index++) {
-    //         let producto: Producto = {
-    //             id: "_prueba" + Math.random().toString(36).substr(2, 11),
-    //             titulo: faker.commerce.productName(),
-    //             descripcion: faker.commerce.productDescription(),
-    //             sku: faker.commerce.isbn(),
-    //             precio: Number(faker.commerce.price()),
-    //         };
-
-    //         producto = this._syncService.preparaParaSync(producto);
-
-
-    //         (this.dbService.addProducto(producto)).subscribe((key) => {
-    // console.log('key: ', key);
-//   });
-            
-            
-//         }
-    }
+    onCategoriaChange(nuevaCategoria: string): void {
+        // this.#formService.actualizarCampo("categoria", nuevaCategoria);
+        // this._onCategoriaChangeFromForm(nuevaCategoria)
+     }
+    
 
 }

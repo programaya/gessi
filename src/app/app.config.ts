@@ -31,6 +31,9 @@ import { provideIndexedDb } from 'ngx-indexed-db';
 import { DB_CONFIG } from '@dbIx/db.config'
 import { get } from 'http';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { MatPaginatorIntlService } from '@serv/paginator/paginator-intl.service';
+
 
 
 
@@ -71,6 +74,9 @@ export const appConfig: ApplicationConfig = {
 
       // IndexedDB
       provideIndexedDb(DB_CONFIG),
+
+      // Paginador en español
+      { provide: MatPaginatorIntl, useClass: MatPaginatorIntlService },
 
       { provide: MAT_DATE_LOCALE, useValue: 'es-AR' },
 

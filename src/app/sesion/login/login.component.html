@@ -24,7 +24,9 @@
                 <!-- Mensaje de error -->
                 <div *ngIf="showError" class="error-message">
                     {{ errorMessage }}
-                </div>       
+                </div>      
+                
+                <a routerLink="/legal-page" class="text-daxa mb-25">Terminos & condiciones</a>
                          
                 <a routerLink="/sesion" mat-button class="btn" (click)="btnInicio()">
                     Iniciar Sesión
