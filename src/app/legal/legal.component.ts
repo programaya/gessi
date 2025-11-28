@@ -6,7 +6,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CustomizerSettingsService } from '../perfil/customizer-settings/customizer-settings.service';
 import { isPlatformBrowser, NgIf } from '@angular/common';
-import { PdfViewerComponent } from '@serv/pdf-viewer/pdf-viewer.component';
+import { PdfViewerComponent } from '@base/src/app/common/service/pdf/pdf-viewer/pdf-viewer.component';
 
 @Component({
   selector: 'app-legal-page',
