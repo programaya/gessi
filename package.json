@@ -45,6 +45,7 @@
     "ngx-material-timepicker": "^13.1.1",
     "ngx-owl-carousel-o": "^19.0.0",
     "ngx-scrollbar": "^16.1.1",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.8.69",
     "print-js": "^1.6.0",
     "remixicon": "^4.6.0",

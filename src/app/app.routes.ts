@@ -42,6 +42,7 @@ import { UsuariosComponent } from './perfil/usuarios-equipo/usuarios-equipo.comp
 import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.component';
 import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
 import { LegalComponent } from './legal/legal.component';
+import { PDFCrearComponent } from './pdfCrear/pdf-crear.component';
 
 
 
@@ -111,6 +112,13 @@ export const routes: Routes = [
     {
         path: 'legal-page', 
         component: LegalComponent
+    },
+
+    //PDF Crear
+    {
+        path: 'pdf-crear', 
+        component: PDFCrearComponent,
+        canActivate: [SesionGuard]
     },
 
     //Perfil Usuario
