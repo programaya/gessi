@@ -1,0 +1,70 @@
+<!-- editor-general.component.html -->
+<div class="editor-general">
+  <mat-form-field class="w-100">
+    <mat-label>Nombre</mat-label>
+    <input matInput [(ngModel)]="localData.nombre" (blur)="saveChanges()" (keydown.enter)="saveChanges()">
+  </mat-form-field>
+
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Tamaño</mat-label>
+        <mat-select [(ngModel)]="localData.tamanoPapel" (selectionChange)="saveChanges()">
+          <mat-option *ngFor="let size of ['A4','A5','A6','Letter','Legal']" [value]="size">{{ size }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Orientación</mat-label>
+        <mat-select [(ngModel)]="localData.orientacion" (selectionChange)="saveChanges()">
+          <mat-option value="normal">Vertical</mat-option>
+          <mat-option value="apaisada">Horizontal</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Fuente</mat-label>
+        <mat-select [(ngModel)]="localData.fuente" (selectionChange)="saveChanges()">
+          <mat-option value="Helvetica">Helvetica</mat-option>
+          <mat-option value="Times-Roman">Times</mat-option>
+          <mat-option value="Courier">Courier</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Tamaño fuente</mat-label>
+        <input matInput type="number" [(ngModel)]="localData.tamanoFuente" (blur)="saveChanges()"
+          (keydown.enter)="saveChanges()">
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Encabezado (mm)</mat-label>
+        <input matInput type="number" [(ngModel)]="localData.alturaEncabezado" (blur)="saveChanges()"
+          (keydown.enter)="saveChanges()">
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Pie (mm)</mat-label>
+        <input matInput type="number" [(ngModel)]="localData.alturaPie" (blur)="saveChanges()"
+          (keydown.enter)="saveChanges()">
+      </mat-form-field>
+    </div>
+  </div>
+
+  <mat-form-field class="w-100">
+    <mat-label>Color</mat-label>
+    <input matInput [(ngModel)]="localData.color" (blur)="saveChanges()" (keydown.enter)="saveChanges()"
+      placeholder="#000000">
+  </mat-form-field>
+</div>

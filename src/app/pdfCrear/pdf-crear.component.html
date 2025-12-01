@@ -1,404 +1,154 @@
 <!-- Breadcrumb -->
 <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
-    <h5 class="mb-0">Editor de PDF</h5>
-    <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
-      <li class="breadcrumb-item position-relative">
-        <a routerLink="/" class="d-inline-block position-relative">
-          <i class="ri-home-8-line"></i> Dashboard
-        </a>
-      </li>
-      <li class="breadcrumb-item position-relative">PDF</li>
-    </ol>
-  </div>
-  
-  <!-- Layout principal -->
-  <div class="row">
-    <!-- Panel izquierdo: Árbol -->
-    <div class="col-lg-4 col-md-12">
-      <mat-card
-        class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
-        [class.component-dark-theme]="themeService.isDark()"
-        [class.rtl-enabled]="themeService.isRTLEnabled()"
-      >
-        <mat-card-header>
-          <mat-card-title>
-            <h5 class="mb-0">Estructura</h5>
-          </mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <!-- Panel de edición dinámico -->
+  <h5 class="mb-0">Editor de PDF</h5>
+  <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
+    <li class="breadcrumb-item position-relative">
+      <a routerLink="/" class="d-inline-block position-relative">
+        <i class="ri-home-8-line"></i> Dashboard
+      </a>
+    </li>
+    <li class="breadcrumb-item position-relative">PDF</li>
+  </ol>
+</div>
+
+<!-- Layout principal -->
+<div class="row">
+  <!-- Panel izquierdo: Árbol -->
+  <div class="col-lg-4 col-md-12">
+    <mat-card class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
+      [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+      <mat-card-header>
+        <mat-card-title>
+          <h5 class="mb-0">Parametros</h5>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <!-- Panel de edición dinámico -->
+        <div class="edit-panel p-3 border rounded mb-3">
           @if (panelType(); as type) {
-            <div class="edit-panel p-3 border rounded mb-3">
-              <h6 class="mb-3">
-                <mat-icon class="me-1">{{ selectedNode()?.icon }}</mat-icon>
-                {{ selectedNode()?.name }}
-                <small class="text-muted ms-2">({{ type }})</small>
-              </h6>
-  
-              <!-- Configuración General -->
-              @if (type === 'general') {
-                <mat-form-field class="w-100">
-                  <mat-label>Nombre del documento</mat-label>
-                  <input matInput
-                    [ngModel]="panelData()?.['nombre']"
-                    (ngModelChange)="onPanelChange({ nombre: $event })">
-                </mat-form-field>
-  
-                <div class="row">
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Tamaño de papel</mat-label>
-                      <mat-select
-                        [ngModel]="panelData()?.['tamanoPapel']"
-                        (ngModelChange)="onPanelChange({ tamanoPapel: $event })">
-                        <mat-option value="A4">A4</mat-option>
-                        <mat-option value="A5">A5</mat-option>
-                        <mat-option value="A6">A6</mat-option>
-                        <mat-option value="Letter">Carta</mat-option>
-                        <mat-option value="Legal">Legal</mat-option>
-                      </mat-select>
-                    </mat-form-field>
-                  </div>
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Orientación</mat-label>
-                      <mat-select
-                        [ngModel]="panelData()?.['orientacion']"
-                        (ngModelChange)="onPanelChange({ orientacion: $event })">
-                        <mat-option value="normal">Vertical</mat-option>
-                        <mat-option value="apaisada">Horizontal</mat-option>
-                      </mat-select>
-                    </mat-form-field>
-                  </div>
-                </div>
-  
-                <mat-form-field class="w-100">
-                  <mat-label>Fuente</mat-label>
-                  <mat-select
-                    [ngModel]="panelData()?.['fuente']"
-                    (ngModelChange)="onPanelChange({ fuente: $event })">
-                    <mat-option value="Helvetica">Helvetica</mat-option>
-                    <mat-option value="Times-Roman">Times</mat-option>
-                    <mat-option value="Courier">Courier</mat-option>
-                  </mat-select>
-                </mat-form-field>
-  
-                <div class="row">
-                  <div class="col-4">
-                    <mat-form-field class="w-100">
-                      <mat-label>Tamaño fuente</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['tamanoFuente']"
-                        (ngModelChange)="onPanelChange({ tamanoFuente: $event })">
-                    </mat-form-field>
-                  </div>
-                  <div class="col-4">
-                    <mat-form-field class="w-100">
-                      <mat-label>Altura encabezado (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['alturaEncabezado']"
-                        (ngModelChange)="onPanelChange({ alturaEncabezado: $event })">
-                    </mat-form-field>
-                  </div>
-                  <div class="col-4">
-                    <mat-form-field class="w-100">
-                      <mat-label>Altura pie (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['alturaPie']"
-                        (ngModelChange)="onPanelChange({ alturaPie: $event })">
-                    </mat-form-field>
-                  </div>
-                </div>
-  
-                <div class="d-flex gap-2 mt-2">
-                  <button mat-button color="primary" (click)="guardarDiseno()">
-                    <mat-icon>save</mat-icon> Guardar (.json)
-                  </button>
-                  <button mat-button color="accent" (click)="descargarPdf()">
-                    <mat-icon>picture_as_pdf</mat-icon> Descargar PDF
-                  </button>
-                </div>
-              }
-  
-              <!-- Texto -->
-              @if (type === 'texto') {
-                <mat-form-field class="w-100">
-                  <mat-label>Contenido</mat-label>
-                  <input matInput
-                    [ngModel]="panelData()?.['dato']"
-                    (ngModelChange)="onPanelChange({ dato: $event })">
-                </mat-form-field>
-                <div class="row">
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>X (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['x']"
-                        (ngModelChange)="onPanelChange({ x: $event })">
-                    </mat-form-field>
-                  </div>
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Y (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['y'] "
-                        (ngModelChange)="onPanelChange({ y: $event })">
-                    </mat-form-field>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Fuente</mat-label>
-                      <mat-select
-                        [ngModel]="panelData()?.['fuente']"
-                        (ngModelChange)="onPanelChange({ fuente: $event })">
-                        <mat-option value="Helvetica">Helvetica</mat-option>
-                        <mat-option value="Times-Roman">Times</mat-option>
-                        <mat-option value="Courier">Courier</mat-option>
-                      </mat-select>
-                    </mat-form-field>
-                  </div>
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Tamaño</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['tamanoFuente']"
-                        (ngModelChange)="onPanelChange({ tamanoFuente: $event })">
-                    </mat-form-field>
-                  </div>
-                </div>
-                <mat-form-field class="w-100">
-                  <mat-label>Color</mat-label>
-                  <input matInput type="text"
-                    [ngModel]="panelData()?.['color']"
-                    (ngModelChange)="onPanelChange({ color: $event })"
-                    placeholder="#000000">
-                </mat-form-field>
-              }
-  
-              <!-- Número -->
-              @if (type === 'numero') {
-                <mat-form-field class="w-100">
-                  <mat-label>Valor</mat-label>
-                  <input matInput type="text"
-                    [ngModel]="panelData()?.['dato']"
-                    (ngModelChange)="onPanelChange({ dato: $event })">
-                </mat-form-field>
-                <div class="row">
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>X (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['x']"
-                        (ngModelChange)="onPanelChange({ x: $event })">
-                    </mat-form-field>
-                  </div>
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Y (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['y']"
-                        (ngModelChange)="onPanelChange({ y: $event })">
-                    </mat-form-field>
-                  </div>
-                </div>
-                <mat-form-field class="w-100">
-                  <mat-label>Margen derecho (mm)</mat-label>
-                  <input matInput type="number"
-                    [ngModel]="panelData()?.['margenDerecho']"
-                    (ngModelChange)="onPanelChange({ margenDerecho: $event })">
-                </mat-form-field>
-                <div class="row">
-                  <div class="col-4">
-                    <mat-form-field class="w-100">
-                      <mat-label>Decimales</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['decimales']"
-                        (ngModelChange)="onPanelChange({ decimales: $event })">
-                    </mat-form-field>
-                  </div>
-                  <div class="col-4">
-                    <mat-form-field class="w-100">
-                      <mat-label>Fuente</mat-label>
-                      <mat-select
-                        [ngModel]="panelData()?.['fuente']"
-                        (ngModelChange)="onPanelChange({ fuente: $event })">
-                        <mat-option value="Helvetica">Helvetica</mat-option>
-                      </mat-select>
-                    </mat-form-field>
-                  </div>
-                  <div class="col-4">
-                    <mat-form-field class="w-100">
-                      <mat-label>Tamaño</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['tamanoFuente']"
-                        (ngModelChange)="onPanelChange({ tamanoFuente: $event })">
-                    </mat-form-field>
-                  </div>
-                </div>
-              }
-  
-              <!-- Imagen -->
-              @if (type === 'imagen') {
-                <mat-form-field class="w-100">
-                  <mat-label>Ruta (URL)</mat-label>
-                  <input matInput
-                    [ngModel]="panelData()?.['ruta']"
-                    (ngModelChange)="onPanelChange({ ruta: $event })"
-                    placeholder="https://ejemplo.com/logo.jpg">
-                </mat-form-field>
-                <div class="row">
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Ancho (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['ancho']"
-                        (ngModelChange)="onPanelChange({ ancho: $event })">
-                    </mat-form-field>
-                  </div>
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Alto (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['alto']"
-                        (ngModelChange)="onPanelChange({ alto: $event })">
-                    </mat-form-field>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>X (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['x']"
-                        (ngModelChange)="onPanelChange({ x: $event })">
-                    </mat-form-field>
-                  </div>
-                  <div class="col-6">
-                    <mat-form-field class="w-100">
-                      <mat-label>Y (mm)</mat-label>
-                      <input matInput type="number"
-                        [ngModel]="panelData()?.['y']"
-                        (ngModelChange)="onPanelChange({ y: $event })">
-                    </mat-form-field>
-                  </div>
-                </div>
-              }
-  
-              @if (!type || type === 'header' || type === 'body' || type === 'footer' || type === 'elements') {
-                <div class="text-center py-4 text-muted">
-                  <mat-icon class="d-block mx-auto mb-2" style="font-size: 48px;">open_in_browser</mat-icon>
-                  <p>Selecciona un elemento para editar</p>
-                </div>
-              }
-            </div>
+          @switch (type) {
+
+          <!-- Cofiguracion General -->
+          @case ('general') {
+          <!-- <app-editor-general [node]="selectedNode()!" (save)="onPanelChange($event)" (close)="selectedNode.set(null)">
+          </app-editor-general> -->
           }
-        </mat-card-content>
-      </mat-card>
-  
-      <!-- Árbol -->
-      <mat-card
-        class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
-        [class.component-dark-theme]="themeService.isDark()"
-        [class.rtl-enabled]="themeService.isRTLEnabled()"
-      >
-        <mat-card-header>
-          <mat-card-title>
-            <h5 class="mb-0">Estructura del documento</h5>
-          </mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h6 class="mb-0 text-muted">Elementos</h6>
-            <div class="btn-group" role="group">
-              <button mat-icon-button matTooltip="Texto" (click)="addElement('body', 'texto')">
-                <mat-icon>text_fields</mat-icon>
-              </button>
-              <button mat-icon-button matTooltip="Número" (click)="addElement('body', 'numero')">
-                <mat-icon>exposure_plus_1</mat-icon>
-              </button>
-              <button mat-icon-button matTooltip="Línea" (click)="addElement('body', 'linea')">
-                <mat-icon>remove</mat-icon>
-              </button>
-              <button mat-icon-button matTooltip="Rectángulo" (click)="addElement('body', 'rectangulo')">
-                <mat-icon>crop_16_9</mat-icon>
-              </button>
-              <button mat-icon-button matTooltip="Imagen" (click)="addElement('body', 'imagen')">
-                <mat-icon>image</mat-icon>
-              </button>
-              @if (selectedNode()?.type === 'tabla') {
-                <button mat-icon-button matTooltip="Columna" (click)="addElement(selectedNode()!.id, 'columna')">
-                  <mat-icon>add</mat-icon>
-                </button>
-              }
-            </div>
+          }
+          }
+
+        </div>
+
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Árbol -->
+    <mat-card class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
+      [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+
+      <mat-card-header>
+        <mat-card-title>
+          <h5 class="mb-0">Estructura del documento</h5>
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0 text-muted">Elementos</h6>
+          <div class="btn-group" role="group">
+            @if (selectedNode()?.type === null) {
+
+            } @else if (selectedNode()?.type === 'tabla') {
+            <button mat-icon-button matTooltip="Columna" (click)="addElement(selectedNode()!.id, 'columna')">
+              <mat-icon>add_column_right</mat-icon>
+            </button>
+            } @else {
+            <button mat-icon-button matTooltip="Texto" (click)="addElement('body', 'texto')">
+              <mat-icon>text_fields</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Número" (click)="addElement('body', 'numero')">
+              <mat-icon>exposure_plus_1</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Línea" (click)="addElement('body', 'linea')">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Rectángulo" (click)="addElement('body', 'rectangulo')">
+              <mat-icon>crop_16_9</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Imagen" (click)="addElement('body', 'imagen')">
+              <mat-icon>image</mat-icon>
+            </button>
+            }
           </div>
-  
-          <mat-tree [dataSource]="dataSource" [treeControl]="treeControl" class="structure-tree">
-            <!-- Nodo hoja -->
-            <mat-tree-node *matTreeNodeDef="let node" matTreeNodeToggle
-              cdkDrag [cdkDragData]="node" [cdkDragDisabled]="!node.isDraggable"
-              (cdkDragStarted)="selectNode(getNodeById(node.id))"
-            >
-              <div
-                class="d-flex align-items-center py-1 px-2 rounded"
-                (click)="selectNode(getNodeById(node.id))"
-                [class.selected]="selectedNode()?.id === node.id"
-              >
-                <mat-icon class="me-2 text-muted">{{ node.icon }}</mat-icon>
-                <span class="flex-grow-1">{{ node.name }}</span>
-                <!-- @if (node.isEditableName) {
-                  <button mat-icon-button (click)="$event.stopPropagation(); const n = prompt('Nuevo nombre:', node.name); n && editNodeName(node.id, n)">
-                    <mat-icon class="small-icon">edit</mat-icon>
-                  </button>
-                } -->
-                @if (!['general','header','body','footer','tabla'].includes(node.type)) {
-                  <button mat-icon-button (click)="$event.stopPropagation(); removeNode(node.id)">
-                    <mat-icon class="small-icon text-danger">delete</mat-icon>
-                  </button>
-                }
-              </div>
-            </mat-tree-node>
-  
-            <!-- Nodo contenedor -->
-            <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild"
-              cdkDropList [id]="node.id" [cdkDropListDisabled]="!node.isDroppable"
-              (cdkDropListDropped)="drop($event)"
-            >
-              <div
-                class="d-flex align-items-center py-1 px-2 rounded"
-                (click)="selectNode(getNodeById(node.id))"
-                [class.selected]="selectedNode()?.id === node.id"
-              >
-                <button mat-icon-button matTreeNodeToggle>
-                  <mat-icon>{{ treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right' }}</mat-icon>
-                </button>
-                <mat-icon class="me-2 text-muted">{{ node.icon }}</mat-icon>
-                <span class="flex-grow-1">{{ node.name }}</span>
-              </div>
-              <div [class.tree-invisible]="!treeControl.isExpanded(node)" role="group" class="ms-3">
-                <ng-container matTreeNodeOutlet></ng-container>
-              </div>
-            </mat-nested-tree-node>
-          </mat-tree>
+        </div>
+
+
+
+        <!-- ...existing code... -->
+        <mat-card-content>
+
+          <!-- Menú anidado (nuevo) -->
+          <div class="mb-3">
+            <h6 class="mb-1">Menú</h6>
+            <app-dynamic-menu [items]="menuItems" (select)="onMenuSelect($event)"></app-dynamic-menu>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <!-- ...existing code... -->
+
+
+            <!-- <ng-template #menuTpl>
+          <mat-menu #matMenu="matMenu">
+            <ng-container *ngFor="let item of items">
+              <button mat-menu-item *ngIf="!item.children" [disabled]="item.disabled">
+                {{ item.etiqueta }}
+              </button> -->
+
+            <!-- Si tiene hijos → submenú recursivo -->
+
+            <!-- <button
+            mat-menu-item
+            *ngIf="item.children"
+            [disabled]="item.disabled"
+            [matMenuTriggerFor]="getSubMenu(item).menu"
+          >
+            {{ item.label }}
+          </button> -->
+
+
+            <!-- <button mat-menu-item *ngIf="item.children" [disabled]="item.disabled">
+                {{ item.etiqueta }}
+              </button>
+            </ng-container>
+          </mat-menu> -->
+
+            <!-- Renderiza submenús recursivamente -->
+            <!-- <ng-container *ngFor="let item of items"> -->
+            <!-- <app-dynamic-menu
+          *ngIf="item.children"
+          [items]="item.children"
+          [menuRef]="getSubMenu(item).tpl"
+        /> -->
+            <!-- </ng-container> -->
+            <!-- </ng-template> -->
+
+
+
+
+
         </mat-card-content>
-      </mat-card>
-    </div>
-  
-    <!-- Panel derecho: Vista previa -->
-    <div class="col-lg-8 col-md-12">
-      <mat-card
-        class="daxa-card chat-card mb-25 border-radius bg-white border-none d-block"
-        [class.component-dark-theme]="themeService.isDark()"
-        [class.rtl-enabled]="themeService.isRTLEnabled()"
-      >
-        <mat-card-header>
-          <mat-card-title>
-            <h5 class="mb-0">Vista previa</h5>
-          </mat-card-title>
-          <div class="card-header-actions">
-            <!-- <button 
+    </mat-card>
+  </div>
+
+  <!-- Panel derecho: Vista previa -->
+  <div class="col-lg-8 col-md-12">
+    <mat-card class="daxa-card chat-card mb-25 border-radius bg-white border-none d-block"
+      [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+      <mat-card-header>
+        <mat-card-title>
+          <h5 class="mb-0">Vista previa</h5>
+        </mat-card-title>
+        <div class="card-header-actions">
+          <!-- <button 
               mat-icon-button 
               [color]="modoDepuracion() ? 'primary' : ''"
               matTooltip="Modo depuración (reglas y zonas)"
@@ -406,41 +156,37 @@
             >
               <mat-icon>rule</mat-icon>
             </button> -->
-            <!-- <button mat-icon-button matTooltip="Zoom +" (click)="scale.update(s => Math.min(5, s + 0.5))">
+          <!-- <button mat-icon-button matTooltip="Zoom +" (click)="scale.update(s => Math.min(5, s + 0.5))">
               <mat-icon>zoom_in</mat-icon>
             </button>
             <button mat-icon-button matTooltip="Zoom -" (click)="scale.update(s => Math.max(1, s - 0.5))">
               <mat-icon>zoom_out</mat-icon>
             </button> -->
-          </div>
-        </mat-card-header>
-        <mat-card-content class="preview-container">
-          @if (pdfPreviewLoading()) {
-            <div class="preview-status d-flex align-items-center justify-content-center">
-              <mat-spinner diameter="40"></mat-spinner>
-              <span class="ms-2">Generando PDF...</span>
-            </div>
-          } @else if (pdfPreviewError()) {
-            <div class="preview-status error d-flex align-items-center justify-content-center">
-              <mat-icon class="me-2">error</mat-icon>
-              {{ pdfPreviewError() }}
-            </div>
-          } @else if (pdfPreviewUrl()) {
-            <iframe
-              [src]="pdfPreviewUrl()"
-              class="pdf-real-preview w-100"
-              style="height: 70vh;"
-              frameborder="0"
-              title="Vista previa del PDF">
-            </iframe>
-          } @else {
-            <div class="preview-status d-flex flex-column align-items-center justify-content-center text-muted">
-              <mat-icon style="font-size: 48px; opacity: 0.4;">description</mat-icon>
-              <p class="mt-2">✏️ Edita la configuración para generar la vista previa.</p>
-              <small class="mt-1">Los cambios se aplican automáticamente.</small>
-            </div>
-          }
-        </mat-card-content>
-      </mat-card>
-    </div>
+        </div>
+      </mat-card-header>
+      <mat-card-content class="preview-container">
+        @if (pdfPreviewLoading()) {
+        <div class="preview-status d-flex align-items-center justify-content-center">
+          <mat-spinner diameter="40"></mat-spinner>
+          <span class="ms-2">Generando PDF...</span>
+        </div>
+        } @else if (pdfPreviewError()) {
+        <div class="preview-status error d-flex align-items-center justify-content-center">
+          <mat-icon class="me-2">error</mat-icon>
+          {{ pdfPreviewError() }}
+        </div>
+        } @else if (pdfPreviewUrl()) {
+        <iframe [src]="pdfPreviewUrl()" class="pdf-real-preview w-100" style="height: 70vh;" frameborder="0"
+          title="Vista previa del PDF">
+        </iframe>
+        } @else {
+        <div class="preview-status d-flex flex-column align-items-center justify-content-center text-muted">
+          <mat-icon style="font-size: 48px; opacity: 0.4;">description</mat-icon>
+          <p class="mt-2">✏️ Edita la configuración para generar la vista previa.</p>
+          <small class="mt-1">Los cambios se aplican automáticamente.</small>
+        </div>
+        }
+      </mat-card-content>
+    </mat-card>
   </div>
+</div>
