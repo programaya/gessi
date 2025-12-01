@@ -1,0 +1,17 @@
+<!-- general/general-parametros.component.html -->
+<form [formGroup]="dynamicForm" (ngSubmit)="onSubmit()">
+    @for (param of parameters; track param.nombre) {
+    <!-- Campo de texto o número -->
+    @if (param.type === 'text' || param.type === 'number') {
+    <mat-form-field appearance="fill" class="full-width">
+        <mat-label>{{ param.label || param.nombre }}</mat-label>
+        <input matInput [formControlName]="param.nombre" [type]="param.type">
+        @if (dynamicForm.get(param.nombre)?.invalid && dynamicForm.get(param.nombre)?.touched) {
+        <mat-error>Este campo es requerido o tiene un formato incorrecto.</mat-error>
+        }
+    </mat-form-field>
+    }
+    <!-- Puedes añadir más tipos de campos aquí según necesites -->
+    }
+    <button mat-raised-button color="primary" type="submit">Guardar Parámetros</button>
+</form>

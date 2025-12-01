@@ -43,6 +43,7 @@ import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.componen
 import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
 import { LegalComponent } from './legal/legal.component';
 import { PDFCrearComponent } from './pdfCrear/pdf-crear.component';
+import { ChatComponent } from './pdfCrear/prueba/chat.component';
 
 
 
@@ -50,21 +51,21 @@ import { PDFCrearComponent } from './pdfCrear/pdf-crear.component';
 export const routes: Routes = [
 
     //Inicio
-//    {path: '', component: SignInComponent},
-    
+    //    {path: '', component: SignInComponent},
+
     //Paginas
-    {path: '', component: StarterComponent, canActivate: [SesionGuard]},
-    {path: 'coming-soon', component: ComingSoonPageComponent},
-    {path: 'tema', component: CustomizerSettingsComponent, canActivate: [SesionGuard]},
-    {path: 'invitacion/:idCuenta/:token', component: ConfirmaInvitacionComponent},  // Invitado
-//    {path: 'invitacion', component: ConfirmaInvitacionComponent},  // Invitado
- 
+    { path: '', component: StarterComponent, canActivate: [SesionGuard] },
+    { path: 'coming-soon', component: ComingSoonPageComponent },
+    { path: 'tema', component: CustomizerSettingsComponent, canActivate: [SesionGuard] },
+    { path: 'invitacion/:idCuenta/:token', component: ConfirmaInvitacionComponent },  // Invitado
+    //    {path: 'invitacion', component: ConfirmaInvitacionComponent},  // Invitado
+
     //Sesion
     {
         path: 'sesion',
         component: SesionComponent,
         children: [
-            {path: 'login', component: LoginComponent},
+            { path: 'login', component: LoginComponent },
         ]
     },
 
@@ -74,9 +75,9 @@ export const routes: Routes = [
         component: StockPageComponent,
         canActivate: [SesionGuard],
         children: [
-            {path: 'productos', component: ProductosListComponent},
-            {path: 'edita-producto/:id', component: ProductosFormComponent},
- 
+            { path: 'productos', component: ProductosListComponent },
+            { path: 'edita-producto/:id', component: ProductosFormComponent },
+
         ]
     },
 
@@ -86,7 +87,7 @@ export const routes: Routes = [
         component: FacturaPageComponent,
         canActivate: [SesionGuard],
         children: [
-            {path: 'emitir', component: FacturacionComponent},
+            { path: 'emitir', component: FacturacionComponent },
         ]
     },
 
@@ -96,72 +97,72 @@ export const routes: Routes = [
         component: FacElecPageComponent,
         canActivate: [SesionGuard],
         children: [
-            {path: 'upload', component: CertUploadComponent},
-            {path: 'accion', component: FEComponent}
+            { path: 'upload', component: CertUploadComponent },
+            { path: 'accion', component: FEComponent }
         ]
-    },        
-    
+    },
+
     //Precios
     {
-        path: 'pricing-page', 
+        path: 'pricing-page',
         component: PricingPageComponent,
         canActivate: [SesionGuard]
     },
 
     //Legal
     {
-        path: 'legal-page', 
+        path: 'legal-page',
         component: LegalComponent
     },
 
     //PDF Crear
     {
-        path: 'pdf-crear', 
-        component: PDFCrearComponent,
+        path: 'pdf-crear',
+        component: ChatComponent, //PDFCrearComponent,
         canActivate: [SesionGuard]
     },
 
     //Perfil Usuario
     {
-        path: 'perfilUsuario', 
+        path: 'perfilUsuario',
         component: PerfilUsuarioComponent,
         canActivate: [SesionGuard],
         children: [
-            {path: '', component: PerfilUsuarioDatosComponent},
-        //     {path: 'negocio', component: PerfilNegocioComponent},
- 
- 
+            { path: '', component: PerfilUsuarioDatosComponent },
+            //     {path: 'negocio', component: PerfilNegocioComponent},
+
+
         ]
     },
 
     //Perfil Negocio
     {
-        path: 'perfilNegocio', 
+        path: 'perfilNegocio',
         component: PerfilNegocioComponent,
         canActivate: [SesionGuard],
-            children: [
-                {path: '', component: NegocioDatosComponent},
-                {path: 'datos', component: NegocioDatosComponent},
-                {path: 'certificado', component: NegocioCertificadoComponent, canActivate: [PerfilCredencialGuard]},
- 
- 
-            ]
+        children: [
+            { path: '', component: NegocioDatosComponent },
+            { path: 'datos', component: NegocioDatosComponent },
+            { path: 'certificado', component: NegocioCertificadoComponent, canActivate: [PerfilCredencialGuard] },
+
+
+        ]
     },
 
     //Usuarios Equipo
     {
-        path: 'usuarios', 
+        path: 'usuarios',
         component: UsuariosComponent,
         canActivate: [SesionGuard],
         children: [
-            {path: '', component: EquipoComponent},  
-  //          {path: 'invitacion', component: InvitacionComponent},
-    
-    
+            { path: '', component: EquipoComponent },
+            //          {path: 'invitacion', component: InvitacionComponent},
+
+
         ]
     },
-    
+
     //? Agregar aca nuevas paginas componentes
 
-    {path: '**', component: NotFoundComponent} // This line will remain down from the whole pages component list
+    { path: '**', component: NotFoundComponent } // This line will remain down from the whole pages component list
 ];

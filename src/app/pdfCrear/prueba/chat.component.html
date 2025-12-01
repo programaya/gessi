@@ -1,0 +1,218 @@
+<!-- chat.component.html -->
+
+<!-- Breadcrumb -->
+<div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
+    <h5 class="mb-0">
+        Chat
+    </h5>
+    <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
+        <li class="breadcrumb-item position-relative">
+            <a routerLink="/" class="d-inline-block position-relative">
+                <i class="ri-home-8-line"></i>
+                Dashboard
+            </a>
+        </li>
+        <li class="breadcrumb-item position-relative">
+            Apps
+        </li>
+        <li class="breadcrumb-item position-relative">
+            Chat
+        </li>
+    </ol>
+</div>
+
+<!-- Chat -->
+<div class="row">
+    <div class="col-lg-4 col-md-12">
+        <mat-card class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
+            [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+            <mat-card-header>
+                <mat-card-title>
+                    <h5 class="mb-0">
+                        Componentes
+                    </h5>
+                </mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+                COMPONENTE ACA
+            </mat-card-content>
+        </mat-card>
+        <mat-card class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
+            [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+            <mat-card-header>
+                <mat-card-title>
+                    <h5 class="mb-0">
+                        Configuración
+                    </h5>
+                </mat-card-title>
+            </mat-card-header>
+
+            <!-- CONFIGURACION ACA - Reemplazado por estructura de árbol personalizada basada en la nueva estructura -->
+            <!-- chat.component.html -->
+            <!-- ... (resto del HTML antes de CONFIGURACION ACA) ... -->
+            <mat-card class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
+                [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+                <mat-card-header>
+                    <mat-card-title>
+                        <h5 class="mb-0">
+                            Configuración
+                        </h5>
+                    </mat-card-title>
+                </mat-card-header>
+
+                <!-- CONFIGURACION ACA - Reemplazado por estructura de árbol personalizada basada en la nueva estructura -->
+                <mat-card-content class="nested-menu-container">
+                    <!-- Recorre los troncos principales del objeto estructura -->
+                    @for (key of getEstructuraKeys(); track key) {
+                    @let trunk = estructura[key];
+                    <div class="menu-item">
+                        <div class="menu-item-header" (click)="toggleNode(trunk.id)"
+                            [class.has-children]="(trunk.elementos && trunk.elementos.length > 0) || (trunk.columnas && trunk.columnas.length > 0)"
+                            [class.expanded]="isNodeExpanded(trunk.id)">
+                            <!-- Icono de expansión a la izquierda -->
+                            @if ((trunk.elementos && trunk.elementos.length > 0) || (trunk.columnas &&
+                            trunk.columnas.length > 0)) {
+                            <span class="expand-icon">{{ isNodeExpanded(trunk.id) ? '-' : '+' }}</span>
+                            }
+                            <!-- Nombre del item a la derecha del icono -->
+                            <span class="item-name">{{ trunk.nombre }}</span>
+                        </div>
+
+                        <!-- Si está expandido, muestra sus nodos internos (elementos/columnas) -->
+                        @if (isNodeExpanded(trunk.id)) {
+                        <!-- Nodo para 'elementos' si existen -->
+                        @if (trunk.elementos && trunk.elementos.length > 0) {
+                        <div class="menu-item submenu-item">
+                            <div class="menu-item-header" (click)="toggleNode(trunk.id + '-elementos')"
+                                [class.has-children]="true" [class.expanded]="isNodeExpanded(trunk.id + '-elementos')">
+                                <!-- Icono de expansión a la izquierda -->
+                                <span class="expand-icon">{{ isNodeExpanded(trunk.id + '-elementos') ? '-' : '+'
+                                    }}</span>
+                                <!-- Nombre del item a la derecha del icono -->
+                                <span class="item-name">Elementos</span>
+                            </div>
+
+                            <!-- Si la sección 'elementos' está expandida, muestra la lista -->
+                            @if (isNodeExpanded(trunk.id + '-elementos')) {
+                            <div class="submenu">
+                                @for (element of trunk.elementos; track element.id) {
+                                <div class="menu-item submenu-item">
+                                    <div class="menu-item-header" (click)="onNodeClick(element)">
+                                        <!-- No tiene hijos, solo el nombre -->
+                                        <span class="item-name">{{ element.nombre }}</span>
+                                    </div>
+                                    <!-- Si este elemento tiene sus propios elementos anidados, se puede anidar aquí -->
+                                    <!-- Por simplicidad en este nivel, no se implementa recursión profunda aquí,
+                                                         pero se puede hacer de forma similar a como se manejan las columnas -->
+                                </div>
+                                }
+                            </div>
+                            }
+                        </div>
+                        }
+
+                        <!-- Nodo para 'columnas' si existen (solo en TABLA) -->
+                        @if (trunk.columnas && trunk.columnas.length > 0) {
+                        <div class="menu-item submenu-item">
+                            <div class="menu-item-header" (click)="toggleNode(trunk.id + '-columnas')"
+                                [class.has-children]="true" [class.expanded]="isNodeExpanded(trunk.id + '-columnas')">
+                                <!-- Icono de expansión a la izquierda -->
+                                <span class="expand-icon">{{ isNodeExpanded(trunk.id + '-columnas') ? '-' : '+'
+                                    }}</span>
+                                <!-- Nombre del item a la derecha del icono -->
+                                <span class="item-name">Columnas</span>
+                            </div>
+
+                            <!-- Si la sección 'columnas' está expandida, muestra la lista -->
+                            @if (isNodeExpanded(trunk.id + '-columnas')) {
+                            <div class="submenu">
+                                @for (col of trunk.columnas; track col.id) {
+                                <div class="menu-item submenu-item">
+                                    <div class="menu-item-header" (click)="toggleNode(generateNodeId(col, trunk.id))"
+                                        [class.has-children]="col.elementos && col.elementos.length > 0"
+                                        [class.expanded]="isNodeExpanded(generateNodeId(col, trunk.id))">
+                                        <!-- Icono de expansión a la izquierda -->
+                                        @if (col.elementos && col.elementos.length > 0) {
+                                        <span class="expand-icon">{{ isNodeExpanded(generateNodeId(col, trunk.id)) ? '-'
+                                            : '+' }}</span>
+                                        }
+                                        <!-- Nombre del item a la derecha del icono -->
+                                        <span class="item-name">{{ col.nombre }}</span>
+                                    </div>
+
+                                    <!-- Si la columna tiene elementos, los muestra -->
+                                    @if (col.elementos && col.elementos.length > 0 && isNodeExpanded(generateNodeId(col,
+                                    trunk.id))) {
+                                    <div class="submenu">
+                                        @for (elem of col.elementos; track elem.id) {
+                                        <div class="menu-item submenu-item">
+                                            <div class="menu-item-header" (click)="onNodeClick(elem)">
+                                                <!-- No tiene hijos, solo el nombre -->
+                                                <span class="item-name">{{ elem.nombre }}</span>
+                                            </div>
+                                        </div>
+                                        }
+                                    </div>
+                                    }
+                                </div>
+                                }
+                            </div>
+                            }
+                        </div>
+                        }
+                        }
+                    </div>
+                    }
+                </mat-card-content>
+            </mat-card>
+            <!-- ... (resto del HTML después de CONFIGURACION ACA) ... -->
+        </mat-card>
+    </div>
+    <div class="col-lg-8 col-md-12">
+        <mat-card class="daxa-card chat-card mb-25 border-radius bg-white border-none d-block"
+            [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+            <mat-card-content>
+                <div class="chat-header d-md-flex align-items-center justify-content-between">
+                    <div class="user d-flex align-items-center">
+                        <div class="title">
+                            <span class="d-block fw-medium">
+                                Archivo
+                            </span>
+                        </div>
+                    </div>
+                    <div class="buttons-list d-flex align-items-center">
+                        <button mat-button class="text-body">
+                            <i class="material-symbols-outlined">
+                                call
+                            </i>
+                        </button>
+                        <button mat-button class="text-body">
+                            <i class="material-symbols-outlined">
+                                videocam
+                            </i>
+                        </button>
+                        <button type="button" class="text-body" mat-button [matMenuTriggerFor]="chatHeaderMenu">
+                            <i class="material-symbols-outlined">
+                                more_horiz
+                            </i>
+                        </button>
+                        <mat-menu #chatHeaderMenu="matMenu" class="card-header-menu" xPosition="before">
+                            <button mat-menu-item>
+                                Mute Chat
+                            </button>
+                            <button mat-menu-item>
+                                Delete
+                            </button>
+                            <button mat-menu-item>
+                                Block
+                            </button>
+                        </mat-menu>
+                    </div>
+                </div>
+                <div class="border"></div>
+                <div class="chat-body">
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+</div>

@@ -89,7 +89,7 @@
           <!-- Menú anidado (nuevo) -->
           <div class="mb-3">
             <h6 class="mb-1">Menú</h6>
-            <app-dynamic-menu [items]="menuItems" (select)="onMenuSelect($event)"></app-dynamic-menu>
+            <!-- <app-dynamic-menu [items]="menuItems" (select)="onMenuSelect($event)"></app-dynamic-menu> -->
           </div>
 
           <div class="d-flex justify-content-between align-items-center mb-2">
@@ -135,20 +135,20 @@
 
 
 
-        </mat-card-content>
-    </mat-card>
-  </div>
+            <!-- </mat-card-content> -->
+            <!-- </mat-card> -->
+          </div>
 
-  <!-- Panel derecho: Vista previa -->
-  <div class="col-lg-8 col-md-12">
-    <mat-card class="daxa-card chat-card mb-25 border-radius bg-white border-none d-block"
-      [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
-      <mat-card-header>
-        <mat-card-title>
-          <h5 class="mb-0">Vista previa</h5>
-        </mat-card-title>
-        <div class="card-header-actions">
-          <!-- <button 
+          <!-- Panel derecho: Vista previa -->
+          <div class="col-lg-8 col-md-12">
+            <mat-card class="daxa-card chat-card mb-25 border-radius bg-white border-none d-block"
+              [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+              <mat-card-header>
+                <mat-card-title>
+                  <h5 class="mb-0">Vista previa</h5>
+                </mat-card-title>
+                <div class="card-header-actions">
+                  <!-- <button 
               mat-icon-button 
               [color]="modoDepuracion() ? 'primary' : ''"
               matTooltip="Modo depuración (reglas y zonas)"
@@ -156,37 +156,37 @@
             >
               <mat-icon>rule</mat-icon>
             </button> -->
-          <!-- <button mat-icon-button matTooltip="Zoom +" (click)="scale.update(s => Math.min(5, s + 0.5))">
+                  <!-- <button mat-icon-button matTooltip="Zoom +" (click)="scale.update(s => Math.min(5, s + 0.5))">
               <mat-icon>zoom_in</mat-icon>
             </button>
             <button mat-icon-button matTooltip="Zoom -" (click)="scale.update(s => Math.max(1, s - 0.5))">
               <mat-icon>zoom_out</mat-icon>
             </button> -->
-        </div>
-      </mat-card-header>
-      <mat-card-content class="preview-container">
-        @if (pdfPreviewLoading()) {
-        <div class="preview-status d-flex align-items-center justify-content-center">
-          <mat-spinner diameter="40"></mat-spinner>
-          <span class="ms-2">Generando PDF...</span>
-        </div>
-        } @else if (pdfPreviewError()) {
-        <div class="preview-status error d-flex align-items-center justify-content-center">
-          <mat-icon class="me-2">error</mat-icon>
-          {{ pdfPreviewError() }}
-        </div>
-        } @else if (pdfPreviewUrl()) {
-        <iframe [src]="pdfPreviewUrl()" class="pdf-real-preview w-100" style="height: 70vh;" frameborder="0"
-          title="Vista previa del PDF">
-        </iframe>
-        } @else {
-        <div class="preview-status d-flex flex-column align-items-center justify-content-center text-muted">
-          <mat-icon style="font-size: 48px; opacity: 0.4;">description</mat-icon>
-          <p class="mt-2">✏️ Edita la configuración para generar la vista previa.</p>
-          <small class="mt-1">Los cambios se aplican automáticamente.</small>
-        </div>
-        }
-      </mat-card-content>
-    </mat-card>
-  </div>
-</div>
+                </div>
+              </mat-card-header>
+              <mat-card-content class="preview-container">
+                @if (pdfPreviewLoading()) {
+                <div class="preview-status d-flex align-items-center justify-content-center">
+                  <mat-spinner diameter="40"></mat-spinner>
+                  <span class="ms-2">Generando PDF...</span>
+                </div>
+                } @else if (pdfPreviewError()) {
+                <div class="preview-status error d-flex align-items-center justify-content-center">
+                  <mat-icon class="me-2">error</mat-icon>
+                  {{ pdfPreviewError() }}
+                </div>
+                } @else if (pdfPreviewUrl()) {
+                <iframe [src]="pdfPreviewUrl()" class="pdf-real-preview w-100" style="height: 70vh;" frameborder="0"
+                  title="Vista previa del PDF">
+                </iframe>
+                } @else {
+                <div class="preview-status d-flex flex-column align-items-center justify-content-center text-muted">
+                  <mat-icon style="font-size: 48px; opacity: 0.4;">description</mat-icon>
+                  <p class="mt-2">✏️ Edita la configuración para generar la vista previa.</p>
+                  <small class="mt-1">Los cambios se aplican automáticamente.</small>
+                </div>
+                }
+              </mat-card-content>
+            </mat-card>
+          </div>
+          <!-- </div> -->
