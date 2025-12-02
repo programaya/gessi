@@ -1,0 +1,136 @@
+// arbol-estructura/arbol-estructura.component.scss
+
+// --- ESTILOS PARA EL MENÚ ANIDADO ---
+.nested-menu-container {
+    padding: 8px 0; // Espacio interno
+    max-height: 400px; // Ajusta la altura máxima si es necesario
+    overflow-y: auto; // Permite desplazamiento vertical si hay muchos elementos
+}
+
+.menu-item {
+    margin: 2px 0; // Espaciado entre items
+
+    .menu-item-header {
+        display: flex; // Usamos flexbox
+        align-items: center; // Alinea verticalmente icono y texto
+        padding: 8px 12px; // Aumentamos el padding vertical y horizontal
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background-color 0.2s ease;
+
+        &:hover {
+            background-color: rgba(0, 0, 0, 0.04); // Color de hover claro
+        }
+
+        &.expanded {
+            font-weight: 500; // Puedes resaltar el item expandido con negrita
+        }
+    }
+
+    // Icono de expansión/contracción (+/-)
+    .expand-icon {
+        font-size: 1.2rem; // Aumentamos el tamaño del icono
+        margin-right: 12px; // Aumentamos el espacio entre el icono y el texto
+        transition: transform 0.2s ease;
+        flex-shrink: 0; // Evita que el icono se encoja
+    }
+
+    // Nombre del item
+    .item-name {
+        font-size: 16px; // Aumentamos el tamaño de la fuente
+    }
+
+    // Contenedor para los sub-items (el contenido que se expande/colapsa)
+    // Aplica indentación a cualquier nivel de anidamiento
+    .submenu {
+        padding-left: 25px; // Indentación base para los submenús
+        margin-top: 2px;
+        margin-bottom: 2px;
+
+        // Estilo para los sub-items (hijos) en cualquier nivel
+        .menu-item {
+
+            // Selecciona cualquier .menu-item dentro de .submenu
+            .menu-item-header {
+                padding-left: 8px; // Ajuste de padding interno del hijo
+            }
+        }
+    }
+
+    // Estilo específico para el botón de menú
+    .menu-button {
+        // Opcional: Ocultar el botón cuando no se esté sobre el item
+        // opacity: 0;
+        // transition: opacity 0.2s ease;
+        margin-left: auto; // Empuja el botón al final del contenedor flex
+        margin-right: 2px; // Pequeño margen derecho
+        height: 24px; // Ajusta el tamaño del botón
+        width: 24px; // Ajusta el tamaño del botón
+        min-width: 24px; // Asegura el tamaño mínimo
+        padding: 4px; // Ajusta el padding interno del botón
+
+        // Mostrar el botón al hacer hover sobre el .menu-item-header
+        .menu-item-header:hover & {
+            opacity: 1;
+        }
+    }
+
+    // Estilo específico para el botón de borrado
+    .delete-button {
+        // Opcional: Ocultar el botón cuando no se esté sobre el item
+        // opacity: 0;
+        // transition: opacity 0.2s ease;
+        margin-left: 8px; // Espacio entre el nombre del elemento y el botón de borrado
+        height: 20px; // Ajusta el tamaño del botón
+        width: 20px; // Ajusta el tamaño del botón
+        min-width: 20px; // Asegura el tamaño mínimo
+        padding: 2px; // Ajusta el padding interno del botón
+        color: #f44336; // Color rojo para el icono de borrado (puedes ajustarlo)
+
+        // Mostrar el botón al hacer hover sobre el .menu-item-header
+        .menu-item-header:hover & {
+            opacity: 1;
+        }
+    }
+}
+
+// Adaptación para el tema oscuro
+.component-dark-theme {
+    .menu-item-header {
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.08); // Color de hover en modo oscuro
+        }
+    }
+}
+
+// Adaptación para modo RTL (derecha a izquierda) si es necesario
+.rtl-enabled {
+    .menu-item-header {
+        flex-direction: row-reverse; // Invierte el orden de los elementos flex
+    }
+
+    .expand-icon {
+        margin-right: 0; // Elimina margen derecho original
+        margin-left: 12px; // Añade margen izquierdo en RTL (ahora a la derecha visualmente)
+    }
+
+    .submenu {
+        padding-left: 0; // Elimina indentación izquierda base
+        padding-right: 25px; // Añade indentación derecha base
+    }
+
+    .menu-button {
+        margin-left: 0; // Elimina margen izquierdo
+        margin-right: auto; // Empuja el botón al final (derecha visualmente en RTL)
+    }
+
+    .delete-button {
+        margin-left: 0; // Elimina margen izquierdo
+        margin-right: 8px; // Añade margen derecho
+    }
+}
+
+// Opcional: Adaptación del modo oscuro en RTL
+.component-dark-theme.rtl-enabled {
+    // No se requieren cambios específicos aquí para el hover basado en el código anterior
+}

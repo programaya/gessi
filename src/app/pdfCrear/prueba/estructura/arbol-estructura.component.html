@@ -1,0 +1,215 @@
+<!-- arbol-estructura/arbol-estructura.component.html -->
+
+<mat-card class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
+    [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+    <mat-card-header>
+        <mat-card-title>
+            <h5 class="mb-0">
+                Componentes
+            </h5>
+        </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+        <!-- COMPONENTE ACA - Aquí se mostrará el formulario de parámetros -->
+        @if (selectedNode && nodeHasParameters(selectedNode)) {
+        <!-- <app-parameters [parameters]="selectedNode.parametros"
+            (parametersChanged)="onParametersChanged($event)"></app-parameters> -->
+        } @else {
+        <p>No hay parámetros para configurar o no se ha seleccionado ningún componente.</p>
+        }
+    </mat-card-content>
+</mat-card>
+
+<mat-card class="daxa-card chat-sidebar-card mb-25 border-radius bg-white border-none d-block"
+    [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+    <mat-card-header>
+        <mat-card-title>
+            <h5 class="mb-0">
+                Configuración
+            </h5>
+        </mat-card-title>
+    </mat-card-header>
+
+    <!-- CONFIGURACION ACA - Reemplazado por estructura de árbol personalizada basada en la nueva estructura -->
+    <mat-card-content class="nested-menu-container">
+        <!-- Recorre los troncos principales del objeto estructura -->
+        @for (key of getEstructuraKeys(); track key) {
+        @let trunk = estructura[key];
+        <div class="menu-item">
+            <div class="menu-item-header" (click)="toggleNode(trunk.id)"
+                [class.has-children]="(trunk.elementos && trunk.elementos.length > 0) || (trunk.columnas && trunk.columnas.length > 0)"
+                [class.expanded]="isNodeExpanded(trunk.id)">
+                <!-- Icono de expansión a la izquierda -->
+                @if ((trunk.elementos && trunk.elementos.length > 0) || (trunk.columnas && trunk.columnas.length > 0)) {
+                <span class="expand-icon">{{ isNodeExpanded(trunk.id) ? '-' : '+' }}</span>
+                }
+                <!-- Nombre del item a la derecha del icono -->
+                <span class="item-name">{{ trunk.nombre }}</span>
+            </div>
+
+            <!-- Si está expandido, muestra sus nodos internos (elementos/columnas) -->
+            @if (isNodeExpanded(trunk.id)) {
+            <!-- Nodo para 'elementos' si existen -->
+            @if (trunk.elementos && trunk.elementos.length > 0) {
+            <!-- Tratamos 'Elementos' como un nodo del árbol con su propia indentación -->
+            <div class="menu-item submenu-item">
+                <div class="menu-item-header" (click)="toggleNode(trunk.id + '-elementos')" [class.has-children]="true"
+                    [class.expanded]="isNodeExpanded(trunk.id + '-elementos')">
+                    <!-- Icono de expansión a la izquierda -->
+                    <span class="expand-icon">{{ isNodeExpanded(trunk.id + '-elementos') ? '-' : '+' }}</span>
+                    <!-- Nombre del item a la derecha del icono -->
+                    <span class="item-name">Elementos</span>
+                    <!-- Botón de menú con icono más a la derecha -->
+                    <button mat-icon-button [matMenuTriggerFor]="addElementMenu" aria-label="Añadir elemento"
+                        class="menu-button">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+
+                    <!-- Menú para añadir nuevos elementos, definido DENTRO del bucle @for -->
+                    <mat-menu #addElementMenu="matMenu">
+                        <button mat-menu-item (click)="addElement(trunk.id, 'elementotexto')">
+                            <mat-icon>title</mat-icon>
+                            <span>Texto</span>
+                        </button>
+                        <button mat-menu-item (click)="addElement(trunk.id, 'elementonumero')">
+                            <mat-icon>looks_one</mat-icon>
+                            <span>Número</span>
+                        </button>
+                        <button mat-menu-item (click)="addElement(trunk.id, 'elementolinea')">
+                            <mat-icon>timeline</mat-icon>
+                            <span>Línea</span>
+                        </button>
+                        <button mat-menu-item (click)="addElement(trunk.id, 'elementorectangulo')">
+                            <mat-icon>crop_3_2</mat-icon>
+                            <span>Rectángulo</span>
+                        </button>
+                    </mat-menu>
+                </div>
+
+                <!-- Si la sección 'elementos' está expandida, muestra la lista -->
+                @if (isNodeExpanded(trunk.id + '-elementos')) {
+                <div class="submenu">
+                    @for (element of trunk.elementos; track element.id) {
+                    <div class="menu-item submenu-item">
+                        <div class="menu-item-header" (click)="onNodeClick(element)">
+                            <!-- No tiene hijos, solo el nombre -->
+                            <span class="item-name">{{ element.nombre }}</span>
+                            <!-- Botón de borrado para este elemento -->
+                            <button mat-icon-button (click)="deleteElement(trunk.id, element.id)"
+                                aria-label="Eliminar elemento" class="delete-button">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+            }
+
+            <!-- Nodo para 'columnas' si existen (solo en TABLA) -->
+            @if (trunk.columnas && trunk.columnas.length > 0) {
+            <!-- Tratamos 'Columnas' como un nodo del árbol con su propia indentación -->
+            <div class="menu-item submenu-item">
+                <div class="menu-item-header" (click)="toggleNode(trunk.id + '-columnas')" [class.has-children]="true"
+                    [class.expanded]="isNodeExpanded(trunk.id + '-columnas')">
+                    <!-- Icono de expansión a la izquierda -->
+                    <span class="expand-icon">{{ isNodeExpanded(trunk.id + '-columnas') ? '-' : '+' }}</span>
+                    <!-- Nombre del item a la derecha del icono -->
+                    <span class="item-name">Columnas</span>
+                    <!-- Botón de menú con icono más a la derecha (para la sección 'Columnas') -->
+                    <button mat-icon-button [matMenuTriggerFor]="addOrDeleteColumnMenu"
+                        aria-label="Añadir/Eliminar columna" class="menu-button">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+
+                    <!-- Menú para añadir/Eliminar nuevas columnas, definido DENTRO del bucle @for -->
+                    <mat-menu #addOrDeleteColumnMenu="matMenu">
+                        <button mat-menu-item (click)="addColumn(trunk.id)">
+                            <mat-icon>add</mat-icon>
+                            <span>Añadir Columna</span>
+                        </button>
+                    </mat-menu>
+                </div>
+
+                <!-- Si la sección 'columnas' está expandida, muestra la lista -->
+                @if (isNodeExpanded(trunk.id + '-columnas')) {
+                <div class="submenu">
+                    @for (col of trunk.columnas; track col.id) {
+                    <div class="menu-item submenu-item">
+                        <div class="menu-item-header" (click)="toggleNode(generateNodeId(col, trunk.id))"
+                            [class.has-children]="col.elementos && col.elementos.length > 0"
+                            [class.expanded]="isNodeExpanded(generateNodeId(col, trunk.id))">
+                            <!-- Icono de expansión a la izquierda -->
+                            @if (col.elementos && col.elementos.length > 0) {
+                            <span class="expand-icon">{{ isNodeExpanded(generateNodeId(col, trunk.id)) ? '-' : '+'
+                                }}</span>
+                            }
+                            <!-- Nombre del item a la derecha del icono -->
+                            <span class="item-name">{{ col.nombre }}</span>
+                            <!-- Botón de menú con icono más a la derecha para esta columna específica -->
+                            <button mat-icon-button [matMenuTriggerFor]="addColumnElementsMenu"
+                                aria-label="Añadir elemento a la columna" class="menu-button">
+                                <mat-icon>more_vert</mat-icon>
+                            </button>
+
+                            <!-- Botón de borrado para ESTA COLUMNA ESPECÍFICA -->
+                            <button mat-icon-button (click)="deleteColumn(trunk.id, col.id)"
+                                aria-label="Eliminar columna" class="delete-button">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+
+                            <!-- Menú para añadir nuevos elementos a ESTA columna específica -->
+                            <!-- Usamos el ID único del menú basado en el ID de la columna -->
+                            <mat-menu #addColumnElementsMenu="matMenu">
+                                <button mat-menu-item (click)="addElementToColumn(trunk.id, col.id, 'elementotexto')">
+                                    <mat-icon>title</mat-icon>
+                                    <span>Texto</span>
+                                </button>
+                                <button mat-menu-item (click)="addElementToColumn(trunk.id, col.id, 'elementonumero')">
+                                    <mat-icon>looks_one</mat-icon>
+                                    <span>Número</span>
+                                </button>
+                                <button mat-menu-item (click)="addElementToColumn(trunk.id, col.id, 'elementolinea')">
+                                    <mat-icon>timeline</mat-icon>
+                                    <span>Línea</span>
+                                </button>
+                                <button mat-menu-item
+                                    (click)="addElementToColumn(trunk.id, col.id, 'elementorectangulo')">
+                                    <mat-icon>crop_3_2</mat-icon>
+                                    <span>Rectángulo</span>
+                                </button>
+                            </mat-menu>
+                        </div>
+
+                        <!-- Si la columna tiene elementos, los muestra -->
+                        @if (col.elementos && col.elementos.length > 0 && isNodeExpanded(generateNodeId(col, trunk.id)))
+                        {
+                        <div class="submenu">
+                            @for (elem of col.elementos; track elem.id) {
+                            <div class="menu-item submenu-item">
+                                <div class="menu-item-header" (click)="onNodeClick(elem)">
+                                    <!-- No tiene hijos, solo el nombre -->
+                                    <span class="item-name">{{ elem.nombre }}</span>
+                                    <!-- Botón de borrado para este elemento de la columna -->
+                                    <button mat-icon-button (click)="deleteElementFromColumn(trunk.id, col.id, elem.id)"
+                                        aria-label="Eliminar elemento de columna" class="delete-button">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </div>
+                            </div>
+                            }
+                        </div>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+            }
+            }
+        </div>
+        }
+    </mat-card-content>
+
+</mat-card>
