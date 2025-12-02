@@ -934,7 +934,6 @@
 
 /* Max width 767px */
 @media only screen and (max-width : 767px) {
-
     .mat-mdc-card {
         &.daxa-card {
             &.chat-sidebar-card {
@@ -1246,12 +1245,10 @@
             }
         }
     }
-
 }
 
 /* Min width 576px to Max width 767px */
 @media only screen and (min-width : 576px) and (max-width : 767px) {
-
     .mat-mdc-card {
         &.daxa-card {
             &.chat-sidebar-card {
@@ -1338,7 +1335,6 @@
             }
         }
     }
-
 }
 
 /* Min width 768px to Max width 991px */
@@ -1346,7 +1342,6 @@
 
 /* Min width 992px to Max width 1199px */
 @media only screen and (min-width : 992px) and (max-width : 1199px) {
-
     ::ng-deep {
         .mat-mdc-card {
             &.daxa-card {
@@ -1386,12 +1381,10 @@
             }
         }
     }
-
 }
 
 /* Min width 1200px to Max width 1399px */
 @media only screen and (min-width: 1200px) and (max-width: 1399px) {
-
     ::ng-deep {
         .mat-mdc-card {
             &.daxa-card {
@@ -1431,76 +1424,65 @@
             }
         }
     }
-
 }
 
 /* Min width 1600px */
 @media only screen and (min-width: 1600px) {}
 
-// --- Añadir o reemplazar en tu archivo chat.component.scss ---
-// Asegúrate de que este estilo se aplique dentro del contexto del componente o con ::ng-deep si es necesario
-// para que tenga prioridad sobre otros estilos globales si es el caso.
-
-// chat.component.scss
-
-// chat.component.scss
-
 // --- ESTILOS PARA EL MENÚ ANIDADO ---
-// Estos estilos deben aplicarse dentro del contexto de este componente
-// para evitar afectar otros estilos globales
-
+// Estos estilos sobrescriben o se aplican específicamente al contenedor del menú de configuración
 .nested-menu-container {
     padding: 8px 0; // Espacio interno
     max-height: 400px; // Ajusta la altura máxima si es necesario
     overflow-y: auto; // Permite desplazamiento vertical si hay muchos elementos
+}
 
-    .menu-item {
-        margin: 2px 0; // Espaciado entre items
+.menu-item {
+    margin: 2px 0; // Espaciado entre items
 
-        .menu-item-header {
-            display: flex; // Usamos flexbox
-            align-items: center; // Alinea verticalmente icono y texto
-            padding: 8px 12px; // Aumentamos el padding vertical y horizontal
-            cursor: pointer;
-            border-radius: 4px;
-            transition: background-color 0.2s ease;
+    .menu-item-header {
+        display: flex; // Usamos flexbox
+        align-items: center; // Alinea verticalmente icono y texto
+        padding: 8px 12px; // Aumentamos el padding vertical y horizontal
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background-color 0.2s ease;
 
-            &:hover {
-                background-color: rgba(0, 0, 0, 0.04); // Color de hover claro
-            }
-
-            &.expanded {
-                font-weight: 500; // Puedes resaltar el item expandido con negrita
-            }
+        &:hover {
+            background-color: rgba(0, 0, 0, 0.04); // Color de hover claro
         }
 
-        // Icono de expansión/contracción (+/-)
-        .expand-icon {
-            font-size: 1.2rem; // Aumentamos el tamaño del icono
-            margin-right: 12px; // Aumentamos el espacio entre el icono y el texto
-            transition: transform 0.2s ease;
-            flex-shrink: 0; // Evita que el icono se encoja
+        &.expanded {
+            font-weight: 500; // Puedes resaltar el item expandido con negrita
         }
+    }
 
-        // Nombre del item
-        .item-name {
-            font-size: 16px; // Aumentamos el tamaño de la fuente
-        }
+    // Icono de expansión/contracción (+/-)
+    .expand-icon {
+        font-size: 1.2rem; // Aumentamos el tamaño del icono
+        margin-right: 12px; // Aumentamos el espacio entre el icono y el texto
+        transition: transform 0.2s ease;
+        flex-shrink: 0; // Evita que el icono se encoja
+    }
 
-        // Contenedor para los sub-items (el contenido que se expande/colapsa)
-        // Aplica indentación a cualquier nivel de anidamiento
-        .submenu {
-            padding-left: 25px; // Indentación base para los submenús
-            margin-top: 2px;
-            margin-bottom: 2px;
+    // Nombre del item
+    .item-name {
+        font-size: 16px; // Aumentamos el tamaño de la fuente
+    }
 
-            // Estilo para los sub-items (hijos) en cualquier nivel
-            .menu-item {
+    // Contenedor para los sub-items (el contenido que se expande/colapsa)
+    // Aplica indentación a cualquier nivel de anidamiento
+    .submenu {
+        padding-left: 25px; // Indentación base para los submenús
+        margin-top: 2px;
+        margin-bottom: 2px;
 
-                // Selecciona cualquier .menu-item dentro de .submenu
-                .menu-item-header {
-                    padding-left: 8px; // Ajuste de padding interno del hijo
-                }
+        // Estilo para los sub-items (hijos) en cualquier nivel
+        .menu-item {
+
+            // Selecciona cualquier .menu-item dentro de .submenu
+            .menu-item-header {
+                padding-left: 8px; // Ajuste de padding interno del hijo
             }
         }
     }
@@ -1508,37 +1490,31 @@
 
 // Adaptación para el tema oscuro
 .component-dark-theme {
-    .nested-menu-container {
-        .menu-item-header {
-            &:hover {
-                background-color: rgba(255, 255, 255, 0.08); // Color de hover en modo oscuro
-            }
+    .menu-item-header {
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.08); // Color de hover en modo oscuro
         }
     }
 }
 
 // Adaptación para modo RTL (derecha a izquierda) si es necesario
 .rtl-enabled {
-    .nested-menu-container {
-        .menu-item-header {
-            flex-direction: row-reverse; // Invierte el orden de los elementos flex
-        }
+    .menu-item-header {
+        flex-direction: row-reverse; // Invierte el orden de los elementos flex
+    }
 
-        .expand-icon {
-            margin-right: 0; // Elimina margen derecho original
-            margin-left: 12px; // Añade margen izquierdo en RTL (ahora a la derecha visualmente)
-        }
+    .expand-icon {
+        margin-right: 0; // Elimina margen derecho original
+        margin-left: 12px; // Añade margen izquierdo en RTL (ahora a la derecha visualmente)
+    }
 
-        .submenu {
-            padding-left: 0; // Elimina indentación izquierda base
-            padding-right: 25px; // Añade indentación derecha base
-        }
+    .submenu {
+        padding-left: 0; // Elimina indentación izquierda base
+        padding-right: 25px; // Añade indentación derecha base
     }
 }
 
 // Opcional: Adaptación del modo oscuro en RTL
 .component-dark-theme.rtl-enabled {
-    .nested-menu-container {
-        // No se requieren cambios específicos aquí para el hover basado en el código anterior
-    }
+    // No se requieren cambios específicos aquí para el hover basado en el código anterior
 }
