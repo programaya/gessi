@@ -9,10 +9,55 @@
                 <!-- Iterar sobre los troncos principales -->
                 @for (tronco of getTroncos(); track tronco.id) {
                 <div class="tronco-item">
-                    <button mat-button class="tronco-button" (click)="toggleNode(tronco.id)">
-                        <mat-icon>{{ isNodeExpanded(tronco.id) ? 'expand_more' : 'chevron_right' }}</mat-icon>
-                        <span>{{ tronco.nombre }}</span>
-                    </button>
+                    <!-- Contenedor para alinear el botón del tronco y el menú -->
+                    <div class="tronco-header">
+                        <button mat-button class="tronco-button" (click)="toggleNode(tronco.id)">
+                            <mat-icon>{{ isNodeExpanded(tronco.id) ? 'expand_more' : 'chevron_right' }}</mat-icon>
+                            <span>{{ tronco.nombre }}</span>
+                        </button>
+
+                        <!-- Menú desplegable de opciones para el tronco general -->
+                        @if (isTroncoGeneral(tronco)) {
+                        <button mat-icon-button [matMenuTriggerFor]="elementosMenu">
+                            <mat-icon>more_vert</mat-icon>
+                        </button>
+                        <mat-menu #elementosMenu="matMenu">
+                            <button mat-menu-item (click)="addElement(tronco.id, 'texto')">
+                                <mat-icon>title</mat-icon>
+                                <span>Texto</span>
+                            </button>
+                            <button mat-menu-item (click)="addElement(tronco.id, 'numero')">
+                                <mat-icon>looks_one</mat-icon>
+                                <span>Número</span>
+                            </button>
+                            <button mat-menu-item (click)="addElement(tronco.id, 'linea')">
+                                <mat-icon>horizontal_rule</mat-icon>
+                                <span>Línea</span>
+                            </button>
+                            <button mat-menu-item (click)="addElement(tronco.id, 'rectangulo')">
+                                <mat-icon>crop_3_2</mat-icon>
+                                <span>Rectángulo</span>
+                            </button>
+                            <button mat-menu-item (click)="addElement(tronco.id, 'imagen')">
+                                <mat-icon>image</mat-icon>
+                                <span>Imagen</span>
+                            </button>
+                        </mat-menu>
+                        }
+
+                        <!-- Menú desplegable de opciones para el tronco tabla -->
+                        @if (isTroncoTabla(tronco)) {
+                        <button mat-icon-button [matMenuTriggerFor]="tablaMenu">
+                            <mat-icon>more_vert</mat-icon>
+                        </button>
+                        <mat-menu #tablaMenu="matMenu">
+                            <button mat-menu-item (click)="addColumn(tronco.id)">
+                                <mat-icon>add</mat-icon>
+                                <span>Columna</span>
+                            </button>
+                        </mat-menu>
+                        }
+                    </div>
 
                     <!-- Mostrar elementos si el tronco está expandido -->
                     @if (isNodeExpanded(tronco.id)) {
@@ -25,11 +70,6 @@
                             </button>
                         </div>
                         }
-                        <button mat-button (click)="addElement(tronco.id, 'texto')">+ Texto</button>
-                        <button mat-button (click)="addElement(tronco.id, 'numero')">+ Número</button>
-                        <button mat-button (click)="addElement(tronco.id, 'linea')">+ Línea</button>
-                        <button mat-button (click)="addElement(tronco.id, 'rectangulo')">+ Rectángulo</button>
-                        <button mat-button (click)="addElement(tronco.id, 'imagen')">+ Imagen</button>
                     </div>
                     }
 
@@ -37,13 +77,35 @@
                     <div class="columnas-container">
                         @for (columna of tronco.columnas; track columna.id) {
                         <div class="columna-item">
-                            <button mat-button class="columna-button" (click)="toggleNode(columna.id)">
-                                <mat-icon>{{ isNodeExpanded(generateNodeId(columna, tronco.id)) ? 'expand_more' :
-                                    'chevron_right' }}</mat-icon>
-                                <span>{{ columna.titulo }}</span>
-                            </button>
+                            <!-- Contenedor para alinear el botón de la columna y su menú -->
+                            <div class="columna-header">
+                                <button mat-button class="columna-button" (click)="toggleNode(columna.id)">
+                                    <mat-icon>{{ isNodeExpanded(generateNodeId(columna, tronco.id)) ? 'expand_more' :
+                                        'chevron_right' }}</mat-icon>
+                                    <span>{{ columna.titulo }}</span>
+                                </button>
 
-                            <!-- Mostrar elementos de la columna si está expandida -->
+                                <!-- Menú desplegable de opciones para elementos dentro de la columna -->
+                                <button mat-icon-button [matMenuTriggerFor]="elementosColumnaMenu">
+                                    <mat-icon>more_vert</mat-icon>
+                                </button>
+                                <mat-menu #elementosColumnaMenu="matMenu">
+                                    <button mat-menu-item (click)="addElementToColumn(tronco.id, columna.id, 'texto')">
+                                        <mat-icon>title</mat-icon>
+                                        <span>Texto</span>
+                                    </button>
+                                    <button mat-menu-item (click)="addElementToColumn(tronco.id, columna.id, 'numero')">
+                                        <mat-icon>looks_one</mat-icon>
+                                        <span>Número</span>
+                                    </button>
+                                    <button mat-menu-item (click)="addElementToColumn(tronco.id, columna.id, 'imagen')">
+                                        <mat-icon>image</mat-icon>
+                                        <span>Imagen</span>
+                                    </button>
+                                </mat-menu>
+                            </div>
+
+                            <!-- Mostrar elementos de la columna si la columna está expandida -->
                             @if (isNodeExpanded(generateNodeId(columna, tronco.id))) {
                             <div class="elementos-columna-container">
                                 @for (elem of columna.elemento; track elem.id) {
@@ -53,17 +115,10 @@
                                     </button>
                                 </div>
                                 }
-                                <button mat-button (click)="addElementToColumn(tronco.id, columna.id, 'texto')">+
-                                    Texto</button>
-                                <button mat-button (click)="addElementToColumn(tronco.id, columna.id, 'numero')">+
-                                    Número</button>
-                                <button mat-button (click)="addElementToColumn(tronco.id, columna.id, 'imagen')">+
-                                    Imagen</button>
                             </div>
                             }
                         </div>
                         }
-                        <button mat-button (click)="addColumn(tronco.id)">+ Columna</button>
                     </div>
                     }
                     }
