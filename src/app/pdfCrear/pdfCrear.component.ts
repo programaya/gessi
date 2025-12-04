@@ -1,9 +1,9 @@
-// chat.component.ts
+// pdfCrear.component.ts
 
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
+import { CustomizerSettingsService } from '../perfil/customizer-settings/customizer-settings.service';
 
 // Angular Material
 import { MatButtonModule } from '@angular/material/button';
@@ -36,10 +36,10 @@ import { ArbolEstructuraComponent } from './estructura/arbol-estructura.componen
         // Componentes
         ArbolEstructuraComponent
     ],
-    templateUrl: './chat.component.html',
-    styleUrls: ['./chat.component.scss']
+    templateUrl: './pdfCrear.component.html',
+    styleUrls: ['./pdfCrear.component.scss']
 })
-export class ChatComponent {
+export class PDFCrearComponent {
 
     constructor(
         public themeService: CustomizerSettingsService

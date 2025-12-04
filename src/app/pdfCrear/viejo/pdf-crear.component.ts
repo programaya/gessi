@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterModule } from '@angular/router';
-import { CustomizerSettingsService } from '../perfil/customizer-settings/customizer-settings.service';
+import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 
 // Material
 import { MatButtonModule } from '@angular/material/button';

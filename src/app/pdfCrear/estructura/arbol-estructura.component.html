@@ -1,0 +1,116 @@
+<!-- arbol-estructura/arbol-estructura.component.html -->
+<div class="arbol-estructura-container">
+    <div class="estructura-tree">
+        <mat-card>
+            <mat-card-header>
+                <mat-card-title>Estructura del Documento</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+                <!-- Iterar sobre los troncos principales -->
+                @for (tronco of getTroncos(); track tronco.id) {
+                <div class="tronco-item">
+                    <button mat-button class="tronco-button" (click)="toggleNode(tronco.id)">
+                        <mat-icon>{{ isNodeExpanded(tronco.id) ? 'expand_more' : 'chevron_right' }}</mat-icon>
+                        <span>{{ tronco.nombre }}</span>
+                    </button>
+
+                    <!-- Mostrar elementos si el tronco está expandido -->
+                    @if (isNodeExpanded(tronco.id)) {
+                    @if (isTroncoGeneral(tronco) && tronco.elementos) {
+                    <div class="elementos-container">
+                        @for (element of tronco.elementos; track element.id) {
+                        <div class="elemento-item">
+                            <button mat-button class="elemento-button" (click)="onNodeClick(element.id)">
+                                <span>{{ element.nombre }}</span>
+                            </button>
+                        </div>
+                        }
+                        <button mat-button (click)="addElement(tronco.id, 'texto')">+ Texto</button>
+                        <button mat-button (click)="addElement(tronco.id, 'numero')">+ Número</button>
+                        <button mat-button (click)="addElement(tronco.id, 'linea')">+ Línea</button>
+                        <button mat-button (click)="addElement(tronco.id, 'rectangulo')">+ Rectángulo</button>
+                        <button mat-button (click)="addElement(tronco.id, 'imagen')">+ Imagen</button>
+                    </div>
+                    }
+
+                    @if (isTroncoTabla(tronco) && tronco.columnas) {
+                    <div class="columnas-container">
+                        @for (columna of tronco.columnas; track columna.id) {
+                        <div class="columna-item">
+                            <button mat-button class="columna-button" (click)="toggleNode(columna.id)">
+                                <mat-icon>{{ isNodeExpanded(generateNodeId(columna, tronco.id)) ? 'expand_more' :
+                                    'chevron_right' }}</mat-icon>
+                                <span>{{ columna.titulo }}</span>
+                            </button>
+
+                            <!-- Mostrar elementos de la columna si está expandida -->
+                            @if (isNodeExpanded(generateNodeId(columna, tronco.id))) {
+                            <div class="elementos-columna-container">
+                                @for (elem of columna.elemento; track elem.id) {
+                                <div class="elemento-columna-item">
+                                    <button mat-button class="elemento-columna-button" (click)="onNodeClick(elem.id)">
+                                        <span>{{ elem.nombre }}</span>
+                                    </button>
+                                </div>
+                                }
+                                <button mat-button (click)="addElementToColumn(tronco.id, columna.id, 'texto')">+
+                                    Texto</button>
+                                <button mat-button (click)="addElementToColumn(tronco.id, columna.id, 'numero')">+
+                                    Número</button>
+                                <button mat-button (click)="addElementToColumn(tronco.id, columna.id, 'imagen')">+
+                                    Imagen</button>
+                            </div>
+                            }
+                        </div>
+                        }
+                        <button mat-button (click)="addColumn(tronco.id)">+ Columna</button>
+                    </div>
+                    }
+                    }
+                </div>
+                }
+            </mat-card-content>
+        </mat-card>
+    </div>
+
+    <!-- Panel de Edición -->
+    <div class="panel-edicion" *ngIf="editorActivo">
+        <mat-card>
+            <mat-card-header>
+                <mat-card-title>Parámetros del Nodo</mat-card-title>
+                <mat-card-subtitle>
+                    Tipo: {{ editorActivo }} |
+                    ID: {{ selectedNode?.id }}
+                </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <!-- Mostrar el editor correspondiente según el tipo -->
+                @if (editorActivo === 'general' && datosEditor) {
+                <app-parametros-generales [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
+                </app-parametros-generales>
+                }
+                <!-- Aquí se añadirán futuras condiciones para otros editores -->
+                <!--
+        @if (editorActivo === 'tabla' && datosEditor) {
+          <app-parametros-tabla
+            [parametros]="datosEditor"
+            (parametrosChanged)="onParametrosChanged($event)">
+          </app-parametros-tabla>
+        }
+        @if (editorActivo === 'columna' && datosEditor) {
+          <app-parametros-columna
+            [parametros]="datosEditor"
+            (parametrosChanged)="onParametrosChanged($event)">
+          </app-parametros-columna>
+        }
+        @if (editorActivo === 'elemento' && datosEditor) {
+          <app-parametros-elemento
+            [parametros]="datosEditor"
+            (parametrosChanged)="onParametrosChanged($event)">
+          </app-parametros-elemento>
+        }
+        -->
+            </mat-card-content>
+        </mat-card>
+    </div>
+</div>

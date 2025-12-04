@@ -42,11 +42,8 @@ import { UsuariosComponent } from './perfil/usuarios-equipo/usuarios-equipo.comp
 import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.component';
 import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
 import { LegalComponent } from './legal/legal.component';
-import { PDFCrearComponent } from './pdfCrear/pdf-crear.component';
-import { ChatComponent } from './pdfCrear/prueba/chat.component';
 
-
-
+import { PDFCrearComponent } from './pdfCrear/pdfCrear.component'
 
 export const routes: Routes = [
 
@@ -118,7 +115,7 @@ export const routes: Routes = [
     //PDF Crear
     {
         path: 'pdf-crear',
-        component: ChatComponent, //PDFCrearComponent,
+        component: PDFCrearComponent,
         canActivate: [SesionGuard]
     },
 

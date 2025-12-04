@@ -1,26 +1,52 @@
-export interface EstructuraJSON {
-  general: General;
-  elementos: Elemento[];
-  tabla: Tabla;
+import { StandardFonts } from 'pdf-lib';
+
+// --- INTERFACES Y ESTRUCTURA ---
+export type TipoElemento = 'texto' | 'numero' | 'linea' | 'rectangulo' | 'imagen';
+export type TipoTronco = 'general' | 'tabla';
+
+// Asegurarse de que todos los nodos tengan 'id' y 'nombre'
+export interface NodoBase {
+  id: string;
+  nombre: string; // Solo para UI (se excluye del JSON final)
 }
 
-export interface General {
-  nombre: string;
+export type NodoArbol = TroncoGeneral | TroncoTabla | RamaElemento | RamaColumna;
+
+// --- TRONCOS ---
+export interface TroncoGeneral extends NodoBase { // Extiende de NodoBase
+  tipo: TipoTronco; // o específicamente 'general' si es más preciso: tipo: 'general';
+
   tamanoPapel: 'A4' | 'A5' | 'A6' | 'Letter' | 'Legal';
   orientacion: 'normal' | 'apaisada';
   archivo?: string;
-  fuente: string;
+  fuente: StandardFonts;
   tamanoFuente: number;
   color: string;
   alturaEncabezado: number;
   alturaPie: number;
+  elementos?: RamaElemento[];
 }
 
-export type TipoElemento = 'texto' | 'numero' | 'linea' | 'rectangulo' | 'imagen' ;
+export interface TroncoTabla extends NodoBase { // Extiende de NodoBase
+  tipo: TipoTronco; // o específicamente 'tabla' si es más preciso: tipo: 'tabla';
 
-export interface ElementoBase {
-  id: string;
-  nombre: string; // Solo para UI (se excluye del JSON final)
+  x: number;
+  y: number;
+  ancho: number;
+  alto: number;
+  alturaFila: number;
+  alturaCabecera: number;
+  headerColor?: string;
+  bordeGrosor?: number;
+  bordeColor?: string;
+  colorRelleno?: string;
+  cellPadding?: number;
+  maxRowsPerPage?: number;
+  columnas: RamaColumna[];
+}
+
+// --- ELEMENTOS ---
+export interface ElementoBase extends NodoBase { // Extiende de NodoBase
   tipo: TipoElemento;
   x?: number;
   y: number;
@@ -29,7 +55,7 @@ export interface ElementoBase {
 export interface ElementoTexto extends ElementoBase {
   tipo: 'texto';
   dato: string;
-  fuente: string;
+  fuente: StandardFonts;
   tamanoFuente: number;
   longitud?: number;
   color: string;
@@ -38,7 +64,7 @@ export interface ElementoTexto extends ElementoBase {
 export interface ElementoNumero extends ElementoBase {
   tipo: 'numero';
   dato: string;
-  fuente: string;
+  fuente: StandardFonts;
   tamanoFuente: number;
   color: string;
   margenDerecho: number;
@@ -81,52 +107,23 @@ export interface ElementoImagen extends ElementoBase {
   alto: number;
 }
 
+export type RamaElemento =
+  | ElementoTexto
+  | ElementoNumero
+  | ElementoLinea
+  | ElementoRectangulo
+  | ElementoImagen
 
-export interface Columna {
-  orden: number;      // Orden de columna
+// --- COLUMNAS ---
+export interface RamaColumna extends NodoBase { // Extiende de NodoBase
+  orden: number;
   titulo: string;
   x: number;
   ancho: number;
-  fuente?: string;
+  fuente?: StandardFonts;
   tamanoFuente?: number;
   color?: string;
   fondoColumna?: string;
   elemento: (ElementoTexto | ElementoNumero | ElementoImagen)[];
   multiline?: boolean;
 }
-
-export interface Tabla {
-  x: number;
-  y: number;
-  ancho: number;
-  alto: number;
-  alturaFila: number;
-  alturaCabecera: number;
-  headerColor?: string;
-  bordeGrosor?: number;
-  bordeColor?: string;
-  colorRelleno?: string;
-  cellPadding?: number;
-  maxRowsPerPage?: number; // ← (paginación)
-  columnas: Columna[];
-}
-
-export interface Campo {
-    orden: number
-    xInicio: number
-    xFin: number
-    ancho: number
-    titulo: string;
-    fuente?: string;
-    tamanoFuente?: number;
-    color?: string;
-    fondoColumna?: string;
-    elemento: (ElementoTexto | ElementoNumero | ElementoImagen)[];    
-}
-
-export type Elemento = 
-  | ElementoTexto 
-  | ElementoNumero 
-  | ElementoLinea 
-  | ElementoRectangulo 
-  | ElementoImagen 
