@@ -8,10 +8,25 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 
-import { StandardFonts } from 'pdf-lib';
+// Define el tipo de fuente estándar
+type FuenteStandard =
+  | 'Helvetica'
+  | 'Helvetica-Bold'
+  | 'Helvetica-Oblique'
+  | 'Helvetica-BoldOblique'
+  | 'Times-Roman'
+  | 'Times-Bold'
+  | 'Times-Italic'
+  | 'Times-BoldItalic'
+  | 'Courier'
+  | 'Courier-Bold'
+  | 'Courier-Oblique'
+  | 'Courier-BoldOblique'
+  | 'Symbol'
+  | 'ZapfDingbats';
 
 interface FontOption {
-  value: string;
+  value: FuenteStandard;
   label: string;
 }
 
@@ -38,21 +53,22 @@ export class ParametrosGeneralesComponent implements OnChanges {
 
   papelOptions: Array<'A4' | 'A5' | 'A6' | 'Letter' | 'Legal'> = ['A4', 'A5', 'A6', 'Letter', 'Legal'];
   orientacionOptions: Array<'normal' | 'apaisada'> = ['normal', 'apaisada'];
+
   fontOptions: FontOption[] = [
-    { value: 'StandardFonts.Helvetica', label: 'Helvetica' },
-    { value: 'StandardFonts.HelveticaBold', label: 'Helvetica Bold' },
-    { value: 'StandardFonts.HelveticaOblique', label: 'Helvetica Oblique' },
-    { value: 'StandardFonts.HelveticaBoldOblique', label: 'Helvetica Bold Oblique' },
-    { value: 'StandardFonts.Courier', label: 'Courier' },
-    { value: 'StandardFonts.CourierBold', label: 'Courier Bold' },
-    { value: 'StandardFonts.CourierOblique', label: 'Courier Oblique' },
-    { value: 'StandardFonts.CourierBoldOblique', label: 'Courier Bold Oblique' },
-    { value: 'StandardFonts.TimesRoman', label: 'Times Roman' },
-    { value: 'StandardFonts.TimesRomanBold', label: 'Times Roman Bold' },
-    { value: 'StandardFonts.TimesRomanItalic', label: 'Times Roman Italic' },
-    { value: 'StandardFonts.TimesRomanBoldItalic', label: 'Times Roman Bold Italic' },
-    { value: 'StandardFonts.Symbol', label: 'Symbol' },
-    { value: 'StandardFonts.ZapfDingbats', label: 'ZapfDingbats' }
+    { value: 'Helvetica', label: 'Helvetica' },
+    { value: 'Helvetica-Bold', label: 'Helvetica Bold' },
+    { value: 'Helvetica-Oblique', label: 'Helvetica Oblique' },
+    { value: 'Helvetica-BoldOblique', label: 'Helvetica Bold Oblique' },
+    { value: 'Courier', label: 'Courier' },
+    { value: 'Courier-Bold', label: 'Courier Bold' },
+    { value: 'Courier-Oblique', label: 'Courier Oblique' },
+    { value: 'Courier-BoldOblique', label: 'Courier Bold Oblique' },
+    { value: 'Times-Roman', label: 'Times Roman' },
+    { value: 'Times-Bold', label: 'Times Roman Bold' },
+    { value: 'Times-Italic', label: 'Times Roman Italic' },
+    { value: 'Times-BoldItalic', label: 'Times Roman Bold Italic' },
+    { value: 'Symbol', label: 'Symbol' },
+    { value: 'ZapfDingbats', label: 'ZapfDingbats' }
   ];
 
   constructor(private fb: FormBuilder) {
@@ -71,7 +87,7 @@ export class ParametrosGeneralesComponent implements OnChanges {
       tamanoPapel: ['A4', Validators.required],
       orientacion: ['normal', Validators.required],
       archivo: [''],
-      fuente: ['StandardFonts.Helvetica', Validators.required],
+      fuente: ['Courier', Validators.required], // Cambiado a formato estándar
       tamanoFuente: [12, [Validators.required, Validators.min(1)]],
       color: ['#000000', [Validators.required, Validators.pattern(/^#[0-9A-F]{6}$/i)]],
       alturaEncabezado: [50, [Validators.required, Validators.min(0)]],
@@ -80,12 +96,23 @@ export class ParametrosGeneralesComponent implements OnChanges {
   }
 
   private actualizarFormulario(): void {
+    // Convertir el formato antiguo al nuevo si es necesario
+    let fuenteActualizada = this.parametros.fuente;
+    if (this.parametros.fuente && this.parametros.fuente.startsWith('StandardFonts.')) {
+      // Convertir 'StandardFonts.Courier' a 'Courier'
+      fuenteActualizada = this.parametros.fuente.replace('StandardFonts.', '');
+      // Ajustar nombres especiales
+      if (fuenteActualizada === 'TimesRomanBold') fuenteActualizada = 'Times-Bold';
+      if (fuenteActualizada === 'TimesRomanItalic') fuenteActualizada = 'Times-Italic';
+      if (fuenteActualizada === 'TimesRomanBoldItalic') fuenteActualizada = 'Times-BoldItalic';
+    }
+
     this.formularioGeneral.patchValue({
       nombre: this.parametros.nombre || '',
       tamanoPapel: this.parametros.tamanoPapel || 'A4',
       orientacion: this.parametros.orientacion || 'normal',
       archivo: this.parametros.archivo || '',
-      fuente: this.parametros.fuente || 'StandardFonts.Helvetica',
+      fuente: fuenteActualizada || 'Courier',
       tamanoFuente: this.parametros.tamanoFuente || 12,
       color: this.parametros.color || '#000000',
       alturaEncabezado: this.parametros.alturaEncabezado || 50,

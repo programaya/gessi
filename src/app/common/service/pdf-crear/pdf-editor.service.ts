@@ -1,11 +1,13 @@
 import { Injectable, Inject, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PDFDocument, PDFPage, rgb, StandardFonts } from 'pdf-lib';
-import { getPageSize, 
-         PageSizeName,
-         mm2pt,
-         pt2mm } from './utils/page-size'
-import { EstructuraJSON } from './models/json-estructura.model' 
+import {
+  getPageSize,
+  PageSizeName,
+  mm2pt,
+  pt2mm
+} from './utils/page-size'
+import { EstructuraJSON } from './models/json-estructura.model'
 import { DepuracionPDFService } from './pdf-depuracion';
 import { ElementosPDFService } from './pdf-elementos';
 import { TablaPDFService } from './pdf-tabla';
@@ -20,7 +22,7 @@ export class PdfGeneratorService {
 
   modoDepuracion = false; // ← Actívalo desde tu componente si quieres reglas
 
-  #regla = inject(DepuracionPDFService); 
+  #regla = inject(DepuracionPDFService);
   #elementos = inject(ElementosPDFService);
   #tabla = inject(TablaPDFService);
 
@@ -34,9 +36,9 @@ export class PdfGeneratorService {
     }
   }
 
-  async generar(estructura: EstructuraJSON, debug = false): Promise<Uint8Array> {
+  async generar(estructura: EstructuraJSON, debug = true): Promise<Uint8Array> {
 
-//    console.log('Generando PDF con estructura:', estructura)
+    //    console.log('Generando PDF con estructura:', estructura)
 
     this.modoDepuracion = debug;
 
@@ -45,36 +47,41 @@ export class PdfGeneratorService {
       throw new Error('Estructura JSON inválida o incompleta.');
     }
 
-    // Establecer datos generales por omision
-    estructura.general.nombre           = estructura.general.nombre || 'Reporte';
-    estructura.general.tamanoPapel      = estructura.general.tamanoPapel || 'A4';
-    estructura.general.orientacion      = estructura.general.orientacion || 'normal';
-    estructura.general.fuente           = estructura.general.fuente || 'Helvetica';
-    estructura.general.tamanoFuente     = estructura.general.tamanoFuente || 12;
-    estructura.general.color            = estructura.general.color || '#000000';
+    console.log("estructura", estructura.general)
+
+    // Establecer datos generales por omisión
+    estructura.general.nombre = estructura.general.nombre || 'Reporte';
+    estructura.general.tamanoPapel = estructura.general.tamanoPapel || 'A4';
+    estructura.general.orientacion = estructura.general.orientacion || 'normal';
+    estructura.general.fuente = estructura.general.fuente || 'Helvetica';
+    estructura.general.tamanoFuente = estructura.general.tamanoFuente || 12;
+    estructura.general.color = estructura.general.color || '#000000';
     estructura.general.alturaEncabezado = estructura.general.alturaEncabezado || 50;
-    estructura.general.alturaPie        = estructura.general.alturaPie || 10;
+    estructura.general.alturaPie = estructura.general.alturaPie || 10;
 
     this.page = await this._crearPagina(estructura);
+
+    console.log("prueba", this.page, this.modoDepuracion)
 
     // ———————————————————————————————————————————————————————
     // 📐 Modo Depuración: Reglas y Cuadricula
     // ———————————————————————————————————————————————————————
 
     if (this.modoDepuracion) {
-    //  console.log('🛠️ Modo depuración activado: dibujando reglas y cuadrícula');
-      await this.#regla.depuracion(estructura,this.page)
+      //  console.log('🛠️ Modo depuración activado: dibujando reglas y cuadrícula');
+      console.log("MODO DEPURACION")
+      await this.#regla.depuracion(estructura, this.page)
     }
 
     // ———————————————————————————————————————————————————————
     // 🖼️ Renderizado de Elementos
     // ———————————————————————————————————————————————————————    
-    await this.#elementos.armadoElementos(estructura, this.page, this.pdfDoc);
+    // await this.#elementos.armadoElementos(estructura, this.page, this.pdfDoc);
 
     // ———————————————————————————————————————————————————————
     // 📊 Renderizado de Tabla
     // ———————————————————————————————————————————————————————    
-    await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc);
+    // await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc);
 
     // ———————————————————————————————————————————————————————
     // 📤 Guardar y devolver PDF final
@@ -89,18 +96,18 @@ export class PdfGeneratorService {
   // ———————————————————————————————————————————————————————
 
   private async _crearPagina(
-        estructura: EstructuraJSON
-      ): Promise<PDFPage> {
+    estructura: EstructuraJSON
+  ): Promise<PDFPage> {
 
-    const archivoRaw = estructura.general?.archivo;
+    // const archivoRaw = estructura.general?.archivo;
 
-    // 🔄 ¿Hay plantilla?
-    let plantillaPdf: PDFDocument | null = null;
-    if (archivoRaw && this._esPdfValido(archivoRaw)) {
-      const arrayBuffer = this._toArrayBuffer(archivoRaw);
-      plantillaPdf = await PDFDocument.load(arrayBuffer);
-      console.log('✅ Plantilla cargada');
-    }
+    // // 🔄 ¿Hay plantilla?
+    // let plantillaPdf: PDFDocument | null = null;
+    // if (archivoRaw && this._esPdfValido(archivoRaw)) {
+    //   const arrayBuffer = this._toArrayBuffer(archivoRaw);
+    //   plantillaPdf = await PDFDocument.load(arrayBuffer);
+    //   console.log('✅ Plantilla cargada');
+    // }
 
     // 🆕 Siempre creamos un PDF nuevo (para control total de tamaño/multipágina)
     this.pdfDoc = await PDFDocument.create();
@@ -109,29 +116,72 @@ export class PdfGeneratorService {
     await this._configurarDocumento(estructura);
 
     // 📄 Crear primera página (con o sin plantilla)
-    if (plantillaPdf) {
-      this.page = await this._agregarPaginaConPlantilla(this.pdfDoc, estructura, plantillaPdf);
-    } else {
-      this.page = await this._agregarPagina(this.pdfDoc, estructura); // sin plantilla
-    }
+    // if (plantillaPdf) {
+    //   this.page = await this._agregarPaginaConPlantilla(this.pdfDoc, estructura, plantillaPdf);
+    // } else {
+    this.page = await this._agregarPagina(this.pdfDoc, estructura); // sin plantilla
+    // }
 
-    // ⚙️ Configuracion General
-    const generalFont = await this.pdfDoc.embedFont(estructura.general.fuente);
+    // ⚙️ Configuracion General - CON MAPEO DE FUENTES
+    const convertedFont = this.convertirFuente(estructura.general.fuente);
+    const generalFont = await this.pdfDoc.embedFont(this.getFontByString(convertedFont));
     const fontColor = estructura.general.color;
     // this.page.setFont(generalFont);
     // this.page.setFontSize(estructura.general.tamanoFuente);
     // this.page.setFontColor(rgb(fontColor[0], fontColor[1], fontColor[2]));
 
     return this.page;
-  }      
+  }
+
+  // ———————————————————————————————————————————————————————
+  // 🔍 Helper: Conversión de fuente
+  // ———————————————————————————————————————————————————————
+  private convertirFuente(fuente: string): string {
+    // Convertir el formato 'StandardFonts.Courier' al formato 'Courier'
+    if (fuente && fuente.startsWith('StandardFonts.')) {
+      let nombreFuente = fuente.replace('StandardFonts.', '');
+      // Ajustar nombres especiales
+      if (nombreFuente === 'TimesRomanBold') nombreFuente = 'Times-Bold';
+      if (nombreFuente === 'TimesRomanItalic') nombreFuente = 'Times-Italic';
+      if (nombreFuente === 'TimesRomanBoldItalic') nombreFuente = 'Times-BoldItalic';
+      return nombreFuente;
+    }
+    return fuente;
+  }
+
+  // ———————————————————————————————————————————————————————
+  // 🔍 Helper: Obtener fuente por string
+  // ———————————————————————————————————————————————————————
+  private getFontByString(fontName: string) {
+    // Mapeo de strings a StandardFonts
+    const fontMap: { [key: string]: any } = {
+      'Helvetica': StandardFonts.Helvetica,
+      'Helvetica-Bold': StandardFonts.HelveticaBold,
+      'Helvetica-Oblique': StandardFonts.HelveticaOblique,
+      'Helvetica-BoldOblique': StandardFonts.HelveticaBoldOblique,
+      'Times-Roman': StandardFonts.TimesRoman,
+      // 'Times-Bold': StandardFonts.TimesBold,
+      // 'Times-Italic': StandardFonts.TimesItalic,
+      // 'Times-BoldItalic': StandardFonts.TimesBoldItalic,
+      'Courier': StandardFonts.Courier,
+      'Courier-Bold': StandardFonts.CourierBold,
+      'Courier-Oblique': StandardFonts.CourierOblique,
+      'Courier-BoldOblique': StandardFonts.CourierBoldOblique,
+      'Symbol': StandardFonts.Symbol,
+      'ZapfDingbats': StandardFonts.ZapfDingbats,
+    };
+
+    // Devolver la fuente correspondiente o Helvetica por defecto
+    return fontMap[fontName] || StandardFonts.Helvetica;
+  }
 
   private async _agregarPagina(
-        pdfDoc: PDFDocument,
-        estructura: EstructuraJSON
-      ): Promise<PDFPage> {
+    pdfDoc: PDFDocument,
+    estructura: EstructuraJSON
+  ): Promise<PDFPage> {
 
-    const sizePapel = getPageSize(estructura.general.tamanoPapel as PageSizeName, 
-                                  estructura.general.orientacion);
+    const sizePapel = getPageSize(estructura.general.tamanoPapel as PageSizeName,
+      estructura.general.orientacion);
 
     if (!sizePapel) {
       throw new Error(`Tamaño de papel desconocido: ${estructura.general.tamanoPapel}`);
@@ -140,23 +190,23 @@ export class PdfGeneratorService {
     const page = pdfDoc.addPage(sizePapel);
 
     return page
-  }  
+  }
 
   private async _agregarPaginaConPlantilla(
-        pdfDoc: PDFDocument,
-        estructura: EstructuraJSON,
-        plantillaPdf: PDFDocument
-      ): Promise<PDFPage> {
+    pdfDoc: PDFDocument,
+    estructura: EstructuraJSON,
+    plantillaPdf: PDFDocument
+  ): Promise<PDFPage> {
 
     // 1️⃣ Determinar tamaño objetivo según estructura
-    const targetSize = getPageSize(estructura.general.tamanoPapel as PageSizeName, 
-                                   estructura.general.orientacion);
+    const targetSize = getPageSize(estructura.general.tamanoPapel as PageSizeName,
+      estructura.general.orientacion);
 
     if (!targetSize) {
       throw new Error(`Tamaño de papel desconocido: ${estructura.general.tamanoPapel}`);
     }
 
-    const targetWidth  = targetSize[0];
+    const targetWidth = targetSize[0];
     const targetHeight = targetSize[1];
 
     // 2️⃣ Crear página nueva con el tamaño deseado
@@ -172,7 +222,7 @@ export class PdfGeneratorService {
 
     // Calcula el factor de escala
     const scaleX = targetWidth / tplWidth;
-    const scaleY = targetHeight / tplHeight 
+    const scaleY = targetHeight / tplHeight
 
     // Aplica el nuevo tamaño a la plantilla
     plantillaPage.setSize(targetWidth, targetHeight);
@@ -182,8 +232,8 @@ export class PdfGeneratorService {
 
     // Centrar el escalado contenido en la nueva pagina
     const scaledDiff = {
-        width:  Math.round(targetWidth - scaleX * tplWidth),
-        height: Math.round(targetHeight - scaleY * tplHeight)
+      width: Math.round(targetWidth - scaleX * tplWidth),
+      height: Math.round(targetHeight - scaleY * tplHeight)
     };
 
     page.translateContent(Math.round(scaledDiff.width / 2), Math.round(scaledDiff.height / 2));
@@ -217,16 +267,16 @@ export class PdfGeneratorService {
   // ———————————————————————————————————————————————————————
   // ⚙️ Configurar metadata (igual que antes)
   // ———————————————————————————————————————————————————————
-  private async _configurarDocumento( estructura: EstructuraJSON): Promise<void> {
+  private async _configurarDocumento(estructura: EstructuraJSON): Promise<void> {
 
     // Titulo
-    this.pdfDoc.setTitle(estructura.general.nombre); 
+    this.pdfDoc.setTitle(estructura.general.nombre);
     this.pdfDoc.setAuthor('DiPS - GESSI');
     this.pdfDoc.setCreator('ProgramaYa');
     this.pdfDoc.setCreationDate(new Date());
 
   }
- 
+
 
 
   // ———————————————————————————————————————————————————————
@@ -261,18 +311,18 @@ export class PdfGeneratorService {
 
 
   // pdf-generator.service.ts → dentro de la clase PdfGeneratorService
-  public async getPreviewBlob(estructura: EstructuraJSON): Promise<Blob> {
-    const pdfBytes = await this.generar(estructura); // genera el Uint8Array
+  public async getPreviewBlob(estructura: EstructuraJSON, modoDepuracion: boolean): Promise<Blob> {
+    const pdfBytes = await this.generar(estructura, modoDepuracion); // genera el Uint8Array
     return new Blob([pdfBytes], { type: 'application/pdf' });
   }
 
 }
-  // ———————————————————————————————————————————————————————
-  // 🖼️ Renderizado (placeholders — reemplázalos con tu lógica real)
-  // ———————————————————————————————————————————————————————
-  // ———————————————————————————————————————————————————————
-  // 🔄 Helper 
-  // ———————————————————————————————————————————————————————
-  // ———————————————————————————————————————————————————————
-  // 🎨 Helper: 
-  // ———————————————————————————————————————————————————————
+// ———————————————————————————————————————————————————————
+// 🖼️ Renderizado (placeholders — reemplázalos con tu lógica real)
+// ———————————————————————————————————————————————————————
+// ———————————————————————————————————————————————————————
+// 🔄 Helper
+// ———————————————————————————————————————————————————————
+// ———————————————————————————————————————————————————————
+// 🎨 Helper:
+// ———————————————————————————————————————————————————————

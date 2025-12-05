@@ -24,15 +24,15 @@ import {
   ElementoImagen,
   ElementoLinea,
   ElementoRectangulo,
-  TipoElemento
+  TipoElemento,
 } from '@serv/pdf-crear/models/json-estructura.model';
 
 import { EditarNodoService } from '../service/editar-nodo.service';
 
 // Importar los nuevos componentes de parámetros
 import { ParametrosGeneralesComponent } from '../general/parametros-generales.component'
-import { ParametrosTablaComponent } from '../tabla/parametros-tabla.component'
-import { ParametrosColumnaComponent } from '../columna/parametros-columna.component';
+//import { ParametrosTablaComponent } from '../tabla/parametros-tabla.component'
+//import { ParametrosColumnasComponent } from '../columna/parametros-columna.component';
 
 @Component({
   selector: 'app-arbol-estructura',
@@ -49,8 +49,8 @@ import { ParametrosColumnaComponent } from '../columna/parametros-columna.compon
     CommonModule,
 
     ParametrosGeneralesComponent,
-    ParametrosTablaComponent,
-    ParametrosColumnaComponent
+    //   ParametrosTablaComponent,
+    //  ParametrosColumnasComponent
   ],
   templateUrl: './arbol-estructura.component.html',
   styleUrl: './arbol-estructura.component.scss'

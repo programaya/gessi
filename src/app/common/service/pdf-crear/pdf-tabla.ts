@@ -1,41 +1,43 @@
 import { inject, Injectable } from '@angular/core';
-import { PDFPage, 
-         rgb, 
-         StandardFonts, 
-         Color, 
-         PDFFont, 
-         TextAlignment, 
-         PDFDocument} from 'pdf-lib';
+import {
+    PDFPage,
+    rgb,
+    StandardFonts,
+    Color,
+    PDFFont,
+    TextAlignment,
+    PDFDocument
+} from 'pdf-lib';
 import { mm2pt, pt2mm, NAMED_COLORS } from './utils/page-size';
-import { Campo, EstructuraJSON } from './models/json-estructura.model';
+//import { Campo, EstructuraJSON } from './models/json-estructura.model';
+import { EstructuraJSON } from './models/json-estructura.model';
 import { ElementosPDFService } from './pdf-elementos';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service';
 import { DomSanitizer } from '@angular/platform-browser';
-import { PdfGeneratorService } from './pdf-editor.service';
-//import { es } from '@faker-js/faker/.';
+//import { PdfGeneratorService } from './pdf-editor.service';
 
 
 @Injectable({
-  providedIn: 'root',
+    providedIn: 'root',
 })
 export class TablaPDFService {
 
     #elementos = inject(ElementosPDFService);
-    #pdfGenerador = inject(PdfGeneratorService);
+    //    #pdfGenerador = inject(PdfGeneratorService);
 
-    registro: Campo[] = [];
+    //    registro: Campo[] = [];
 
     constructor(
 
-            public themeService: CustomizerSettingsService,
-            private sanitizer: DomSanitizer,
-  
+        public themeService: CustomizerSettingsService,
+        private sanitizer: DomSanitizer,
+
     ) { }
 
     async armadoTabla(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
 
         // Si no hay tabla retorna
-        if(this.isEmptyObject(estructura.tabla))  { return }
+        if (this.isEmptyObject(estructura.tabla)) { return }
 
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
@@ -54,55 +56,55 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
 
         // Dibuja Encabezado
-        await this.#elementos.renderizarRectangulo(page,{
+        await this.#elementos.renderizarRectangulo(page, {
             x: tabla.x,
             y: tabla.y,
             ancho: tabla.ancho,
             alto: tabla.alturaCabecera,
             colorRelleno: tabla.headerColor,
-            opacity:  0.5
+            opacity: 0.5
         })
 
         // Dibuja cuerpo tabla
         if (tabla.colorRelleno) {
-            await this.#elementos.renderizarRectangulo(page,{
+            await this.#elementos.renderizarRectangulo(page, {
                 x: tabla.x,
                 y: tabla.y + tabla.alto - tabla.alturaCabecera,
                 ancho: tabla.ancho,
-                alto: tabla.alto - tabla.alturaCabecera, 
+                alto: tabla.alto - tabla.alturaCabecera,
                 bordeGrosor: tabla.bordeGrosor || 0,
-                bordeColor: tabla.bordeColor, 
+                bordeColor: tabla.bordeColor,
                 colorRelleno: tabla.colorRelleno || "",
                 opacity: 0.5
-            })            
+            })
         }
 
         // Dibuja borde derecho
-        await this.#elementos.renderizarLinea(page,{
+        await this.#elementos.renderizarLinea(page, {
             x1: tabla.x,
             y1: tabla.y,
             x2: tabla.x,
-            y2: tabla.y + tabla.alto - tabla.alturaCabecera,    
+            y2: tabla.y + tabla.alto - tabla.alturaCabecera,
             grosor: 0.5,
             color: tabla.headerColor,
         })
 
         // Dibuja borde izquierdo
-        await this.#elementos.renderizarLinea(page,{
+        await this.#elementos.renderizarLinea(page, {
             x1: tabla.x + tabla.ancho,
             y1: tabla.y,
             x2: tabla.x + tabla.ancho,
-            y2: tabla.y + tabla.alto - tabla.alturaCabecera,    
+            y2: tabla.y + tabla.alto - tabla.alturaCabecera,
             grosor: 0.5,
             color: tabla.headerColor,
         })
 
         // Dibuja borde Inferior
-        await this.#elementos.renderizarLinea(page,{
+        await this.#elementos.renderizarLinea(page, {
             x1: tabla.x,
             y1: tabla.y + tabla.alto - tabla.alturaCabecera,
             x2: tabla.x + tabla.ancho,
-            y2: tabla.y + tabla.alto - tabla.alturaCabecera,    
+            y2: tabla.y + tabla.alto - tabla.alturaCabecera,
             grosor: 5,
             color: tabla.headerColor,
             opacity: 0.5
@@ -115,29 +117,29 @@ export class TablaPDFService {
         const columnas = tabla.columnas;
 
         // 1. Ordenar primero (mejor semántica: ordenar → luego calcular posiciones)
-        this.registro = [...columnas]
-        .map(col => ({
-            orden: col.orden,
-            xInicio: col.x,           // provisorio
-            xFin: col.x + col.ancho,  // provisorio
-            ancho: col.ancho,
-            titulo: col.titulo,
-            fuente: col.fuente,
-            tamanoFuente: col.tamanoFuente,
-            color: col.color,
-            fondoColumna: col.fondoColumna,                                                                                 
-            elemento: [...col.elemento],
-        }))
-        .sort((a, b) => (a.orden ?? Infinity) - (b.orden ?? Infinity));
+        // this.registro = [...columnas]
+        // .map(col => ({
+        //     orden: col.orden,
+        //     xInicio: col.x,           // provisorio
+        //     xFin: col.x + col.ancho,  // provisorio
+        //     ancho: col.ancho,
+        //     titulo: col.titulo,
+        //     fuente: col.fuente,
+        //     tamanoFuente: col.tamanoFuente,
+        //     color: col.color,
+        //     fondoColumna: col.fondoColumna,                                                                                 
+        //     elemento: [...col.elemento],
+        // }))
+        // .sort((a, b) => (a.orden ?? Infinity) - (b.orden ?? Infinity));
 
-        // 2. Recalcular posiciones secuenciales (ahora SÍ definitivo)
-        let xActual = tabla.x;
-        for (const campo of this.registro) {
-            campo.xInicio = xActual;
-            xActual += campo.ancho;
-            campo.xFin = xActual;
-        }
-       
+        // // 2. Recalcular posiciones secuenciales (ahora SÍ definitivo)
+        // let xActual = tabla.x;
+        // for (const campo of this.registro) {
+        //     campo.xInicio = xActual;
+        //     xActual += campo.ancho;
+        //     campo.xFin = xActual;
+        // }
+
     }
 
     private async _dibujaColumnas(estructura: EstructuraJSON, page: PDFPage): Promise<void> {
@@ -145,42 +147,42 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        for (const campo of this.registro) {
-            // 1. Medir texto para alineación centrada
-            const font = await page.doc.embedFont(campo.fuente || StandardFonts.Helvetica);
-            const textWidth = font.widthOfTextAtSize(campo.titulo, campo.tamanoFuente || 10);
-            const textHeight = font.heightAtSize(campo.tamanoFuente || 10);
+        // for (const campo of this.registro) {
+        //     // 1. Medir texto para alineación centrada
+        //     const font = await page.doc.embedFont(campo.fuente || StandardFonts.Helvetica);
+        //     const textWidth = font.widthOfTextAtSize(campo.titulo, campo.tamanoFuente || 10);
+        //     const textHeight = font.heightAtSize(campo.tamanoFuente || 10);
 
-            const availableWidth = campo.xFin - campo.xInicio;
-            const centeredX = campo.xInicio + (availableWidth - textWidth) / 2;
+        //     const availableWidth = campo.xFin - campo.xInicio;
+        //     const centeredX = campo.xInicio + (availableWidth - textWidth) / 2;
 
-            // 2. Escribir Titulo
-            this.#elementos.renderizarTexto(page, {
-                contenido: campo.titulo,
-                fuente: campo.fuente,
-                tamano: campo.tamanoFuente,
-                color: campo.color,
-                x: centeredX,
-                y: tabla.y
-            })
+        //     // 2. Escribir Titulo
+        //     this.#elementos.renderizarTexto(page, {
+        //         contenido: campo.titulo,
+        //         fuente: campo.fuente,
+        //         tamano: campo.tamanoFuente,
+        //         color: campo.color,
+        //         x: centeredX,
+        //         y: tabla.y
+        //     })
 
-            // 3. linea separacion
-            await this.#elementos.renderizarLinea(page,{
-                x1: campo.xFin,
-                y1: tabla.y, 
-                x2: campo.xFin,
-                y2: tabla.y + tabla.alto - tabla.alturaCabecera,   
-                grosor: 0.5,
-                color: tabla.headerColor,
-            })
+        //     // 3. linea separacion
+        //     await this.#elementos.renderizarLinea(page,{
+        //         x1: campo.xFin,
+        //         y1: tabla.y, 
+        //         x2: campo.xFin,
+        //         y2: tabla.y + tabla.alto - tabla.alturaCabecera,   
+        //         grosor: 0.5,
+        //         color: tabla.headerColor,
+        //     })
 
-                
-         
-        }
-        
+
+
+        // }
+
     }
 
-    
+
 
 
     // drawTable(
@@ -207,7 +209,7 @@ export class TablaPDFService {
     //     } = options;
 
     //     // --- Funciones auxiliares ---
-         // Función auxiliar: divide texto en líneas que quepan en un ancho dado
+    // Función auxiliar: divide texto en líneas que quepan en un ancho dado
     //     const splitTextToLines = (text: string, width: number, page: any): string[] => {
     //         if (!text) return [''];
     //         const words = text.toString().split(' ');
@@ -420,9 +422,9 @@ export class TablaPDFService {
 
 
     private isEmptyObject(obj: any): boolean {
-        return obj != null && 
-            typeof obj === 'object' && 
-            !Array.isArray(obj) && 
+        return obj != null &&
+            typeof obj === 'object' &&
+            !Array.isArray(obj) &&
             Object.keys(obj).length === 0;
     }
 }

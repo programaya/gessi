@@ -144,11 +144,11 @@
                 <app-parametros-generales [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
                 </app-parametros-generales>
                 } @else if (editorActivo === 'tabla' && datosEditor) {
-                <app-parametros-tabla [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
-                </app-parametros-tabla>
+                <!-- <app-parametros-tabla [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
+                </app-parametros-tabla> -->
                 } @else if (editorActivo === 'columna' && datosEditor) {
-                <app-parametros-columna [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
-                </app-parametros-columna>
+                <!-- <app-parametros-columna [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
+                </app-parametros-columna> -->
                 }
 
 

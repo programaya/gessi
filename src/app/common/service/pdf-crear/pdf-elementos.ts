@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { PDFPage, rgb, StandardFonts, Color, PDFDocument} from 'pdf-lib';
+import { PDFPage, rgb, StandardFonts, Color, PDFDocument } from 'pdf-lib';
 import { mm2pt, pt2mm, NAMED_COLORS } from './utils/page-size';
 import { EstructuraJSON } from './models/json-estructura.model';
 //import { TablaPDFService } from './pdf-tabla';
@@ -13,35 +13,35 @@ export class ElementosPDFService {
 
   async armadoElementos(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
 
-    for (const elemento of estructura.elementos) {
-      switch (elemento.tipo) {
-        case 'texto':                   
-          await this.renderizarTexto(page, elemento);
-          break;
-        case 'numero':
-          await this.renderizarNumero(page, elemento);
-          break;
-        case 'linea':
-          await this.renderizarLinea(page, elemento);
-          break;
-        case 'rectangulo':
-          await this.renderizarRectangulo(page, elemento);
-          break;
-        case 'imagen':
-          await this.renderizarImagen(page, elemento, pdfDoc);
-          break;
-        }
-    }
+    // for (const elemento of estructura.elementos) {
+    //   switch (elemento.tipo) {
+    //     case 'texto':                   
+    //       await this.renderizarTexto(page, elemento);
+    //       break;
+    //     case 'numero':
+    //       await this.renderizarNumero(page, elemento);
+    //       break;
+    //     case 'linea':
+    //       await this.renderizarLinea(page, elemento);
+    //       break;
+    //     case 'rectangulo':
+    //       await this.renderizarRectangulo(page, elemento);
+    //       break;
+    //     case 'imagen':
+    //       await this.renderizarImagen(page, elemento, pdfDoc);
+    //       break;
+    //     }
+    // }
   }
 
   async renderizarTexto(page: PDFPage, elemento: any): Promise<void> {
-   
+
     const width = page.getWidth();
     const height = page.getHeight();
-    const { contenido, fuente, tamano, color, ancho } = elemento; 
+    const { contenido, fuente, tamano, color, ancho } = elemento;
 
     const x = mm2pt(elemento.x);
-    const y = height - mm2pt(elemento.y) 
+    const y = height - mm2pt(elemento.y)
 
     if (!contenido || contenido.trim() === '') {
       console.warn('El contenido del texto está vacío. No se dibujará nada.');
@@ -71,17 +71,17 @@ export class ElementosPDFService {
 
     const width = page.getWidth();
     const height = page.getHeight();
-    const { dato, 
-            fuente, 
-            tamano, 
-            color,
-            colorNegativo} = elemento; 
-   
+    const { dato,
+      fuente,
+      tamano,
+      color,
+      colorNegativo } = elemento;
+
     // 1. Validar valor numérico        
     if (dato == null || isNaN(Number(dato))) {
       console.warn('El valor del número no es válido. No se dibujará nada.');
       return;
-    } 
+    }
 
     // 2. paso el string a número
     let valor = Number(dato);
@@ -96,10 +96,10 @@ export class ElementosPDFService {
     // 3. Formateo  
     //let textoValor = valor.toFixed(elemento.decimales || 0);  
     let textoValor = this.formatearNumero(
-                                valor,
-                                elemento.decimales,
-                                elemento.cerosIzquierda || 0
-                              );
+      valor,
+      elemento.decimales,
+      elemento.cerosIzquierda || 0
+    );
 
     if (elemento.simbolo) {
       if (elemento.atras) {
@@ -130,10 +130,10 @@ export class ElementosPDFService {
   }
 
   async renderizarLinea(page: PDFPage, elemento: any): Promise<void> {
-   
+
     const wuidth = page.getWidth();
     const height = page.getHeight();
-    const { grosor, color } = elemento; 
+    const { grosor, color } = elemento;
 
     const x1 = mm2pt(elemento.x1);
     const y1 = height - mm2pt(elemento.y1);
@@ -141,18 +141,18 @@ export class ElementosPDFService {
     const y2 = height - mm2pt(elemento.y2);
 
     page.drawLine({
-        start: { x: x1, y: y1 },
-        end: { x: x2, y: y2 },
-        color: this.toPdfColor(color),
-        thickness: grosor
-      });
+      start: { x: x1, y: y1 },
+      end: { x: x2, y: y2 },
+      color: this.toPdfColor(color),
+      thickness: grosor
+    });
   }
 
   async renderizarRectangulo(page: PDFPage, elemento: any): Promise<void> {
-   
-//    const width = page.getWidth();
+
+    //    const width = page.getWidth();
     const height = page.getHeight();
-//    const { color } = elemento; 
+    //    const { color } = elemento; 
 
     const x = mm2pt(elemento.x);
     const y = height - mm2pt(elemento.y);
@@ -331,50 +331,50 @@ export class ElementosPDFService {
   }
 
   formatearNumero(
-      valor: number | null | undefined,
-      decimales: number = 2,
-      cerosIzquierda: number = 0
-    ): string {
+    valor: number | null | undefined,
+    decimales: number = 2,
+    cerosIzquierda: number = 0
+  ): string {
 
-      // Manejar null/undefined/NaN
-      if (valor == null || isNaN(valor)) {
-        const entero = cerosIzquierda ? '0'.repeat(cerosIzquierda) : '0';
-        const parteDecimal = decimales > 0 ? '0'.repeat(decimales) : '';
-        return decimales > 0 ? `${entero},${parteDecimal}` : entero;
-      }
+    // Manejar null/undefined/NaN
+    if (valor == null || isNaN(valor)) {
+      const entero = cerosIzquierda ? '0'.repeat(cerosIzquierda) : '0';
+      const parteDecimal = decimales > 0 ? '0'.repeat(decimales) : '';
+      return decimales > 0 ? `${entero},${parteDecimal}` : entero;
+    }
 
-      //
-      const factor = Math.pow(10, decimales);
-      const redondeado = Math.round(valor * factor) / factor;
-      const esNegativo = redondeado < 0;
-      const absValor = Math.abs(redondeado);
+    //
+    const factor = Math.pow(10, decimales);
+    const redondeado = Math.round(valor * factor) / factor;
+    const esNegativo = redondeado < 0;
+    const absValor = Math.abs(redondeado);
 
-      // Separar entero y decimal
-      const enteroNum = Math.floor(absValor);
-      const enteroStr = enteroNum.toString();
+    // Separar entero y decimal
+    const enteroNum = Math.floor(absValor);
+    const enteroStr = enteroNum.toString();
 
-      // Aplicar padding a la parte entera
-      const enteroConCeros = cerosIzquierda
-        ? enteroStr.padStart(cerosIzquierda, '0')
-        : enteroStr;
+    // Aplicar padding a la parte entera
+    const enteroConCeros = cerosIzquierda
+      ? enteroStr.padStart(cerosIzquierda, '0')
+      : enteroStr;
 
-      // Formatear miles SOLO en la parte entera
-      const enteroConPuntos = enteroConCeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    // Formatear miles SOLO en la parte entera
+    const enteroConPuntos = enteroConCeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-      // Parte decimal
-      let parteDecimal = '';
-      if (decimales > 0) {
-        const decPart = (absValor - enteroNum).toFixed(decimales).split('.')[1] || '';
-        parteDecimal = decPart.padEnd(decimales, '0').slice(0, decimales);
-      }
+    // Parte decimal
+    let parteDecimal = '';
+    if (decimales > 0) {
+      const decPart = (absValor - enteroNum).toFixed(decimales).split('.')[1] || '';
+      parteDecimal = decPart.padEnd(decimales, '0').slice(0, decimales);
+    }
 
-      // Ensamblar
-      let resultado = enteroConPuntos;
-      if (decimales > 0) {
-        resultado += ',' + parteDecimal;
-      }
+    // Ensamblar
+    let resultado = enteroConPuntos;
+    if (decimales > 0) {
+      resultado += ',' + parteDecimal;
+    }
 
-      return esNegativo ? '-' + resultado : resultado;
+    return esNegativo ? '-' + resultado : resultado;
   }
 
   reemplazarMarcadores(texto: string, elementoConfig?: any): string {

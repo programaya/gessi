@@ -28,48 +28,69 @@
         <app-arbol-estructura></app-arbol-estructura>
     </div>
     <div class="col-lg-8 col-md-12">
-        <mat-card class="daxa-card chat-card mb-25 border-radius bg-white border-none d-block"
+        <mat-card class="daxa-card preview-card mb-25 border-radius bg-white border-none d-block"
             [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
             <mat-card-content>
-                <div class="chat-header d-md-flex align-items-center justify-content-between">
-                    <div class="user d-flex align-items-center">
-                        <div class="title">
-                            <span class="d-block fw-medium">
-                                Archivo
-                            </span>
-                        </div>
+                <div class="preview-header d-md-flex align-items-center justify-content-between">
+                    <div class="title">
+                        <span class="d-block fw-medium">
+                            Vista Previa del PDF
+                        </span>
+                        <small class="d-block text-muted">Archivo: {{ nombreArchivoActual || 'Sin archivo' }}</small>
                     </div>
                     <div class="buttons-list d-flex align-items-center">
-                        <button mat-button class="text-body">
-                            <i class="material-symbols-outlined">
-                                call
-                            </i>
+                        <!-- <button mat-button class="text-body" (click)="actualizarVistaPrevia()">
+                            <i class="material-symbols-outlined">refresh</i>
+                            Actualizar
+                        </button> -->
+                        <mat-slide-toggle (change)="toggleDebug()">Regla</mat-slide-toggle>
+                        <!-- <button mat-button class="text-body" (click)="descargarPDF()">
+                            <i class="material-symbols-outlined">download</i>
+                            Descargar
+                        </button> -->
+                        <!-- <button type="button" class="text-body" mat-button [matMenuTriggerFor]="previewMenu">
+                            <i class="material-symbols-outlined">more_horiz</i>
                         </button>
-                        <button mat-button class="text-body">
-                            <i class="material-symbols-outlined">
-                                videocam
-                            </i>
-                        </button>
-                        <button type="button" class="text-body" mat-button [matMenuTriggerFor]="chatHeaderMenu">
-                            <i class="material-symbols-outlined">
-                                more_horiz
-                            </i>
-                        </button>
-                        <mat-menu #chatHeaderMenu="matMenu" class="card-header-menu" xPosition="before">
-                            <button mat-menu-item>
-                                Mute Chat
+                        <mat-menu #previewMenu="matMenu" class="card-header-menu" xPosition="before">
+                            <button mat-menu-item (click)="toggleDebug()">
+                                {{ modoDepuracion ? 'Desactivar' : 'Activar' }} Depuración
                             </button>
-                            <button mat-menu-item>
-                                Delete
+                            <button mat-menu-item (click)="ajustarZoom(0.8)">
+                                Ajustar Zoom 80%
                             </button>
-                            <button mat-menu-item>
-                                Block
+                            <button mat-menu-item (click)="ajustarZoom(1)">
+                                Ajustar Zoom 100%
                             </button>
-                        </mat-menu>
+                            <button mat-menu-item (click)="ajustarZoom(1.2)">
+                                Ajustar Zoom 120%
+                            </button>
+                        </mat-menu> -->
                     </div>
                 </div>
                 <div class="border"></div>
-                <div class="chat-body">
+
+                <div class="preview-body">
+                    <div *ngIf="cargando" class="loading-container">
+                        <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+                        <p>Generando vista previa...</p>
+                    </div>
+
+                    <div *ngIf="!cargando && error" class="error-container">
+                        <i class="material-symbols-outlined error-icon">error</i>
+                        <p>{{ error }}</p>
+                    </div>
+
+                    <div *ngIf="!cargando && !error && pdfSrc" class="pdf-preview-container">
+                        <iframe [src]="pdfSrc" type="application/pdf" width="100%" height="600px"
+                            [style.transform]="'scale(' + zoomLevel + ')'" [style.transform-origin]="'top left'"
+                            style="border: none;">
+                        </iframe>
+                    </div>
+
+                    <div *ngIf="!cargando && !error && !pdfSrc" class="no-preview-container">
+                        <i class="material-symbols-outlined placeholder-icon">picture_as_pdf</i>
+                        <p>Seleccione o cree una estructura para ver la vista previa</p>
+                    </div>
                 </div>
             </mat-card-content>
         </mat-card>
