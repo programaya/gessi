@@ -1,0 +1,54 @@
+/* parametros-tabla/parametros-tabla.component.scss */
+.parametros-tabla-form {
+  padding: 16px;
+
+  .form-section {
+    margin-bottom: 24px;
+
+    h6 {
+      margin: 0 0 16px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+    }
+
+    .full-width {
+      width: 100%;
+      margin-bottom: 16px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding-top: 16px;
+    border-top: 1px solid #e0e0e0;
+
+    button {
+      margin-left: 8px;
+    }
+  }
+}
+
+// Estilos para tema oscuro si aplica
+.component-dark-theme {
+  .parametros-tabla-form {
+    .form-section {
+      h6 {
+        border-bottom-color: #444;
+        color: #bbb;
+      }
+    }
+
+    .form-actions {
+      border-top-color: #444;
+    }
+  }
+}

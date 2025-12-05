@@ -20,6 +20,23 @@ export class EditarNodoService {
   }
 
   /**
+   * Inicializa la estructura con una nueva configuración.
+   * @param nuevaEstructura La nueva estructura para reemplazar la actual.
+   */
+  inicializarEstructura(nuevaEstructura: typeof estructuraConfiguracion): void {
+    this.estructura = JSON.parse(JSON.stringify(nuevaEstructura)); // Copia profunda
+    console.log('Estructura inicializada con nueva configuración:', this.estructura);
+  }
+
+  /**
+   * Limpia la estructura actual y la restablece a la configuración estándar.
+   */
+  limpiarEstructura(): void {
+    this.estructura = JSON.parse(JSON.stringify(estructuraConfiguracion));
+    console.log('Estructura limpiada y restablecida a la configuración estándar:', this.estructura);
+  }
+
+  /**
    * Obtiene un nodo por su ID y devuelve una copia de sus datos para la forma.
    * @param id El ID del nodo a obtener.
    * @returns Un objeto con los datos del nodo o undefined si no se encuentra.

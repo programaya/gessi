@@ -31,6 +31,8 @@ import { EditarNodoService } from '../service/editar-nodo.service';
 
 // Importar los nuevos componentes de parámetros
 import { ParametrosGeneralesComponent } from '../general/parametros-generales.component'
+import { ParametrosTablaComponent } from '../tabla/parametros-tabla.component'
+import { ParametrosColumnaComponent } from '../columna/parametros-columna.component';
 
 @Component({
   selector: 'app-arbol-estructura',
@@ -45,8 +47,10 @@ import { ParametrosGeneralesComponent } from '../general/parametros-generales.co
     MatTabsModule,
     MatIconModule,
     CommonModule,
-    ParametrosGeneralesComponent // Añadido el componente de parámetros generales
-    // Aquí se añadirán futuros componentes de parámetros
+
+    ParametrosGeneralesComponent,
+    ParametrosTablaComponent,
+    ParametrosColumnaComponent
   ],
   templateUrl: './arbol-estructura.component.html',
   styleUrl: './arbol-estructura.component.scss'

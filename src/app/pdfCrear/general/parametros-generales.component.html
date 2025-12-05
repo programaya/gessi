@@ -33,7 +33,11 @@
 
     <mat-form-field appearance="fill" class="full-width">
       <mat-label>Fuente</mat-label>
-      <input matInput formControlName="fuente" placeholder="Tipo de fuente">
+      <mat-select formControlName="fuente">
+        @for (font of fontOptions; track font) {
+        <mat-option [value]="font.value">{{ font.label }}</mat-option>
+        }
+      </mat-select>
     </mat-form-field>
 
     <mat-form-field appearance="fill" class="full-width">

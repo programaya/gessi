@@ -1,0 +1,72 @@
+<!-- parametros-columna/parametros-columna.component.html -->
+<form [formGroup]="formularioGeneral" (ngSubmit)="onSubmit()" class="parametros-columna-form">
+  <div class="form-section">
+    <h6>Configuración General</h6>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" placeholder="Nombre de la configuración columna">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Tamaño de Papel</mat-label>
+      <mat-select formControlName="tamanoPapel">
+        @for (papel of papelOptions; track papel) {
+        <mat-option [value]="papel">{{ papel }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Orientación</mat-label>
+      <mat-select formControlName="orientacion">
+        @for (orientacion of orientacionOptions; track orientacion) {
+        <mat-option [value]="orientacion">{{ orientacion }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Archivo (opcional)</mat-label>
+      <input matInput formControlName="archivo" placeholder="Ruta del archivo de plantilla">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Fuente</mat-label>
+      <mat-select formControlName="fuente">
+        @for (font of fontOptions; track font) {
+        <mat-option [value]="font.value">{{ font.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Tamaño de Fuente</mat-label>
+      <input matInput type="number" formControlName="tamanoFuente" placeholder="Tamaño de fuente">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Color (#hex)</mat-label>
+      <input matInput formControlName="color" placeholder="Color en formato hexadecimal">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Altura Encabezado</mat-label>
+      <input matInput type="number" formControlName="alturaEncabezado" placeholder="Altura del encabezado">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Altura Pie de Página</mat-label>
+      <input matInput type="number" formControlName="alturaPie" placeholder="Altura del pie de página">
+    </mat-form-field>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" mat-raised-button color="primary" [disabled]="!formularioGeneral.valid">
+      Guardar
+    </button>
+    <button type="button" mat-button (click)="onReset()">
+      Restablecer
+    </button>
+  </div>
+</form>

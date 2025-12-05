@@ -143,28 +143,15 @@
                 @if (editorActivo === 'general' && datosEditor) {
                 <app-parametros-generales [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
                 </app-parametros-generales>
+                } @else if (editorActivo === 'tabla' && datosEditor) {
+                <app-parametros-tabla [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
+                </app-parametros-tabla>
+                } @else if (editorActivo === 'columna' && datosEditor) {
+                <app-parametros-columna [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
+                </app-parametros-columna>
                 }
-                <!-- Aquí se añadirán futuras condiciones para otros editores -->
-                <!--
-        @if (editorActivo === 'tabla' && datosEditor) {
-          <app-parametros-tabla
-            [parametros]="datosEditor"
-            (parametrosChanged)="onParametrosChanged($event)">
-          </app-parametros-tabla>
-        }
-        @if (editorActivo === 'columna' && datosEditor) {
-          <app-parametros-columna
-            [parametros]="datosEditor"
-            (parametrosChanged)="onParametrosChanged($event)">
-          </app-parametros-columna>
-        }
-        @if (editorActivo === 'elemento' && datosEditor) {
-          <app-parametros-elemento
-            [parametros]="datosEditor"
-            (parametrosChanged)="onParametrosChanged($event)">
-          </app-parametros-elemento>
-        }
-        -->
+
+
             </mat-card-content>
         </mat-card>
     </div>
