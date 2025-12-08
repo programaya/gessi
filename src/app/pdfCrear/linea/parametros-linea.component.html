@@ -1,0 +1,57 @@
+<!-- parametros-linea/parametros-linea.component.html -->
+<form [formGroup]="formularioLinea" (ngSubmit)="onSubmit()" class="parametros-linea-form">
+  <div class="form-section">
+    <h6>Línea</h6>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Nombre Elemento</mat-label>
+      <input matInput formControlName="nombre" placeholder="Nombre">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="coordinate-field">
+      <mat-label>Orden</mat-label>
+      <input matInput type="number" step="0.1" formControlName="orden" placeholder="0">
+    </mat-form-field>
+
+    <mat-divider></mat-divider>
+
+    <mat-form-field appearance="fill" class="coordinate-field">
+      <mat-label>X</mat-label>
+      <input matInput type="number" step="0.1" formControlName="x" placeholder="0">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="coordinate-field">
+      <mat-label>Y</mat-label>
+      <input matInput type="number" step="0.1" formControlName="y" placeholder="0">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="coordinate-field">
+      <mat-label>X2</mat-label>
+      <input matInput type="number" step="0.1" formControlName="x2" placeholder="0">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="coordinate-field">
+      <mat-label>Y2</mat-label>
+      <input matInput type="number" step="0.1" formControlName="y2" placeholder="0">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Grosor</mat-label>
+      <input matInput type="number" step="0.1" formControlName="grosor" placeholder="1">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Color (#hex)</mat-label>
+      <input matInput formControlName="color" placeholder="#000000">
+    </mat-form-field>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" mat-raised-button color="primary" [disabled]="!formularioLinea.valid">
+      Guardar
+    </button>
+    <button type="button" mat-button (click)="onReset()">
+      Restablecer
+    </button>
+  </div>
+</form>

@@ -16,13 +16,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-
-import { EditarNodoService } from './service/editar-nodo.service';
-import { PdfGeneratorService } from '@serv/pdf-crear/pdf-editor.service'
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 // Componentes
 import { ArbolEstructuraComponent } from './estructura/arbol-estructura.component';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+
+// Servicios
+import { EditarNodoService } from './service/editar-nodo.service';
+import { PdfGeneratorService } from '@serv/pdf-crear/pdf-editor.service';
+import { JsonFileService } from '@serv/pdf-crear/json-file/json-file.service';
 
 @Component({
     selector: 'app-pdf-crear',
@@ -50,6 +52,7 @@ export class PDFCrearComponent implements OnInit, OnDestroy {
 
     #editarNodo = inject(EditarNodoService);
     #pdfGenerator = inject(PdfGeneratorService);
+    #jsonFileService = inject(JsonFileService); // Inyectar el servicio
     sanitizer = inject(DomSanitizer);
 
     // Variables para la vista previa
@@ -107,7 +110,6 @@ export class PDFCrearComponent implements OnInit, OnDestroy {
     }
 
     actualizarVistaPrevia(): void {
-        // Suscribirse una sola vez para obtener el valor actual
         this.#editarNodo.estructura$.pipe(take(1)).subscribe(async (estructuraActual) => {
             if (estructuraActual) {
                 await this.generarVistaPrevia(estructuraActual, this.modoDepuracion);
@@ -116,33 +118,13 @@ export class PDFCrearComponent implements OnInit, OnDestroy {
     }
 
     descargarPDF(): void {
-        // this.#editarNodo.estructura$.pipe(take(1)).subscribe(async (estructuraActual) => {
-        //     if (estructuraActual) {
-        //               try {
-        //     const pdfBytes = await this.#pdfGenerator.generar(estructuraActual, this.modoDepuracion);
-        //     const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-        //     const url = URL.createObjectURL(blob);
-        //     const a = document.createElement('a');
-        //     a.href = url;
-        //     a.download = (estructuraActual.general?.nombre || 'documento') + '.pdf';
-        //     document.body.appendChild(a);
-        //     a.click();
-        //     document.body.removeChild(a);
-        //     URL.revokeObjectURL(url);
-        // } catch (err) {
-        //             console.error('Error descargando PDF:', err);
-        //             this.error = 'Error al descargar el PDF';
-        //         }
-        //     }
-        // });
+        // Implementación pendiente
     }
 
     toggleDebug(): void {
         this.modoDepuracion = !this.modoDepuracion;
-        // Actualizar la vista previa con el nuevo modo de depuración
         this.#editarNodo.estructura$.pipe(take(1)).subscribe(async (estructuraActual) => {
             if (estructuraActual) {
-                //               this.#pdfGenerator.modoDepuracion = this.modoDepuracion;
                 await this.generarVistaPrevia(estructuraActual, this.modoDepuracion);
             }
         });
@@ -150,5 +132,39 @@ export class PDFCrearComponent implements OnInit, OnDestroy {
 
     ajustarZoom(nivel: number): void {
         this.zoomLevel = nivel;
+    }
+
+    // --- Métodos nuevos para guardar y cargar archivos JSON ---
+
+    guardarJson(): void {
+        const estructuraActual = this.#editarNodo.getEstructura();
+        if (estructuraActual) {
+            const jsonString = JSON.stringify(estructuraActual, null, 2);
+            const nombreArchivo = this.nombreArchivoActual || 'estructura';
+            this.#jsonFileService.saveJsonToFile(jsonString, nombreArchivo);
+        } else {
+            alert('No hay estructura para guardar.');
+        }
+    }
+
+    onFileSelected(event: any): void {
+        const file: File = event.target.files[0];
+        if (file && file.type === 'application/json') {
+            this.#jsonFileService.readJsonFromFile(file)
+                .then((jsonData) => {
+                    // Aquí usamos el método setEstructura del servicio
+                    this.#editarNodo.setEstructura(jsonData);
+                    this.nombreArchivoActual = file.name.replace('.json', '');
+                    console.log('Archivo JSON cargado y estructura actualizada:', jsonData);
+                })
+                .catch((error) => {
+                    console.error('Error al leer el archivo JSON:', error);
+                    alert('Error al leer el archivo JSON.');
+                });
+        } else {
+            alert('Por favor, selecciona un archivo .json válido.');
+        }
+        // Reiniciar el input file para permitir volver a seleccionar el mismo archivo
+        event.target.value = '';
     }
 }

@@ -60,6 +60,7 @@ export interface TroncoTabla extends NodoBase { // Extiende de NodoBase
   alturaFila: number;
   alturaCabecera: number;
   headerColor?: string;
+  headerTextColor?: string,
   bordeGrosor?: number;
   bordeColor?: string;
   colorRelleno?: string;
@@ -68,10 +69,12 @@ export interface TroncoTabla extends NodoBase { // Extiende de NodoBase
   columnas: RamaColumna[];
 }
 
+
 // --- ELEMENTOS ---
 export interface ElementoBase extends NodoBase { // Extiende de NodoBase
   tipo: TipoElemento;
-  x?: number;
+  orden: number;
+  x: number;
   y: number;
 }
 
@@ -79,7 +82,7 @@ export interface ElementoTexto extends ElementoBase {
   tipo: 'texto';
   dato: string;
   fuente: FuenteStandard; // Cambiado de StandardFonts a FuenteStandard
-  tamanoFuente: number;
+  tamano: number;
   longitud?: number;
   color: string;
 }
@@ -88,7 +91,7 @@ export interface ElementoNumero extends ElementoBase {
   tipo: 'numero';
   dato: string;
   fuente: FuenteStandard; // Cambiado de StandardFonts a FuenteStandard
-  tamanoFuente: number;
+  tamano: number;
   color: string;
   margenDerecho: number;
   simbolo?: string;
@@ -100,8 +103,6 @@ export interface ElementoNumero extends ElementoBase {
 
 export interface ElementoLinea extends ElementoBase {
   tipo: 'linea';
-  x1: number;
-  y1: number;
   x2: number;
   y2: number;
   grosor: number;
@@ -147,6 +148,6 @@ export interface RamaColumna extends NodoBase { // Extiende de NodoBase
   tamanoFuente?: number;
   color?: string;
   fondoColumna?: string;
-  elemento: (ElementoTexto | ElementoNumero | ElementoImagen)[];
+  elementos: (ElementoTexto | ElementoNumero | ElementoImagen)[];
   multiline?: boolean;
 }

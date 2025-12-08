@@ -1,0 +1,80 @@
+<!-- parametros-tabla/parametros-tabla.component.html -->
+<form [formGroup]="formularioTabla" (ngSubmit)="onSubmit()" class="parametros-tabla-form">
+    <div class="form-section">
+        <h6>Configuración de Tabla</h6>
+
+        <div class="form-row">
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Posición X</mat-label>
+                <input matInput type="number" formControlName="x" placeholder="Posición X">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Posición Y</mat-label>
+                <input matInput type="number" formControlName="y" placeholder="Posición Y">
+            </mat-form-field>
+        </div>
+
+        <div class="form-row">
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Ancho</mat-label>
+                <input matInput type="number" formControlName="ancho" placeholder="Ancho de la tabla">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Alto</mat-label>
+                <input matInput type="number" formControlName="alto" placeholder="Alto de la tabla">
+            </mat-form-field>
+        </div>
+
+        <div class="form-row">
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Altura Fila</mat-label>
+                <input matInput type="number" formControlName="alturaFila" placeholder="Altura de cada fila">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Altura Cabecera</mat-label>
+                <input matInput type="number" formControlName="alturaCabecera" placeholder="Altura de la cabecera">
+            </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Color Cabecera</mat-label>
+            <input matInput formControlName="headerColor" placeholder="Color de la cabecera (#hex)">
+        </mat-form-field>
+
+        <div class="form-row">
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Grosor Borde</mat-label>
+                <input matInput type="number" formControlName="bordeGrosor" placeholder="Grosor del borde">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Color Borde</mat-label>
+                <input matInput formControlName="bordeColor" placeholder="Color del borde (#hex)">
+            </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Color Relleno</mat-label>
+            <input matInput formControlName="colorRelleno" placeholder="Color de relleno (#hex)">
+        </mat-form-field>
+
+        <div class="form-row">
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Max Filas/Página</mat-label>
+                <input matInput type="number" formControlName="maxRowsPerPage" placeholder="Máximo de filas por página">
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" mat-raised-button color="primary" [disabled]="!formularioTabla.valid">
+            Guardar
+        </button>
+        <button type="button" mat-button (click)="onReset()">
+            Restablecer
+        </button>
+    </div>
+</form>

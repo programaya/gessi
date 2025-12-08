@@ -1,0 +1,96 @@
+<!-- parametros-numero/parametros-numero.component.html -->
+<form [formGroup]="formularioNumero" (ngSubmit)="onSubmit()" class="parametros-numero-form">
+    <div class="form-section">
+        <h6>Número</h6>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Nombre Elemento</mat-label>
+            <input matInput formControlName="nombre" placeholder="Nombre">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Orden</mat-label>
+            <input matInput type="number" step="0.1" formControlName="orden" placeholder="0">
+        </mat-form-field>
+
+        <mat-divider></mat-divider>
+
+        <!-- <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>X</mat-label>
+            <input matInput type="number" step="0.1" formControlName="x" placeholder="0">
+        </mat-form-field> -->
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Margen Derecho</mat-label>
+            <input matInput type="number" step="0.1" min="0" formControlName="margenDerecho" placeholder="0">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Y</mat-label>
+            <input matInput type="number" step="0.1" formControlName="y" placeholder="0">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Dato</mat-label>
+            <input matInput formControlName="dato" placeholder="Nombre del campo de datos">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Fuente</mat-label>
+            <mat-select formControlName="fuente">
+                <mat-option *ngFor="let font of fontOptions" [value]="font.value">
+                    {{ font.label }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Tamaño Fuente</mat-label>
+            <input matInput type="number" step="1" min="1" formControlName="tamano" placeholder="12">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Decimales</mat-label>
+            <input matInput type="number" step="1" min="0" max="10" formControlName="decimales" placeholder="2">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Color (#hex)</mat-label>
+            <input matInput formControlName="color" placeholder="#000000">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Color Negativo (#hex)</mat-label>
+            <input matInput formControlName="colorNegativo" placeholder="#FF0000">
+        </mat-form-field>
+
+
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Ceros a la Izquierda</mat-label>
+            <input matInput type="number" step="1" min="0" formControlName="cerosIzquierda" placeholder="0">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Símbolo</mat-label>
+            <input matInput formControlName="simbolo" placeholder="Ej: $, €, %">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Símbolo detrás</mat-label>
+            <mat-select formControlName="atras">
+                <mat-option [value]="false">Símbolo delante</mat-option>
+                <mat-option [value]="true">Símbolo detrás</mat-option>
+            </mat-select>
+        </mat-form-field>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" mat-raised-button color="primary" [disabled]="!formularioNumero.valid">
+            Guardar
+        </button>
+        <button type="button" mat-button (click)="onReset()">
+            Restablecer
+        </button>
+    </div>
+</form>

@@ -24,7 +24,6 @@
 <!-- PDF -->
 <div class="row">
     <div class="col-lg-4 col-md-12">
-        <!-- Aquí va el componente hijo -->
         <app-arbol-estructura></app-arbol-estructura>
     </div>
     <div class="col-lg-8 col-md-12">
@@ -39,32 +38,23 @@
                         <small class="d-block text-muted">Archivo: {{ nombreArchivoActual || 'Sin archivo' }}</small>
                     </div>
                     <div class="buttons-list d-flex align-items-center">
-                        <!-- <button mat-button class="text-body" (click)="actualizarVistaPrevia()">
-                            <i class="material-symbols-outlined">refresh</i>
-                            Actualizar
-                        </button> -->
-                        <mat-slide-toggle (change)="toggleDebug()">Regla</mat-slide-toggle>
-                        <!-- <button mat-button class="text-body" (click)="descargarPDF()">
-                            <i class="material-symbols-outlined">download</i>
-                            Descargar
-                        </button> -->
-                        <!-- <button type="button" class="text-body" mat-button [matMenuTriggerFor]="previewMenu">
-                            <i class="material-symbols-outlined">more_horiz</i>
+                        <!-- Botón para guardar JSON -->
+                        <button mat-button class="text-body" (click)="guardarJson()">
+                            <i class="material-symbols-outlined">save</i>
+                            Guardar JSON
                         </button>
-                        <mat-menu #previewMenu="matMenu" class="card-header-menu" xPosition="before">
-                            <button mat-menu-item (click)="toggleDebug()">
-                                {{ modoDepuracion ? 'Desactivar' : 'Activar' }} Depuración
-                            </button>
-                            <button mat-menu-item (click)="ajustarZoom(0.8)">
-                                Ajustar Zoom 80%
-                            </button>
-                            <button mat-menu-item (click)="ajustarZoom(1)">
-                                Ajustar Zoom 100%
-                            </button>
-                            <button mat-menu-item (click)="ajustarZoom(1.2)">
-                                Ajustar Zoom 120%
-                            </button>
-                        </mat-menu> -->
+
+                        <!-- Input oculto para cargar archivo -->
+                        <input type="file" #fileInput (change)="onFileSelected($event)" accept=".json"
+                            style="display: none;">
+
+                        <!-- Botón para activar el input de carga -->
+                        <button mat-button class="text-body" (click)="fileInput.click()">
+                            <i class="material-symbols-outlined">upload</i>
+                            Cargar JSON
+                        </button>
+
+                        <mat-slide-toggle (change)="toggleDebug()">Regla</mat-slide-toggle>
                     </div>
                 </div>
                 <div class="border"></div>

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { PDFPage, rgb, StandardFonts, Color, PDFDocument } from 'pdf-lib';
 import { mm2pt, pt2mm, NAMED_COLORS } from './utils/page-size';
-import { EstructuraJSON } from './models/json-estructura.model';
+import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './models/json-estructura.model';
 //import { TablaPDFService } from './pdf-tabla';
 
 @Injectable({
@@ -11,27 +11,30 @@ export class ElementosPDFService {
 
   constructor() { }
 
-  async armadoElementos(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
+  async armadoElementos(estructura: TroncoGeneral | RamaColumna, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
 
-    // for (const elemento of estructura.elementos) {
-    //   switch (elemento.tipo) {
-    //     case 'texto':                   
-    //       await this.renderizarTexto(page, elemento);
-    //       break;
-    //     case 'numero':
-    //       await this.renderizarNumero(page, elemento);
-    //       break;
-    //     case 'linea':
-    //       await this.renderizarLinea(page, elemento);
-    //       break;
-    //     case 'rectangulo':
-    //       await this.renderizarRectangulo(page, elemento);
-    //       break;
-    //     case 'imagen':
-    //       await this.renderizarImagen(page, elemento, pdfDoc);
-    //       break;
-    //     }
-    // }
+    if (estructura.elementos) {
+      for (const elemento of estructura.elementos) {
+        switch (elemento.tipo) {
+          case 'texto':
+            await this.renderizarTexto(page, elemento);
+            break;
+          case 'numero':
+            await this.renderizarNumero(page, elemento);
+            break;
+          case 'linea':
+            await this.renderizarLinea(page, elemento);
+            break;
+          case 'rectangulo':
+            await this.renderizarRectangulo(page, elemento);
+            break;
+          case 'imagen':
+            await this.renderizarImagen(page, elemento, pdfDoc);
+            break;
+        }
+      }
+    }
+
   }
 
   async renderizarTexto(page: PDFPage, elemento: any): Promise<void> {
@@ -119,6 +122,13 @@ export class ElementosPDFService {
     const x = mm2pt(elemento.margenDerecho) - textWidth;
     const y = height - mm2pt(elemento.y);
 
+    console.log("valor", textoValor)
+    console.log("x", x)
+    console.log("y", y)
+    console.log("size", tamano)
+    console.log("fuente", fuente)
+    console.log("color", fontColor)
+
     page.drawText(String(textoValor), {
       x: x,
       y: y,
@@ -135,8 +145,8 @@ export class ElementosPDFService {
     const height = page.getHeight();
     const { grosor, color } = elemento;
 
-    const x1 = mm2pt(elemento.x1);
-    const y1 = height - mm2pt(elemento.y1);
+    const x1 = mm2pt(elemento.x);
+    const y1 = height - mm2pt(elemento.y);
     const x2 = mm2pt(elemento.x2);
     const y2 = height - mm2pt(elemento.y2);
 

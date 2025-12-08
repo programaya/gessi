@@ -25,13 +25,18 @@ import {
   ElementoLinea,
   ElementoRectangulo,
   TipoElemento,
-} from '@serv/pdf-crear/models/json-estructura.model';
+} from '@base/src/app/common/service/pdf-crear/models/json-estructura.model';
 
 import { EditarNodoService } from '../service/editar-nodo.service';
 
 // Importar los nuevos componentes de parámetros
 import { ParametrosGeneralesComponent } from '../general/parametros-generales.component'
-//import { ParametrosTablaComponent } from '../tabla/parametros-tabla.component'
+import { ParametrosTablaComponent } from '../tabla/parametros-tabla.component'
+import { ParametrosLineaComponent } from '../linea/parametros-linea.component';
+import { ParametrosRectanguloComponent } from '../rectangulo/parametros-rectangulo.component';
+import { ParametrosImagenComponent } from '../imagen/parametros-imagen.component';
+import { ParametrosNumeroComponent } from '../numero/parametros-numero.component';
+import { ParametrosTextoComponent } from '../texto/parametros-texto.component';
 //import { ParametrosColumnasComponent } from '../columna/parametros-columna.component';
 
 @Component({
@@ -49,8 +54,13 @@ import { ParametrosGeneralesComponent } from '../general/parametros-generales.co
     CommonModule,
 
     ParametrosGeneralesComponent,
-    //   ParametrosTablaComponent,
+    ParametrosTablaComponent,
     //  ParametrosColumnasComponent
+    ParametrosLineaComponent,
+    ParametrosRectanguloComponent,
+    ParametrosImagenComponent,
+    ParametrosNumeroComponent,
+    ParametrosTextoComponent
   ],
   templateUrl: './arbol-estructura.component.html',
   styleUrl: './arbol-estructura.component.scss'

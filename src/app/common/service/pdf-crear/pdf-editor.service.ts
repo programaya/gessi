@@ -61,8 +61,6 @@ export class PdfGeneratorService {
 
     this.page = await this._crearPagina(estructura);
 
-    console.log("prueba", this.page, this.modoDepuracion)
-
     // ———————————————————————————————————————————————————————
     // 📐 Modo Depuración: Reglas y Cuadricula
     // ———————————————————————————————————————————————————————
@@ -74,14 +72,14 @@ export class PdfGeneratorService {
     }
 
     // ———————————————————————————————————————————————————————
-    // 🖼️ Renderizado de Elementos
+    // 🖼️ Renderizado de Elementos Generales
     // ———————————————————————————————————————————————————————    
-    // await this.#elementos.armadoElementos(estructura, this.page, this.pdfDoc);
+    await this.#elementos.armadoElementos(estructura.general, this.page, this.pdfDoc);
 
     // ———————————————————————————————————————————————————————
     // 📊 Renderizado de Tabla
     // ———————————————————————————————————————————————————————    
-    // await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc);
+    //await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc);
 
     // ———————————————————————————————————————————————————————
     // 📤 Guardar y devolver PDF final
@@ -307,7 +305,6 @@ export class PdfGeneratorService {
     if (Array.isArray(data)) return new Uint8Array(data).buffer;
     throw new Error('Formato de archivo no soportado. Se espera Uint8Array, ArrayBuffer o number[].');
   }
-
 
 
   // pdf-generator.service.ts → dentro de la clase PdfGeneratorService
