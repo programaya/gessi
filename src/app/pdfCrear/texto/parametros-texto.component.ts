@@ -1,5 +1,5 @@
 // parametros-texto/parametros-texto.component.ts
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,6 +8,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatOptionModule } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
+
+import { StandardFonts } from 'pdf-lib';
+
+// Define una interfaz para las opciones de fuente
+interface FontOption {
+    value: keyof typeof StandardFonts;
+    label: string;
+}
 
 @Component({
     selector: 'app-parametros-texto',
@@ -25,30 +33,24 @@ import { MatSelectModule } from '@angular/material/select';
     templateUrl: './parametros-texto.component.html',
     styleUrls: ['./parametros-texto.component.scss']
 })
-export class ParametrosTextoComponent implements OnChanges {
+export class ParametrosTextoComponent implements OnChanges, OnInit {
     @Input() parametros: any = {};
     @Output() parametrosChanged = new EventEmitter<any>();
 
-    formularioTexto!: FormGroup;
+    fontOptions: FontOption[] = [];
 
-    // Opciones para el tipo de fuente
-    fontOptions = [
-        { value: 'Helvetica', label: 'Helvetica' },
-        { value: 'Helvetica-Bold', label: 'Helvetica Bold' },
-        { value: 'Helvetica-Oblique', label: 'Helvetica Oblique' },
-        { value: 'Helvetica-BoldOblique', label: 'Helvetica Bold Oblique' },
-        { value: 'Courier', label: 'Courier' },
-        { value: 'Courier-Bold', label: 'Courier Bold' },
-        { value: 'Courier-Oblique', label: 'Courier Oblique' },
-        { value: 'Courier-BoldOblique', label: 'Courier Bold Oblique' },
-        { value: 'Times-Roman', label: 'Times Roman' },
-        { value: 'Times-Bold', label: 'Times Bold' },
-        { value: 'Times-Italic', label: 'Times Italic' },
-        { value: 'Times-BoldItalic', label: 'Times Bold Italic' }
-    ];
+    formularioTexto!: FormGroup;
 
     constructor(private fb: FormBuilder) {
         this.formularioTexto = this.crearFormulario();
+    }
+
+    ngOnInit(): void {
+        // Llena la lista de fuentes disponibles
+        this.fontOptions = Object.keys(StandardFonts).map((key) => ({
+            value: key as keyof typeof StandardFonts,
+            label: key, // Puedes personalizar el label si quieres, por ejemplo: key.replace(/([A-Z])/g, ' $1').trim()
+        }));
     }
 
     ngOnChanges(changes: SimpleChanges): void {
@@ -65,7 +67,7 @@ export class ParametrosTextoComponent implements OnChanges {
             y: [0, [Validators.required, Validators.pattern(/^-?\d+(\.\d+)?$/)]],
             dato: ["", [Validators.required]],
             fuente: ["Courier", [Validators.required]],
-            tamano: [12, [Validators.required, Validators.min(1)]],
+            tamanoFuente: [12, [Validators.required, Validators.min(1)]],
             longitud: [0, [Validators.min(0)]],
             color: ['#000000', [Validators.required, Validators.pattern(/^#[0-9A-F]{6}$/i)]]
         });
@@ -79,7 +81,7 @@ export class ParametrosTextoComponent implements OnChanges {
             y: this.parametros.y ?? 0,
             dato: this.parametros.dato ?? "",
             fuente: this.parametros.fuente ?? "Courier",
-            tamano: this.parametros.tamano ?? 12,
+            tamanoFuente: this.parametros.tamanoFuente ?? 12,
             longitud: this.parametros.longitud ?? 0,
             color: this.parametros.color ?? '#000000'
         });

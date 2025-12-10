@@ -1,5 +1,5 @@
 // parametros-numero/parametros-numero.component.ts
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,6 +8,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatOptionModule } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
+
+import { StandardFonts } from 'pdf-lib';
+
+// Define una interfaz para las opciones de fuente
+interface FontOption {
+    value: keyof typeof StandardFonts;
+    label: string;
+}
 
 @Component({
     selector: 'app-parametros-numero',
@@ -25,30 +33,24 @@ import { MatSelectModule } from '@angular/material/select';
     templateUrl: './parametros-numero.component.html',
     styleUrls: ['./parametros-numero.component.scss']
 })
-export class ParametrosNumeroComponent implements OnChanges {
+export class ParametrosNumeroComponent implements OnChanges, OnInit {
     @Input() parametros: any = {};
     @Output() parametrosChanged = new EventEmitter<any>();
 
-    formularioNumero!: FormGroup;
+    fontOptions: FontOption[] = [];
 
-    // Opciones para el tipo de fuente
-    fontOptions = [
-        { value: 'Helvetica', label: 'Helvetica' },
-        { value: 'Helvetica-Bold', label: 'Helvetica Bold' },
-        { value: 'Helvetica-Oblique', label: 'Helvetica Oblique' },
-        { value: 'Helvetica-BoldOblique', label: 'Helvetica Bold Oblique' },
-        { value: 'Courier', label: 'Courier' },
-        { value: 'Courier-Bold', label: 'Courier Bold' },
-        { value: 'Courier-Oblique', label: 'Courier Oblique' },
-        { value: 'Courier-BoldOblique', label: 'Courier Bold Oblique' },
-        { value: 'Times-Roman', label: 'Times Roman' },
-        { value: 'Times-Bold', label: 'Times Bold' },
-        { value: 'Times-Italic', label: 'Times Italic' },
-        { value: 'Times-BoldItalic', label: 'Times Bold Italic' }
-    ];
+    formularioNumero!: FormGroup;
 
     constructor(private fb: FormBuilder) {
         this.formularioNumero = this.crearFormulario();
+    }
+
+    ngOnInit(): void {
+        // Llena la lista de fuentes disponibles
+        this.fontOptions = Object.keys(StandardFonts).map((key) => ({
+            value: key as keyof typeof StandardFonts,
+            label: key, // Puedes personalizar el label si quieres, por ejemplo: key.replace(/([A-Z])/g, ' $1').trim()
+        }));
     }
 
     ngOnChanges(changes: SimpleChanges): void {
@@ -63,7 +65,7 @@ export class ParametrosNumeroComponent implements OnChanges {
             orden: [0],
             dato: ["", [Validators.required]],
             fuente: ["Courier"],
-            tamano: [12, [Validators.min(1)]],
+            tamanoFuente: [12, [Validators.min(1)]],
             color: ['#000000', [Validators.pattern(/^#[0-9A-F]{6}$/i)]],
             margenDerecho: [0, [Validators.min(0)]],
             simbolo: [""],
@@ -75,23 +77,12 @@ export class ParametrosNumeroComponent implements OnChanges {
     }
 
     private actualizarFormulario(): void {
-        // Convertir el formato antiguo al nuevo si es necesario
-        let fuenteActualizada = this.parametros.fuente;
-        if (this.parametros.fuente && this.parametros.fuente.startsWith('StandardFonts.')) {
-            // Convertir 'StandardFonts.Courier' a 'Courier'
-            fuenteActualizada = this.parametros.fuente.replace('StandardFonts.', '');
-            // Ajustar nombres especiales
-            if (fuenteActualizada === 'TimesRomanBold') fuenteActualizada = 'Times-Bold';
-            if (fuenteActualizada === 'TimesRomanItalic') fuenteActualizada = 'Times-Italic';
-            if (fuenteActualizada === 'TimesRomanBoldItalic') fuenteActualizada = 'Times-BoldItalic';
-        }
-
         this.formularioNumero.patchValue({
             nombre: this.parametros.nombre ?? "Número",
             orden: this.parametros.orden ?? 0,
             dato: this.parametros.dato ?? "",
-            fuente: fuenteActualizada,
-            tamano: this.parametros.tamano ?? 12,
+            fuente: this.parametros.fuente ?? "Courier",
+            tamanoFuente: this.parametros.tamanoFuente ?? 12,
             color: this.parametros.color,
             margenDerecho: this.parametros.margenDerecho ?? 0,
             simbolo: this.parametros.simbolo ?? "",

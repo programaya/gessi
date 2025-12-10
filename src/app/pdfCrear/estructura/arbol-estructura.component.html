@@ -68,6 +68,12 @@
                             <button mat-button class="elemento-button" (click)="onNodeClick(element.id)">
                                 <span>{{ element.nombre }}</span>
                             </button>
+                            <!-- Botón de eliminar -->
+                            <button mat-icon-button class="delete-button" (click)="deleteElement(tronco.id, element.id)"
+                                title="Eliminar elemento">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+
                         </div>
                         }
                     </div>

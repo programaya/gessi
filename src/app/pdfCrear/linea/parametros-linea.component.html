@@ -40,10 +40,19 @@
       <input matInput type="number" step="0.1" formControlName="grosor" placeholder="1">
     </mat-form-field>
 
-    <mat-form-field appearance="fill" class="full-width">
+    <!-- <mat-form-field appearance="fill" class="full-width">
       <mat-label>Color (#hex)</mat-label>
       <input matInput formControlName="color" placeholder="#000000">
+    </mat-form-field> -->
+
+    <!-- Nuevo campo con color picker -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Color</mat-label>
+      <input matInput type="color" formControlName="color"
+        style="border: none; background: transparent; cursor: pointer;" />
     </mat-form-field>
+
+
   </div>
 
   <div class="form-actions">

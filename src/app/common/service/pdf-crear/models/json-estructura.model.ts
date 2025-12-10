@@ -9,25 +9,6 @@ export interface EstructuraJSON {
 export type TipoElemento = 'texto' | 'numero' | 'linea' | 'rectangulo' | 'imagen';
 export type TipoTronco = 'general' | 'tabla';
 
-// Define el tipo de fuente estándar para uso en todo el sistema
-export type FuenteStandard =
-  | 'Helvetica'
-  | 'Helvetica-Bold'
-  | 'Helvetica-Oblique'
-  | 'Helvetica-BoldOblique'
-  | 'Times-Roman'
-  | 'Times-Bold'
-  | 'Times-Italic'
-  | 'Times-BoldItalic'
-  | 'Courier'
-  | 'Courier-Bold'
-  | 'Courier-Oblique'
-  | 'Courier-BoldOblique'
-  | 'Symbol'
-  | 'ZapfDingbats';
-
-// Asegurarse de que todos los nodos tengan 'id' y 'nombre'
-
 export interface NodoBase {
   id: string;
   nombre: string; // Solo para UI (se excluye del JSON final)
@@ -42,7 +23,7 @@ export interface TroncoGeneral extends NodoBase { // Extiende de NodoBase
   tamanoPapel: 'A4' | 'A5' | 'A6' | 'Letter' | 'Legal';
   orientacion: 'normal' | 'apaisada';
   archivo?: string;
-  fuente: FuenteStandard; // Cambiado de string a FuenteStandard
+  fuente: keyof typeof StandardFonts;
   tamanoFuente: number;
   color: string;
   alturaEncabezado: number;
@@ -81,8 +62,8 @@ export interface ElementoBase extends NodoBase { // Extiende de NodoBase
 export interface ElementoTexto extends ElementoBase {
   tipo: 'texto';
   dato: string;
-  fuente: FuenteStandard; // Cambiado de StandardFonts a FuenteStandard
-  tamano: number;
+  fuente: keyof typeof StandardFonts;
+  tamanoFuente: number;
   longitud?: number;
   color: string;
 }
@@ -90,8 +71,8 @@ export interface ElementoTexto extends ElementoBase {
 export interface ElementoNumero extends ElementoBase {
   tipo: 'numero';
   dato: string;
-  fuente: FuenteStandard; // Cambiado de StandardFonts a FuenteStandard
-  tamano: number;
+  fuente: keyof typeof StandardFonts;
+  tamanoFuente: number;
   color: string;
   margenDerecho: number;
   simbolo?: string;
@@ -144,7 +125,7 @@ export interface RamaColumna extends NodoBase { // Extiende de NodoBase
   titulo: string;
   x: number;
   ancho: number;
-  fuente?: FuenteStandard; // Cambiado de StandardFonts a FuenteStandard
+  fuente: keyof typeof StandardFonts
   tamanoFuente?: number;
   color?: string;
   fondoColumna?: string;

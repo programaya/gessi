@@ -40,14 +40,36 @@
             <input matInput type="number" step="0.1" formControlName="bordeGrosor" placeholder="1">
         </mat-form-field>
 
+        <!-- Nuevo campo con color picker -->
         <mat-form-field appearance="fill" class="full-width">
-            <mat-label>Color Borde (#hex)</mat-label>
-            <input matInput formControlName="bordeColor" placeholder="#000000">
+            <mat-label>Color Borde</mat-label>
+            <input matInput type="color" formControlName="bordeColor"
+                style="border: none; background: transparent; cursor: pointer;" />
         </mat-form-field>
 
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Opacidad Borde</mat-label>
+            <input matInput type="number" step="0.1" min="0" max="1" formControlName="opacidadBorde" placeholder="1">
+        </mat-form-field>
+
+        <!-- Nuevo campo con color picker
         <mat-form-field appearance="fill" class="full-width">
-            <mat-label>Color Relleno (#hex)</mat-label>
-            <input matInput formControlName="colorRelleno" placeholder="#FFFFFF">
+            <mat-label>Color Relleno</mat-label>
+            <input matInput type="color" formControlName="colorRelleno"
+                style="border: none; background: transparent; cursor: pointer;" />
+        </mat-form-field> -->
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Color Relleno</mat-label>
+            <div class="color-input-container">
+                <input matInput type="color" formControlName="colorRelleno"
+                    style="border: none; background: transparent; cursor: pointer;" />
+                <button type="button" matSuffix (click)="clearColor('colorRelleno')" class="clear-color-button"
+                    matTooltip="Eliminar color de relleno" [disabled]="!hasColor('colorRelleno')"
+                    style="min-width: auto; padding: 4px;">
+                    <mat-icon>clear</mat-icon>
+                </button>
+            </div>
         </mat-form-field>
 
         <mat-form-field appearance="fill" class="coordinate-field">
@@ -55,10 +77,7 @@
             <input matInput type="number" step="0.1" min="0" max="1" formControlName="opacidadRelleno" placeholder="1">
         </mat-form-field>
 
-        <mat-form-field appearance="fill" class="coordinate-field">
-            <mat-label>Opacidad Borde</mat-label>
-            <input matInput type="number" step="0.1" min="0" max="1" formControlName="opacidadBorde" placeholder="1">
-        </mat-form-field>
+
     </div>
 
     <div class="form-actions">

@@ -266,7 +266,7 @@ export class EditarNodoService {
             y: 0,
             dato: 'Texto por defecto',
             fuente: 'Helvetica', // Asegúrate de que sea compatible con StandardFonts
-            tamano: 12,
+            tamanoFuente: 12,
             color: '#000000',
             longitud: 100
           };
@@ -277,12 +277,12 @@ export class EditarNodoService {
             nombre: nombreDefault,
             tipo: 'numero',
             x: 0,
-            y: 0,
+            y: 10,
             dato: '0',
             fuente: 'Helvetica',
-            tamano: 12,
+            tamanoFuente: 12,
             color: '#000000',
-            margenDerecho: 5,
+            margenDerecho: 50,
             decimales: 2,
             simbolo: '',
             atras: false,

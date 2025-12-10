@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatOptionModule } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
     selector: 'app-parametros-rectangulo',
@@ -18,7 +19,8 @@ import { MatDividerModule } from '@angular/material/divider';
         MatFormFieldModule,
         MatInputModule,
         MatOptionModule,
-        MatDividerModule
+        MatDividerModule,
+        MatIconModule
     ],
     templateUrl: './parametros-rectangulo.component.html',
     styleUrls: ['./parametros-rectangulo.component.scss']
@@ -69,6 +71,20 @@ export class ParametrosRectanguloComponent implements OnChanges {
             opacidadRelleno: this.parametros.opacidadRelleno,
             opacidadBorde: this.parametros.opacidadBorde
         });
+    }
+
+    // En tu componente (por ejemplo, en el archivo .ts del formulario)
+    clearColor(fieldName: string) {
+        // Establece el valor del campo como nulo o indefinido
+        this.formularioRectangulo.get(fieldName)?.setValue(null);
+        // Opcional: Marcar el campo como modificado si usas validación reactiviva
+        // this.form.get(fieldName)?.markAsDirty();
+    }
+
+    hasColor(fieldName: string): boolean {
+        const value = this.formularioRectangulo.get(fieldName)?.value;
+        // Devuelve true si hay un color seleccionado, false si es nulo, vacío o indefinido
+        return value != null && value !== '';
     }
 
     onSubmit(): void {

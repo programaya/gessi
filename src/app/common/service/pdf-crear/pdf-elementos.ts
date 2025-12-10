@@ -41,17 +41,17 @@ export class ElementosPDFService {
 
     const width = page.getWidth();
     const height = page.getHeight();
-    const { contenido, fuente, tamano, color, ancho } = elemento;
+    const { dato, fuente, tamano, color, ancho } = elemento;
 
     const x = mm2pt(elemento.x);
     const y = height - mm2pt(elemento.y)
 
-    if (!contenido || contenido.trim() === '') {
+    if (!dato || dato.trim() === '') {
       console.warn('El contenido del texto está vacío. No se dibujará nada.');
       return;
     }
 
-    let textoAjustado = this.reemplazarMarcadores(contenido, elemento);
+    let textoAjustado = this.reemplazarMarcadores(dato, elemento);
 
     if (elemento.longitud && elemento.longitud > 0) {
       console.log('Ajustando contenido al largo máximo de', elemento.longitud);
@@ -60,6 +60,15 @@ export class ElementosPDFService {
         console.log('Contenido recortado a:', textoAjustado);
       }
     }
+
+    console.log("valor", textoAjustado)
+    console.log("x", x)
+    console.log("y", y)
+    console.log("size", tamano)
+    console.log("fuente", fuente)
+    console.log("color", color)
+    console.log("color2", this.toPdfColor(color))
+    console.log("font", await page.doc.embedFont(fuente || StandardFonts.Helvetica))
 
     page.drawText(textoAjustado, {
       x: x,
@@ -72,11 +81,13 @@ export class ElementosPDFService {
 
   async renderizarNumero(page: PDFPage, elemento: any): Promise<void> {
 
+    console.log("renderizarNumero", elemento)
+
     const width = page.getWidth();
     const height = page.getHeight();
     const { dato,
       fuente,
-      tamano,
+      tamanoFuente,
       color,
       colorNegativo } = elemento;
 
@@ -114,9 +125,9 @@ export class ElementosPDFService {
 
     // 4. Medir texto para alineación derecha
     const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
-    const fontSize = tamano;
+    const fontSize = tamanoFuente;
 
-    const textWidth = font.widthOfTextAtSize(textoValor, tamano);
+    const textWidth = font.widthOfTextAtSize(textoValor, tamanoFuente);
     const textHeight = font.heightAtSize(fontSize);
 
     const x = mm2pt(elemento.margenDerecho) - textWidth;
@@ -125,14 +136,14 @@ export class ElementosPDFService {
     console.log("valor", textoValor)
     console.log("x", x)
     console.log("y", y)
-    console.log("size", tamano)
+    console.log("size", tamanoFuente)
     console.log("fuente", fuente)
     console.log("color", fontColor)
 
     page.drawText(String(textoValor), {
       x: x,
       y: y,
-      size: tamano,
+      size: tamanoFuente,
       font: await page.doc.embedFont(fuente || StandardFonts.Helvetica),
       color: this.toPdfColor(fontColor),
     });
