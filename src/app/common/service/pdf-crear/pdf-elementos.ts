@@ -14,7 +14,12 @@ export class ElementosPDFService {
   async armadoElementos(estructura: TroncoGeneral | RamaColumna, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
 
     if (estructura.elementos) {
+      // 1. Ordenar los Elementos por orden  
+      await this._ordenarEstructura(estructura);
+
+      // 2. Procesar los elementos
       for (const elemento of estructura.elementos) {
+
         switch (elemento.tipo) {
           case 'texto':
             await this.renderizarTexto(page, elemento);
@@ -32,16 +37,59 @@ export class ElementosPDFService {
             await this.renderizarImagen(page, elemento, pdfDoc);
             break;
         }
+
       }
     }
 
+  }
+
+  // Función auxiliar para ordenar un array de elementos por el campo 'orden'
+  private async _ordenarElementos(elementos: any[]): Promise<void> {
+    if (!elementos || !Array.isArray(elementos)) {
+      return;
+    }
+
+    elementos.sort((a, b) => {
+      const ordenA = a.orden !== undefined ? a.orden : Number.MAX_SAFE_INTEGER;
+      const ordenB = b.orden !== undefined ? b.orden : Number.MAX_SAFE_INTEGER;
+      return ordenA - ordenB;
+    });
+  }
+
+  // Función principal para ordenar recursivamente todos los elementos en la estructura
+  private async _ordenarEstructura(estructura: any): Promise<void> {
+    // Si tiene elementos, los ordenamos
+    if (estructura.elementos && Array.isArray(estructura.elementos)) {
+      this._ordenarElementos(estructura.elementos);
+
+      //   // Si es una RamaColumna o similar con sub-elementos, también los procesamos
+      //   for (const elemento of estructura.elementos) {
+      //     if (elemento.elementos && Array.isArray(elemento.elementos)) {
+      //       this._ordenarElementos(elemento.elementos);
+      //     }
+
+      //     // Si el elemento es una columna con sub-columnas o estructuras anidadas
+      //     if (elemento.columnas && Array.isArray(elemento.columnas)) {
+      //       for (const columna of elemento.columnas) {
+      //         this._ordenarEstructura(columna);
+      //       }
+      //     }
+      //   }
+      // }
+
+      // // Si tiene columnas u otras propiedades con arrays de elementos
+      // if (estructura.columnas && Array.isArray(estructura.columnas)) {
+      //   for (const columna of estructura.columnas) {
+      //     this._ordenarEstructura(columna);
+      //   }
+    }
   }
 
   async renderizarTexto(page: PDFPage, elemento: any): Promise<void> {
 
     const width = page.getWidth();
     const height = page.getHeight();
-    const { dato, fuente, tamano, color, ancho } = elemento;
+    const { dato, fuente, tamanoFuente, color, ancho } = elemento;
 
     const x = mm2pt(elemento.x);
     const y = height - mm2pt(elemento.y)
@@ -61,19 +109,10 @@ export class ElementosPDFService {
       }
     }
 
-    console.log("valor", textoAjustado)
-    console.log("x", x)
-    console.log("y", y)
-    console.log("size", tamano)
-    console.log("fuente", fuente)
-    console.log("color", color)
-    console.log("color2", this.toPdfColor(color))
-    console.log("font", await page.doc.embedFont(fuente || StandardFonts.Helvetica))
-
     page.drawText(textoAjustado, {
       x: x,
       y: y,
-      size: tamano,
+      size: tamanoFuente,
       font: await page.doc.embedFont(fuente || StandardFonts.Helvetica),
       color: this.toPdfColor(color),
     });

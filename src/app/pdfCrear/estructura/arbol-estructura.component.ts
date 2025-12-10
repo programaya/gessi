@@ -230,6 +230,8 @@ export class ArbolEstructuraComponent implements OnInit {
   deleteElement(trunkId: string, elementId: string): void {
     console.log(`Eliminando elemento con ID '${elementId}'`);
     // Obtener el tronco para verificar su tipo
+    // Ahora el servicio puede manejar la eliminación
+    this.#nodoService.eliminarNodo(elementId);
     const trunk = this.#nodoService.obtenerNodoPorId(trunkId) as TroncoGeneral | TroncoTabla | undefined;
     if (!trunk) {
       console.error(`Tronco con ID ${trunkId} no encontrado.`);
@@ -306,6 +308,4 @@ export class ArbolEstructuraComponent implements OnInit {
     }
   }
 
-  // onParametersChanged no se usa más directamente, se manejan en cada componente de editor
-  // onParametersChanged(formData: any): void { }
 }

@@ -55,14 +55,18 @@
             <input matInput type="number" step="1" min="0" max="10" formControlName="decimales" placeholder="2">
         </mat-form-field>
 
+        <!-- Nuevo campo con color picker -->
         <mat-form-field appearance="fill" class="full-width">
-            <mat-label>Color (#hex)</mat-label>
-            <input matInput formControlName="color" placeholder="#000000">
+            <mat-label>Color</mat-label>
+            <input matInput type="color" formControlName="color"
+                style="border: none; background: transparent; cursor: pointer;" />
         </mat-form-field>
 
-        <mat-form-field appearance="fill" class="coordinate-field">
-            <mat-label>Color Negativo (#hex)</mat-label>
-            <input matInput formControlName="colorNegativo" placeholder="#FF0000">
+        <!-- Nuevo campo con color picker -->
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Color Negativo</mat-label>
+            <input matInput type="color" formControlName="colorNegativo"
+                style="border: none; background: transparent; cursor: pointer;" />
         </mat-form-field>
 
         <mat-form-field appearance="fill" class="coordinate-field">
