@@ -9,8 +9,8 @@ import {
     PDFDocument
 } from 'pdf-lib';
 import { mm2pt, pt2mm, NAMED_COLORS } from './utils/page-size';
-//import { Campo, EstructuraJSON } from './models/json-estructura.model';
-import { EstructuraJSON } from './models/json-estructura.model';
+//import { Campo, EstructraJSON } from './models/json-estructura.model';
+import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './models/json-estructura.model';
 import { ElementosPDFService } from './pdf-elementos';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -42,20 +42,20 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        await this._dibujaTabla(estructura, page)
+        console.log("dibujaTabla")
+        await this._dibujaTabla(tabla, page)
 
-        await this._armaRegistro(estructura)
+        // console.log("armaRegistro")
+        // await this._armaRegistro(estructura)
 
-        await this._dibujaColumnas(estructura, page)
-
+        // console.log("dibujaColumnas")
+        // await this._dibujaColumnas(estructura, page)
 
     }
 
-    private async _dibujaTabla(estructura: EstructuraJSON, page: PDFPage): Promise<void> {
+    private async _dibujaTabla(tabla: TroncoTabla, page: PDFPage): Promise<void> {
 
-        const tabla = estructura.tabla;
-
-        // Dibuja Encabezado
+        // 1. Dibuja Encabezado
         await this.#elementos.renderizarRectangulo(page, {
             x: tabla.x,
             y: tabla.y,
@@ -65,44 +65,30 @@ export class TablaPDFService {
             opacity: 0.5
         })
 
-        // Dibuja cuerpo tabla
-        if (tabla.colorRelleno) {
-            await this.#elementos.renderizarRectangulo(page, {
-                x: tabla.x,
-                y: tabla.y + tabla.alto - tabla.alturaCabecera,
-                ancho: tabla.ancho,
-                alto: tabla.alto - tabla.alturaCabecera,
-                bordeGrosor: tabla.bordeGrosor || 0,
-                bordeColor: tabla.bordeColor,
-                colorRelleno: tabla.colorRelleno || "",
-                opacity: 0.5
-            })
-        }
-
-        // Dibuja borde derecho
+        // 2. Dibuja borde derecho
         await this.#elementos.renderizarLinea(page, {
-            x1: tabla.x,
-            y1: tabla.y,
+            x: tabla.x,
+            y: tabla.y,
             x2: tabla.x,
             y2: tabla.y + tabla.alto - tabla.alturaCabecera,
             grosor: 0.5,
             color: tabla.headerColor,
         })
 
-        // Dibuja borde izquierdo
+        // 3. Dibuja borde izquierdo
         await this.#elementos.renderizarLinea(page, {
-            x1: tabla.x + tabla.ancho,
-            y1: tabla.y,
+            x: tabla.x + tabla.ancho,
+            y: tabla.y,
             x2: tabla.x + tabla.ancho,
             y2: tabla.y + tabla.alto - tabla.alturaCabecera,
             grosor: 0.5,
             color: tabla.headerColor,
         })
 
-        // Dibuja borde Inferior
+        // 4. Dibuja borde Inferior
         await this.#elementos.renderizarLinea(page, {
-            x1: tabla.x,
-            y1: tabla.y + tabla.alto - tabla.alturaCabecera,
+            x: tabla.x,
+            y: tabla.y + tabla.alto - tabla.alturaCabecera,
             x2: tabla.x + tabla.ancho,
             y2: tabla.y + tabla.alto - tabla.alturaCabecera,
             grosor: 5,

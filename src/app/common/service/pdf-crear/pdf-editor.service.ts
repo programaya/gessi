@@ -79,7 +79,7 @@ export class PdfGeneratorService {
     // ———————————————————————————————————————————————————————
     // 📊 Renderizado de Tabla
     // ———————————————————————————————————————————————————————    
-    //await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc);
+    await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc);
 
     // ———————————————————————————————————————————————————————
     // 📤 Guardar y devolver PDF final
