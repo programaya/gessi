@@ -123,7 +123,8 @@ export type RamaElemento =
 export interface RamaColumna extends NodoBase { // Extiende de NodoBase
   orden: number;
   titulo: string;
-  x: number;
+  xInicio: number;
+  xFin: number;
   ancho: number;
   fuente: keyof typeof StandardFonts
   tamanoFuente?: number;
@@ -132,3 +133,4 @@ export interface RamaColumna extends NodoBase { // Extiende de NodoBase
   elementos: (ElementoTexto | ElementoNumero | ElementoImagen)[];
   multiline?: boolean;
 }
+

@@ -62,27 +62,27 @@ export class ElementosPDFService {
     if (estructura.elementos && Array.isArray(estructura.elementos)) {
       this._ordenarElementos(estructura.elementos);
 
-      //   // Si es una RamaColumna o similar con sub-elementos, también los procesamos
-      //   for (const elemento of estructura.elementos) {
-      //     if (elemento.elementos && Array.isArray(elemento.elementos)) {
-      //       this._ordenarElementos(elemento.elementos);
-      //     }
+      // Si es una RamaColumna o similar con sub-elementos, también los procesamos
+      // for (const elemento of estructura.elementos) {
+      //   if (elemento.elementos && Array.isArray(elemento.elementos)) {
+      //     this._ordenarElementos(elemento.elementos);
+      //   }
 
-      //     // Si el elemento es una columna con sub-columnas o estructuras anidadas
-      //     if (elemento.columnas && Array.isArray(elemento.columnas)) {
-      //       for (const columna of elemento.columnas) {
-      //         this._ordenarEstructura(columna);
-      //       }
+      //   // Si el elemento es una columna con sub-columnas o estructuras anidadas
+      //   if (elemento.columnas && Array.isArray(elemento.columnas)) {
+      //     for (const columna of elemento.columnas) {
+      //       this._ordenarEstructura(columna);
       //     }
       //   }
       // }
-
-      // // Si tiene columnas u otras propiedades con arrays de elementos
-      // if (estructura.columnas && Array.isArray(estructura.columnas)) {
-      //   for (const columna of estructura.columnas) {
-      //     this._ordenarEstructura(columna);
-      //   }
     }
+
+    // Si tiene columnas u otras propiedades con arrays de elementos
+    // if (estructura.columnas && Array.isArray(estructura.columnas)) {
+    //   for (const columna of estructura.columnas) {
+    //     this._ordenarEstructura(columna);
+    //   }
+    // }
   }
 
   async renderizarTexto(page: PDFPage, elemento: any): Promise<void> {

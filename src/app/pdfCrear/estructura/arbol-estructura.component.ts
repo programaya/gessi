@@ -37,7 +37,7 @@ import { ParametrosRectanguloComponent } from '../rectangulo/parametros-rectangu
 import { ParametrosImagenComponent } from '../imagen/parametros-imagen.component';
 import { ParametrosNumeroComponent } from '../numero/parametros-numero.component';
 import { ParametrosTextoComponent } from '../texto/parametros-texto.component';
-//import { ParametrosColumnasComponent } from '../columna/parametros-columna.component';
+import { ParametrosColumnaComponent } from '../columna/parametros-columna.component';
 
 @Component({
   selector: 'app-arbol-estructura',
@@ -55,7 +55,7 @@ import { ParametrosTextoComponent } from '../texto/parametros-texto.component';
 
     ParametrosGeneralesComponent,
     ParametrosTablaComponent,
-    //  ParametrosColumnasComponent
+    ParametrosColumnaComponent,
     ParametrosLineaComponent,
     ParametrosRectanguloComponent,
     ParametrosImagenComponent,
@@ -216,9 +216,12 @@ export class ArbolEstructuraComponent implements OnInit {
   }
 
   addElementToColumn(trunkId: string, columnId: string, type: TipoElemento): void {
-    console.log(`Añadiendo nuevo elemento de tipo '${type}' a la columna '${columnId}' del tronco '${trunkId}'`);
+    console.log(`1. Añadiendo nuevo elemento de tipo '${type}' a la columna '${columnId}' del tronco '${trunkId}'`);
     // Usar el servicio para crear el nodo dentro de la columna
     const nuevoId = this.#nodoService.crearNodo(columnId, type);
+
+    console.log('2. Nuevo ID generado:', nuevoId);
+
     if (nuevoId) {
       // Opcional: Expandir la columna para ver el nuevo elemento
       this.expandedNodes.set(columnId, true);

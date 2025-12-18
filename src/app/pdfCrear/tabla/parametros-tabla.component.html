@@ -6,36 +6,37 @@
         <div class="form-row">
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Posición X</mat-label>
-                <input matInput type="number" formControlName="x" placeholder="Posición X">
+                <input matInput type="number" min="0" formControlName="x" placeholder="Posición X">
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Posición Y</mat-label>
-                <input matInput type="number" formControlName="y" placeholder="Posición Y">
+                <input matInput type="number" min="0" formControlName="y" placeholder="Posición Y">
             </mat-form-field>
         </div>
 
         <div class="form-row">
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Ancho</mat-label>
-                <input matInput type="number" formControlName="ancho" placeholder="Ancho de la tabla">
+                <input matInput type="number" min="0" formControlName="ancho" placeholder="Ancho de la tabla">
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Alto</mat-label>
-                <input matInput type="number" formControlName="alto" placeholder="Alto de la tabla">
+                <input matInput type="number" min="0" formControlName="alto" placeholder="Alto de la tabla">
             </mat-form-field>
         </div>
 
         <div class="form-row">
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Altura Fila</mat-label>
-                <input matInput type="number" formControlName="alturaFila" placeholder="Altura de cada fila">
+                <input matInput type="number" min="0" formControlName="alturaFila" placeholder="Altura de cada fila">
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Altura Cabecera</mat-label>
-                <input matInput type="number" formControlName="alturaCabecera" placeholder="Altura de la cabecera">
+                <input matInput type="number" min="0" formControlName="alturaCabecera"
+                    placeholder="Altura de la cabecera">
             </mat-form-field>
         </div>
 
@@ -44,15 +45,29 @@
             <input matInput formControlName="headerColor" placeholder="Color de la cabecera (#hex)">
         </mat-form-field>
 
+        <!-- Nuevo campo con color picker -->
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Color Cabecera</mat-label>
+            <input matInput type="color" formControlName="headerColor"
+                style="border: none; background: transparent; cursor: pointer;" />
+        </mat-form-field>
+
         <div class="form-row">
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Grosor Borde</mat-label>
-                <input matInput type="number" formControlName="bordeGrosor" placeholder="Grosor del borde">
+                <input matInput type="number" min="0" formControlName="bordeGrosor" placeholder="Grosor del borde">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="form-field-half">
+            <!-- <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Color Borde</mat-label>
                 <input matInput formControlName="bordeColor" placeholder="Color del borde (#hex)">
+            </mat-form-field> -->
+
+            <!-- Nuevo campo con color picker -->
+            <mat-form-field appearance="fill" class="full-width">
+                <mat-label>Color Borde</mat-label>
+                <input matInput type="color" formControlName="bordeColor"
+                    style="border: none; background: transparent; cursor: pointer;" />
             </mat-form-field>
         </div>
 

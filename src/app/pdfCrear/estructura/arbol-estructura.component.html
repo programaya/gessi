@@ -152,6 +152,9 @@
                 } @else if (editorActivo === 'tabla' && datosEditor) {
                 <app-parametros-tabla [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
                 </app-parametros-tabla>
+                } @else if (editorActivo === 'columna' && datosEditor) {
+                <app-parametros-columna [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
+                </app-parametros-columna>
                 } @else if (editorActivo === 'elemento' && datosEditor) {
                 @if (datosEditor.tipo === 'linea') {
                 <app-parametros-linea [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">

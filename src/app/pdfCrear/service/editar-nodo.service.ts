@@ -118,6 +118,7 @@ export class EditarNodoService {
    * @returns El ID del nodo recién creado.
    */
   crearNodo(tipoPadre: string, tipoElemento?: TipoElemento): string {
+    console.log("1a. crearNodo", tipoPadre, tipoElemento)
     // Generar ID basado en tipo y número aleatorio
     const id = this.generarIdUnico(tipoElemento || 'nodo'); // 'nodo' como fallback para columnas
 
@@ -156,11 +157,12 @@ export class EditarNodoService {
       }
     } else {
       // Buscar si tipoPadre es el ID de una columna existente para agregar un elemento a su array
+      console.log("2a. crearNodo", tipoPadre)
       const columnaPadre = this.encontrarNodoInterno(tipoPadre);
       if (columnaPadre && columnaPadre.tipo === 'columna') {
-        if (!columnaPadre.nodo.elemento) columnaPadre.nodo.elemento = [];
-        nuevoNodo = this.crearNodoPorTipo(id, 'elemento', tipoElemento);
-        columnaPadre.nodo.elemento.push(nuevoNodo);
+        if (!columnaPadre.nodo.elementos) columnaPadre.nodo.elementos = [];
+        nuevoNodo = this.crearNodoPorTipo(id, 'elemento', tipoElemento, columnaPadre.nodo);
+        columnaPadre.nodo.elementos.push(nuevoNodo);
       } else {
         console.warn(`No se pudo crear nodo. Padre con ID ${tipoPadre} no encontrado o no es una columna.`);
         return ''; // o lanzar un error
@@ -192,15 +194,19 @@ export class EditarNodoService {
   private encontrarNodoInterno(id: string): { nodo: any; tipo: string; padreArray?: any[]; padreObjeto?: any; clave?: string } | null {
     const estructura = this.estructura;
 
+    console.log("encontrarNodoInterno", estructura, id)
+
     // Buscar en troncos
     for (const key in estructura) {
       const tronco = estructura[key as keyof typeof estructura]; // Usar keyof
       if (tronco.id === id) {
+        console.log("tronco", tronco)
         return { nodo: tronco, tipo: `${key}_tronco`, padreObjeto: estructura, clave: key };
       }
 
       // Buscar en elementos de 'general'
       if (this.isTroncoGeneral(tronco) && tronco.elementos) { // Usar type guard
+        console.log("tronco.elementos", tronco.elementos)
         const index = tronco.elementos.findIndex(elem => elem.id === id);
         if (index !== -1) {
           return { nodo: tronco.elementos[index], tipo: 'elemento', padreArray: tronco.elementos };
@@ -209,6 +215,7 @@ export class EditarNodoService {
 
       // Buscar en columnas de 'tabla'
       if (this.isTroncoTabla(tronco) && tronco.columnas) { // Usar type guard
+        console.log("tronco.columnas", tronco.columnas)
         const colIndex = tronco.columnas.findIndex(col => col.id === id);
         if (colIndex !== -1) {
           return { nodo: tronco.columnas[colIndex], tipo: 'columna', padreArray: tronco.columnas };
@@ -216,8 +223,11 @@ export class EditarNodoService {
 
         // Buscar en elementos de las columnas de 'tabla'
         for (const col of tronco.columnas) {
+          console.log("col", col)
           if (col.elementos) {
+            console.log("col.elementos", col.elementos)
             const elemIndex = col.elementos.findIndex(elem => elem.id === id);
+            console.log("elemIndex", elemIndex)
             if (elemIndex !== -1) {
               return { nodo: col.elementos[elemIndex], tipo: 'elemento_columna', padreArray: col.elementos };
             }
@@ -235,9 +245,15 @@ export class EditarNodoService {
    * @param tipoElemento El tipo específico si tipoBase es 'elemento'.
    * @returns El nuevo nodo con datos por defecto.
    */
-  private crearNodoPorTipo(id: string, tipoBase: 'elemento' | 'columna', tipoElemento?: TipoElemento): any {
-    const nombreDefault = tipoBase === 'columna' ? `Nueva Columna ${id.substring(0, 8)}` : `${tipoElemento || 'Elemento'}`;
+  private crearNodoPorTipo(id: string, tipoBase: 'elemento' | 'columna', tipoElemento?: TipoElemento, nodoColumna?: any): any {
+    const nombreDefault = tipoBase === 'columna' ? `Columna` : `${tipoElemento || 'Elemento'}`;
     let nodo: any;
+
+    if (nodoColumna) {
+      console.log("nodoColumna", nodoColumna)
+    }
+    const xColumna = nodoColumna ? nodoColumna.xInicio : 0;
+
 
     if (tipoBase === 'columna') {
       nodo = {
@@ -247,7 +263,7 @@ export class EditarNodoService {
         orden: 0, // Será ajustado al insertarlo
         x: 0,     // Será ajustado al insertarlo
         ancho: 100,
-        elemento: []
+        elementos: []
         // Incluir otros campos predeterminados según sea necesario
       };
     } else { // 'elemento'
@@ -262,10 +278,10 @@ export class EditarNodoService {
             id,
             nombre: nombreDefault,
             tipo: 'texto',
-            x: 0,
-            y: 0,
+            x: xColumna,
+            y: 10,
             dato: 'Texto por defecto',
-            fuente: 'Courier', // Asegúrate de que sea compatible con StandardFonts
+            fuente: 'Courier',
             tamanoFuente: 12,
             color: '#000000',
             longitud: 100
@@ -276,7 +292,7 @@ export class EditarNodoService {
             id,
             nombre: nombreDefault,
             tipo: 'numero',
-            x: 0,
+            x: xColumna,
             y: 10,
             dato: '0',
             fuente: 'Courier',
@@ -295,8 +311,8 @@ export class EditarNodoService {
             nombre: nombreDefault,
             tipo: 'linea',
             orden: 0, // Será ajustado al insertarlo
-            x: 0,
-            y: 0,
+            x: 10,
+            y: 10,
             x2: 100,
             y2: 1,
             grosor: 1,
@@ -308,8 +324,8 @@ export class EditarNodoService {
             id,
             nombre: nombreDefault,
             tipo: 'rectangulo',
-            x: 0,
-            y: 0,
+            x: 10,
+            y: 10,
             ancho: 50,
             alto: 30,
             bordeGrosor: 1,
@@ -324,8 +340,8 @@ export class EditarNodoService {
             id,
             nombre: nombreDefault,
             tipo: 'imagen',
-            x: 0,
-            y: 0,
+            x: xColumna,
+            y: 10,
             ruta: 'ruta/imagen.png',
             ancho: 50,
             alto: 50,
@@ -336,6 +352,8 @@ export class EditarNodoService {
           nodo = {};
       }
     }
+
+    console.log("nodo", nodo)
     return nodo;
   }
 

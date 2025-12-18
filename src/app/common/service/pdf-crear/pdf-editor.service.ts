@@ -53,7 +53,7 @@ export class PdfGeneratorService {
     estructura.general.nombre = estructura.general.nombre || 'Reporte';
     estructura.general.tamanoPapel = estructura.general.tamanoPapel || 'A4';
     estructura.general.orientacion = estructura.general.orientacion || 'normal';
-    estructura.general.fuente = estructura.general.fuente || 'Helvetica';
+    estructura.general.fuente = estructura.general.fuente || 'Courier';
     estructura.general.tamanoFuente = estructura.general.tamanoFuente || 12;
     estructura.general.color = estructura.general.color || '#000000';
     estructura.general.alturaEncabezado = estructura.general.alturaEncabezado || 50;

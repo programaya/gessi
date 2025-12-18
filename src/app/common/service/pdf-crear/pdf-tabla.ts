@@ -9,13 +9,10 @@ import {
     PDFDocument
 } from 'pdf-lib';
 import { mm2pt, pt2mm, NAMED_COLORS } from './utils/page-size';
-//import { Campo, EstructraJSON } from './models/json-estructura.model';
 import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './models/json-estructura.model';
 import { ElementosPDFService } from './pdf-elementos';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service';
 import { DomSanitizer } from '@angular/platform-browser';
-//import { PdfGeneratorService } from './pdf-editor.service';
-
 
 @Injectable({
     providedIn: 'root',
@@ -23,9 +20,8 @@ import { DomSanitizer } from '@angular/platform-browser';
 export class TablaPDFService {
 
     #elementos = inject(ElementosPDFService);
-    //    #pdfGenerador = inject(PdfGeneratorService);
 
-    //    registro: Campo[] = [];
+    columnas: RamaColumna[] = [];
 
     constructor(
 
@@ -46,10 +42,14 @@ export class TablaPDFService {
         await this._dibujaTabla(tabla, page)
 
         // console.log("armaRegistro")
-        // await this._armaRegistro(estructura)
+        await this._armaTabla(estructura)
 
-        // console.log("dibujaColumnas")
-        // await this._dibujaColumnas(estructura, page)
+        console.log("dibujaColumnas")
+        await this._dibujaColumnas(estructura, page)
+
+        console.log('dibujaCeldas')
+        await this._dibujaCeldas(estructura, page, pdfDoc)
+
 
     }
 
@@ -97,34 +97,26 @@ export class TablaPDFService {
         })
     }
 
-    private async _armaRegistro(estructura: EstructuraJSON): Promise<void> {
+    private async _ordenarColumnas(columnas: RamaColumna[]): Promise<RamaColumna[]> {
+        return [...columnas].sort((a, b) => a.orden - b.orden);
+    }
+
+
+    private async _armaTabla(estructura: EstructuraJSON): Promise<void> {
 
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        // 1. Ordenar primero (mejor semántica: ordenar → luego calcular posiciones)
-        // this.registro = [...columnas]
-        // .map(col => ({
-        //     orden: col.orden,
-        //     xInicio: col.x,           // provisorio
-        //     xFin: col.x + col.ancho,  // provisorio
-        //     ancho: col.ancho,
-        //     titulo: col.titulo,
-        //     fuente: col.fuente,
-        //     tamanoFuente: col.tamanoFuente,
-        //     color: col.color,
-        //     fondoColumna: col.fondoColumna,                                                                                 
-        //     elemento: [...col.elemento],
-        // }))
-        // .sort((a, b) => (a.orden ?? Infinity) - (b.orden ?? Infinity));
+        // 1. Se ordena
+        this.columnas = await this._ordenarColumnas(columnas);
 
-        // // 2. Recalcular posiciones secuenciales (ahora SÍ definitivo)
-        // let xActual = tabla.x;
-        // for (const campo of this.registro) {
-        //     campo.xInicio = xActual;
-        //     xActual += campo.ancho;
-        //     campo.xFin = xActual;
-        // }
+        // 2. Coordenadas
+        let xActual = tabla.x;
+        for (const col of this.columnas) {
+            col.xInicio = xActual;
+            xActual += col.ancho;
+            col.xFin = xActual;
+        }
 
     }
 
@@ -133,42 +125,71 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        // for (const campo of this.registro) {
-        //     // 1. Medir texto para alineación centrada
-        //     const font = await page.doc.embedFont(campo.fuente || StandardFonts.Helvetica);
-        //     const textWidth = font.widthOfTextAtSize(campo.titulo, campo.tamanoFuente || 10);
-        //     const textHeight = font.heightAtSize(campo.tamanoFuente || 10);
+        for (const col of columnas) {
 
-        //     const availableWidth = campo.xFin - campo.xInicio;
-        //     const centeredX = campo.xInicio + (availableWidth - textWidth) / 2;
+            // 1. Medir texto para alineación centrada
+            const font = await page.doc.embedFont(col.fuente || StandardFonts.Helvetica);
+            const textWidth = pt2mm(font.widthOfTextAtSize(col.titulo, col.tamanoFuente || 10));
+            const textHeight = pt2mm(font.heightAtSize(col.tamanoFuente || 10));
 
-        //     // 2. Escribir Titulo
-        //     this.#elementos.renderizarTexto(page, {
-        //         contenido: campo.titulo,
-        //         fuente: campo.fuente,
-        //         tamano: campo.tamanoFuente,
-        //         color: campo.color,
-        //         x: centeredX,
-        //         y: tabla.y
-        //     })
+            const availableWidth = col.xFin - col.xInicio;
+            const centeredX = col.xInicio + (availableWidth - textWidth) / 2;
+            const centeredY = tabla.y - (tabla.alturaCabecera - textHeight) / 2;
 
-        //     // 3. linea separacion
-        //     await this.#elementos.renderizarLinea(page,{
-        //         x1: campo.xFin,
-        //         y1: tabla.y, 
-        //         x2: campo.xFin,
-        //         y2: tabla.y + tabla.alto - tabla.alturaCabecera,   
-        //         grosor: 0.5,
-        //         color: tabla.headerColor,
-        //     })
+            // 2. Escribir Titulo
+            this.#elementos.renderizarTexto(page, {
+                dato: col.titulo,
+                fuente: col.fuente,
+                tamanoFuente: col.tamanoFuente,
+                color: col.color,
+                x: centeredX,
+                y: centeredY
+            })
 
+            // 3. linea separacion
+            await this.#elementos.renderizarLinea(page, {
+                x: col.xFin,
+                y: tabla.y,
+                x2: col.xFin,
+                y2: tabla.y + tabla.alto - tabla.alturaCabecera,
+                grosor: 0.5,
+                color: tabla.headerColor,
+            })
+        }
 
-
-        // }
 
     }
 
+    private async _dibujaCeldas(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
+        const tabla = estructura.tabla;
+        const columnas = tabla.columnas;
 
+        const datos: any = [
+            {
+                key: "{{}}",
+                dato: "info1"
+            },
+            {
+                key: "{{}}",
+                dato: "info2"
+            },
+            {
+                key: "{{}}",
+                dato: "info3"
+            }
+        ]
+
+        let yTabla = tabla.y
+
+        for (const fila of datos) {
+
+        }
+
+        console.log("CELDAS tabla", tabla)
+        console.log("CELDAS columna", columnas)
+
+    }
+    //
 
 
     // drawTable(
