@@ -1,0 +1,59 @@
+<!-- parametros-imagen/parametros-imagen.component.html -->
+<form [formGroup]="formularioImagen" (ngSubmit)="onSubmit()" class="parametros-imagen-form">
+    <div class="form-section">
+        <h6>Imagen</h6>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Nombre Elemento</mat-label>
+            <input matInput formControlName="nombre" placeholder="Nombre">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Orden</mat-label>
+            <input matInput type="number" step="0.1" formControlName="orden" placeholder="0">
+        </mat-form-field>
+
+        <mat-divider></mat-divider>
+
+        <div class="file-input-container">
+            <mat-form-field appearance="fill" class="full-width">
+                <mat-label>Ruta Imagen</mat-label>
+                <input matInput formControlName="ruta" placeholder="URL o ruta del archivo" (input)="onUrlInput()">
+                <button mat-icon-button matSuffix (click)="fileInput.click()" type="button"
+                    matTooltip="Seleccionar imagen">
+                    <mat-icon>folder</mat-icon>
+                </button>
+            </mat-form-field>
+            <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none;">
+        </div>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>X</mat-label>
+            <input matInput type="number" step="0.1" formControlName="x" placeholder="0">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Y</mat-label>
+            <input matInput type="number" step="0.1" formControlName="y" placeholder="0">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Ancho</mat-label>
+            <input matInput type="number" step="0.1" formControlName="ancho" placeholder="0">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="coordinate-field">
+            <mat-label>Alto</mat-label>
+            <input matInput type="number" step="0.1" formControlName="alto" placeholder="0">
+        </mat-form-field>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" mat-raised-button color="primary" [disabled]="!formularioImagen.valid">
+            Guardar
+        </button>
+        <button type="button" mat-button (click)="onReset()">
+            Restablecer
+        </button>
+    </div>
+</form>

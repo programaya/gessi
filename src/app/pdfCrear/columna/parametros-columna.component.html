@@ -1,0 +1,70 @@
+<form [formGroup]="formularioColumna" (ngSubmit)="onSubmit()" class="parametros-columna-form">
+    <div class="form-section">
+        <h6>Configuración de Columna</h6>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Orden</mat-label>
+            <input matInput type="number" min="0" formControlName="orden" placeholder="Orden de la columna">
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Título</mat-label>
+            <input matInput formControlName="titulo" placeholder="Título de la columna">
+        </mat-form-field>
+
+        <div class="form-row">
+            <!-- <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Posición X</mat-label>
+                <input matInput type="number" formControlName="x" placeholder="Posición X">
+            </mat-form-field> -->
+
+            <mat-form-field appearance="fill" class="form-field-half">
+                <mat-label>Ancho</mat-label>
+                <input matInput type="number" min="0" formControlName="ancho" placeholder="Ancho de la columna">
+            </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Fuente</mat-label>
+            <mat-select formControlName="fuente">
+                <mat-option *ngFor="let font of fontOptions" [value]="font.value">
+                    {{ font.label }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <!-- <div class="form-row"> -->
+        <mat-form-field appearance="fill" class="form-field-half">
+            <mat-label>Tamaño Fuente</mat-label>
+            <input matInput type="number" min="0" formControlName="tamanoFuente" placeholder="Tamaño de la fuente">
+        </mat-form-field>
+
+        <!-- Nuevo campo con color picker -->
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Color Texto</mat-label>
+            <input matInput type="color" formControlName="color"
+                style="border: none; background: transparent; cursor: pointer;" />
+        </mat-form-field>
+        <!-- </div> -->
+
+        <!-- Nuevo campo con color picker -->
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Color Fondo Columna</mat-label>
+            <input matInput type="color" formControlName="fondoColumna"
+                style="border: none; background: transparent; cursor: pointer;" />
+        </mat-form-field>
+
+        <mat-checkbox formControlName="multiline" class="checkbox-full-width">
+            Permitir texto multilínea
+        </mat-checkbox>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" mat-raised-button color="primary" [disabled]="!formularioColumna.valid">
+            Guardar
+        </button>
+        <button type="button" mat-button (click)="onReset()">
+            Restablecer
+        </button>
+    </div>
+</form>
