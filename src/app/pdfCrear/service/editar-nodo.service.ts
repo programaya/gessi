@@ -1,5 +1,3 @@
-
-// editar-nodo.service.ts
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { estructuraConfiguracion } from '@base/src/app/common/service/pdf-crear/models/json-default.model';
@@ -112,6 +110,58 @@ export class EditarNodoService {
   }
 
   /**
+   * Elimina una columna específica por su ID y recalcula las propiedades de las columnas restantes.
+   * @param idColumna El ID de la columna a eliminar.
+   */
+  eliminarColumna(idColumna: string): void {
+    const troncoTabla = this.estructura.tabla;
+    if (!this.isTroncoTabla(troncoTabla)) {
+      console.error("Error interno: 'tabla' no es un TroncoTabla.");
+      return;
+    }
+
+    const indice = troncoTabla.columnas.findIndex(col => col.id === idColumna);
+    if (indice === -1) {
+      console.warn(`No se pudo eliminar. Columna con ID ${idColumna} no encontrada.`);
+      return;
+    }
+
+    // Eliminar la columna
+    troncoTabla.columnas.splice(indice, 1);
+
+    // Recalcular 'orden', 'xInicio' y 'xFin' para las columnas restantes
+    let xAcumulada = troncoTabla.x; // Comenzar desde la x inicial del tronco tabla
+    troncoTabla.columnas.forEach((col, i) => {
+      col.orden = i; // Reasignar orden secuencialmente
+      col.xInicio = xAcumulada; // Asignar la x acumulada como inicio
+      xAcumulada += col.ancho; // Actualizar la acumulada con el ancho de la columna actual
+      col.xFin = xAcumulada; // Asignar la x acumulada como fin
+    });
+
+    this.estructuraSubject.next(this.estructura); // Emitir la estructura actualizada
+    console.log(`Columna con ID ${idColumna} eliminada y estructura recalculada.`);
+  }
+
+  /**
+   * Elimina un elemento específico dentro de una columna por su ID.
+   * @param idElemento El ID del elemento a eliminar.
+   */
+  eliminarElementoDeColumna(idElemento: string): void {
+    const referencia = this.encontrarNodoInterno(idElemento);
+    if (referencia && referencia.tipo === 'elemento_columna' && referencia.padreArray) {
+      const index = referencia.padreArray.findIndex((item: any) => item.id === idElemento);
+      if (index !== -1) {
+        referencia.padreArray.splice(index, 1);
+        this.estructuraSubject.next(this.estructura); // Emitir la estructura actualizada
+        console.log(`Elemento con ID ${idElemento} eliminado de la columna.`);
+      }
+    } else {
+      console.warn(`No se pudo eliminar. Elemento con ID ${idElemento} no encontrado o no pertenece a una columna.`);
+    }
+  }
+
+
+  /**
    * Crea un nuevo nodo de un tipo específico y lo inserta en la estructura.
    * @param tipoPadre Nodo al que se agregará el nuevo elemento. Puede ser 'general', 'tabla', o el id de una columna.
    * @param tipoElemento El tipo de elemento a crear (si aplica).
@@ -149,7 +199,8 @@ export class EditarNodoService {
         const orden = troncoTabla.columnas.length;
         nuevoNodo.orden = orden;
         // x aproximada, deberías ajustar según ancho de columnas anteriores
-        nuevoNodo.x = troncoTabla.columnas.reduce((acc, col) => acc + col.ancho, 0);
+        nuevoNodo.xInicio = troncoTabla.columnas.reduce((acc, col) => acc + col.ancho, troncoTabla.x);
+        nuevoNodo.xFin = nuevoNodo.xInicio + nuevoNodo.ancho;
         troncoTabla.columnas.push(nuevoNodo);
       } else {
         console.error("Error interno: 'tabla' no es un TroncoTabla.");
@@ -261,7 +312,8 @@ export class EditarNodoService {
         nombre: nombreDefault,
         titulo: nombreDefault,
         orden: 0, // Será ajustado al insertarlo
-        x: 0,     // Será ajustado al insertarlo
+        xInicio: 0,     // Será ajustado al insertarlo
+        xFin: 0,        // Será ajustado al insertarlo
         ancho: 100,
         elementos: []
         // Incluir otros campos predeterminados según sea necesario

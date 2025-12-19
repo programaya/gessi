@@ -232,20 +232,7 @@ export class ArbolEstructuraComponent implements OnInit {
 
   deleteElement(trunkId: string, elementId: string): void {
     console.log(`Eliminando elemento con ID '${elementId}'`);
-    // Obtener el tronco para verificar su tipo
-    // Ahora el servicio puede manejar la eliminación
-    this.#nodoService.eliminarNodo(elementId);
-    const trunk = this.#nodoService.obtenerNodoPorId(trunkId) as TroncoGeneral | TroncoTabla | undefined;
-    if (!trunk) {
-      console.error(`Tronco con ID ${trunkId} no encontrado.`);
-      return;
-    }
-    // Verificar que es un TroncoGeneral antes de proceder
-    if (!this.isTroncoGeneral(trunk)) {
-      console.error(`No se puede eliminar un elemento del tronco '${trunkId}' porque no es del tipo 'general'.`);
-      return;
-    }
-    // Ahora el servicio puede manejar la eliminación
+    // Ahora llama al método específico del servicio para elementos generales
     this.#nodoService.eliminarNodo(elementId);
     // Si el nodo eliminado era el seleccionado, limpiar la selección
     if (this.selectedNode && this.selectedNode.id === elementId) {
@@ -255,10 +242,12 @@ export class ArbolEstructuraComponent implements OnInit {
     }
   }
 
+  // NUEVO MÉTODO: Elimina un elemento dentro de una columna
   deleteElementFromColumn(trunkId: string, columnId: string, elementId: string): void {
     console.log(`Eliminando elemento con ID '${elementId}' de la columna '${columnId}'`);
     // El servicio maneja internamente la verificación de que elementId apunta a un elemento válido dentro de la columna
-    this.#nodoService.eliminarNodo(elementId);
+    // y lo elimina del array de elementos de la columna
+    this.#nodoService.eliminarElementoDeColumna(elementId);
     // Si el nodo eliminado era el seleccionado, limpiar la selección
     if (this.selectedNode && this.selectedNode.id === elementId) {
       this.selectedNode = null;
@@ -288,6 +277,7 @@ export class ArbolEstructuraComponent implements OnInit {
     }
   }
 
+  // NUEVO MÉTODO: Elimina una columna específica
   deleteColumn(trunkId: string, columnId: string): void {
     console.log(`Eliminando columna con ID '${columnId}' del tronco '${trunkId}'`);
     // Obtener el tronco para verificar su tipo
@@ -301,8 +291,8 @@ export class ArbolEstructuraComponent implements OnInit {
       console.error(`No se puede eliminar una columna del tronco '${trunkId}' porque no es del tipo 'tabla'.`);
       return;
     }
-    // Ahora el servicio puede manejar la eliminación
-    this.#nodoService.eliminarNodo(columnId);
+    // Ahora llama al método específico del servicio para eliminar la columna
+    this.#nodoService.eliminarColumna(columnId);
     // Si la columna eliminada era la seleccionada, limpiar la selección
     if (this.selectedNode && this.selectedNode.id === columnId) {
       this.selectedNode = null;
