@@ -164,23 +164,20 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        console.log("CELDAS tabla", tabla)
-        console.log("CELDAS columna", columnas)
-
         // --- DIBUJAR ELEMENTOS DE CADA COLUMNA ---
         // Iterar sobre cada columna definida
         for (const columna of columnas) {
             console.log("Procesando elementos de la columna para dibujo:", columna);
 
+
+
             // Llamar al servicio de elementos para dibujar los elementos específicos de esta columna
             // Pasamos 'columna' en lugar de 'estructura.general', porque 'columna' tiene su propia propiedad 'elementos'
-            await this.#elementos.armadoElementos(columna, page, pdfDoc);
+            await this.#elementos.armadoElementos(columna, page, pdfDoc, tabla, columna.xFin);
         }
         // --- FIN DIBUJAR ELEMENTOS DE COLUMNA ---
     }
-    // ...
-    // (resto del código sin cambios)
-    // ...
+
     private isEmptyObject(obj: any): boolean {
         return obj != null &&
             typeof obj === 'object' &&
