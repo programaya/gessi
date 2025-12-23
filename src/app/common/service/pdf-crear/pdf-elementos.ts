@@ -11,7 +11,7 @@ export class ElementosPDFService {
 
   constructor() { }
 
-  async armadoElementos(estructura: TroncoGeneral | RamaColumna, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
+  async armadoElementos(estructura: TroncoGeneral | RamaColumna, page: PDFPage, pdfDoc: PDFDocument, tabla?: TroncoTabla, xPosicion?: number): Promise<void> {
 
     if (estructura.elementos) {
       // 1. Ordenar los Elementos por orden  
@@ -22,10 +22,10 @@ export class ElementosPDFService {
 
         switch (elemento.tipo) {
           case 'texto':
-            await this.renderizarTexto(page, elemento);
+            await this.renderizarTexto(page, elemento, tabla);
             break;
           case 'numero':
-            await this.renderizarNumero(page, elemento);
+            await this.renderizarNumero(page, elemento, tabla, xPosicion);
             break;
           case 'linea':
             await this.renderizarLinea(page, elemento);
@@ -34,7 +34,7 @@ export class ElementosPDFService {
             await this.renderizarRectangulo(page, elemento);
             break;
           case 'imagen':
-            await this.renderizarImagen(page, elemento, pdfDoc);
+            await this.renderizarImagen(page, elemento, pdfDoc, tabla);
             break;
         }
 
@@ -61,38 +61,31 @@ export class ElementosPDFService {
     // Si tiene elementos, los ordenamos
     if (estructura.elementos && Array.isArray(estructura.elementos)) {
       this._ordenarElementos(estructura.elementos);
-
-      // Si es una RamaColumna o similar con sub-elementos, también los procesamos
-      // for (const elemento of estructura.elementos) {
-      //   if (elemento.elementos && Array.isArray(elemento.elementos)) {
-      //     this._ordenarElementos(elemento.elementos);
-      //   }
-
-      //   // Si el elemento es una columna con sub-columnas o estructuras anidadas
-      //   if (elemento.columnas && Array.isArray(elemento.columnas)) {
-      //     for (const columna of elemento.columnas) {
-      //       this._ordenarEstructura(columna);
-      //     }
-      //   }
-      // }
     }
-
-    // Si tiene columnas u otras propiedades con arrays de elementos
-    // if (estructura.columnas && Array.isArray(estructura.columnas)) {
-    //   for (const columna of estructura.columnas) {
-    //     this._ordenarEstructura(columna);
-    //   }
-    // }
   }
 
-  async renderizarTexto(page: PDFPage, elemento: any): Promise<void> {
+  async renderizarTexto(page: PDFPage, elemento: any, tabla?: TroncoTabla): Promise<void> {
+
+    let yElemento = elemento.y; // cambia se esta en tabla o en general
 
     const width = page.getWidth();
     const height = page.getHeight();
     const { dato, fuente, tamanoFuente, color, ancho } = elemento;
 
+    if (tabla) {
+      console.log("renderizarTexto en tabla", elemento)
+
+      // 1. Medir texto para alineación 
+      const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
+      const textHeight = pt2mm(font.heightAtSize(tamanoFuente || 10));
+      // 2. Calcular posición Y centrada en el alto de la fila
+      const baseTexto = (tabla.alturaFila - textHeight) / 2
+      yElemento = tabla.y + tabla.alturaFila - baseTexto
+
+    }
+
     const x = mm2pt(elemento.x);
-    const y = height - mm2pt(elemento.y)
+    const y = height - mm2pt(yElemento)
 
     if (!dato || dato.trim() === '') {
       console.warn('El contenido del texto está vacío. No se dibujará nada.');
@@ -118,9 +111,7 @@ export class ElementosPDFService {
     });
   }
 
-  async renderizarNumero(page: PDFPage, elemento: any): Promise<void> {
-
-    console.log("renderizarNumero", elemento)
+  async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number): Promise<void> {
 
     const width = page.getWidth();
     const height = page.getHeight();
@@ -139,15 +130,12 @@ export class ElementosPDFService {
     // 2. paso el string a número
     let valor = Number(dato);
 
-    //.toFixed(elemento.decimales || 0)
-
-    // 2. Preparar color
+    // 3. Preparar color
     const fontColor = (valor < 0 && colorNegativo)
       ? colorNegativo
       : color;
 
-    // 3. Formateo  
-    //let textoValor = valor.toFixed(elemento.decimales || 0);  
+    // 4. Formateo   
     let textoValor = this.formatearNumero(
       valor,
       elemento.decimales,
@@ -162,22 +150,50 @@ export class ElementosPDFService {
       }
     }
 
-    // 4. Medir texto para alineación derecha
+    // 5. Medir texto para alineación 
     const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
     const fontSize = tamanoFuente;
 
     const textWidth = font.widthOfTextAtSize(textoValor, tamanoFuente);
     const textHeight = font.heightAtSize(fontSize);
 
-    const x = mm2pt(elemento.margenDerecho) - textWidth;
-    const y = height - mm2pt(elemento.y);
+    // 6. Posiciones X e Y
+    let yElemento = elemento.y // cambia se esta en tabla o en general
+    let xElemento = 0;
 
-    console.log("valor", textoValor)
-    console.log("x", x)
-    console.log("y", y)
-    console.log("size", tamanoFuente)
-    console.log("fuente", fuente)
-    console.log("color", fontColor)
+    // 7. Alineacion X e Y en tabla  
+    if (tabla) {
+      const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2
+      yElemento = tabla.y + tabla.alturaFila - baseTexto
+
+      console.log("renderizarNumero en tabla", elemento)
+      console.log("textWidth", textWidth)
+
+      if (xPosicion) {
+        xElemento = mm2pt(xPosicion) - textWidth;
+        // Asegurar que no sea negativo
+        xElemento = Math.max(0, xElemento);
+      } else {
+        // Usar la posición X del elemento
+        xElemento = mm2pt(elemento.x);
+      }
+
+    } else {
+      console.log("renderizarNumero general", elemento)
+      console.log("textWidth", textWidth)
+      xElemento = mm2pt(elemento.margenDerecho) - textWidth;
+
+      // Asegurar que no sea negativo
+      xElemento = Math.max(0, xElemento);
+      console.log("xElemento", xElemento)
+
+      //  yElemento = height - mm2pt(yElemento);
+    }
+
+    const x = xElemento
+    const y = height - mm2pt(yElemento)
+
+    console.log("renderizarNumero", { x, y })
 
     page.drawText(String(textoValor), {
       x: x,
@@ -232,7 +248,7 @@ export class ElementosPDFService {
     });
   }
 
-  async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument): Promise<void> {
+  async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla): Promise<void> {
     // 1. Cargar imagen como bytes
     const imageBytes = await this.loadImageAsBytes(elemento.ruta);
 

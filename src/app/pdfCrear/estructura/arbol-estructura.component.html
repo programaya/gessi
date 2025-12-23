@@ -91,6 +91,12 @@
                                     <span>{{ columna.titulo }}</span>
                                 </button>
 
+                                <!-- Botón de eliminar columna -->
+                                <button mat-icon-button class="delete-button"
+                                    (click)="deleteColumn(tronco.id, columna.id)" title="Eliminar columna">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+
                                 <!-- Menú desplegable de opciones para elementos dentro de la columna -->
                                 <button mat-icon-button [matMenuTriggerFor]="elementosColumnaMenu">
                                     <mat-icon>more_vert</mat-icon>
@@ -118,6 +124,12 @@
                                 <div class="elemento-columna-item">
                                     <button mat-button class="elemento-columna-button" (click)="onNodeClick(elem.id)">
                                         <span>{{ elem.nombre }}</span>
+                                    </button>
+                                    <!-- Botón de eliminar elemento dentro de la columna -->
+                                    <button mat-icon-button class="delete-button"
+                                        (click)="deleteElementFromColumn(tronco.id, columna.id, elem.id)"
+                                        title="Eliminar elemento">
+                                        <mat-icon>delete</mat-icon>
                                     </button>
                                 </div>
                                 }
