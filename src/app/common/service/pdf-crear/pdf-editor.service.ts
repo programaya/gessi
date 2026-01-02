@@ -6,17 +6,19 @@ import {
   PageSizeName,
   mm2pt,
   pt2mm
-} from './utils/page-size'
-import { EstructuraJSON } from './models/json-estructura.model'
+} from './utils/page-size';
+import { EstructuraJSON } from './models/json-estructura.model';
 import { DepuracionPDFService } from './pdf-depuracion';
 import { ElementosPDFService } from './pdf-elementos';
 import { TablaPDFService } from './pdf-tabla';
+import { JsonFileService } from './json-file/json-file.service';
+import { firstValueFrom, Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PdfGeneratorService {
-
   pdfDoc!: PDFDocument;
   page!: PDFPage;
 
@@ -25,10 +27,11 @@ export class PdfGeneratorService {
   #regla = inject(DepuracionPDFService);
   #elementos = inject(ElementosPDFService);
   #tabla = inject(TablaPDFService);
-
+  #jsonFileService = inject(JsonFileService); // Inyectar el servicio
 
   constructor(
-    @Inject(PLATFORM_ID) private platformId: Object
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private _http: HttpClient
   ) {
     // Garantizar que solo se use en navegador
     if (!isPlatformBrowser(this.platformId)) {
@@ -36,8 +39,41 @@ export class PdfGeneratorService {
     }
   }
 
-  async generar(estructura: EstructuraJSON, debug = true): Promise<Uint8Array> {
+  // Método para cargar JSON desde una URL
+  private async _loadJsonFromUrl(url: string): Promise<any> {
+    try {
+      // Usamos firstValueFrom para convertir el Observable de HttpClient en una Promise
+      const data = await firstValueFrom(this._http.get(url));
+      return data;
+    } catch (error) {
+      console.error('Error al cargar el archivo JSON desde la URL:', url, error);
+      throw error; // Lanza el error para que pueda ser manejado por el llamador
+    }
+  }
 
+  async imprimirPDF(urlPlantilla: string, dataParaPDF: any): Promise<Blob> {
+    console.log('Cargando plantilla JSON desde URL:', urlPlantilla);
+
+    try {
+      //? 1. Carga el JSON de la plantilla desde la URL (por ejemplo, 'pdf/precios.json')
+      const estructuraJson = await this._loadJsonFromUrl(urlPlantilla);
+
+      console.log('Estructura del JSON cargada:', estructuraJson);
+
+      //? 2. Genera el PDF usando la estructura y los datos proporcionados
+      const pdfBytes = await this.generar(estructuraJson, false, dataParaPDF);
+      const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+
+      return pdfBlob;
+
+    } catch (error) {
+      console.error('Error en imprimirPDF:', error);
+      // Maneja el error adecuadamente (mostrar mensaje al usuario, etc.)
+      throw error; // Re-lanzar el error para que el componente pueda manejarlo
+    }
+  }
+
+  async generar(estructura: EstructuraJSON, debug = true, dataPDF?: any): Promise<Uint8Array> {
     //    console.log('Generando PDF con estructura:', estructura)
 
     this.modoDepuracion = debug;
@@ -47,7 +83,7 @@ export class PdfGeneratorService {
       throw new Error('Estructura JSON inválida o incompleta.');
     }
 
-    console.log("estructura", estructura.general)
+    console.log("estructura", estructura.general);
 
     // Establecer datos generales por omisión
     estructura.general.nombre = estructura.general.nombre || 'Reporte';
@@ -67,8 +103,8 @@ export class PdfGeneratorService {
 
     if (this.modoDepuracion) {
       //  console.log('🛠️ Modo depuración activado: dibujando reglas y cuadrícula');
-      console.log("MODO DEPURACION")
-      await this.#regla.depuracion(estructura, this.page)
+      console.log("MODO DEPURACION");
+      await this.#regla.depuracion(estructura, this.page);
     }
 
     // ———————————————————————————————————————————————————————
@@ -85,9 +121,7 @@ export class PdfGeneratorService {
     // 📤 Guardar y devolver PDF final
     // ———————————————————————————————————————————————————————  
     return await this.pdfDoc.save();
-
   }
-
 
   // ———————————————————————————————————————————————————————
   // 📄 Crear Pagina con o sin plantilla
@@ -96,7 +130,6 @@ export class PdfGeneratorService {
   private async _crearPagina(
     estructura: EstructuraJSON
   ): Promise<PDFPage> {
-
     // const archivoRaw = estructura.general?.archivo;
 
     // // 🔄 ¿Hay plantilla?
@@ -177,7 +210,6 @@ export class PdfGeneratorService {
     pdfDoc: PDFDocument,
     estructura: EstructuraJSON
   ): Promise<PDFPage> {
-
     const sizePapel = getPageSize(estructura.general.tamanoPapel as PageSizeName,
       estructura.general.orientacion);
 
@@ -187,59 +219,58 @@ export class PdfGeneratorService {
 
     const page = pdfDoc.addPage(sizePapel);
 
-    return page
-  }
-
-  private async _agregarPaginaConPlantilla(
-    pdfDoc: PDFDocument,
-    estructura: EstructuraJSON,
-    plantillaPdf: PDFDocument
-  ): Promise<PDFPage> {
-
-    // 1️⃣ Determinar tamaño objetivo según estructura
-    const targetSize = getPageSize(estructura.general.tamanoPapel as PageSizeName,
-      estructura.general.orientacion);
-
-    if (!targetSize) {
-      throw new Error(`Tamaño de papel desconocido: ${estructura.general.tamanoPapel}`);
-    }
-
-    const targetWidth = targetSize[0];
-    const targetHeight = targetSize[1];
-
-    // 2️⃣ Crear página nueva con el tamaño deseado
-    const page = pdfDoc.addPage([targetWidth, targetHeight]);
-
-    // 3️⃣ Tomar la primera página de la plantilla como fondo
-    const plantillaPage = plantillaPdf.getPage(0);
-    const { width, height } = plantillaPage.getSize()
-    const tplWidth = width;
-    const tplHeight = height
-
-    // 4️⃣ Dibujar la plantilla escalada y centrada en la nueva página
-
-    // Calcula el factor de escala
-    const scaleX = targetWidth / tplWidth;
-    const scaleY = targetHeight / tplHeight
-
-    // Aplica el nuevo tamaño a la plantilla
-    plantillaPage.setSize(targetWidth, targetHeight);
-
-    // Escala el contenido de la plantilla a la nueva dimensión de página
-    plantillaPage.scaleContent(scaleX, scaleY);
-
-    // Centrar el escalado contenido en la nueva pagina
-    const scaledDiff = {
-      width: Math.round(targetWidth - scaleX * tplWidth),
-      height: Math.round(targetHeight - scaleY * tplHeight)
-    };
-
-    page.translateContent(Math.round(scaledDiff.width / 2), Math.round(scaledDiff.height / 2));
-
     return page;
-
   }
 
+  // private async _agregarPaginaConPlantilla(
+  //   pdfDoc: PDFDocument,
+  //   estructura: EstructuraJSON,
+  //   plantillaPdf: PDFDocument
+  // ): Promise<PDFPage> {
+
+  //   // 1️⃣ Determinar tamaño objetivo según estructura
+  //   const targetSize = getPageSize(estructura.general.tamanoPapel as PageSizeName,
+  //     estructura.general.orientacion);
+
+  //   if (!targetSize) {
+  //     throw new Error(`Tamaño de papel desconocido: ${estructura.general.tamanoPapel}`);
+  //   }
+
+  //   const targetWidth = targetSize[0];
+  //   const targetHeight = targetSize[1];
+
+  //   // 2️⃣ Crear página nueva con el tamaño deseado
+  //   const page = pdfDoc.addPage([targetWidth, targetHeight]);
+
+  //   // 3️⃣ Tomar la primera página de la plantilla como fondo
+  //   const plantillaPage = plantillaPdf.getPage(0);
+  //   const { width, height } = plantillaPage.getSize()
+  //   const tplWidth = width;
+  //   const tplHeight = height
+
+  //   // 4️⃣ Dibujar la plantilla escalada y centrada en la nueva página
+
+  //   // Calcula el factor de escala
+  //   const scaleX = targetWidth / tplWidth;
+  //   const scaleY = targetHeight / tplHeight
+
+  //   // Aplica el nuevo tamaño a la plantilla
+  //   plantillaPage.setSize(targetWidth, targetHeight);
+
+  //   // Escala el contenido de la plantilla a la nueva dimensión de página
+  //   plantillaPage.scaleContent(scaleX, scaleY);
+
+  //   // Centrar el escalado contenido en la nueva pagina
+  //   const scaledDiff = {
+  //     width: Math.round(targetWidth - scaleX * tplWidth),
+  //     height: Math.round(targetHeight - scaleY * tplHeight)
+  //   };
+
+  //   page.translateContent(Math.round(scaledDiff.width / 2), Math.round(scaledDiff.height / 2));
+
+  //   return page;
+
+  // }
 
   // ———————————————————————————————————————————————————————
   // ⚙️ Inicializar Datos Generales
@@ -266,16 +297,12 @@ export class PdfGeneratorService {
   // ⚙️ Configurar metadata (igual que antes)
   // ———————————————————————————————————————————————————————
   private async _configurarDocumento(estructura: EstructuraJSON): Promise<void> {
-
     // Titulo
     this.pdfDoc.setTitle(estructura.general.nombre);
     this.pdfDoc.setAuthor('DiPS - GESSI');
     this.pdfDoc.setCreator('ProgramaYa');
     this.pdfDoc.setCreationDate(new Date());
-
   }
-
-
 
   // ———————————————————————————————————————————————————————
   // 🔍 Helper
@@ -306,13 +333,11 @@ export class PdfGeneratorService {
     throw new Error('Formato de archivo no soportado. Se espera Uint8Array, ArrayBuffer o number[].');
   }
 
-
   // pdf-generator.service.ts → dentro de la clase PdfGeneratorService
   public async getPreviewBlob(estructura: EstructuraJSON, modoDepuracion: boolean): Promise<Blob> {
     const pdfBytes = await this.generar(estructura, modoDepuracion); // genera el Uint8Array
     return new Blob([pdfBytes], { type: 'application/pdf' });
   }
-
 }
 // ———————————————————————————————————————————————————————
 // 🖼️ Renderizado (placeholders — reemplázalos con tu lógica real)

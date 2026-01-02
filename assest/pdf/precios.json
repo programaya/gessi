@@ -1,0 +1,62 @@
+{
+  "general": {
+    "id": "general",
+    "nombre": "General",
+    "tipo": "general",
+    "tamanoPapel": "A4",
+    "orientacion": "normal",
+    "fuente": "Courier",
+    "tamanoFuente": 12,
+    "color": "#000000",
+    "alturaEncabezado": 50,
+    "alturaPie": 30,
+    "elementos": [
+      {
+        "id": "rectangulo_498065",
+        "nombre": "rectangulo",
+        "tipo": "rectangulo",
+        "x": 10,
+        "y": 50,
+        "ancho": 190,
+        "alto": 40,
+        "bordeGrosor": 0.2,
+        "bordeColor": "#7074f0",
+        "colorRelleno": "#7395b5",
+        "opacidadRelleno": 1,
+        "opacidadBorde": 1,
+        "orden": 0
+      },
+      {
+        "id": "texto_594175",
+        "nombre": "titulo",
+        "tipo": "texto",
+        "x": 100,
+        "y": 20,
+        "dato": "{{titulo}}",
+        "fuente": "Courier",
+        "tamanoFuente": 12,
+        "color": "#000000",
+        "longitud": 100,
+        "orden": 1
+      }
+    ]
+  },
+  "tabla": {
+    "id": "tabla",
+    "nombre": "Tabla",
+    "tipo": "tabla",
+    "x": 10,
+    "y": 60,
+    "ancho": 190,
+    "alto": 150,
+    "alturaFila": 10,
+    "alturaCabecera": 10,
+    "headerColor": "#58586bb8",
+    "headerTextColor": "#ffffff",
+    "bordeGrosor": 1,
+    "bordeColor": "#000000",
+    "cellPadding": 5,
+    "maxRowsPerPage": 20,
+    "columnas": []
+  }
+}

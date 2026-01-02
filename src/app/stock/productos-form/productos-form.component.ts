@@ -15,11 +15,11 @@ import { MatTabsModule } from "@angular/material/tabs";
 
 // Datos
 import { TIPOS_PRODUCTOS } from '../share/tipo/tipo-producto';
-import { 
-        DatosTipoProducto, 
-        PlantillaTipo, 
-        TipoProductoId 
-    } from '../share/tipo/tipo-stock.modelo';
+import {
+    DatosTipoProducto,
+    PlantillaTipo,
+    TipoProductoId
+} from '../share/tipo/tipo-stock.modelo';
 import { Producto, Productos } from '@dbTabla/producto.model';
 import { ProductoService } from '@dbIx/producto.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
@@ -28,32 +28,39 @@ import { SyncService } from '@dbSync/sync.service'
 // Service
 import { ProductosFormService } from './productos.form.service';
 import { TipoService } from '../share/tipo/tipo-stock.service'; // Importa TipoService
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 // Pestañas de formulario de producto
 import { ProductosFormGralComponent } from './form-gral/productos-form-gral.component';
 import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component';
-import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';  
+import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';
 import { ProductosFormImpComponent } from './form-imp/productos-form-imp.component';
+
+interface ResultadoVerificacion {
+    tieneDuplicado: boolean;
+    skuDuplicado: boolean;
+    eanDuplicado: boolean;
+}
 
 @Component({
     selector: 'app-e-edit-product',
     imports: [
-    CommonModule,
-    RouterLink,
-    ReactiveFormsModule,
+        CommonModule,
+        RouterLink,
+        ReactiveFormsModule,
 
-    // Material
-    MatCardModule,
-    MatTabsModule,
-    MatButtonModule,
-    MatSelectModule,
+        // Material
+        MatCardModule,
+        MatTabsModule,
+        MatButtonModule,
+        MatSelectModule,
 
-    // Pestañas
-    ProductosFormGralComponent,
-    ProductosFormPrecioComponent,
-    ProductosFormStockComponent,
-    ProductosFormImpComponent
-],
+        // Pestañas
+        ProductosFormGralComponent,
+        ProductosFormPrecioComponent,
+        ProductosFormStockComponent,
+        ProductosFormImpComponent
+    ],
     templateUrl: './productos-form.component.html',
     styleUrl: './productos-form.component.scss'
 })
@@ -69,9 +76,10 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
     // Servicios 
     #formService = inject(ProductosFormService)
-    #tipoService = inject(TipoService) 
+    #tipoService = inject(TipoService)
     #syncService = inject(SyncService)
     #dbService = inject(NgxIndexedDBService);
+    #alertaService = inject(DipsAlertaService);
 
     // Suscripciones y Observables
     private _productoSub!: Subscription;
@@ -96,18 +104,18 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         this.inicializaForm();
     }
 
-  // -----------------------------------------------------------------------------------------------------
-  //* Ciclo de Vida
-  // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Ciclo de Vida
+    // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
         // Asignar el observable de Boton Salvar
-         this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
+        this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
 
         // asigna valor de id
         this.id = this._route.snapshot.params['id']
 
-       //Traer datos
+        //Traer datos
         if (this.id == 'nuevo') {    //Nuevo dato
             this.datoNuevo = true
             this.tituloVentana = "Ingresando Producto"
@@ -136,11 +144,11 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     // Inicializa
                     this.#formService.setProductoOriginal(this.dato)
                     this.construyeForm();
-            })
+                })
         }
 
 
-        
+
     }
 
 
@@ -155,17 +163,17 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         this._unsubscribeAll.complete();
     }
 
-  // -----------------------------------------------------------------------------------------------------
-  //* Metodos
-  // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Metodos
+    // -----------------------------------------------------------------------------------------------------
 
     onTipoChange(nuevoTipo: TipoProductoId): void {
 
         const tipoConfig = this.tipos.find(t => t.id === nuevoTipo);
         if (tipoConfig) {
             const datoNumero = this.#tipoService.getDatosNumero(tipoConfig.datos);
-            
-           // Actualizar 'tipo' y 'datos' con los valores por defecto del nuevo tipo.
+
+            // Actualizar 'tipo' y 'datos' con los valores por defecto del nuevo tipo.
             this.#formService.actualizarProductoCompleto({
                 tipo: nuevoTipo,
                 datos: datoNumero
@@ -177,19 +185,19 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         return this.tipoPlantilla ? this.tipoPlantilla.pestañas[nombre] : false;
     }
 
-    inicializaForm(){
+    inicializaForm() {
         // Asegura que el form esté inicializado antes de registrarlo, aunque vacío temporalmente
         this.datoGroup = this._formBuilder.group({
             tipo: [''], // Inicialmente vacío, se llenará en construyeForm
         });
     }
 
-    construyeForm(){
+    construyeForm() {
 
         this.actualizaPlantilla()
 
         // Reiniciar el form con los valores actuales del dato
-        if (this.datoGroup){
+        if (this.datoGroup) {
             this.datoGroup.reset();
         }
 
@@ -202,20 +210,20 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
         if (this._formValidSub) {
             this._formValidSub.unsubscribe(); // Cancelar la anterior si existía
         }
-       this._formValidSub = this.#formService.registrarForm('stk_datos', this.datoGroup); //Registra form local
+        this._formValidSub = this.#formService.registrarForm('stk_datos', this.datoGroup); //Registra form local
     }
 
-    private _retornaPagAnterior(){
+    private _retornaPagAnterior() {
         this._location.back();
     }
 
     actualizaPlantilla(): void {
         // Analiza Cambios en productos
         this._productoSub = this.#formService.producto$
-                                .pipe(takeUntil(this._unsubscribeAll))
-                                .subscribe(producto => {
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe(producto => {
 
-                                    console.log("PRODUCTO RECIBIDO", producto)
+                console.log("PRODUCTO RECIBIDO", producto)
 
                 // Si el tipo ha cambiado, actualizamos la plantilla
                 if (producto.tipo !== this.tipoSeleccionado) {
@@ -225,34 +233,114 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     // NOTIFICAR LA PLANTILLA AL SERVICIO
                     this.#formService.setPlantillaTipo(this.tipoPlantilla);
                 }
-            });        
+            });
     }
-  // -----------------------------------------------------------------------------------------------------
-  //* Alta Baja y Modificacion
-  // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Alta Baja y Modificacion
+    // -----------------------------------------------------------------------------------------------------
+
 
     onSave() {
-
         let producto = this.#formService.getProducto();
 
-        console.log('Guardando datos...', producto)
+        console.log('Guardando datos...', producto);
 
-        // Salvar
-        producto = this.#syncService.preparaParaSync(producto);
+        // Verificar si el SKU o EAN ya existen (excepto para el producto actual si es una edición)
+        this._verificarDuplicados(producto).then((resultadoVerificacion) => {
+            if (resultadoVerificacion.tieneDuplicado) {
+                // Mostrar mensaje específico según el campo duplicado
+                let mensajeError = '';
+                if (resultadoVerificacion.skuDuplicado) {
+                    mensajeError = 'Código SKU ya existe';
+                } else if (resultadoVerificacion.eanDuplicado) {
+                    mensajeError = 'Código EAN ya existe';
+                } else if (resultadoVerificacion.skuDuplicado && resultadoVerificacion.eanDuplicado) {
+                    mensajeError = 'Códigos SKU y EAN ya existen';
+                }
 
-        if (this.datoNuevo) {
-        this.#dbService.add('productos', producto)
-            .subscribe((key) => {
-                console.log('key: ', key);
+                console.error('Error:', mensajeError);
 
-                this._retornaPagAnterior();
-            });
-        } else {
-            this.#dbService.update('productos', producto)
-                .subscribe(() => {
-                    this._retornaPagAnterior();
-                });
+                this.#alertaService.info(mensajeError, '', 5000, true);
+                return; // Detener la operación de guardado
+            }
+
+            // Continuar con el proceso de guardado
+            producto = this.#syncService.preparaParaSync(producto);
+
+            if (this.datoNuevo) {
+                console.log('Producto nuevo, agregando...');
+                this.#dbService.add('productos', producto)
+                    .subscribe((key) => {
+                        console.log('key: ', key);
+                        this._retornaPagAnterior();
+                    });
+            } else {
+                this.#dbService.update('productos', producto)
+                    .subscribe(() => {
+                        this._retornaPagAnterior();
+                    });
+            }
+        }).catch((error) => {
+            console.error('Error verificando duplicados:', error);
+            // Manejar el error de verificación
+        });
+    }
+
+    // Método para verificar duplicados
+    private async _verificarDuplicados(producto: Producto): Promise<ResultadoVerificacion> {
+        // Verificar SKU duplicado
+        const skuDuplicado = await this._verificarCampoDuplicado('productos', 'skuIndex', producto.sku, producto.id);
+
+        // Verificar EAN duplicado (si tiene EAN)
+        let eanDuplicado = false;
+        if (producto.ean) {
+            eanDuplicado = await this._verificarCampoDuplicado('productos', 'eanIndex', producto.ean, producto.id);
         }
+
+        return {
+            tieneDuplicado: skuDuplicado || eanDuplicado,
+            skuDuplicado: skuDuplicado,
+            eanDuplicado: eanDuplicado
+        };
+    }
+
+    // Método auxiliar para verificar si un campo ya existe
+    private async _verificarCampoDuplicado(storeName: string, indexName: string, valor: string, idActual?: string): Promise<boolean> {
+        if (!valor) {
+            return false; // Si no hay valor, no hay duplicado
+        }
+
+        return new Promise<boolean>((resolve, reject) => {
+            // Usar el índice para buscar el valor
+            this.#dbService.getAllByIndex(storeName, indexName, IDBKeyRange.only(valor))
+                .subscribe({
+                    next: (resultados: unknown[]) => {
+                        // Validar y convertir los resultados
+                        const productos: Producto[] = resultados.filter((item): item is Producto => {
+                            return typeof item === 'object' &&
+                                item !== null &&
+                                'id' in item &&
+                                'sku' in item;
+                        });
+
+                        if (productos && productos.length > 0) {
+                            // Si estamos editando, verificar que no sea el mismo registro
+                            if (idActual) {
+                                const existeOtroConMismoValor = productos.some(item => item.id !== idActual);
+                                resolve(existeOtroConMismoValor);
+                            } else {
+                                // Si es nuevo, cualquier coincidencia es un duplicado
+                                resolve(true);
+                            }
+                        } else {
+                            resolve(false);
+                        }
+                    },
+                    error: (error) => {
+                        reject(error);
+                    }
+                });
+        });
     }
 
 }

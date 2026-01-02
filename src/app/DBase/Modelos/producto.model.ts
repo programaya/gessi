@@ -10,7 +10,7 @@ export interface Producto extends SyncItem {
   nombre: string;       // Título o nombre del producto
   descripcion: string;  // Descripción detallada
   sku: string;          // Stock Keeping Unit (unidad de control de existencias)
-  ean: string;          // Código de barras EAN
+  ean?: string;          // Código de barras EAN
   datos: number
   categoria?: string;   // Campo opcional
   subcategoria?: string; // Campo opcional
@@ -22,43 +22,43 @@ export interface Producto extends SyncItem {
   usuario: string; // Usuario que creó o modificó el producto
 
   // Precios
-  precioPublico:   number
-  margenPublico:   number
+  precioPublico: number
+  margenPublico: number
   descuentoMaximo: number
-  precioxMayor:    number
-  margenxMayor:    number
-  minimoxMayor:    number
-  costoProducto:   number
-  costoAdicional:  number
-  costoTotal:      number
-  costoPromedio:   number
+  precioxMayor: number
+  margenxMayor: number
+  minimoxMayor: number
+  costoProducto: number
+  costoAdicional: number
+  costoTotal: number
+  costoPromedio: number
 
   // Existencia
-  stock:      number
-  stkMinimo:  number
-  stkMaximo:  number
+  stock: number
+  stkMinimo: number
+  stkMaximo: number
   unidCompra: string
-  unidVenta:  string
-  factor:     number
-  ubicacion:  string
-  peso:       string
-  volumen:    string
-//  tiempoEntrega: string
-//  disponible: 'tienda' | 'onLine'
+  unidVenta: string
+  factor: number
+  ubicacion: string
+  peso: string
+  volumen: string
+  //  tiempoEntrega: string
+  //  disponible: 'tienda' | 'onLine'
 
   //Impuestos
-  iva:      number
-  ingBr:    number
-  impIntI:  number  // Impuesto interno monto fijo
-  impIntP:  number  // Impuesto interno porcentaje
-  PersIva:  number
-  PersIB:   number
-  PersGan:  number
-  ImpNac:   number
-  ImpMun:   number
-  ImpPrv:   number
+  iva: number
+  ingBr: number
+  impIntI: number  // Impuesto interno monto fijo
+  impIntP: number  // Impuesto interno porcentaje
+  PersIva: number
+  PersIB: number
+  PersGan: number
+  ImpNac: number
+  ImpMun: number
+  ImpPrv: number
 
-  
+
 
 
 }
@@ -69,32 +69,32 @@ export let productoEsquema = {
   store: 'productos', // tabla
 
   storeConfig: {
-    keyPath: 'id',          
-    autoIncrement: false    
+    keyPath: 'id',
+    autoIncrement: false
   },
 
   storeSchema: [
     {
-      name: 'skuIndex',         
-      keypath: 'sku',           
-      options: { unique: true } 
+      name: 'skuIndex',
+      keypath: 'sku',
+      options: { unique: true }
     },
     {
-      name: 'nombreIndex',      
-      keypath: 'nombre',        
-      options: { unique: false } 
+      name: 'nombreIndex',
+      keypath: 'nombre',
+      options: { unique: false }
     },
     {
-      name: 'eanIndex',      
-      keypath: 'ean',        
-      options: { unique: true } 
+      name: 'eanIndex',
+      keypath: 'ean',
+      options: { unique: false }
     },
 
     // Sincronizacion
-    EsquemaSyncVersion, 
-    EsquemaSyncPendiente, 
-    EsquemaSyncConflicto, 
-    EsquemaSyncBranch    
+    EsquemaSyncVersion,
+    EsquemaSyncPendiente,
+    EsquemaSyncConflicto,
+    EsquemaSyncBranch
 
   ]
 }
@@ -114,45 +114,45 @@ export class Productos implements Producto {
   categoriaDatos: number
   etiquetas?: string[]; // Campo opcional
   tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
-  tipoDatos: number 
+  tipoDatos: number
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
   usuario: string; // Usuario que creó o modificó el producto
 
   // Precios
-  precioPublico:   number
-  margenPublico:   number
+  precioPublico: number
+  margenPublico: number
   descuentoMaximo: number
-  precioxMayor:    number
-  margenxMayor:    number
-  minimoxMayor:    number
-  costoProducto :  number
-  costoAdicional:  number
-  costoTotal:      number
-  costoPromedio:   number
+  precioxMayor: number
+  margenxMayor: number
+  minimoxMayor: number
+  costoProducto: number
+  costoAdicional: number
+  costoTotal: number
+  costoPromedio: number
 
   // Existencia
-  stock:      number
-  stkMinimo:  number
-  stkMaximo:  number
+  stock: number
+  stkMinimo: number
+  stkMaximo: number
   unidCompra: string
-  unidVenta:  string
-  factor:     number
-  ubicacion:  string
-  peso:       string
-  volumen:    string
+  unidVenta: string
+  factor: number
+  ubicacion: string
+  peso: string
+  volumen: string
 
   //Impuestos
-  iva:      number
-  ingBr:    number
-  impIntI:  number  // Impuesto interno monto fijo
-  impIntP:  number  // Impuesto interno porcentaje
-  PersIva:  number
-  PersIB:   number
-  PersGan:  number
-  ImpNac:   number
-  ImpMun:   number
-  ImpPrv:   number
+  iva: number
+  ingBr: number
+  impIntI: number  // Impuesto interno monto fijo
+  impIntP: number  // Impuesto interno porcentaje
+  PersIva: number
+  PersIB: number
+  PersGan: number
+  ImpNac: number
+  ImpMun: number
+  ImpPrv: number
 
   //Sincronizacion
   createdAt!: '';
@@ -163,7 +163,7 @@ export class Productos implements Producto {
   _pendingSync!: false
 
 
-  
+
   constructor(dato?: any) {
 
     dato = dato || {};
@@ -190,7 +190,7 @@ export class Productos implements Producto {
     this.precioPublico = dato.precioPublico || 0
     this.margenPublico = dato.margenPublico || 0
     this.descuentoMaximo = dato.descuentoMaximo || 0
-    this.precioxMayor = dato.precioxMayor || 0  
+    this.precioxMayor = dato.precioxMayor || 0
     this.margenxMayor = dato.margenxMayor || 0
     this.minimoxMayor = dato.minimoxMayor || 0
     this.costoProducto = dato.costoProducto || 0
@@ -221,7 +221,7 @@ export class Productos implements Producto {
     this.ImpMun = dato.ImpMun || 0
     this.ImpPrv = dato.ImpPrv || 0
 
-  
+
 
     // Sincronizacion
     this.createdAt = dato.createdAt || '';

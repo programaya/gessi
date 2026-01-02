@@ -20,17 +20,16 @@
 </div>
 
 <!-- Productos Listado -->
-<mat-card
-    class="daxa-card products-list-card mb-25 border-radius bg-white border-none d-block"
-    [class.rtl-enabled]="themeService.isRTLEnabled()"
->
+<mat-card class="daxa-card products-list-card mb-25 border-radius bg-white border-none d-block"
+    [class.rtl-enabled]="themeService.isRTLEnabled()">
     <mat-card-header>
         <mat-card-title>
             <form class="search-box position-relative">
                 <i class="material-symbols-outlined">
                     search
                 </i>
-                <input type="text" class="input-search d-block w-100 border-none outline-0" placeholder="Buscar producto..." (keyup)="applyFilter($event)" #input>
+                <input type="text" class="input-search d-block w-100 border-none outline-0"
+                    placeholder="Buscar producto..." (keyup)="applyFilter($event)" #input>
             </form>
 
             <button type="button" mat-button class="card-header-menu-btn" [matMenuTriggerFor]="cardHeaderMenu">
@@ -86,7 +85,7 @@
             <!-- <button mat-icon-button matTooltip="Warn" color="warn" aria-label="Example icon-button with a heart icon">
                 <mat-icon>favorite</mat-icon>
             </button> -->
-            
+
             <button type="button" mat-button class="card-header-menu-btn" [matMenuTriggerFor]="cardHeaderMenu">
                 Todos
             </button>
@@ -105,7 +104,12 @@
                 </button>
             </mat-menu>
 
-            <a mat-icon-button matTooltip="Ingresar Nuevo Producto" routerLink="/stock/edita-producto/nuevo" aria-label="Ingresar Nuevo Producto">
+            <button mat-icon-button matTooltip="Imprimir" (click)="generarPDFListaPrecios()" aria-label="Imprimir">
+                <mat-icon>print</mat-icon>
+            </button>
+
+            <a mat-icon-button matTooltip="Ingresar Nuevo Producto" routerLink="/stock/edita-producto/nuevo"
+                aria-label="Ingresar Nuevo Producto">
                 <mat-icon>add_circle_outline</mat-icon>
             </a>
         </mat-card-subtitle>
@@ -118,33 +122,28 @@
                     <mat-spinner></mat-spinner>  
                 </div> -->
                 <!-- <div *ngIf="!cargandoDatos"> -->
-                    <table 
-                        matSort 
-                        mat-table 
-                        [dataSource]="dataSource"
-                        matSortActive="nombre"
-                        matSortDirection="asc"
-                        matSortDisableClear >
+                <table matSort mat-table [dataSource]="dataSource" matSortActive="nombre" matSortDirection="asc"
+                    matSortDisableClear>
 
-                        <!-- NOMBRE -->
-                        <ng-container matColumnDef="nombre">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                                Nombre
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                <div class="info d-flex align-items-center">
-                                    <!-- <div class="image">
+                    <!-- NOMBRE -->
+                    <ng-container matColumnDef="nombre">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Nombre
+                        </th>
+                        <td mat-cell *matCellDef="let element">
+                            <div class="info d-flex align-items-center">
+                                <!-- <div class="image">
                                         <img [src]="element.product.img" alt="product-image">
                                     </div> -->
-                                    <a class="d-block fw-medium">
-                                        {{element.nombre}}
-                                    </a>
-                                </div>
-                            </td>
-                        </ng-container>
+                                <a class="d-block fw-medium">
+                                    {{element.nombre}}
+                                </a>
+                            </div>
+                        </td>
+                    </ng-container>
 
-                        <!-- Category Column -->
-                        <!-- <ng-container matColumnDef="descripcion">
+                    <!-- Category Column -->
+                    <!-- <ng-container matColumnDef="descripcion">
                             <th mat-header-cell *matHeaderCellDef>
                                 Descripcion
                             </th>
@@ -153,18 +152,18 @@
                             </td>
                         </ng-container> -->
 
-                        <!-- SKU -->
-                        <ng-container matColumnDef="sku">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                                    Código
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.sku}}
-                            </td>
-                        </ng-container>
+                    <!-- SKU -->
+                    <ng-container matColumnDef="sku">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Código
+                        </th>
+                        <td mat-cell *matCellDef="let element">
+                            {{element.sku}}
+                        </td>
+                    </ng-container>
 
-                        <!-- Stock Quantity Column -->
-                        <!-- <ng-container matColumnDef="stockQuantity">
+                    <!-- Stock Quantity Column -->
+                    <!-- <ng-container matColumnDef="stockQuantity">
                             <th mat-header-cell *matHeaderCellDef>
                                 Stock Quantity
                             </th>
@@ -173,8 +172,8 @@
                             </td>
                         </ng-container> -->
 
-                        <!-- Date Column -->
-                        <!-- <ng-container matColumnDef="date">
+                    <!-- Date Column -->
+                    <!-- <ng-container matColumnDef="date">
                             <th mat-header-cell *matHeaderCellDef>
                                 Date
                             </th>
@@ -183,18 +182,18 @@
                             </td>
                         </ng-container> -->
 
-                        <!-- Precio Column -->
-                        <ng-container matColumnDef="precio">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header >
-                                Precios
-                            </th>
-                            <td mat-cell *matCellDef="let element">
-                                {{element.precio}}
-                            </td>
-                        </ng-container>
+                    <!-- Precio Column -->
+                    <ng-container matColumnDef="precio">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Precios
+                        </th>
+                        <td mat-cell *matCellDef="let element">
+                            {{element.precio}}
+                        </td>
+                    </ng-container>
 
-                        <!-- Revenue Column -->
-                        <!-- <ng-container matColumnDef="revenue">
+                    <!-- Revenue Column -->
+                    <!-- <ng-container matColumnDef="revenue">
                             <th mat-header-cell *matHeaderCellDef>
                                 Revenue
                             </th>
@@ -203,8 +202,8 @@
                             </td>
                         </ng-container> -->
 
-                        <!-- Rating Column -->
-                        <!-- <ng-container matColumnDef="rating">
+                    <!-- Rating Column -->
+                    <!-- <ng-container matColumnDef="rating">
                             <th mat-header-cell *matHeaderCellDef>
                                 Rating
                             </th>
@@ -213,18 +212,17 @@
                             </td>
                         </ng-container> -->
 
-                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
-                            [routerLink]="'/stock/edita-producto/'+row.id"
-                            matRipple>
-                        </tr>
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                        [routerLink]="'/stock/edita-producto/'+row.id" matRipple>
+                    </tr>
 
-                        <!-- Fila que muestra cuando no hay datos. -->
-                        <tr class="mat-row" *matNoDataRow>
-                            <td class="mat-cell" colspan="4">No hay datos encontrados</td>
-                        </tr>
+                    <!-- Fila que muestra cuando no hay datos. -->
+                    <tr class="mat-row" *matNoDataRow>
+                        <td class="mat-cell" colspan="4">No hay datos encontrados</td>
+                    </tr>
 
-                    </table>
+                </table>
                 <!-- </div>     -->
             </div>
             <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons></mat-paginator>

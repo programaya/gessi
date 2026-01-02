@@ -30,7 +30,7 @@ export class TablaPDFService {
 
     ) { }
 
-    async armadoTabla(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
+    async armadoTabla(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument, dataPDF?: any): Promise<void> {
 
         // Si no hay tabla retorna
         if (this.isEmptyObject(estructura.tabla)) { return }

@@ -6,7 +6,7 @@ import { productoEsquema } from '@dbTabla/producto.model'
 
 export const DB_CONFIG: DBConfig = {
   name: environment.DBNombre,
-  version: 2,
+  version: 1,
   objectStoresMeta: [
 
     // Esquemas

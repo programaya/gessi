@@ -63,9 +63,9 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
   pageNum = 1;
   totalPages = 0;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) { }
 
-  async ngOnInit() {}
+  async ngOnInit() { }
 
   async ngAfterViewInit() {
     if (isPlatformBrowser(this.platformId)) {
