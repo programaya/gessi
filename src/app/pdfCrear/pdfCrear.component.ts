@@ -23,8 +23,8 @@ import { ArbolEstructuraComponent } from './estructura/arbol-estructura.componen
 
 // Servicios
 import { EditarNodoService } from './service/editar-nodo.service';
-import { PdfGeneratorService } from '@serv/pdf-crear/pdf-editor.service';
-import { JsonFileService } from '@serv/pdf-crear/json-file/json-file.service';
+import { PdfGeneratorService } from '@base/src/app/common/service/pdf/pdf-crear/pdf-editor.service';
+import { JsonFileService } from '@base/src/app/common/service/pdf/pdf-crear/json-file/json-file.service';
 
 @Component({
     selector: 'app-pdf-crear',

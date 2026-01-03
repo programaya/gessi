@@ -64,6 +64,7 @@ export class PdfGeneratorService {
       const pdfBytes = await this.generar(estructuraJson, false, dataParaPDF);
       const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
 
+      console.log('PDF generado correctamente.');
       return pdfBlob;
 
     } catch (error) {

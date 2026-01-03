@@ -31,9 +31,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { CATEGORIAS_PRODUCTOS } from '../share/categoria/categoria-producto';
 
 // Services
-import { DatoPDFService } from '@serv/dato-PDF/datoPDF.service';
-import { PdfGeneratorService } from '@serv/pdf-crear/pdf-editor.service'
+import { DatoPDFService } from '@base/src/app/common/service/pdf/dato-PDF/datoPDF.service';
+import { PdfGeneratorService } from '@base/src/app/common/service/pdf/pdf-crear/pdf-editor.service'
 import { PdfViewerComponent } from '@serv/pdf/pdf-viewer/pdf-viewer.component'
+import { PdfModalService } from '@serv/pdf/pdf-viewer/pdf-modal.service';
 
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
@@ -56,8 +57,6 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
         MatIcon,
         MatSort,
         MatSelectModule,
-
-        PdfViewerComponent
     ],
     templateUrl: './productos-list.component.html',
     styleUrl: './productos-list.component.scss',
@@ -110,6 +109,7 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
         private _datoPDF: DatoPDFService,
         private _pdfService: PdfGeneratorService,
         private _sanitizer: DomSanitizer,
+        private _pdfModalService: PdfModalService,
         @Inject(PLATFORM_ID) private platformId: Object
 
     ) {
@@ -174,86 +174,53 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
 
     }
 
-    generarPDFListaPrecios(): void {
+    async generarPDF(): Promise<void> {
+
         // Verificar si estamos en el navegador antes de ejecutar la lógica del PDF
         if (isPlatformBrowser(this.platformId)) {
-            // this.cargandoPDF = true;
-            // this.errorPDF = null;
 
-            //? 1. Orden de Lista de precios según la tabla visible
-            let productos = [...this.dataSource.filteredData];
+            try {
 
-            if (this.dataSource.sort && this.dataSource.sort.active) {
-                const sort = this.dataSource.sort;
-                const direction = sort.direction;
-                const active = sort.active;
+                //? 1. Orden de Lista de precios según la tabla visible
+                let productos = [...this.dataSource.filteredData];
 
-                productos.sort((a, b) => {
-                    let aValue = a[active as keyof Producto];
-                    let bValue = b[active as keyof Producto];
+                if (this.dataSource.sort && this.dataSource.sort.active) {
+                    const sort = this.dataSource.sort;
+                    const direction = sort.direction;
+                    const active = sort.active;
 
-                    let comparison = 0;
-                    if (aValue !== null && bValue !== null) {
-                        comparison = String(aValue).localeCompare(String(bValue));
-                    } else if (aValue === null && bValue === null) {
-                        comparison = 0;
-                    } else {
-                        comparison = aValue === null ? -1 : 1;
-                    }
+                    productos.sort((a, b) => {
+                        let aValue = a[active as keyof Producto];
+                        let bValue = b[active as keyof Producto];
 
-                    return direction === 'asc' ? comparison : -comparison;
-                });
+                        let comparison = 0;
+                        if (aValue !== null && bValue !== null) {
+                            comparison = String(aValue).localeCompare(String(bValue));
+                        } else if (aValue === null && bValue === null) {
+                            comparison = 0;
+                        } else {
+                            comparison = aValue === null ? -1 : 1;
+                        }
+
+                        return direction === 'asc' ? comparison : -comparison;
+                    });
+                }
+
+                //? 2. Generar la estructura de datos para el PDF
+                const dataParaPDF = this._datoPDF.generarDatosListaPrecios(productos);
+                console.log("dataParaPDF", dataParaPDF);
+
+                //? 3. Imprimir PDF
+                const pdfBlob = await this._pdfService.imprimirPDF('pdf/precios.json', dataParaPDF)
+
+                //? 4. Mostrar el PDF en el visor
+                this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Precios', 'lista-precios.pdf');
+
+            } catch (error) {
+                console.error('Error generando PDF:', error);
             }
-
-            console.log("productos para PDF (orden actual)", productos);
-
-            //? 2. Generar la estructura de datos para el PDF
-            const dataParaPDF = this._datoPDF.generarDatosListaPrecios(productos);
-            console.log("dataParaPDF", dataParaPDF);
-
-            //? 3. Imprimir PDF
-            this._pdfService.imprimirPDF('pdf/precios.json', dataParaPDF)
-                .then(pdfBlob => {
-                    console.log('PDF generado con éxito', pdfBlob);
-
-                    // Limpiar URL anterior si existe
-                    if (this.pdfUrl) {
-                        URL.revokeObjectURL(this.pdfUrl);
-                    }
-
-                    // Almacenar el blob y crear la URL
-                    this.pdfBlob = pdfBlob;
-                    this.pdfUrl = URL.createObjectURL(pdfBlob);
-                    this.mostrandoPdf = true; // Mostrar el visor
-
-                })
-                .catch(error => {
-                    console.error('Error generando PDF:', error);
-                    alert('Ocurrió un error al generar el PDF. Revisa la consola.');
-                })
-                .finally(() => {
-                    this.cargandoPdf = false; // Desactivar indicador de carga
-                });
-        } else {
-            console.warn('La generación de PDF solo se puede realizar en el navegador.');
-            // Puedes mostrar un mensaje al usuario o manejarlo como desees
         }
     }
-
-    // cerrarVistaPrevia(): void {
-    //     if (this.pdfUrl) {
-    //         // Revocar la URL solo si estamos en el navegador
-    //         if (isPlatformBrowser(this.platformId)) {
-    //             const url = this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfUrl) as string;
-    //             if (url) {
-    //                 URL.revokeObjectURL(url);
-    //             }
-    //         }
-    //         this.pdfUrl = null;
-    //         this.mostrandoPDF = false;
-    //     }
-    // }
-
 
 
 
