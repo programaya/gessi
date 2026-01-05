@@ -11,7 +11,17 @@ export class ElementosPDFService {
 
   constructor() { }
 
-  async armadoElementos(estructura: TroncoGeneral | RamaColumna, page: PDFPage, pdfDoc: PDFDocument, tabla?: TroncoTabla, xPosicion?: number): Promise<void> {
+  async armadoElementos(
+    estructura: TroncoGeneral | RamaColumna,
+    page: PDFPage,
+    pdfDoc: PDFDocument,
+    dataPDF?: any,
+    opciones?: {
+      tabla?: TroncoTabla,
+      xPosicion?: number
+    }): Promise<void> {
+
+    const { tabla, xPosicion } = opciones || {};
 
     if (estructura.elementos) {
       // 1. Ordenar los Elementos por orden  
@@ -22,10 +32,10 @@ export class ElementosPDFService {
 
         switch (elemento.tipo) {
           case 'texto':
-            await this.renderizarTexto(page, elemento, tabla);
+            await this.renderizarTexto(page, elemento, tabla, dataPDF);
             break;
           case 'numero':
-            await this.renderizarNumero(page, elemento, tabla, xPosicion);
+            await this.renderizarNumero(page, elemento, tabla, xPosicion, dataPDF);
             break;
           case 'linea':
             await this.renderizarLinea(page, elemento);
@@ -64,7 +74,7 @@ export class ElementosPDFService {
     }
   }
 
-  async renderizarTexto(page: PDFPage, elemento: any, tabla?: TroncoTabla): Promise<void> {
+  async renderizarTexto(page: PDFPage, elemento: any, tabla?: TroncoTabla, dataPDF?: any): Promise<void> {
 
     let yElemento = elemento.y; // cambia se esta en tabla o en general
 
@@ -92,7 +102,7 @@ export class ElementosPDFService {
       return;
     }
 
-    let textoAjustado = this.reemplazarMarcadores(dato, elemento);
+    let textoAjustado = this.reemplazarMarcadores(dato, dataPDF);
 
     if (elemento.longitud && elemento.longitud > 0) {
       console.log('Ajustando contenido al largo máximo de', elemento.longitud);
@@ -111,7 +121,7 @@ export class ElementosPDFService {
     });
   }
 
-  async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number): Promise<void> {
+  async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number, dataPDF?: any): Promise<void> {
 
     const width = page.getWidth();
     const height = page.getHeight();
@@ -453,39 +463,52 @@ export class ElementosPDFService {
     return esNegativo ? '-' + resultado : resultado;
   }
 
-  reemplazarMarcadores(texto: string, elementoConfig?: any): string {
-    let result = texto;
-    const matches = result.match(/\{\{([^}]+)\}\}/g);
+  reemplazarMarcadores(texto: string, dataPDF?: any): string {
+    if (!texto || typeof texto !== 'string') return texto;
 
-    console.log("matches", matches)
-
-    // if (matches) {
-    //   matches.forEach((match) => {
-    //     const key = match.replace(/\{\{|\}\}/g, '').trim();
-    //     let value: any = undefined;
-
-    //     // Buscar en los datos del encabezado/pie
-    //     // if (this.datosEncabezadoPie) {
-    //     //   value = this.obtenerValor(this.datosEncabezadoPie, key);
-    //     // }
-
-    //     // Si no lo encuentra allí, buscar en el primer objeto de los datos del cuerpo
-    //     // Esto es útil si un campo del encabezado/pie depende de un valor del primer registro del cuerpo
-
-    //     if (value === undefined && this.datosCuerpo.length > 0) {
-    //         value = this.obtenerValor(this.datosCuerpo[0], key);
-    //     }
-
-    //     let valorReemplazado = value;
-    //     if (value !== undefined && elementoConfig?.formato === 'numerico') {
-    //       valorReemplazado = this.formatearValor(value, elementoConfig);
-    //     }
-
-    //     result = result.replace(new RegExp(match, 'g'), valorReemplazado !== undefined ? valorReemplazado : '');
-    //   });
-    // }
-
-    return result;
-    return ''; //todo provisorio
+    return texto.replace(/\{\{([^}]+)\}\}/g, (match, expr) => {
+      const keyPath = expr.trim();
+      const valor = this.getValorPorClave(dataPDF, keyPath);
+      return valor != null ? String(valor) : ''; // o `match` si quieres mostrar {{clave}} cuando falte
+    });
   }
-}  
+
+  getValorPorClave(obj: any, keyPath: string): any {
+    if (!obj || typeof obj !== 'object' || !keyPath || typeof keyPath !== 'string') {
+      return undefined;
+    }
+
+    try {
+      // Normalizar: reemplazar [ y ] por puntos para tokenizar fácilmente
+      // Ej: 'productos[0].nombre' → 'productos.0.nombre'
+      let normalized = keyPath
+        .replace(/\[/g, '.')
+        .replace(/\]/g, '')
+        .replace(/\.\./g, '.') // por si hay doble punto
+        .replace(/^\./, '')    // eliminar punto inicial
+        .replace(/\.$/, '');   // eliminar punto final
+
+      const parts = normalized.split('.').filter(part => part !== '');
+
+      let current: any = obj;
+      for (const part of parts) {
+        if (current == null) return undefined; // null/undefined → detener
+
+        // Convertir a número si es un índice numérico (ej: '0', '1')
+        const key = /^\d+$/.test(part) ? parseInt(part, 10) : part;
+
+        // Acceder: current[key]
+        if (typeof current === 'object' && key in current) {
+          current = current[key];
+        } else {
+          return undefined; // ruta no existe
+        }
+      }
+
+      return current;
+    } catch (err) {
+      console.error(`Error al acceder a '${keyPath}':`, err);
+      return undefined;
+    }
+  }
+}

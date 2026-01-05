@@ -58,7 +58,7 @@ export class PdfGeneratorService {
       //? 1. Carga el JSON de la plantilla desde la URL (por ejemplo, 'pdf/precios.json')
       const estructuraJson = await this._loadJsonFromUrl(urlPlantilla);
 
-      console.log('Estructura del JSON cargada:', estructuraJson);
+      console.log("antes de generar pdf", dataParaPDF);
 
       //? 2. Genera el PDF usando la estructura y los datos proporcionados
       const pdfBytes = await this.generar(estructuraJson, false, dataParaPDF);
@@ -85,6 +85,7 @@ export class PdfGeneratorService {
     }
 
     console.log("estructura", estructura.general);
+    console.log("dataPDF", dataPDF);
 
     // Establecer datos generales por omisión
     estructura.general.nombre = estructura.general.nombre || 'Reporte';
@@ -110,8 +111,8 @@ export class PdfGeneratorService {
 
     // ———————————————————————————————————————————————————————
     // 🖼️ Renderizado de Elementos Generales
-    // ———————————————————————————————————————————————————————    
-    await this.#elementos.armadoElementos(estructura.general, this.page, this.pdfDoc);
+    // ———————————————————————————————————————————————————————   
+    await this.#elementos.armadoElementos(estructura.general, this.page, this.pdfDoc, dataPDF);
 
     // ———————————————————————————————————————————————————————
     // 📊 Renderizado de Tabla

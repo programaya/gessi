@@ -208,7 +208,6 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
 
                 //? 2. Generar la estructura de datos para el PDF
                 const dataParaPDF = this._datoPDF.generarDatosListaPrecios(productos);
-                console.log("dataParaPDF", dataParaPDF);
 
                 //? 3. Imprimir PDF
                 const pdfBlob = await this._pdfService.imprimirPDF('pdf/precios.json', dataParaPDF)

@@ -173,7 +173,7 @@ export class TablaPDFService {
 
             // Llamar al servicio de elementos para dibujar los elementos específicos de esta columna
             // Pasamos 'columna' en lugar de 'estructura.general', porque 'columna' tiene su propia propiedad 'elementos'
-            await this.#elementos.armadoElementos(columna, page, pdfDoc, tabla, columna.xFin);
+            await this.#elementos.armadoElementos(columna, page, pdfDoc, '', { tabla, xPosicion: columna.xFin });
         }
         // --- FIN DIBUJAR ELEMENTOS DE COLUMNA ---
     }
