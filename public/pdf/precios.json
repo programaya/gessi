@@ -27,6 +27,19 @@
         "orden": 0
       },
       {
+        "id": "texto_711669",
+        "nombre": "texto",
+        "tipo": "texto",
+        "x": 20,
+        "y": 20,
+        "dato": "Texto por defecto",
+        "fuente": "Courier",
+        "tamanoFuente": 12,
+        "color": "#000000",
+        "longitud": 100,
+        "orden": 0
+      },
+      {
         "id": "texto_594175",
         "nombre": "titulo",
         "tipo": "texto",
@@ -57,6 +70,72 @@
     "bordeColor": "#000000",
     "cellPadding": 5,
     "maxRowsPerPage": 20,
-    "columnas": []
+    "columnas": [
+      {
+        "id": "nodo_250271",
+        "nombre": "Columna",
+        "titulo": "Nombre",
+        "orden": 0,
+        "xInicio": 10,
+        "xFin": 105,
+        "ancho": 95,
+        "elementos": [
+          {
+            "id": "texto_517674",
+            "nombre": "nombre",
+            "tipo": "texto",
+            "x": 10,
+            "y": 10,
+            "dato": "{{productos.nombre}}",
+            "fuente": "Courier",
+            "tamanoFuente": 10,
+            "color": "#000000",
+            "longitud": 100,
+            "orden": 0
+          }
+        ],
+        "x": 0,
+        "fuente": "Courier",
+        "tamanoFuente": 10,
+        "color": "#000000",
+        "fondoColumna": "#ffffff",
+        "multiline": false
+      },
+      {
+        "id": "nodo_717116",
+        "nombre": "Columna",
+        "titulo": "Precio",
+        "orden": 1,
+        "xInicio": 105,
+        "xFin": 200,
+        "ancho": 95,
+        "elementos": [
+          {
+            "id": "numero_997657",
+            "nombre": "numero",
+            "tipo": "numero",
+            "x": 110,
+            "y": 10,
+            "dato": "{{productos.precioPublico}}",
+            "fuente": "Courier",
+            "tamanoFuente": 10,
+            "color": "#000000",
+            "margenDerecho": 50,
+            "decimales": 2,
+            "simbolo": "",
+            "atras": false,
+            "colorNegativo": "#FF0000",
+            "orden": 0,
+            "cerosIzquierda": 0
+          }
+        ],
+        "x": 0,
+        "fuente": "Courier",
+        "tamanoFuente": 10,
+        "color": "#000000",
+        "fondoColumna": "#ffffff",
+        "multiline": false
+      }
+    ]
   }
 }

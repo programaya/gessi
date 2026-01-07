@@ -88,7 +88,7 @@ export class DatoPDFService {
             'productos': productos.map((producto, index) => ({
                 nombre: producto.nombre,
                 sku: producto.sku,
-                precio: producto.precio,
+                precioPublico: producto.precioPublico,
                 descripcion: producto.descripcion || ''
             }))
         };

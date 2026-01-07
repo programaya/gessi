@@ -48,7 +48,7 @@ export class TablaPDFService {
         await this._dibujaColumnas(estructura, page)
 
         console.log('dibujaCeldas')
-        await this._dibujaCeldas(estructura, page, pdfDoc) // Aquí se dibujan los elementos de las columnas
+        await this._dibujaCeldas(estructura, page, pdfDoc, dataPDF) // Aquí se dibujan los elementos de las columnas
 
 
     }
@@ -160,22 +160,25 @@ export class TablaPDFService {
 
     }
 
-    private async _dibujaCeldas(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
+    private async _dibujaCeldas(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument, dataPDF?: any): Promise<void> {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
+        let fila = 0;
+        let filas = await this.#elementos.getArrayLength(dataPDF);
 
-        // --- DIBUJAR ELEMENTOS DE CADA COLUMNA ---
-        // Iterar sobre cada columna definida
-        for (const columna of columnas) {
-            console.log("Procesando elementos de la columna para dibujo:", columna);
+        //tabla.maxRowsPerPage
 
+        for (fila = 0; fila < filas; fila++) {
+            // Iterar sobre cada columna definida
+            for (const columna of columnas) {
+                console.log("Procesando elementos de la columna para dibujo:", columna);
 
-
-            // Llamar al servicio de elementos para dibujar los elementos específicos de esta columna
-            // Pasamos 'columna' en lugar de 'estructura.general', porque 'columna' tiene su propia propiedad 'elementos'
-            await this.#elementos.armadoElementos(columna, page, pdfDoc, '', { tabla, xPosicion: columna.xFin });
+                // Llamar al servicio de elementos para dibujar los elementos específicos de esta columna
+                // Pasamos 'columna' en lugar de 'estructura.general', porque 'columna' tiene su propia propiedad 'elementos'
+                await this.#elementos.armadoElementos(columna, page, pdfDoc, dataPDF, { tabla, xPosicion: columna.xFin, fila });
+            }
         }
-        // --- FIN DIBUJAR ELEMENTOS DE COLUMNA ---
+
     }
 
     private isEmptyObject(obj: any): boolean {
