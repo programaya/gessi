@@ -25,7 +25,7 @@ import {
   ElementoLinea,
   ElementoRectangulo,
   TipoElemento,
-} from '@base/src/app/common/service/pdf-crear/models/json-estructura.model';
+} from '@base/src/app/common/service/pdf/pdf-crear/models/json-estructura.model';
 
 import { EditarNodoService } from '../service/editar-nodo.service';
 

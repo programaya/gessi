@@ -13,6 +13,7 @@ import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './model
 import { ElementosPDFService } from './pdf-elementos';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service';
 import { DomSanitizer } from '@angular/platform-browser';
+import { PdfGeneratorService } from './pdf-editor.service';
 
 @Injectable({
     providedIn: 'root',
@@ -20,7 +21,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 export class TablaPDFService {
 
     #elementos = inject(ElementosPDFService);
-
     columnas: RamaColumna[] = [];
 
     constructor(
@@ -30,7 +30,7 @@ export class TablaPDFService {
 
     ) { }
 
-    async armadoTabla(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
+    async armadoTabla(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument, dataPDF?: any): Promise<void> {
 
         // Si no hay tabla retorna
         if (this.isEmptyObject(estructura.tabla)) { return }
@@ -48,7 +48,7 @@ export class TablaPDFService {
         await this._dibujaColumnas(estructura, page)
 
         console.log('dibujaCeldas')
-        await this._dibujaCeldas(estructura, page, pdfDoc) // Aquí se dibujan los elementos de las columnas
+        await this._dibujaCeldas(estructura, page, pdfDoc, dataPDF) // Aquí se dibujan los elementos de las columnas
 
 
     }
@@ -160,22 +160,33 @@ export class TablaPDFService {
 
     }
 
-    private async _dibujaCeldas(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument): Promise<void> {
+    private async _dibujaCeldas(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument, dataPDF?: any): Promise<void> {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
+        let fila = 0;
+        let filas = 0
+        let renglon = 0;
 
-        // --- DIBUJAR ELEMENTOS DE CADA COLUMNA ---
-        // Iterar sobre cada columna definida
-        for (const columna of columnas) {
-            console.log("Procesando elementos de la columna para dibujo:", columna);
+        // Determinar el número de filas a dibujar
+        const inicio = this.#elementos.itemActual;
+        const fin = Math.min(inicio + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+        for (let fila = inicio; fila < fin; fila++) {
 
+            // Actualizar el índice global del ítem
+            this.#elementos.itemActual++;
+            renglon = fila - inicio
 
+            // Iterar sobre cada columna definida
+            for (const columna of columnas) {
+                console.log("Procesando elementos de la columna para dibujo:", columna);
 
-            // Llamar al servicio de elementos para dibujar los elementos específicos de esta columna
-            // Pasamos 'columna' en lugar de 'estructura.general', porque 'columna' tiene su propia propiedad 'elementos'
-            await this.#elementos.armadoElementos(columna, page, pdfDoc, tabla, columna.xFin);
+                // Llamar al servicio de elementos para dibujar los elementos específicos de esta columna
+                // Pasamos 'columna' en lugar de 'estructura.general', porque 'columna' tiene su propia propiedad 'elementos'
+                await this.#elementos.armadoElementos(columna, page, pdfDoc, dataPDF, { tabla, xPosicion: columna.xFin, fila, renglon });
+            }
+
         }
-        // --- FIN DIBUJAR ELEMENTOS DE COLUMNA ---
+
     }
 
     private isEmptyObject(obj: any): boolean {

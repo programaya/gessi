@@ -9,9 +9,28 @@ import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './model
 })
 export class ElementosPDFService {
 
+  // paginacion
+  itemsPorPagina = 10;
+  itemActual = 0;
+  paginaActual = 1;
+  totalPaginas = 1;
+  totalItems = 0;
+
   constructor() { }
 
-  async armadoElementos(estructura: TroncoGeneral | RamaColumna, page: PDFPage, pdfDoc: PDFDocument, tabla?: TroncoTabla, xPosicion?: number): Promise<void> {
+  async armadoElementos(
+    estructura: TroncoGeneral | RamaColumna,
+    page: PDFPage,
+    pdfDoc: PDFDocument,
+    dataPDF?: any,
+    opciones?: {
+      tabla?: TroncoTabla,
+      xPosicion?: number,
+      fila?: number,
+      renglon?: number
+    }): Promise<void> {
+
+    const { tabla, xPosicion, fila, renglon } = opciones || {};
 
     if (estructura.elementos) {
       // 1. Ordenar los Elementos por orden  
@@ -22,10 +41,10 @@ export class ElementosPDFService {
 
         switch (elemento.tipo) {
           case 'texto':
-            await this.renderizarTexto(page, elemento, tabla);
+            await this.renderizarTexto(page, elemento, tabla, fila, renglon, dataPDF);
             break;
           case 'numero':
-            await this.renderizarNumero(page, elemento, tabla, xPosicion);
+            await this.renderizarNumero(page, elemento, tabla, xPosicion, fila, renglon, dataPDF);
             break;
           case 'linea':
             await this.renderizarLinea(page, elemento);
@@ -64,7 +83,7 @@ export class ElementosPDFService {
     }
   }
 
-  async renderizarTexto(page: PDFPage, elemento: any, tabla?: TroncoTabla): Promise<void> {
+  async renderizarTexto(page: PDFPage, elemento: any, tabla?: TroncoTabla, fila: number = 0, renglon: number = 0, dataPDF?: any): Promise<void> {
 
     let yElemento = elemento.y; // cambia se esta en tabla o en general
 
@@ -80,8 +99,11 @@ export class ElementosPDFService {
       const textHeight = pt2mm(font.heightAtSize(tamanoFuente || 10));
       // 2. Calcular posición Y centrada en el alto de la fila
       const baseTexto = (tabla.alturaFila - textHeight) / 2
-      yElemento = tabla.y + tabla.alturaFila - baseTexto
+      yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
 
+      console.log("yElemento calculado en tabla", yElemento)
+      console.log("renglon", renglon)
+      console.log("fila", fila)
     }
 
     const x = mm2pt(elemento.x);
@@ -92,7 +114,12 @@ export class ElementosPDFService {
       return;
     }
 
-    let textoAjustado = this.reemplazarMarcadores(dato, elemento);
+    // Dato de Texto
+    let textoAjustado = dato
+
+    if (dataPDF) {
+      textoAjustado = this.reemplazarMarcadores(dato, dataPDF, fila);
+    }
 
     if (elemento.longitud && elemento.longitud > 0) {
       console.log('Ajustando contenido al largo máximo de', elemento.longitud);
@@ -111,20 +138,27 @@ export class ElementosPDFService {
     });
   }
 
-  async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number): Promise<void> {
+  async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number, fila: number = 0, renglon: number = 0, dataPDF?: any): Promise<void> {
+
+    console.log("datos numero", dataPDF)
+
+    console.log("elemento numero//////", fila)
 
     const width = page.getWidth();
     const height = page.getHeight();
-    const { dato,
+    let { dato,
       fuente,
       tamanoFuente,
       color,
       colorNegativo } = elemento;
 
     // 1. Validar valor numérico        
-    if (dato == null || isNaN(Number(dato))) {
-      console.warn('El valor del número no es válido. No se dibujará nada.');
-      return;
+    if (!dataPDF) { // Llamado desde diseño
+      if (this._tieneMarcador(dato)) {
+        dato = 0 // forzar 0 en diseño si hay marcador
+      }
+    } else {
+      dato = this.reemplazarMarcadores(dato, dataPDF, fila);
     }
 
     // 2. paso el string a número
@@ -164,7 +198,7 @@ export class ElementosPDFService {
     // 7. Alineacion X e Y en tabla  
     if (tabla) {
       const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2
-      yElemento = tabla.y + tabla.alturaFila - baseTexto
+      yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
 
       console.log("renderizarNumero en tabla", elemento)
       console.log("textWidth", textWidth)
@@ -453,39 +487,86 @@ export class ElementosPDFService {
     return esNegativo ? '-' + resultado : resultado;
   }
 
-  reemplazarMarcadores(texto: string, elementoConfig?: any): string {
-    let result = texto;
-    const matches = result.match(/\{\{([^}]+)\}\}/g);
+  // reemplazarMarcadores(texto: string, dataPDF?: any): string {
+  //   if (!texto || typeof texto !== 'string') return texto;
 
-    console.log("matches", matches)
+  //   return texto.replace(/\{\{([^}]+)\}\}/g, (match, expr) => {
+  //     const keyPath = expr.trim();
+  //     console.log("reemplazarMarcadores", keyPath)
+  //     const valor = this.getValorPorClave(dataPDF, keyPath);
+  //     return valor != null ? String(valor) : ''; // o `match` si quieres mostrar {{clave}} cuando falte
+  //   });
+  // }
 
-    // if (matches) {
-    //   matches.forEach((match) => {
-    //     const key = match.replace(/\{\{|\}\}/g, '').trim();
-    //     let value: any = undefined;
-
-    //     // Buscar en los datos del encabezado/pie
-    //     // if (this.datosEncabezadoPie) {
-    //     //   value = this.obtenerValor(this.datosEncabezadoPie, key);
-    //     // }
-
-    //     // Si no lo encuentra allí, buscar en el primer objeto de los datos del cuerpo
-    //     // Esto es útil si un campo del encabezado/pie depende de un valor del primer registro del cuerpo
-
-    //     if (value === undefined && this.datosCuerpo.length > 0) {
-    //         value = this.obtenerValor(this.datosCuerpo[0], key);
-    //     }
-
-    //     let valorReemplazado = value;
-    //     if (value !== undefined && elementoConfig?.formato === 'numerico') {
-    //       valorReemplazado = this.formatearValor(value, elementoConfig);
-    //     }
-
-    //     result = result.replace(new RegExp(match, 'g'), valorReemplazado !== undefined ? valorReemplazado : '');
-    //   });
-    // }
-
-    return result;
-    return ''; //todo provisorio
+  /**
+   * Obtiene el valor de una variable anidada a partir de una ruta de propiedad en formato de puntos.
+   * @param obj El objeto en el que buscar.
+   * @param path La ruta de la propiedad (por ejemplo, 'cliente.nombre').
+   * @returns El valor encontrado o undefined si no se encuentra.
+   */
+  getNestedValue(obj: any, path: string): any {
+    return path.split('.').reduce((current, key) => {
+      return current && current[key] !== undefined ? current[key] : undefined;
+    }, obj);
   }
-}  
+
+  /**
+   * Reemplaza marcadores en una cadena de texto con valores de un objeto de datos.
+   * Soporta marcadores simples ({{titulo}}), anidados ({{cliente.nombre}}) y de arrays ({{productos.nombre}}).
+   * @param template La cadena de texto con marcadores.
+   * @param dataPDF El objeto de datos que contiene los valores.
+   * @param arrayIndex El índice del array a leer (solo para marcadores de arrays).
+   * @returns La cadena de texto con los marcadores reemplazados por sus valores.
+   */
+  reemplazarMarcadores(template: string, dataPDF: any, arrayIndex: number = 0): string {
+    if (!template || typeof template !== 'string') return template;
+    // Expresión regular para encontrar marcadores {{...}}
+    const markerRegex = /{{\s*([^{}]+)\s*}}/g;
+
+    console.log("arrayIndex en reemplazarMarcadores:", arrayIndex);
+
+    return template.replace(markerRegex, (match, marker) => {
+      const trimmedMarker = marker.trim();
+
+      // Dividir el marcador en partes para identificar posibles arrays
+      const partes = trimmedMarker.split('.');
+      const primeraParte = partes[0];
+
+      // Verificar si la primera parte es un array en dataPDF
+      if (dataPDF[primeraParte] && Array.isArray(dataPDF[primeraParte]) && dataPDF[primeraParte].length > 0) {
+        const arrayData = dataPDF[primeraParte];
+        const propertyPath = partes.slice(1).join('.'); // Obtener la ruta de propiedad después del nombre del array
+
+        if (arrayData.length > 0 && arrayIndex < arrayData.length) {
+          const item = arrayData[arrayIndex];
+          return this.getNestedValue(item, propertyPath) ?? match; // Devolver el valor o el marcador original si no se encuentra
+        }
+      }
+
+      // Para marcadores no de array o si no se encontró coincidencia de array
+      return this.getNestedValue(dataPDF, trimmedMarker) ?? match; // Devolver el valor o el marcador original si no se encuentra
+    });
+  }
+
+  /**
+   * Busca un array en un objeto y devuelve su longitud.
+   * @param obj El objeto en el que buscar el array.
+   * @returns La longitud del array encontrado, o 0 si no se encuentra ningún array.
+  */
+  getArrayLength(obj: any): number {
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (Array.isArray(value)) {
+          return value.length;
+        }
+      }
+    }
+    return 0; // Devolver 0 si no se encuentra ningún array
+  }
+
+  private _tieneMarcador(texto: string): boolean {
+    if (typeof texto !== 'string') return false;
+    return /\{\{[^}]*\}\}/.test(texto);
+  }
+}

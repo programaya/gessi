@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { estructuraConfiguracion } from '@base/src/app/common/service/pdf-crear/models/json-default.model';
-import { NodoArbol, RamaColumna, RamaElemento, TroncoGeneral, TroncoTabla, TipoElemento, TipoTronco, NodoBase } from '@base/src/app/common/service/pdf-crear/models/json-estructura.model';
+import { estructuraConfiguracion } from '@base/src/app/common/service/pdf/pdf-crear/models/json-default.model';
+import { NodoArbol, RamaColumna, RamaElemento, TroncoGeneral, TroncoTabla, TipoElemento, TipoTronco, NodoBase } from '@base/src/app/common/service/pdf/pdf-crear/models/json-estructura.model';
 
 @Injectable({
   providedIn: 'root'

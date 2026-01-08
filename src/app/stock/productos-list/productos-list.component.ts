@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Inject, inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NgIf } from '@angular/common';
+import { isPlatformBrowser, NgIf } from '@angular/common';
 
 // Material
 import { MatButtonModule } from '@angular/material/button';
@@ -30,25 +30,33 @@ import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { MatSelectModule } from '@angular/material/select';
 import { CATEGORIAS_PRODUCTOS } from '../share/categoria/categoria-producto';
 
+// Services
+import { DatoPDFService } from '@base/src/app/common/service/pdf/dato-PDF/datoPDF.service';
+import { PdfGeneratorService } from '@base/src/app/common/service/pdf/pdf-crear/pdf-editor.service'
+import { PdfViewerComponent } from '@serv/pdf/pdf-viewer/pdf-viewer.component'
+import { PdfModalService } from '@serv/pdf/pdf-viewer/pdf-modal.service';
+
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+
 @Component({
     selector: 'app-productos-list',
     imports: [
         RouterLink,
-//        NgIf,
-        
+        //        NgIf,
+
         // Material
-        MatCardModule, 
-        MatMenuModule, 
-        MatButtonModule, 
-        MatTableModule, 
-        MatPaginatorModule, 
+        MatCardModule,
+        MatMenuModule,
+        MatButtonModule,
+        MatTableModule,
+        MatPaginatorModule,
         MatSortModule,
-        MatCheckboxModule, 
+        MatCheckboxModule,
         MatTooltipModule,
         MatProgressSpinnerModule,
         MatIcon,
         MatSort,
-        MatSelectModule
+        MatSelectModule,
     ],
     templateUrl: './productos-list.component.html',
     styleUrl: './productos-list.component.scss',
@@ -61,37 +69,48 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
 
     displayedColumns: string[] = [
         //'select', 
-//        'productId', 
-        'nombre', 
-//        'descripcion', 
-        'sku', 
+        //        'productId', 
+        'nombre',
+        //        'descripcion', 
+        'sku',
         // 'stockQuantity', 
         // 'date', 
-        'precio', 
+        'precio',
         // 'revenue', 
         // 'rating', 
 
     ];
 
+    // Propiedades para manejar la vista previa no modal
+    pdfBlob: Blob | null = null;
+    pdfUrl: string | null = null; // URL del objeto Blob
+    mostrandoPdf = false; // Controla si se muestra el visor
+    cargandoPdf = false; // Indicador de carga
+
     //filas: Producto[] = []
 
- //   dataSource = new MatTableDataSource<Producto>(this.filas);
- //   dataSource = new MatTableDataSource<Producto>
+    //   dataSource = new MatTableDataSource<Producto>(this.filas);
+    //   dataSource = new MatTableDataSource<Producto>
     //selection = new SelectionModel<Producto>(true, []);
 
-      // MatTableDataSource gestiona los datos de la tabla, incluyendo filtrado, paginación y ordenamiento
-  dataSource = new MatTableDataSource<Producto>();
+    // MatTableDataSource gestiona los datos de la tabla, incluyendo filtrado, paginación y ordenamiento
+    dataSource = new MatTableDataSource<Producto>();
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-  @ViewChild(MatSort) sort!: MatSort;
+    @ViewChild(MatPaginator) paginator!: MatPaginator;
+    @ViewChild(MatSort) sort!: MatSort;
 
-   // Categorias de Productos
- //  categorias = CATEGORIAS_PRODUCTOS;
+    // Categorias de Productos
+    //  categorias = CATEGORIAS_PRODUCTOS;
 
     constructor(
         public themeService: CustomizerSettingsService,
         private dbService: ProductoService,
         private _syncService: SyncService,
+        private _datoPDF: DatoPDFService,
+        private _pdfService: PdfGeneratorService,
+        private _sanitizer: DomSanitizer,
+        private _pdfModalService: PdfModalService,
+        @Inject(PLATFORM_ID) private platformId: Object
 
     ) {
 
@@ -107,7 +126,7 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
 
         // })
 
-        
+
     }
 
     // ========================================================================
@@ -119,7 +138,7 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
 
         this.#dbService.getAll<Producto>('productos').subscribe(
             (productos) => {
-              //  console.log("listado", productos)
+                //  console.log("listado", productos)
                 this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
                 this.dataSource.paginator = this.paginator; // Asigna el paginador
                 this.dataSource.sort = this.sort;       // Asigna el ordenamiento
@@ -141,71 +160,83 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
                 this.cargandoDatos = false
             },
             error => {
-              console.error('Error al cargar productos:', error);
-              this.cargandoDatos = false
+                console.error('Error al cargar productos:', error);
+                this.cargandoDatos = false
             }
-          );
+        );
 
-
-        // this.dbService.getAllProductos().subscribe(
-        //     (productos: Producto[]) => {
-        //       this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
-        //       this.dataSource.paginator = this.paginator; // Asigna el paginador
-        //       this.dataSource.sort = this.sort;       // Asigna el ordenamiento
-        //       this.cargandoDatos = false
-        //     },
-        //     error => {
-        //       console.error('Error al cargar productos:', error);
-        //       this.cargandoDatos = false
-        //     }
-        //   );
     }
 
     ngAfterViewInit() {
 
-       this.dataSource.paginator = this.paginator;
-       this.dataSource.sort = this.sort;
+        this.dataSource.paginator = this.paginator;
+        this.dataSource.sort = this.sort;
 
     }
 
-    /** Whether the number of selected elements matches the total number of rows. */
-    // isAllSelected() {
-    //     const numSelected = this.selection.selected.length;
-    //     const numRows = this.dataSource.data.length;
-    //     return numSelected === numRows;
-    // }
+    async generarPDF(): Promise<void> {
 
-    /** Selects all rows if they are not all selected; otherwise clear selection. */
-    // toggleAllRows() {
-    //     if (this.isAllSelected()) {
-    //         this.selection.clear();
-    //         return;
-    //     }
-    //     this.selection.select(...this.dataSource.data);
-    // }
+        // Verificar si estamos en el navegador antes de ejecutar la lógica del PDF
+        if (isPlatformBrowser(this.platformId)) {
 
-    /** The label for the checkbox on the passed row */
-    // checkboxLabel(row?: Producto): string {
-    //     if (!row) {
-    //         return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
-    //     }
-    //     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.product + 1}`;
-    // }
+            try {
+
+                //? 1. Orden de Lista de precios según la tabla visible
+                let productos = [...this.dataSource.filteredData];
+
+                if (this.dataSource.sort && this.dataSource.sort.active) {
+                    const sort = this.dataSource.sort;
+                    const direction = sort.direction;
+                    const active = sort.active;
+
+                    productos.sort((a, b) => {
+                        let aValue = a[active as keyof Producto];
+                        let bValue = b[active as keyof Producto];
+
+                        let comparison = 0;
+                        if (aValue !== null && bValue !== null) {
+                            comparison = String(aValue).localeCompare(String(bValue));
+                        } else if (aValue === null && bValue === null) {
+                            comparison = 0;
+                        } else {
+                            comparison = aValue === null ? -1 : 1;
+                        }
+
+                        return direction === 'asc' ? comparison : -comparison;
+                    });
+                }
+
+                //? 2. Generar la estructura de datos para el PDF
+                const dataParaPDF = this._datoPDF.generarDatosListaPrecios(productos);
+
+                //? 3. Imprimir PDF
+                const pdfBlob = await this._pdfService.imprimirPDF('pdf/precios.json', dataParaPDF)
+
+                //? 4. Mostrar el PDF en el visor
+                this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Precios', 'lista-precios.pdf');
+
+            } catch (error) {
+                console.error('Error generando PDF:', error);
+            }
+        }
+    }
+
+
 
     // Search Filter
     applyFilter(event: Event) {
-       // console.log("evento", event)
+        // console.log("evento", event)
 
         const filterValue = (event.target as HTMLInputElement).value;
 
-      //  console.log("filterValue", filterValue)
+        //  console.log("filterValue", filterValue)
         this.dataSource.filter = filterValue.trim().toLowerCase();
     }
 
     onCategoriaChange(nuevaCategoria: string): void {
         // this.#formService.actualizarCampo("categoria", nuevaCategoria);
         // this._onCategoriaChangeFromForm(nuevaCategoria)
-     }
-    
+    }
+
 
 }
