@@ -69,7 +69,7 @@
     "bordeGrosor": 1,
     "bordeColor": "#000000",
     "cellPadding": 5,
-    "maxRowsPerPage": 20,
+    "maxRowsPerPage": 2,
     "columnas": [
       {
         "id": "nodo_250271",
@@ -136,6 +136,7 @@
         "fondoColumna": "#ffffff",
         "multiline": false
       }
-    ]
+    ],
+    "colorRelleno": "#ffffff"
   }
 }

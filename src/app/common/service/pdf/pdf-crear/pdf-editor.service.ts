@@ -14,6 +14,7 @@ import { TablaPDFService } from './pdf-tabla';
 import { JsonFileService } from './json-file/json-file.service';
 import { firstValueFrom, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
+import { forEach } from 'lodash';
 
 @Injectable({
   providedIn: 'root',
@@ -52,19 +53,20 @@ export class PdfGeneratorService {
   }
 
   async imprimirPDF(urlPlantilla: string, dataParaPDF: any): Promise<Blob> {
-    console.log('Cargando plantilla JSON desde URL:', urlPlantilla);
 
     try {
       //? 1. Carga el JSON de la plantilla desde la URL (por ejemplo, 'pdf/precios.json')
       const estructuraJson = await this._loadJsonFromUrl(urlPlantilla);
 
-      console.log("antes de generar pdf", dataParaPDF);
+      // Configurar paginación
+      this.#elementos.totalItems = await this.#elementos.getArrayLength(dataParaPDF);
+      this.#elementos.itemsPorPagina = estructuraJson.tabla?.maxRowsPerPage || 10;
+      this.#elementos.totalPaginas = Math.ceil(this.#elementos.totalItems / this.#elementos.itemsPorPagina);
 
       //? 2. Genera el PDF usando la estructura y los datos proporcionados
       const pdfBytes = await this.generar(estructuraJson, false, dataParaPDF);
       const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
 
-      console.log('PDF generado correctamente.');
       return pdfBlob;
 
     } catch (error) {
@@ -109,16 +111,27 @@ export class PdfGeneratorService {
       await this.#regla.depuracion(estructura, this.page);
     }
 
-    // ———————————————————————————————————————————————————————
-    // 🖼️ Renderizado de Elementos Generales
-    // ———————————————————————————————————————————————————————   
-    await this.#elementos.armadoElementos(estructura.general, this.page, this.pdfDoc, dataPDF);
+    for (this.#elementos.paginaActual = 1; this.#elementos.paginaActual <= this.#elementos.totalPaginas; this.#elementos.paginaActual++) {
 
-    // ———————————————————————————————————————————————————————
-    // 📊 Renderizado de Tabla
-    // ———————————————————————————————————————————————————————    
-    await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc, dataPDF);
+      if (this.#elementos.paginaActual > 1) {
+        this.page = await this._agregarPagina(this.pdfDoc, estructura); // sin plantilla
 
+      }
+
+      // Configurar índices para paginación
+      this.#elementos.itemActual = (this.#elementos.paginaActual - 1) * this.#elementos.itemsPorPagina;
+      const finItem = Math.min(this.#elementos.itemActual + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+
+      // ———————————————————————————————————————————————————————
+      // 🖼️ Renderizado de Elementos Generales
+      // ———————————————————————————————————————————————————————   
+      await this.#elementos.armadoElementos(estructura.general, this.page, this.pdfDoc, dataPDF);
+
+      // ———————————————————————————————————————————————————————
+      // 📊 Renderizado de Tabla
+      // ———————————————————————————————————————————————————————    
+      await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc, dataPDF);
+    }
     // ———————————————————————————————————————————————————————
     // 📤 Guardar y devolver PDF final
     // ———————————————————————————————————————————————————————  

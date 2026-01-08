@@ -9,6 +9,13 @@ import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './model
 })
 export class ElementosPDFService {
 
+  // paginacion
+  itemsPorPagina = 10;
+  itemActual = 0;
+  paginaActual = 1;
+  totalPaginas = 1;
+  totalItems = 0;
+
   constructor() { }
 
   async armadoElementos(
@@ -19,10 +26,11 @@ export class ElementosPDFService {
     opciones?: {
       tabla?: TroncoTabla,
       xPosicion?: number,
-      fila?: number
+      fila?: number,
+      renglon?: number
     }): Promise<void> {
 
-    const { tabla, xPosicion, fila } = opciones || {};
+    const { tabla, xPosicion, fila, renglon } = opciones || {};
 
     if (estructura.elementos) {
       // 1. Ordenar los Elementos por orden  
@@ -33,10 +41,10 @@ export class ElementosPDFService {
 
         switch (elemento.tipo) {
           case 'texto':
-            await this.renderizarTexto(page, elemento, tabla, fila, dataPDF);
+            await this.renderizarTexto(page, elemento, tabla, fila, renglon, dataPDF);
             break;
           case 'numero':
-            await this.renderizarNumero(page, elemento, tabla, xPosicion, fila, dataPDF);
+            await this.renderizarNumero(page, elemento, tabla, xPosicion, fila, renglon, dataPDF);
             break;
           case 'linea':
             await this.renderizarLinea(page, elemento);
@@ -75,7 +83,7 @@ export class ElementosPDFService {
     }
   }
 
-  async renderizarTexto(page: PDFPage, elemento: any, tabla?: TroncoTabla, fila: number = 0, dataPDF?: any): Promise<void> {
+  async renderizarTexto(page: PDFPage, elemento: any, tabla?: TroncoTabla, fila: number = 0, renglon: number = 0, dataPDF?: any): Promise<void> {
 
     let yElemento = elemento.y; // cambia se esta en tabla o en general
 
@@ -91,8 +99,11 @@ export class ElementosPDFService {
       const textHeight = pt2mm(font.heightAtSize(tamanoFuente || 10));
       // 2. Calcular posición Y centrada en el alto de la fila
       const baseTexto = (tabla.alturaFila - textHeight) / 2
-      yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * fila) - baseTexto
+      yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
 
+      console.log("yElemento calculado en tabla", yElemento)
+      console.log("renglon", renglon)
+      console.log("fila", fila)
     }
 
     const x = mm2pt(elemento.x);
@@ -127,9 +138,11 @@ export class ElementosPDFService {
     });
   }
 
-  async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number, fila: number = 0, dataPDF?: any): Promise<void> {
+  async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number, fila: number = 0, renglon: number = 0, dataPDF?: any): Promise<void> {
 
     console.log("datos numero", dataPDF)
+
+    console.log("elemento numero//////", fila)
 
     const width = page.getWidth();
     const height = page.getHeight();
@@ -185,7 +198,7 @@ export class ElementosPDFService {
     // 7. Alineacion X e Y en tabla  
     if (tabla) {
       const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2
-      yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * fila) - baseTexto
+      yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
 
       console.log("renderizarNumero en tabla", elemento)
       console.log("textWidth", textWidth)
@@ -509,6 +522,8 @@ export class ElementosPDFService {
     if (!template || typeof template !== 'string') return template;
     // Expresión regular para encontrar marcadores {{...}}
     const markerRegex = /{{\s*([^{}]+)\s*}}/g;
+
+    console.log("arrayIndex en reemplazarMarcadores:", arrayIndex);
 
     return template.replace(markerRegex, (match, marker) => {
       const trimmedMarker = marker.trim();
