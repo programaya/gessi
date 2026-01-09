@@ -1,205 +1,46 @@
-// import { Component, OnInit, ViewChild } from '@angular/core';
-// import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+// app/emitir/detalle/factura-detalle.component.ts
+import { Component, OnInit } from '@angular/core';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-
-import { Component, inject, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
-import { isPlatformBrowser, NgIf, Location, NgFor } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
-import { RouterLink } from '@angular/router';
-import { FileUploadModule } from '@iplab/ngx-file-upload';
-import { NgxEditorModule, Validators } from 'ngx-editor';
+import { NgIf, NgFor } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatIcon } from '@angular/material/icon';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatSelectModule } from '@angular/material/select';
-import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
-
-export interface ItemFactura {
-  cantidad: number;
-  descripcion: string;
-  importeUnitario: number;
-  importeTotal: number;
-}
+import { MatInputModule } from '@angular/material/input';
+import { FactItemsService } from '../../services/items.service';
 
 @Component({
   selector: 'app-factura-detalle',
   templateUrl: './factura-detalle.component.html',
   styleUrls: ['./factura-detalle.component.scss'],
   imports: [
-    RouterLink, 
-    ReactiveFormsModule, 
-    FileUploadModule, 
-    NgxEditorModule, 
     NgIf,
     NgFor,
-    
-    // Material
-    MatCardModule, 
-    MatMenuModule, 
-    MatButtonModule, 
-    MatTableModule, 
-    MatPaginatorModule, 
-    MatSortModule,
-    MatCheckboxModule, 
-    MatTooltipModule,
-    MatProgressSpinnerModule,
-    MatIcon,
-    MatSort,
-    ReactiveFormsModule, 
-    FormsModule, 
-    FormsModule, 
-    MatFormFieldModule, 
-    MatInputModule, 
-    MatSelectModule, 
-    MatDatepickerModule, 
-    MatNativeDateModule, 
-    MatIcon
+    MatTableModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule
   ],
 })
 export class FacturaDetalleComponent implements OnInit {
-  @ViewChild('formDirective') formDirective: any;
-
-  facturaForm: FormGroup;
   displayedColumns: string[] = ['cantidad', 'descripcion', 'importeUnitario', 'importeTotal', 'acciones'];
-  dataSource = new MatTableDataSource<ItemFactura>([]);
+  dataSource = new MatTableDataSource<any>([]);
 
-  total: number = 0;
-
-  constructor(private fb: FormBuilder) {
-    this.facturaForm = this.fb.group({
-      descripcion: ['', Validators.required],
-      // cantidad: [1, [Validators.required, Validators.min(1)]],
-      // importe: [0, [Validators.required, Validators.  .min(0.01)]]
-      cantidad: [1, [Validators.required]],
-      importe: [0, [Validators.required]]
-    });
-  }
+  constructor(private itemsService: FactItemsService) { }
 
   ngOnInit(): void {
-    this.calcularTotal();
-  }
-
-  /**
-   * onEnter
-   * @param campo 
-   * @param event 
-   * Acciones a realizar cuando se pulsa enter
-   */
-  onEnter(campo: any, event: any){
-
-    // event.stopPropagation();
-    // this.pantallaParametros();
-
-    // // INGRESO
-    // if (!this.edicion) {
-
-    //   switch (campo) {
-    //     case 'codigo':
-    //       if (this.flagLectorBarra){  // lector de barras
-    //         this.cmpCodigo.nativeElement.blur();
-    //       } else {
-    //         this.cmpCantidad.nativeElement.focus();
-
-    //       }
-    //       break;
-
-    //     case 'cantidad':
-    //       if (this.flagServicio) { // es un servicio
-    //         this.cmpUnitario.nativeElement.focus();
-
-    //       } else {  // es un producto
-    //         this.procesaItem()
-    //       }
-    //       break;
-
-    //     case 'unitario':
-    //       this.procesaItem();
-
-    //       break;
-
-    //   }
-
-    // // EDICION
-    // } else {
-
-    //   switch (campo) {
-    //     case 'codigo':
-    //       break;
-
-    //     case 'cantidad':
-    //       if (this.flagServicio) { // es un servicio
-    //         this.cmpUnitario.nativeElement.focus();
-
-    //       } else {  // es un producto
-    //         this.procesaItem()
-    //       }
-    //       break;
-
-    //     case 'unitario':
-    //       this.procesaItem();
-
-    //       break;
-
-    //   }
-
-  }
-
-
-
-
-
-  // ============================================
-
-  agregarItem(): void {
-    if (this.facturaForm.invalid) return;
-
-    const formValue = this.facturaForm.value;
-    const cantidad = formValue.cantidad;
-    const importe = formValue.importe;
-    const importeTotal = cantidad * importe;
-
-    const nuevoItem: ItemFactura = {
-      cantidad,
-      descripcion: formValue.descripcion,
-      importeUnitario: importe,
-      importeTotal
-    };
-
-    // Agregar al listado
-    const data = this.dataSource.data;
-    data.push(nuevoItem);
-    this.dataSource.data = data;
-
-    // Actualizar total
-    this.calcularTotal();
-
-    // Resetear formulario
-    this.formDirective.resetForm();
-    this.facturaForm.reset({
-      cantidad: 1,
-      importe: 0
+    console.log('Iniciando FacturaDetalleComponent');
+    this.itemsService.getItems().subscribe(items => {
+      console.log('Items recibidos:', items);
+      this.dataSource.data = [...items]; // Usamos spread para forzar actualización
+      console.log('DataSource actualizado:', this.dataSource);
     });
   }
 
   eliminarItem(index: number): void {
-    const data = this.dataSource.data;
-    data.splice(index, 1);
-    this.dataSource.data = data;
-    this.calcularTotal();
-  }
-
-  calcularTotal(): void {
-    this.total = this.dataSource.data
-      .reduce((acc, item) => acc + item.importeTotal, 0);
+    console.log('Eliminando item en índice:', index);
+    this.itemsService.borraItem(index);
   }
 }

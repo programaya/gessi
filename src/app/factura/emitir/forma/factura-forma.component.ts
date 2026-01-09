@@ -1,104 +1,129 @@
-// import { Component, OnInit, ViewChild } from '@angular/core';
-// import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+// app/emitir/forma/factura-forma.component.ts
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-
-import { Component, ElementRef, inject, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
-import { isPlatformBrowser, NgIf, Location, CommonModule } from '@angular/common';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
 import { RouterLink } from '@angular/router';
-import { FileUploadModule } from '@iplab/ngx-file-upload';
-import { NgxEditorModule, Validators } from 'ngx-editor';
-import { MatCardModule } from '@angular/material/card';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatButtonModule } from '@angular/material/button';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatSelectModule } from '@angular/material/select';
-import { MatInputModule } from '@angular/material/input';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { NgIf, NgFor } from '@angular/common';
 
-export interface ItemFactura {
-  cantidad: number;
-  descripcion: string;
-  importeUnitario: number;
-  importeTotal: number;
-}
+// Material
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+// Servicios propios
+import { Producto } from '@dbTabla/producto.model'
+import { FactItemsService } from '../../services/items.service';
+import { ProductoService } from '@dbIx/producto.service'
 
 @Component({
   selector: 'app-factura-forma',
   templateUrl: './factura-forma.component.html',
   styleUrls: ['./factura-forma.component.scss'],
   imports: [
-    RouterLink, 
-    ReactiveFormsModule, 
-    FileUploadModule, 
-    NgxEditorModule, 
+    RouterLink,
+    ReactiveFormsModule,
     NgIf,
-    
+
     // Material
-    MatCardModule, 
-    MatMenuModule, 
-    MatButtonModule, 
-    MatTableModule, 
-    MatPaginatorModule, 
-    MatSortModule,
-    MatCheckboxModule, 
-    MatTooltipModule,
-    MatProgressSpinnerModule,
-    MatIcon,
-    MatSort,
-    ReactiveFormsModule, 
-    FormsModule, 
-    FormsModule, 
-    MatFormFieldModule, 
-    MatInputModule, 
-    MatSelectModule, 
-    MatDatepickerModule, 
-    MatNativeDateModule, 
-    CommonModule,
-    MatIconModule
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTableModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatTooltipModule
   ],
+  providers: [MatSnackBar]
 })
 export class FacturaFormaComponent implements OnInit {
 
-  // Elementos para usar con enter y posicionamiento de campo
-  @ViewChild("cmpCodigo", {static: true}) cmpCodigo!: ElementRef;
-  @ViewChild("cmpCantidad", {static: true}) cmpCantidad!: ElementRef;
-  @ViewChild("cmpUnitario", {static: true}) cmpUnitario!: ElementRef;
-
-
+  @ViewChild("cmpCodigo", { static: true }) cmpCodigo!: ElementRef;
+  @ViewChild("cmpCantidad", { static: true }) cmpCantidad!: ElementRef;
+  @ViewChild("cmpUnitario", { static: true }) cmpUnitario!: ElementRef;
   @ViewChild('formDirective') formDirective: any;
 
   facturaForm: FormGroup;
-  displayedColumns: string[] = ['cantidad', 'descripcion', 'importeUnitario', 'importeTotal', 'acciones'];
-  dataSource = new MatTableDataSource<ItemFactura>([]);
-
   total: number = 0;
 
   flagLectorBarra: boolean = true; // activa y desactiva el scanner
   flagScanner: boolean = true;   // el aparato no esta presente
+  edicion: boolean = false;
 
-  edicion: boolean = true;
-
-  constructor(private fb: FormBuilder) {
+  constructor(
+    private fb: FormBuilder,
+    private itemsService: FactItemsService,
+    private productoService: ProductoService,
+    private snackBar: MatSnackBar
+  ) {
     this.facturaForm = this.fb.group({
       codigo: ['', Validators.required],
-      // cantidad: [1, [Validators.required, Validators.min(1)]],
-      // importe: [0, [Validators.required, Validators.  .min(0.01)]]
-      cantidad: [1, [Validators.required]],
-      unitario: [0, [Validators.required]]
+      cantidad: [1, [Validators.required, Validators.min(1)]],
+      unitario: [0, [Validators.required, Validators.min(0.01)]]
     });
   }
 
   ngOnInit(): void {
-    this.calcularTotal();
+    // Suscribirse al total para actualizarlo
+    this.itemsService.getTotal().subscribe(total => {
+      this.total = total;
+    });
+  }
+
+  /**
+   * onKeyPressNumber
+   * @param event 
+   * Permite solo números enteros en el campo
+   */
+  onKeyPressNumber(event: KeyboardEvent): boolean {
+    const charCode = event.which ? event.which : event.keyCode;
+    const charStr = String.fromCharCode(charCode);
+
+    // Permitir: backspace, delete, tab, escape, enter, y números
+    if ([8, 46, 9, 27, 13].includes(charCode)) {
+      return true;
+    }
+
+    // Permitir solo números
+    if (!charStr.match(/^[0-9]+$/)) {
+      event.preventDefault();
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * onKeyPressDecimal
+   * @param event 
+   * Permite solo números decimales en el campo
+   */
+  onKeyPressDecimal(event: KeyboardEvent): boolean {
+    const charCode = event.which ? event.which : event.keyCode;
+    const charStr = String.fromCharCode(charCode);
+
+    // Permitir: backspace, delete, tab, escape, enter, números y punto decimal
+    if ([8, 46, 9, 27, 13].includes(charCode)) {
+      return true;
+    }
+
+    // Permitir solo números y un punto decimal
+    if (!charStr.match(/^[0-9.]+$/)) {
+      event.preventDefault();
+      return false;
+    }
+
+    // Prevenir múltiples puntos decimales
+    const target = event.target as HTMLInputElement;
+    if (charStr === '.' && target.value.includes('.')) {
+      event.preventDefault();
+      return false;
+    }
+
+    return true;
   }
 
   /**
@@ -107,162 +132,342 @@ export class FacturaFormaComponent implements OnInit {
    * @param event 
    * Acciones a realizar cuando se pulsa enter
    */
-  onEnter(campo: any, event: any){
+  onEnter(campo: string, event: any) {
+    event.preventDefault();
 
-    // event.stopPropagation();
-    // this.pantallaParametros();
+    switch (campo) {
+      case 'codigo':
+        if (this.flagLectorBarra) {
+          // Modo lector de barras: buscar y agregar automáticamente
+          this.procesarCodigoLectorBarra();
+        } else {
+          // Modo normal: buscar producto y preparar para edición
+          this.procesarCodigoNormal();
+        }
+        break;
 
-    // // INGRESO
-    // if (!this.edicion) {
+      case 'cantidad':
+        this.cmpUnitario.nativeElement.focus();
+        break;
 
-    //   switch (campo) {
-    //     case 'codigo':
-    //       if (this.flagLectorBarra){  // lector de barras
-    //         this.cmpCodigo.nativeElement.blur();
-    //       } else {
-    //         this.cmpCantidad.nativeElement.focus();
-
-    //       }
-    //       break;
-
-    //     case 'cantidad':
-    //       if (this.flagServicio) { // es un servicio
-    //         this.cmpUnitario.nativeElement.focus();
-
-    //       } else {  // es un producto
-    //         this.procesaItem()
-    //       }
-    //       break;
-
-    //     case 'unitario':
-    //       this.procesaItem();
-
-    //       break;
-
-    //   }
-
-    // // EDICION
-    // } else {
-
-    //   switch (campo) {
-    //     case 'codigo':
-    //       break;
-
-    //     case 'cantidad':
-    //       if (this.flagServicio) { // es un servicio
-    //         this.cmpUnitario.nativeElement.focus();
-
-    //       } else {  // es un producto
-    //         this.procesaItem()
-    //       }
-    //       break;
-
-    //     case 'unitario':
-    //       this.procesaItem();
-
-    //       break;
-
-    //   }
-
+      case 'unitario':
+        this.agregarItem();
+        break;
+    }
   }
 
-  // -----------------------------------------------------------------------------------------------------
-  // @ funciones durante la Edicion
-  // -----------------------------------------------------------------------------------------------------
+  /**
+   * onTab
+   * @param campo 
+   * @param event 
+   * Acciones a realizar cuando se pulsa tab
+   */
+  onTab(campo: string, event: any) {
+    // No hacer nada especial en tab, dejar que el navegador maneje la navegación
+  }
 
   /**
-   * toggleBarra
-   * @param event
-   * activa y desactiva el scanner del lector de barras 
+   * onCodigoBlur
+   * @param event 
+   * Buscar producto cuando pierde el foco (solo en modo normal)
    */
-  toggleBarra(event: any){
-    event.stopPropagation();
+  onCodigoBlur(event: any) {
+    if (!this.flagLectorBarra) {
+      const codigo = this.facturaForm.get('codigo')?.value;
+      if (codigo && codigo.trim()) {
+        this.procesarCodigoNormal();
+      }
+    }
+  }
 
+  /**
+   * procesarCodigoLectorBarra
+   * Procesa el código en modo lector de barras
+   */
+  procesarCodigoLectorBarra(): void {
+    const codigo = this.facturaForm.get('codigo')?.value;
+    if (codigo && codigo.trim()) {
+      // Buscar producto por SKU
+      this.productoService.getProductoBySku(codigo).subscribe({
+        next: (producto) => {
+          if (producto) {
+            this.agregarProductoAutomatico(producto);
+          } else {
+            // Si no encuentra por SKU, buscar por EAN
+            this.productoService.getProductoByEan(codigo).subscribe({
+              next: (productoEan) => {
+                if (productoEan) {
+                  this.agregarProductoAutomatico(productoEan);
+                } else {
+                  // No se encontró el producto, mostrar alerta y limpiar campo
+                  this.snackBar.open('Producto no encontrado', 'Cerrar', {
+                    duration: 3000,
+                    panelClass: ['error-snackbar']
+                  });
+                  this.limpiarCampoCodigo();
+                }
+              },
+              error: (error) => {
+                console.error('Error buscando producto por EAN:', error);
+                this.snackBar.open('Producto no encontrado', 'Cerrar', {
+                  duration: 3000,
+                  panelClass: ['error-snackbar']
+                });
+                this.limpiarCampoCodigo();
+              }
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Error buscando producto por SKU:', error);
+          // Si no encuentra por SKU, buscar por EAN
+          this.productoService.getProductoByEan(codigo).subscribe({
+            next: (productoEan) => {
+              if (productoEan) {
+                this.agregarProductoAutomatico(productoEan);
+              } else {
+                // No se encontró el producto, mostrar alerta y limpiar campo
+                this.snackBar.open('Producto no encontrado', 'Cerrar', {
+                  duration: 3000,
+                  panelClass: ['error-snackbar']
+                });
+                this.limpiarCampoCodigo();
+              }
+            },
+            error: (error) => {
+              console.error('Error buscando producto por EAN:', error);
+              this.snackBar.open('Producto no encontrado', 'Cerrar', {
+                duration: 3000,
+                panelClass: ['error-snackbar']
+              });
+              this.limpiarCampoCodigo();
+            }
+          });
+        }
+      });
+    }
+  }
+
+  /**
+   * procesarCodigoNormal
+   * Procesa el código en modo normal
+   */
+  procesarCodigoNormal(): void {
+    const codigo = this.facturaForm.get('codigo')?.value;
+    if (codigo && codigo.trim()) {
+      // Buscar producto por SKU
+      this.productoService.getProductoBySku(codigo).subscribe({
+        next: (producto) => {
+          if (producto) {
+            this.completarProductoNormal(producto);
+          } else {
+            // Si no encuentra por SKU, buscar por EAN
+            this.productoService.getProductoByEan(codigo).subscribe({
+              next: (productoEan) => {
+                if (productoEan) {
+                  this.completarProductoNormal(productoEan);
+                } else {
+                  // No se encontró el producto, dejar como descripción
+                  this.facturaForm.patchValue({
+                    codigo: codigo,
+                    unitario: 0
+                  });
+                  // Mover foco a cantidad
+                  setTimeout(() => {
+                    this.cmpCantidad.nativeElement.focus();
+                  }, 100);
+                }
+              },
+              error: (error) => {
+                console.error('Error buscando producto por EAN:', error);
+                // Dejar como descripción
+                this.facturaForm.patchValue({
+                  codigo: codigo,
+                  unitario: 0
+                });
+                // Mover foco a cantidad
+                setTimeout(() => {
+                  this.cmpCantidad.nativeElement.focus();
+                }, 100);
+              }
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Error buscando producto por SKU:', error);
+          // Si no encuentra por SKU, buscar por EAN
+          this.productoService.getProductoByEan(codigo).subscribe({
+            next: (productoEan) => {
+              if (productoEan) {
+                this.completarProductoNormal(productoEan);
+              } else {
+                // No se encontró el producto, dejar como descripción
+                this.facturaForm.patchValue({
+                  codigo: codigo,
+                  unitario: 0
+                });
+                // Mover foco a cantidad
+                setTimeout(() => {
+                  this.cmpCantidad.nativeElement.focus();
+                }, 100);
+              }
+            },
+            error: (error) => {
+              console.error('Error buscando producto por EAN:', error);
+              // Dejar como descripción
+              this.facturaForm.patchValue({
+                codigo: codigo,
+                unitario: 0
+              });
+              // Mover foco a cantidad
+              setTimeout(() => {
+                this.cmpCantidad.nativeElement.focus();
+              }, 100);
+            }
+          });
+        }
+      });
+    }
+  }
+
+  /**
+   * agregarProductoAutomatico
+   * @param producto 
+   * Agrega un producto automáticamente en modo lector de barras
+   */
+  private agregarProductoAutomatico(producto: Producto) {
+    const nuevoItem = {
+      id: producto.id,
+      codSKU: producto.sku,
+      barra: producto.ean || '',
+      descripcion: producto.nombre,
+      cantidad: 1, // Cantidad predeterminada
+      unitario: producto.precioPublico,
+      iva: producto.iva || 0,
+      descuento: 0,
+      impInt: producto.impIntI || 0,
+      total: producto.precioPublico,
+      unidad: producto.unidVenta || 'u',
+      neto: producto.precioPublico,
+      servicio: producto.tipo === 'servicio'
+    };
+
+    // Agregar al servicio
+    this.itemsService.agregaItem(nuevoItem, 1, producto.precioPublico);
+
+    // Limpiar formulario
+    this.formDirective.resetForm();
+    this.facturaForm.reset({
+      codigo: '',
+      cantidad: 1,
+      unitario: 0
+    });
+
+    // Mantener foco en el campo de código
+    setTimeout(() => {
+      this.cmpCodigo.nativeElement.focus();
+    }, 100);
+  }
+
+  /**
+   * completarProductoNormal
+   * @param producto 
+   * Completa los campos del formulario con los datos del producto encontrado en modo normal
+   */
+  private completarProductoNormal(producto: Producto) {
+    this.facturaForm.patchValue({
+      codigo: producto.nombre, // Mostrar el nombre en lugar del código
+      unitario: producto.precioPublico, // Usar el precio público
+      cantidad: 1 // Cantidad predeterminada
+    });
+
+    // Mover foco a cantidad
+    setTimeout(() => {
+      this.cmpCantidad.nativeElement.focus();
+    }, 100);
+  }
+
+  /**
+   * limpiarCampoCodigo
+   * Limpia el campo de código
+   */
+  private limpiarCampoCodigo() {
+    this.facturaForm.patchValue({
+      codigo: ''
+    });
+    setTimeout(() => {
+      this.cmpCodigo.nativeElement.focus();
+    }, 100);
+  }
+
+  toggleBarra(event: any) {
+    event.preventDefault();
     this.flagLectorBarra = !this.flagLectorBarra;
     this.cmpCodigo.nativeElement.focus();
   }
 
-  /**
-   * cierraEditar
-   * cierra la edicion sin modificar ningun renglon
-   */
-  cierraEditar(){
-
-    // this._factItemsServ.setEditaItem(0);
-    // this.edicion = false;
-    
+  cierraEditar() {
+    this.edicion = false;
   }
 
-  /** borraItem
-   * elimina el item seleccionado en la edicion
-   */
-  borraItem(){
-
-    // const posicion = this.posicionItem + 1;
-
-    // this.confirmaBorrado = this._matDialog.open(DipsConfirmDialogComponent, {
-    //   disableClose: false
-    // } );
-
-    // this.confirmaBorrado.componentInstance.confirmMessage = 'Está seguro que quiere borrar?';
-
-    // this.confirmaBorrado.afterClosed().subscribe(respuesta => {
-    //     if ( respuesta ) {
-
-    //       this._factItemsServ.borraItem(posicion);
-    //     }
-
-    //     this.confirmaBorrado = null;
-    //     this.cierraEditar();
-
-    // });
-    
+  borraItem() {
+    // Implementar lógica de borrado
+    this.cierraEditar();
   }
-
-
-
-  // ============================================
 
   agregarItem(): void {
     if (this.facturaForm.invalid) return;
 
     const formValue = this.facturaForm.value;
-    const cantidad = formValue.cantidad;
-    const importe = formValue.importe;
-    const importeTotal = cantidad * importe;
 
-    const nuevoItem: ItemFactura = {
-      cantidad,
-      descripcion: formValue.descripcion,
-      importeUnitario: importe,
-      importeTotal
+    // Validar que los valores sean números válidos y no cero
+    const cantidad = Number(formValue.cantidad);
+    const unitario = Number(formValue.unitario);
+
+    if (isNaN(cantidad) || isNaN(unitario) || cantidad <= 0 || unitario <= 0) {
+      console.error('Valores inválidos: cantidad y precio deben ser mayores a cero');
+      this.snackBar.open('Cantidad y precio deben ser mayores a cero', 'Cerrar', {
+        duration: 3000,
+        panelClass: ['error-snackbar']
+      });
+      return;
+    }
+
+    // Crear un nuevo item
+    const nuevoItem = {
+      id: '',
+      codSKU: formValue.codigo, // Podría ser el SKU real o la descripción
+      barra: '', // Aquí podrías poner el EAN si lo tienes
+      descripcion: formValue.codigo, // En un caso real, buscaría la descripción por el código
+      cantidad: cantidad,
+      unitario: unitario,
+      iva: 0, // Aquí puedes usar el valor del producto si lo tienes
+      descuento: 0,
+      impInt: 0,
+      total: cantidad * unitario,
+      unidad: 'u',
+      neto: cantidad * unitario,
+      servicio: false
     };
 
-    // Agregar al listado
-    const data = this.dataSource.data;
-    data.push(nuevoItem);
-    this.dataSource.data = data;
-
-    // Actualizar total
-    this.calcularTotal();
+    // Agregar al servicio
+    this.itemsService.agregaItem(nuevoItem, cantidad, unitario);
 
     // Resetear formulario
     this.formDirective.resetForm();
     this.facturaForm.reset({
+      codigo: '',
       cantidad: 1,
-      importe: 0
+      unitario: 0
     });
-  }
 
-  eliminarItem(index: number): void {
-    const data = this.dataSource.data;
-    data.splice(index, 1);
-    this.dataSource.data = data;
-    this.calcularTotal();
+    // Mantener foco en el campo de código
+    setTimeout(() => {
+      this.cmpCodigo.nativeElement.focus();
+    }, 100);
   }
 
   calcularTotal(): void {
-    this.total = this.dataSource.data
-      .reduce((acc, item) => acc + item.importeTotal, 0);
+    // Ya se actualiza automáticamente a través del servicio
   }
 }

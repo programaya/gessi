@@ -1,0 +1,98 @@
+// factura.component.scss
+// Estilos mínimos para el componente principal
+// Solo aplica al breadcrumb y contenedor
+
+:host {
+  // Espaciado vertical (usado: mb-25)
+  .mb-25 {
+    margin-bottom: 25px !important;
+  }
+
+  // .mt-30 {
+  //   margin-top: 30px !important;
+  // }
+
+  // Alineación flexible en pantallas medianas+
+  .d-md-flex {
+    display: flex !important;
+  }
+
+  .align-items-center {
+    align-items: center !important;
+  }
+
+  .justify-content-between {
+    justify-content: space-between !important;
+  }
+
+  // Título principal
+  h5 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--blackColor);
+    font-weight: 500;
+  }
+
+  // Breadcrumb
+  .breadcrumb-card {
+    .breadcrumb {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+
+      .breadcrumb-item {
+        color: var(--bodyColor);
+        position: relative;
+
+        a {
+          color: var(--bodyColor);
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: {
+            left: 20px;
+            right: 20px;
+          };
+
+          i {
+            font-size: 16px;
+            color: var(--daxaColor);
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+          }
+
+          &:hover {
+            color: var(--daxaColor);
+          }
+        }
+
+        // Separador visual (flecha implícita con ::before)
+        &::before {
+          content: "/";
+          position: absolute;
+          left: -14px;
+          top: 50%;
+          transform: translateY(-50%);
+          color: var(--bodyColor);
+          font-weight: bold;
+        }
+
+        // Primer elemento: sin separador
+        &:first-child {
+          margin-left: 0;
+          &::before {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+}
