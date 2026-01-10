@@ -1,5 +1,5 @@
 // app/emitir/forma/factura-forma.component.ts
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
@@ -37,7 +37,7 @@ import { ProductoService } from '@dbIx/producto.service'
     MatInputModule,
     MatTooltipModule
   ],
-  providers: [MatSnackBar]
+  // Eliminamos el providers: [MatSnackBar] que causaba el error
 })
 export class FacturaFormaComponent implements OnInit {
 
@@ -61,7 +61,7 @@ export class FacturaFormaComponent implements OnInit {
   ) {
     this.facturaForm = this.fb.group({
       codigo: ['', Validators.required],
-      cantidad: [1, [Validators.required, Validators.min(1)]],
+      cantidad: [0, [Validators.required, Validators.min(0)]],
       unitario: [0, [Validators.required, Validators.min(0.01)]]
     });
   }
@@ -359,7 +359,7 @@ export class FacturaFormaComponent implements OnInit {
     this.formDirective.resetForm();
     this.facturaForm.reset({
       codigo: '',
-      cantidad: 1,
+      cantidad: 0, // Inicializar con 1 para el siguiente producto
       unitario: 0
     });
 
@@ -457,7 +457,7 @@ export class FacturaFormaComponent implements OnInit {
     this.formDirective.resetForm();
     this.facturaForm.reset({
       codigo: '',
-      cantidad: 1,
+      cantidad: 1, // Inicializar con 1 para el siguiente producto
       unitario: 0
     });
 

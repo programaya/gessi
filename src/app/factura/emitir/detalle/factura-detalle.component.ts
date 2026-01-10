@@ -31,11 +31,14 @@ export class FacturaDetalleComponent implements OnInit {
   constructor(private itemsService: FactItemsService) { }
 
   ngOnInit(): void {
-    console.log('Iniciando FacturaDetalleComponent');
+    console.log('FacturaDetalleComponent iniciado');
+    // Aseguramos que el dataSource está inicializado
+    this.dataSource.data = [];
+
+    // Suscribirse a los cambios en los items
     this.itemsService.getItems().subscribe(items => {
-      console.log('Items recibidos:', items);
-      this.dataSource.data = [...items]; // Usamos spread para forzar actualización
-      console.log('DataSource actualizado:', this.dataSource);
+      console.log('Items recibidos en detalle:', items);
+      this.dataSource.data = [...items];
     });
   }
 

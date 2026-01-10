@@ -92,7 +92,7 @@
         <div class="w-25 min-width-120">
           <label class="main-label d-block lh-1 text-black mb-1">Cantidad</label>
           <mat-form-field class="w-100">
-            <input matInput type="text" formControlName="cantidad" placeholder="1" aria-label="Cantidad" #cmpCantidad
+            <input matInput type="text" formControlName="cantidad" aria-label="Cantidad" #cmpCantidad
               (keyup.enter)="onEnter('cantidad',$event)" (keydown.tab)="onTab('cantidad',$event)"
               (keypress)="onKeyPressNumber($event)" />
           </mat-form-field>

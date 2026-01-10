@@ -1,6 +1,5 @@
 // factura-forma.component.scss
 // Estilos específicos para el componente de ingreso de factura
-// Solo incluye lo que se usa en el HTML
 
 :host {
 
@@ -19,24 +18,6 @@
       font-size: 3rem !important; // Tamaño mucho más grande para el total
       font-weight: bold !important;
       color: var(--daxaColor) !important;
-    }
-
-    // Subtítulo: contenedor de iconos
-    .mat-mdc-card-subtitle {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      // Estilo de los botones de ícono
-      .mat-mdc-icon-button {
-        --mat-icon-button-state-layer-color: rgba(15, 121, 243, 0.1);
-        --mat-icon-button-hover-state-layer-color: rgba(15, 121, 243, 0.15);
-
-        i {
-          color: var(--daxaColor);
-          font-size: 18px;
-        }
-      }
     }
 
     // Contenido del formulario
@@ -72,17 +53,18 @@
           /* Firefox */
         }
 
-        // Color del texto del input y tamaño aumentado
-        &::ng-deep input {
-          color: var(--blackColor);
-          font-size: 16px !important; // Tamaño más grande para los inputs
+        // Agrandar la letra en los inputs de cantidad y unitario
+        &::ng-deep input[name="codigo"],
+        &::ng-deep input[name="cantidad"],
+        &::ng-deep input[name="unitario"] {
+          font-size: 18px !important; // Letra más grande para código, cantidad y precio
           font-weight: 500;
         }
       }
 
       // Estilo de la etiqueta personalizada encima del campo
       .main-label {
-        font-size: 15px !important; // Tamaño aumentado para las etiquetas
+        font-size: 16px !important; // Tamaño aumentado para las etiquetas
         font-weight: 500;
         color: var(--blackColor);
         display: block;
@@ -115,10 +97,4 @@
   .mb-25 {
     margin-bottom: 25px !important;
   }
-}
-
-// Estilos para el snackbar de error
-.error-snackbar {
-  background-color: #f44336 !important;
-  color: white !important;
 }
