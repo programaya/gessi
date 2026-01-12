@@ -162,9 +162,9 @@ export class FacturaFormaComponent implements OnInit {
    * @param event 
    * Acciones a realizar cuando se pulsa tab
    */
-  onTab(campo: string, event: any) {
-    // No hacer nada especial en tab, dejar que el navegador maneje la navegación
-  }
+  // onTab(campo: string, event: any) {
+  //   // No hacer nada especial en tab, dejar que el navegador maneje la navegación
+  // }
 
   /**
    * onCodigoBlur
@@ -199,6 +199,7 @@ export class FacturaFormaComponent implements OnInit {
                 if (productoEan) {
                   this.agregarProductoAutomatico(productoEan);
                 } else {
+                  this._codigoBalanza(codigo);
                   // No se encontró el producto, mostrar alerta y limpiar campo
                   this.snackBar.open('Producto no encontrado', 'Cerrar', {
                     duration: 3000,
@@ -246,6 +247,10 @@ export class FacturaFormaComponent implements OnInit {
         }
       });
     }
+  }
+
+  private _codigoBalanza(codigo: string) {
+    // Lógica para procesar el código de balanza
   }
 
   /**
