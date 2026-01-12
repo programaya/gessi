@@ -249,10 +249,6 @@ export class FacturaFormaComponent implements OnInit {
     }
   }
 
-  private _codigoBalanza(codigo: string) {
-    // Lógica para procesar el código de balanza
-  }
-
   /**
    * procesarCodigoNormal
    * Procesa el código en modo normal
@@ -474,5 +470,93 @@ export class FacturaFormaComponent implements OnInit {
 
   calcularTotal(): void {
     // Ya se actualiza automáticamente a través del servicio
+  }
+
+  private _codigoBalanza(codigo: string): void {
+
+    // Validar que sea un EAN-13 numérico y empiece con "2"
+    if (!/^\d{13}$/.test(codigo) || !codigo.startsWith('2')) {
+      return; // No es un código de balanza válido
+    }
+
+    // Extraer los 5 dígitos del código interno del producto (dígitos 3-7 → índices 2-6)
+    const codigoInterno = codigo.substring(2, 7); // 5 dígitos
+
+    // Extraer los 5 dígitos del peso (dígitos 8-12 → índices 7-11)
+    const pesoStr = codigo.substring(7, 12); // 5 dígitos: PPGGG
+
+    // Asegurar que ambas partes sean numéricas (aunque ya lo son por la regex inicial)
+    if (!/^\d{5}$/.test(codigoInterno) || !/^\d{5}$/.test(pesoStr)) {
+      this.snackBar.open('Código de balanza con formato inválido', 'Cerrar', {
+        duration: 3000,
+        panelClass: ['error-snackbar']
+      });
+      this.limpiarCampoCodigo();
+      return;
+    }
+
+    // Convertir PPGGG a kilogramos: PP + GGG/1000
+    const kgPart = parseInt(pesoStr.substring(0, 2), 10); // PP
+    const grPart = parseInt(pesoStr.substring(2, 5), 10); // GGG
+    const cantidadKg = kgPart + grPart / 1000;
+
+    if (cantidadKg <= 0) {
+      this.snackBar.open('Peso inválido en código de balanza', 'Cerrar', {
+        duration: 3000,
+        panelClass: ['error-snackbar']
+      });
+      this.limpiarCampoCodigo();
+      return;
+    }
+
+    // Buscar producto por el código interno (ej: campo `eanBalanza`)
+    this.productoService.getProductoByEan(codigoInterno).subscribe({
+      next: (producto) => {
+        if (producto) {
+
+          console.log('Producto encontrado:', producto);
+
+          const unitario = producto.precioPublico;
+          const totalItem = cantidadKg * unitario;
+
+          const nuevoItem = {
+            id: producto.id,
+            codSKU: producto.sku || '',
+            barra: codigo, // Guardar el EAN completo de balanza
+            descripcion: producto.nombre,
+            cantidad: cantidadKg,
+            unitario: unitario,
+            iva: producto.iva || 0,
+            descuento: 0,
+            impInt: producto.impIntI || 0,
+            total: totalItem,
+            unidad: producto.unidVenta || 'kg',
+            neto: totalItem,
+            servicio: producto.tipo === 'servicio'
+          };
+
+          this.itemsService.agregaItem(nuevoItem, cantidadKg, unitario);
+
+          // Resetear formulario
+          this.formDirective?.resetForm();
+          this.facturaForm.reset({ codigo: '', cantidad: 0, unitario: 0 });
+          setTimeout(() => this.cmpCodigo.nativeElement.focus(), 100);
+        } else {
+          this.snackBar.open(`Producto no encontrado (cód. balanza: ${codigoInterno})`, 'Cerrar', {
+            duration: 3000,
+            panelClass: ['error-snackbar']
+          });
+          this.limpiarCampoCodigo();
+        }
+      },
+      error: (error) => {
+        console.error('Error al buscar producto por código de balanza:', error);
+        this.snackBar.open('Error al buscar producto', 'Cerrar', {
+          duration: 3000,
+          panelClass: ['error-snackbar']
+        });
+        this.limpiarCampoCodigo();
+      }
+    });
   }
 }

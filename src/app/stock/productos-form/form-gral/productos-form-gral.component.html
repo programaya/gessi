@@ -57,7 +57,7 @@
                                     <mat-label>
                                         Código de Barras
                                     </mat-label>
-                                    <span *ngIf="mostrarBalanzaUnid" matPrefix>&nbsp; 20 &nbsp;</span>
+                                    <span *ngIf="mostrarBalanzaUnid" matPrefix>&nbsp; 2x &nbsp;</span>
                                     <input matInput placeholder="Código EAN" formControlName="ean">
                                     <!-- Mostrar error de validación si aplica -->
                                     <mat-error *ngIf="datoGroup.get('ean')?.invalid && datoGroup.get('ean')?.touched">
