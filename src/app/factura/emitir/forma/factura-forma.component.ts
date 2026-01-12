@@ -12,12 +12,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 // Servicios propios
 import { Producto } from '@dbTabla/producto.model'
 import { FactItemsService } from '../../services/items.service';
 import { ProductoService } from '@dbIx/producto.service'
+import { TipoService } from '@base/src/app/stock/share/tipo/tipo-stock.service';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 @Component({
   selector: 'app-factura-forma',
@@ -37,7 +38,6 @@ import { ProductoService } from '@dbIx/producto.service'
     MatInputModule,
     MatTooltipModule
   ],
-  // Eliminamos el providers: [MatSnackBar] que causaba el error
 })
 export class FacturaFormaComponent implements OnInit {
 
@@ -53,11 +53,13 @@ export class FacturaFormaComponent implements OnInit {
   flagScanner: boolean = true;   // el aparato no esta presente
   edicion: boolean = false;
 
+  #tipoProductoService = inject(TipoService)
+
   constructor(
     private fb: FormBuilder,
     private itemsService: FactItemsService,
     private productoService: ProductoService,
-    private snackBar: MatSnackBar
+    private alertService: DipsAlertaService
   ) {
     this.facturaForm = this.fb.group({
       codigo: ['', Validators.required],
@@ -157,16 +159,6 @@ export class FacturaFormaComponent implements OnInit {
   }
 
   /**
-   * onTab
-   * @param campo 
-   * @param event 
-   * Acciones a realizar cuando se pulsa tab
-   */
-  // onTab(campo: string, event: any) {
-  //   // No hacer nada especial en tab, dejar que el navegador maneje la navegación
-  // }
-
-  /**
    * onCodigoBlur
    * @param event 
    * Buscar producto cuando pierde el foco (solo en modo normal)
@@ -201,19 +193,13 @@ export class FacturaFormaComponent implements OnInit {
                 } else {
                   this._codigoBalanza(codigo);
                   // No se encontró el producto, mostrar alerta y limpiar campo
-                  this.snackBar.open('Producto no encontrado', 'Cerrar', {
-                    duration: 3000,
-                    panelClass: ['error-snackbar']
-                  });
+                  this.alertService.danger('Producto no encontrado', undefined, 3000);
                   this.limpiarCampoCodigo();
                 }
               },
               error: (error) => {
                 console.error('Error buscando producto por EAN:', error);
-                this.snackBar.open('Producto no encontrado', 'Cerrar', {
-                  duration: 3000,
-                  panelClass: ['error-snackbar']
-                });
+                this.alertService.danger('Producto no encontrado', undefined, 3000);
                 this.limpiarCampoCodigo();
               }
             });
@@ -228,19 +214,13 @@ export class FacturaFormaComponent implements OnInit {
                 this.agregarProductoAutomatico(productoEan);
               } else {
                 // No se encontró el producto, mostrar alerta y limpiar campo
-                this.snackBar.open('Producto no encontrado', 'Cerrar', {
-                  duration: 3000,
-                  panelClass: ['error-snackbar']
-                });
+                this.alertService.danger('Producto no encontrado', undefined, 3000);
                 this.limpiarCampoCodigo();
               }
             },
             error: (error) => {
               console.error('Error buscando producto por EAN:', error);
-              this.snackBar.open('Producto no encontrado', 'Cerrar', {
-                duration: 3000,
-                panelClass: ['error-snackbar']
-              });
+              this.alertService.danger('Producto no encontrado', undefined, 3000);
               this.limpiarCampoCodigo();
             }
           });
@@ -427,10 +407,7 @@ export class FacturaFormaComponent implements OnInit {
 
     if (isNaN(cantidad) || isNaN(unitario) || cantidad <= 0 || unitario <= 0) {
       console.error('Valores inválidos: cantidad y precio deben ser mayores a cero');
-      this.snackBar.open('Cantidad y precio deben ser mayores a cero', 'Cerrar', {
-        duration: 3000,
-        panelClass: ['error-snackbar']
-      });
+      this.alertService.info('Cantidad y precio deben ser mayores a cero', undefined, 3000);
       return;
     }
 
@@ -472,9 +449,17 @@ export class FacturaFormaComponent implements OnInit {
     // Ya se actualiza automáticamente a través del servicio
   }
 
+  /**
+   * Esta función valida y procesa un código de balanza
+   * verifica que sea un EAN-13 que empieza con "2",
+   * extrae el código interno y el peso,
+   * busca el producto por el código interno,
+   * y agrega el ítem con la cantidad basada en el peso.
+   * @param codigo El código de balanza a procesar
+   */
   private _codigoBalanza(codigo: string): void {
 
-    // Validar que sea un EAN-13 numérico y empiece con "2"
+    // Validar que sea un EAN-13 numérico y empieza con "2"
     if (!/^\d{13}$/.test(codigo) || !codigo.startsWith('2')) {
       return; // No es un código de balanza válido
     }
@@ -487,10 +472,7 @@ export class FacturaFormaComponent implements OnInit {
 
     // Asegurar que ambas partes sean numéricas (aunque ya lo son por la regex inicial)
     if (!/^\d{5}$/.test(codigoInterno) || !/^\d{5}$/.test(pesoStr)) {
-      this.snackBar.open('Código de balanza con formato inválido', 'Cerrar', {
-        duration: 3000,
-        panelClass: ['error-snackbar']
-      });
+      this.alertService.info('Código de balanza con formato inválido', undefined, 3000);
       this.limpiarCampoCodigo();
       return;
     }
@@ -501,10 +483,7 @@ export class FacturaFormaComponent implements OnInit {
     const cantidadKg = kgPart + grPart / 1000;
 
     if (cantidadKg <= 0) {
-      this.snackBar.open('Peso inválido en código de balanza', 'Cerrar', {
-        duration: 3000,
-        panelClass: ['error-snackbar']
-      });
+      this.alertService.info('Peso inválido en código de balanza', undefined, 3000);
       this.limpiarCampoCodigo();
       return;
     }
@@ -513,8 +492,26 @@ export class FacturaFormaComponent implements OnInit {
     this.productoService.getProductoByEan(codigoInterno).subscribe({
       next: (producto) => {
         if (producto) {
+          console.log('Producto encontrado:', producto.datos);
 
-          console.log('Producto encontrado:', producto);
+          // El producto existe analizamos sus datos
+          if (producto.datos) {
+            const eanBalanza = this.#tipoProductoService.tieneDatoPorNombre(producto.datos, 'eanBalanza');
+            const balanzaUnid = this.#tipoProductoService.tieneDatoPorNombre(producto.datos, 'balanzaUnid');
+
+            // Codigo no emitido por balanza
+            if (!eanBalanza) {
+              this.alertService.info('Código no es emitido por balanza', undefined, 3000);
+              console.warn('El producto no tiene eanBalanza definido en datos adicionales.');
+              this.limpiarCampoCodigo();
+              return;
+            }
+          } else {
+            this.alertService.info('El producto no posee datos adicionales', undefined, 3000);
+            console.warn('El producto no tiene datos adicionales definidos.');
+            this.limpiarCampoCodigo();
+            return;
+          }
 
           const unitario = producto.precioPublico;
           const totalItem = cantidadKg * unitario;
@@ -542,19 +539,13 @@ export class FacturaFormaComponent implements OnInit {
           this.facturaForm.reset({ codigo: '', cantidad: 0, unitario: 0 });
           setTimeout(() => this.cmpCodigo.nativeElement.focus(), 100);
         } else {
-          this.snackBar.open(`Producto no encontrado (cód. balanza: ${codigoInterno})`, 'Cerrar', {
-            duration: 3000,
-            panelClass: ['error-snackbar']
-          });
+          this.alertService.info(`Producto no encontrado (cód. balanza: ${codigoInterno})`, undefined, 3000);
           this.limpiarCampoCodigo();
         }
       },
       error: (error) => {
         console.error('Error al buscar producto por código de balanza:', error);
-        this.snackBar.open('Error al buscar producto', 'Cerrar', {
-          duration: 3000,
-          panelClass: ['error-snackbar']
-        });
+        this.alertService.danger('Error al buscar producto', undefined, 3000);
         this.limpiarCampoCodigo();
       }
     });
