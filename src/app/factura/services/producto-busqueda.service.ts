@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { Producto } from '@dbTabla/producto.model';
 import { ProductoService } from '@dbIx/producto.service';
 import { TipoService } from '@base/src/app/stock/share/tipo/tipo-stock.service';
+import { ItemFactura } from './items.service';
 
 export type TipoBusqueda = 'sku' | 'ean' | 'balanza' | 'no-encontrado';
 

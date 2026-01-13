@@ -30,6 +30,12 @@
       <!-- Fila 2: Acciones de edición y agregar -->
       <div class="d-flex align-items-center gap-15">
 
+        <!-- Botón Buscar -->
+        <button mat-icon-button *ngIf="!flagLectorBarra" (click)="abrirBusquedaProductos()" aria-label="Buscar"
+          matTooltip="Busqueda de producto" class="text-daxa">
+          <mat-icon>search</mat-icon>
+        </button>
+
         <!-- Botón Cliente -->
         <button mat-icon-button aria-label="Cliente" class="text-daxa">
           <mat-icon>person</mat-icon>

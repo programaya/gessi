@@ -15,8 +15,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 // Servicios propios
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 import { ProductoBusquedaService, ProductoBusquedaResultado } from '../../services/producto-busqueda.service';
-import { FacturacionService, ItemFactura } from '../../services/facturacion.service';
+import { FacturacionService } from '../../services/facturacion.service';
+import { ItemFactura } from '../../services/items.service'
 import { CamposValidacionService } from '../../services/campos-validacion.service';
+
+// Importar MatDialog y el componente del modal
+import { MatDialog } from '@angular/material/dialog';
+import { ProductosBusquedaModalComponent } from '../modal/productos/producto-modal.component'
 
 @Component({
   selector: 'app-factura-forma',
@@ -49,12 +54,17 @@ export class FacturaFormaComponent implements OnInit {
   flagScanner: boolean = true;   // el aparato no esta presente
   edicion: boolean = false;
 
+  // Variable para evitar el doble disparo
+  private buscandoProducto: boolean = false;
+  private productoActual: any = null;
+
   constructor(
     private fb: FormBuilder,
     private productoBusquedaService: ProductoBusquedaService,
     private facturacionService: FacturacionService,
     private camposValidacionService: CamposValidacionService,
-    private alertService: DipsAlertaService
+    private alertService: DipsAlertaService,
+    private dialog: MatDialog  // Inyectar MatDialog
   ) {
     this.facturaForm = this.fb.group({
       codigo: ['', Validators.required],
@@ -67,6 +77,22 @@ export class FacturaFormaComponent implements OnInit {
     // Suscribirse al total para actualizarlo
     this.facturacionService.itemsService.getTotal().subscribe(total => {
       this.total = total;
+    });
+  }
+
+  // Método para abrir el modal de búsqueda de productos
+  abrirBusquedaProductos(): void {
+    const dialogRef = this.dialog.open(ProductosBusquedaModalComponent, {
+      width: '800px',
+      maxHeight: '80vh',
+      data: { titulo: 'Seleccionar Producto' }
+    });
+
+    dialogRef.afterClosed().subscribe((productoSeleccionado: any) => {
+      if (productoSeleccionado) {
+        // Producto seleccionado desde el modal
+        this.completarProductoNormal(productoSeleccionado);
+      }
     });
   }
 
@@ -103,10 +129,11 @@ export class FacturaFormaComponent implements OnInit {
   }
 
   onCodigoBlur(event: any) {
-    if (!this.flagLectorBarra) {
+    if (!this.flagLectorBarra && !this.buscandoProducto) {
       const codigo = this.facturaForm.get('codigo')?.value;
       if (codigo && codigo.trim()) {
-        this.procesarCodigoNormal();
+        // se desactivo porque disparaba 2 veces el codigo
+        //       this.procesarCodigoNormal();
       }
     }
   }
@@ -119,16 +146,17 @@ export class FacturaFormaComponent implements OnInit {
           if (resultado.producto) {
             // Para productos de balanza, usar la cantidad calculada
             const cantidad = resultado.tipoBusqueda === 'balanza' ? resultado.cantidad || 1 : 1;
-            this.agregarProductoAutomatico(resultado.producto, cantidad);
+            const esBalanza = resultado.tipoBusqueda === 'balanza';
+            this.agregarProductoAutomatico(resultado.producto, cantidad, esBalanza);
           } else {
             // No se encontró el producto, mostrar alerta y limpiar campo
-            this.alertService.danger('Producto no encontrado', undefined, 3000);
+            this.alertService.info('Producto no encontrado', undefined, 3000);
             this.limpiarCampoCodigo();
           }
         },
         error: (error) => {
           console.error('Error buscando producto:', error);
-          this.alertService.danger('Producto no encontrado', undefined, 3000);
+          this.alertService.info('Producto no encontrado', undefined, 3000);
           this.limpiarCampoCodigo();
         }
       });
@@ -137,9 +165,15 @@ export class FacturaFormaComponent implements OnInit {
 
   private procesarCodigoNormal(): void {
     const codigo = this.facturaForm.get('codigo')?.value;
-    if (codigo && codigo.trim()) {
+    if (codigo && codigo.trim() && !this.buscandoProducto) {
+      this.buscandoProducto = true;
+
       this.productoBusquedaService.buscarProducto(codigo).subscribe({
         next: (resultado: ProductoBusquedaResultado) => {
+          this.buscandoProducto = false;
+
+          console.log('procesarCodigoNormal', resultado);
+
           if (resultado.producto) {
             this.completarProductoNormal(resultado.producto);
           } else {
@@ -155,6 +189,7 @@ export class FacturaFormaComponent implements OnInit {
           }
         },
         error: (error) => {
+          this.buscandoProducto = false;
           console.error('Error buscando producto:', error);
           // Dejar como descripción
           this.facturaForm.patchValue({
@@ -170,8 +205,23 @@ export class FacturaFormaComponent implements OnInit {
     }
   }
 
-  private agregarProductoAutomatico(producto: any, cantidad: number = 1): void {
-    const nuevoItem = this.facturacionService.crearItemDesdeProducto(producto, cantidad);
+  private completarProductoNormal(producto: any): void {
+    this.productoActual = producto; // Guardamos el producto para usarlo después
+
+    this.facturaForm.patchValue({
+      codigo: producto.nombre, // Mostrar el nombre en lugar del código
+      unitario: producto.precioPublico, // Usar el precio público
+      cantidad: 0 // Cambiado a 0 para que el usuario ingrese la cantidad
+    });
+
+    // Mover foco a cantidad
+    setTimeout(() => {
+      this.cmpCantidad.nativeElement.focus();
+    }, 100);
+  }
+
+  private agregarProductoAutomatico(producto: any, cantidad: number = 1, esBalanza: boolean = false): void {
+    const nuevoItem = this.facturacionService.crearItemDesdeProducto(producto, cantidad, esBalanza);
 
     // Agregar al servicio
     this.facturacionService.agregarItem(nuevoItem, cantidad, producto.precioPublico);
@@ -185,19 +235,6 @@ export class FacturaFormaComponent implements OnInit {
     }, 100);
   }
 
-  private completarProductoNormal(producto: any): void {
-    this.facturaForm.patchValue({
-      codigo: producto.nombre, // Mostrar el nombre en lugar del código
-      unitario: producto.precioPublico, // Usar el precio público
-      cantidad: 1 // Cantidad predeterminada
-    });
-
-    // Mover foco a cantidad
-    setTimeout(() => {
-      this.cmpCantidad.nativeElement.focus();
-    }, 100);
-  }
-
   private resetearFormulario(): void {
     this.formDirective.resetForm();
     this.facturaForm.reset({
@@ -205,6 +242,7 @@ export class FacturaFormaComponent implements OnInit {
       cantidad: 0, // Inicializar con 1 para el siguiente producto
       unitario: 0
     });
+    this.productoActual = null;
   }
 
   private limpiarCampoCodigo(): void {
@@ -246,15 +284,25 @@ export class FacturaFormaComponent implements OnInit {
       return;
     }
 
-    // Crear un nuevo item
-    const nuevoItem = this.facturacionService.crearItemDesdeDescripcion(
-      formValue.codigo,
-      cantidad,
-      unitario
-    );
+    let nuevoItem: ItemFactura;
+
+    // Si tenemos un producto guardado, usamos crearItemDesdeProducto
+    if (this.productoActual) {
+      nuevoItem = this.facturacionService.crearItemDesdeProducto(this.productoActual, cantidad, false);
+    } else {
+      // Si no tenemos producto guardado, es una descripción libre
+      nuevoItem = this.facturacionService.crearItemDesdeDescripcion(
+        formValue.codigo,
+        cantidad,
+        unitario
+      );
+    }
 
     // Agregar al servicio
     this.facturacionService.agregarItem(nuevoItem, cantidad, unitario);
+
+    // Limpiar el producto actual después de usarlo
+    this.productoActual = null;
 
     // Resetear formulario
     this.resetearFormulario();

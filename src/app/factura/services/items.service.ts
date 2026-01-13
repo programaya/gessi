@@ -3,6 +3,24 @@ import { Injectable } from '@angular/core';
 
 // RXJS
 import { BehaviorSubject, Observable } from 'rxjs';
+import { v4 as uuidv4 } from 'uuid';
+
+export interface ItemFactura {
+  id: string;
+  codSKU: string;
+  barra: string;
+  descripcion: string;
+  cantidad: number;
+  unitario: number;
+  iva: number;
+  descuento: number;
+  impInt: number;
+  total: number;
+  unidad: string;
+  neto: number;
+  servicio: boolean;
+  esBalanza?: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -10,7 +28,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 export class FactItemsService {
 
   // BehaviorSubject para almacenar y emitir los items
-  private itemsSubject = new BehaviorSubject<any[]>([]);
+  private itemsSubject = new BehaviorSubject<ItemFactura[]>([]);
   public items$ = this.itemsSubject.asObservable();
 
   // Para almacenar los totales
@@ -20,12 +38,12 @@ export class FactItemsService {
   constructor() { }
 
   // Agregar un item
-  agregaItem(item: any, cantidad: number, unitario: number) {
-    const itemFormateado = {
-      id: item.id || `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+  agregaItem(item: ItemFactura, cantidad: number, unitario: number) {
+    const itemFormateado: ItemFactura = {
+      id: item.id || uuidv4(),
       codSKU: item.codSKU || '',
       barra: item.barra || '',
-      descripcion: item.descripcion || item.nombre || '',
+      descripcion: item.descripcion || '',
       cantidad: cantidad || 1,
       unitario: unitario || 0,
       iva: item.iva || 0,
@@ -34,7 +52,8 @@ export class FactItemsService {
       total: (cantidad || 1) * (unitario || 0),
       unidad: item.unidad || '',
       neto: item.neto || 0,
-      servicio: item.servicio || false
+      servicio: item.servicio || false,
+      esBalanza: item.esBalanza || false
     };
 
     const currentItems = this.itemsSubject.value;
@@ -52,12 +71,12 @@ export class FactItemsService {
   }
 
   // Modificar un item
-  modificaItem(index: number, cantidad: number = 1, unitario?: number) {
+  modificaItem(index: number, cantidad?: number, unitario?: number) {
     const currentItems = this.itemsSubject.value;
     if (index >= 0 && index < currentItems.length) {
       const item = { ...currentItems[index] };
-      if (cantidad) item.cantidad = cantidad;
-      if (unitario) item.unitario = unitario;
+      if (cantidad !== undefined) item.cantidad = cantidad;
+      if (unitario !== undefined) item.unitario = unitario;
       item.total = item.cantidad * item.unitario;
 
       const newItems = [...currentItems];
@@ -67,9 +86,62 @@ export class FactItemsService {
     }
   }
 
+  // Actualizar un item existente
+  actualizarItem(id: string, item: ItemFactura, cantidad: number, unitario: number) {
+    const currentItems = this.itemsSubject.value;
+    const index = currentItems.findIndex(i => i.id === id);
+
+    if (index !== -1) {
+      const itemActualizado: ItemFactura = {
+        ...item,
+        id: id,
+        cantidad: cantidad,
+        unitario: unitario,
+        total: cantidad * unitario
+      };
+
+      const newItems = [...currentItems];
+      newItems[index] = itemActualizado;
+      this.itemsSubject.next(newItems);
+      this.actualizarTotal(newItems);
+    }
+  }
+
+  // Buscar items por SKU que puedan ser combinados (no de balanza y cantidad entera)
+  getItemsCombinablesBySku(sku: string): ItemFactura[] {
+    return this.itemsSubject.value.filter(item =>
+      item.codSKU === sku &&
+      !item.esBalanza &&
+      Number.isInteger(item.cantidad)
+    );
+  }
+
+  // Buscar item por SKU (excluyendo items de balanza y con cantidad fraccionaria)
+  getItemCombinableBySku(sku: string): ItemFactura | undefined {
+    return this.itemsSubject.value.find(item =>
+      item.codSKU === sku &&
+      !item.esBalanza &&
+      Number.isInteger(item.cantidad)
+    );
+  }
+
+  // Buscar índice de item por SKU (excluyendo items de balanza y con cantidad fraccionaria)
+  getItemIndexCombinableBySku(sku: string): number {
+    return this.itemsSubject.value.findIndex(item =>
+      item.codSKU === sku &&
+      !item.esBalanza &&
+      Number.isInteger(item.cantidad)
+    );
+  }
+
   // Obtener items
-  getItems(): Observable<any[]> {
+  getItems(): Observable<ItemFactura[]> {
     return this.items$;
+  }
+
+  // Obtener items como array
+  getItemsArray(): ItemFactura[] {
+    return this.itemsSubject.value;
   }
 
   // Obtener total
@@ -78,7 +150,7 @@ export class FactItemsService {
   }
 
   // Actualizar total
-  private actualizarTotal(items: any[]) {
+  private actualizarTotal(items: ItemFactura[]) {
     const total = items.reduce((sum, item) => sum + item.total, 0);
     this.totalSubject.next(total);
   }

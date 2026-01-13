@@ -1,0 +1,147 @@
+.modal-header {
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem 1rem;
+
+    .modal-title {
+        font-weight: 500;
+        font-size: 1.25rem;
+    }
+
+    .btn-close {
+        margin: -0.5rem -0.5rem -0.5rem auto;
+    }
+}
+
+.modal-body {
+    padding: 1rem;
+
+    .search-box {
+        width: 100%;
+        position: relative;
+
+        .material-symbols-outlined {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+
+        .input-search {
+            padding: 8px 12px 8px 40px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+
+            &:focus {
+                border-color: #0d6efd;
+                box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+            }
+        }
+    }
+
+    .tipo-producto-selector {
+        margin-bottom: 1rem;
+
+        .card-header-menu-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 6px 12px;
+
+            &:hover {
+                background-color: #e9ecef;
+            }
+        }
+    }
+
+    .products-list-table {
+        .table-responsive {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+
+                th,
+                td {
+                    padding: 12px;
+                    text-align: left;
+                    border-bottom: 1px solid #dee2e6;
+                }
+
+                th {
+                    background-color: #f8f9fa;
+                    font-weight: 600;
+                    position: sticky;
+                    top: 0;
+                    z-index: 10;
+                }
+
+                tr:hover {
+                    background-color: #f8f9fa;
+                }
+
+                .info {
+                    .fw-medium {
+                        color: #0d6efd;
+                        cursor: pointer;
+
+                        &:hover {
+                            text-decoration: underline;
+                        }
+                    }
+                }
+
+                .mat-row {
+                    &.mat-no-data-row {
+                        text-align: center;
+                        padding: 20px;
+                    }
+                }
+            }
+        }
+
+        .mat-paginator {
+            border-top: 1px solid #dee2e6;
+            border-radius: 0 0 4px 4px;
+        }
+    }
+}
+
+.modal-footer {
+    border-top: 1px solid #dee2e6;
+    padding: 1rem;
+    display: flex;
+    justify-content: flex-end;
+
+    .btn {
+        margin-left: 0.5rem;
+    }
+}
+
+// Estilos específicos de Material
+::ng-deep .mat-mdc-table {
+    .mat-mdc-header-cell {
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+
+    .mat-mdc-cell {
+        vertical-align: middle;
+    }
+}
+
+// Tamaño del modal
+.modal-dialog {
+    max-width: 90%;
+    width: 90%;
+
+    @media (min-width: 768px) {
+        max-width: 800px;
+        width: 800px;
+    }
+}
