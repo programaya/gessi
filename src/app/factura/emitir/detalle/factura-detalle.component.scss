@@ -3,12 +3,14 @@
 // Solo lo que se usa en el HTML: tabla (desktop) y tarjetas (móvil)
 
 :host {
+
   // === ESTILOS DE LA TABLA (visible en md+) ===
   table {
     border-collapse: collapse;
     width: 100%;
 
-    th, td {
+    th,
+    td {
       padding: 12px 10px;
       font-size: 14px;
     }
@@ -31,14 +33,14 @@
     }
   }
 
-  // === BOTÓN DE ELIMINAR (usado en tabla y tarjetas) ===
+  // === BOTÓN EDITAR ===
   .mat-mdc-icon-button {
-    --mat-icon-button-state-layer-color: rgba(231, 76, 60, 0.1);
-    --mat-icon-button-hover-state-layer-color: rgba(231, 76, 60, 0.15);
+    --mat-icon-button-state-layer-color: rgba(60, 143, 231, 0.1);
+    --mat-icon-button-hover-state-layer-color: rgba(60, 143, 231, 0.1);
 
     i {
       font-size: 16px;
-      color: var(--dangerColor);
+      color: var(--daxaColor);
     }
   }
 
@@ -56,6 +58,7 @@
 
       .btn-sm {
         padding: 2px;
+
         i {
           font-size: 18px;
         }

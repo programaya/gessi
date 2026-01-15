@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ViewChild, Inject } from '@angular/core';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 // Material
@@ -14,6 +14,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { Producto } from '@dbTabla/producto.model';
 import { ProductoService } from '@dbIx/producto.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { MatCardModule } from '@angular/material/card';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
     selector: 'app-productos-busqueda-modal',
@@ -21,6 +23,7 @@ import { NgxIndexedDBService } from 'ngx-indexed-db';
     imports: [
         CommonModule,
         FormsModule,
+        CurrencyPipe,
         // Material
         MatButtonModule,
         MatMenuModule,
@@ -28,15 +31,12 @@ import { NgxIndexedDBService } from 'ngx-indexed-db';
         MatPaginatorModule,
         MatSortModule,
         MatIconModule,
+        MatCardModule
     ],
     templateUrl: './producto-modal.component.html',
     styleUrls: ['./producto-modal.component.scss']
 })
 export class ProductosBusquedaModalComponent implements OnInit {
-    @Input() tituloModal: string = 'Búsqueda de Productos';
-    @Output() productoSeleccionado = new EventEmitter<Producto>();
-    @Output() cerrar = new EventEmitter<void>();
-
     displayedColumns: string[] = [
         'nombre',
         'sku',
@@ -53,7 +53,9 @@ export class ProductosBusquedaModalComponent implements OnInit {
 
     constructor(
         private dbService: ProductoService,
-        private indexedDbService: NgxIndexedDBService
+        private indexedDbService: NgxIndexedDBService,
+        public dialogRef: MatDialogRef<ProductosBusquedaModalComponent>,
+        @Inject(MAT_DIALOG_DATA) public data: { titulo?: string }
     ) { }
 
     ngOnInit(): void {
@@ -102,31 +104,18 @@ export class ProductosBusquedaModalComponent implements OnInit {
 
     filtrarPorTipo(tipo: string): void {
         this.tipoProductoSeleccionado = tipo;
-
-        // Aquí puedes implementar la lógica para filtrar por tipo de producto
-        // Por ahora, simplemente actualizamos el texto
-        // Si tienes un campo específico para tipo de producto en tu modelo, puedes usarlo aquí
-
-        // Ejemplo de cómo filtrar por tipo si tuvieras un campo "tipo":
-        /*
-        if (tipo !== 'Todos') {
-            this.dataSource.filterPredicate = (data: Producto, filter: string): boolean => {
-                const tipoMatch = data.tipo?.toLowerCase() === tipo.toLowerCase();
-                const originalFilter = this.dataSource.filterPredicateOriginal || this.dataSource.filterPredicate;
-                return tipoMatch && originalFilter(data, filter);
-            };
-        } else {
-            this.dataSource.filterPredicate = this.originalFilterPredicate;
-        }
-        */
     }
 
     seleccionarProducto(producto: Producto): void {
-        this.productoSeleccionado.emit(producto);
-        this.cerrarModal();
+        this.dialogRef.close(producto); // Cierra el modal y devuelve el producto seleccionado
     }
 
     cerrarModal(): void {
-        this.cerrar.emit();
+        console.log('Cerrando modal de productos');
+        this.dialogRef.close(); // Cierra el modal sin devolver nada
+    }
+
+    get tituloModal(): string {
+        return this.data?.titulo || 'Listado de Productos';
     }
 }

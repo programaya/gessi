@@ -1,7 +1,7 @@
 // app/emitir/detalle/factura-detalle.component.ts
 import { Component, OnInit } from '@angular/core';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { NgIf, NgFor } from '@angular/common';
+import { NgIf, NgFor, CurrencyPipe, CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,8 +14,10 @@ import { FactItemsService } from '../../services/items.service';
   templateUrl: './factura-detalle.component.html',
   styleUrls: ['./factura-detalle.component.scss'],
   imports: [
+    CommonModule,
     NgIf,
     NgFor,
+    CurrencyPipe,
     MatTableModule,
     MatCardModule,
     MatButtonModule,
