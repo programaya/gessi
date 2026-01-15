@@ -1,0 +1,52 @@
+export class Cliente {
+
+    codigo: string;
+
+    // Basico
+    esEmpresa: boolean;
+    nombres: string;
+    apellido: string;
+    empresa: string;
+    nombre: string;
+    iva: string;
+    cuit: string;
+    email: string;
+
+
+    // Datos Domicilio
+    domicilio: string;
+    ciudad: string;
+    provincia: string;
+    codPostal: string;
+    tel: string;
+
+    noIngBruto: string;
+
+    constructor(dato?: any) {
+
+        dato = dato || {};
+        this.codigo = dato.codigo || '';
+
+        //Basico
+        this.esEmpresa = dato.esEmpresa || '';
+        this.nombres = dato.nombres || '';
+        this.apellido = dato.apellido || '';
+        this.empresa = dato.empresa || '';
+        this.nombre = dato.nombre || '';
+        this.iva = dato.iva || '';
+        this.cuit = dato.cuit || '';
+        this.email = dato.email || '';
+
+        // Datos Domicilio
+        this.domicilio = dato.domicilio || '';
+        this.ciudad = dato.ciudad || '';
+        this.provincia = dato.provincia || '';
+        this.codPostal = dato.codPostal || '';
+        this.tel = dato.tel || '';
+
+        this.noIngBruto = dato.noIngBruto || '';
+
+    }
+
+}
+
