@@ -1,5 +1,5 @@
 // app/emitir/forma/factura-forma.component.ts
-import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgIf } from '@angular/common';
@@ -12,11 +12,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
+// RXJS
+import { Subscription } from 'rxjs'; // Importamos Subscription
+
 // Servicios propios
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
+import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service'
 import { ProductoBusquedaService, ProductoBusquedaResultado } from '../../services/producto-busqueda.service';
 import { FacturacionService } from '../../services/facturacion.service';
-import { ItemFactura } from '../../services/items.service'
+import { ItemFactura, FactItemsService } from '../../services/items.service' // Importamos ItemFactura y FactItemsService
 import { CamposValidacionService } from '../../services/campos-validacion.service';
 
 // Importar MatDialog y el componente del modal
@@ -41,7 +45,7 @@ import { ProductosBusquedaModalComponent } from '../modal/productos/producto-mod
     MatTooltipModule
   ],
 })
-export class FacturaFormaComponent implements OnInit {
+export class FacturaFormaComponent implements OnInit, OnDestroy {
   @ViewChild("cmpCodigo", { static: true }) cmpCodigo!: ElementRef;
   @ViewChild("cmpCantidad", { static: true }) cmpCantidad!: ElementRef;
   @ViewChild("cmpUnitario", { static: true }) cmpUnitario!: ElementRef;
@@ -50,37 +54,79 @@ export class FacturaFormaComponent implements OnInit {
   facturaForm: FormGroup;
   total: number = 0;
 
-  flagLectorBarra: boolean = true; // activa y desactiva el scanner
-  flagScanner: boolean = true;   // el aparato no esta presente
-  edicion: boolean = false;
+  flagLectorBarra: boolean = true;
+  flagScanner: boolean = true;
+  edicion: boolean = false; // Flag para indicar si estamos en modo edición
+  itemEnEdicionIndex: number | null = null; // Almacenamos el índice del item que se está editando
 
   // Variable para evitar el doble disparo
   private buscandoProducto: boolean = false;
   private productoActual: any = null;
 
+  private subscription: Subscription | null = null; // Cambiamos el tipo aquí
+
   constructor(
     private fb: FormBuilder,
     private productoBusquedaService: ProductoBusquedaService,
     private facturacionService: FacturacionService,
+    private itemsService: FactItemsService, // Inyectamos el servicio de items
     private camposValidacionService: CamposValidacionService,
     private alertService: DipsAlertaService,
-    private dialog: MatDialog  // Inyectar MatDialog
+    private dialogoService: DipsDialogoService,
+    private dialog: MatDialog
   ) {
     this.facturaForm = this.fb.group({
       codigo: ['', Validators.required],
-      cantidad: [0, [Validators.required, Validators.min(0)]],
+      cantidad: [0, [Validators.required, Validators.min(0)]], // Inialertcializamos con 0
       unitario: [0, [Validators.required, Validators.min(0.01)]]
     });
   }
 
   ngOnInit(): void {
-    // Suscribirse al total para actualizarlo
     this.facturacionService.itemsService.getTotal().subscribe(total => {
       this.total = total;
     });
+
+    // Suscribirnos al Subject del servicio para recibir la notificación de edición
+    this.subscription = this.itemsService.editarItemSubject.subscribe(({ item, index }) => { // Usamos el Subject del servicio inyectado
+      console.log('Notificación de edición recibida en Forma:', item, 'en índice:', index); // Log para verificar
+      this.cargarItemParaEdicion(item, index);
+    });
   }
 
-  // Método para abrir el modal de búsqueda de productos
+  ngOnDestroy(): void {
+    // Limpiar la suscripción
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
+
+  // Función para cargar los datos del item en el formulario y activar el modo edición
+  private cargarItemParaEdicion(item: ItemFactura, index: number): void {
+    console.log('Cargando item para edición:', item, 'en índice:', index);
+    this.itemEnEdicionIndex = index;
+    this.edicion = true; // Activamos el modo edición
+
+    // Rellenar el formulario con los datos del item
+    this.facturaForm.patchValue({
+      codigo: item.descripcion, // Mostramos la descripción en el campo de código/descripción
+      cantidad: item.cantidad,
+      unitario: item.unitario
+    });
+
+    // Limpiamos el producto actual, ya que estamos editando un item existente
+    this.productoActual = null;
+
+    // Enfocamos el campo de cantidad como solicitaste
+    setTimeout(() => {
+      if (this.cmpCantidad && this.cmpCantidad.nativeElement) {
+        this.cmpCantidad.nativeElement.focus();
+        this.cmpCantidad.nativeElement.select(); // Selecciona el texto para facilitar la edición
+      }
+    }, 100); // Pequeño delay para asegurar que el DOM esté listo
+  }
+
+  // ... resto de tus métodos actuales ...
   abrirBusquedaProductos(): void {
     const dialogRef = this.dialog.open(ProductosBusquedaModalComponent, {
       width: '800px',
@@ -107,33 +153,58 @@ export class FacturaFormaComponent implements OnInit {
   onEnter(campo: string, event: any) {
     event.preventDefault();
 
-    switch (campo) {
-      case 'codigo':
-        if (this.flagLectorBarra) {
-          // Modo lector de barras: buscar y agregar automáticamente
-          this.procesarCodigoLectorBarra();
-        } else {
-          // Modo normal: buscar producto y preparar para edición
-          this.procesarCodigoNormal();
-        }
-        break;
+    // Si estamos en modo edición, el comportamiento puede cambiar ligeramente
+    // o simplemente proceder con la actualización
+    if (this.edicion) {
+      switch (campo) {
+        case 'codigo': // Aunque se puede editar, Enter podría ir al siguiente
+          this.cmpCantidad.nativeElement.focus();
+          break;
+        case 'cantidad':
+          this.cmpUnitario.nativeElement.focus();
+          break;
+        case 'unitario':
+          this.actualizarItem(); // Cambiamos la función que llama
+          break;
+      }
+    } else {
+      // Comportamiento normal cuando no está en edición
+      switch (campo) {
+        case 'codigo':
+          if (this.flagLectorBarra) {
+            this.procesarCodigoLectorBarra();
+          } else {
+            this.procesarCodigoNormal();
+          }
+          break;
 
-      case 'cantidad':
-        this.cmpUnitario.nativeElement.focus();
-        break;
+        case 'cantidad':
+          this.cmpUnitario.nativeElement.focus();
+          break;
 
-      case 'unitario':
-        this.agregarItem();
-        break;
+        case 'unitario':
+          this.agregarItem();
+          break;
+      }
     }
   }
 
   onCodigoBlur(event: any) {
-    if (!this.flagLectorBarra && !this.buscandoProducto) {
-      const codigo = this.facturaForm.get('codigo')?.value;
-      if (codigo && codigo.trim()) {
-        // se desactivo porque disparaba 2 veces el codigo
-        //       this.procesarCodigoNormal();
+    // ... tu código actual ...
+    // Tal vez deshabilitar esta lógica si estamos en edición y el código es editable libremente
+    // o permitir búsqueda si es un código reconocible
+    if (this.edicion) {
+      // En modo edición, tal vez no busquemos automáticamente si el código cambió manualmente
+      // o podríamos habilitar una búsqueda si se reconoce como código SKU/EAN
+      // Por ahora, dejamos que el usuario edite manualmente la descripción si lo desea
+      // Si quieres que aún busque si es un código válido, puedes adaptar la lógica aquí
+    } else {
+      // Comportamiento normal
+      if (!this.flagLectorBarra && !this.buscandoProducto) {
+        const codigo = this.facturaForm.get('codigo')?.value;
+        if (codigo && codigo.trim()) {
+          // this.procesarCodigoNormal(); // comentado como en tu código original
+        }
       }
     }
   }
@@ -261,20 +332,104 @@ export class FacturaFormaComponent implements OnInit {
   }
 
   cierraEditar() {
+    console.log('Cancelando edición');
     this.edicion = false;
+    this.itemEnEdicionIndex = null;
+    this.resetearFormulario(); // Reiniciamos el formulario al salir de edición
   }
 
   borraItem() {
-    // Implementar lógica de borrado
-    this.cierraEditar();
+    console.log('Confirmando borrado del item en edición');
+    // Confirmar con el usuario antes de borrar
+    if (this.itemEnEdicionIndex !== null) {
+      // Usamos el servicio de diálogo personalizado
+      this.dialogoService.confirm(
+        `¿Está seguro de que desea eliminar el item "${this.facturaForm.get('codigo')?.value}"?`,
+        { titulo: 'Confirmar Eliminación' } // Opcional: personalizar el título
+      ).subscribe(result => { // La función confirm devuelve un Observable<boolean>
+        if (result) { // result es true si se hizo clic en 'Sí', false si 'No' o cerró el diálogo
+          console.log('Usuario confirmó la eliminación.');
+          this.itemsService.borraItem(this.itemEnEdicionIndex!); // Usamos el operador ! porque verificamos != null arriba
+          this.cierraEditar();
+        } else {
+          console.log('Usuario canceló la eliminación.');
+        }
+      });
+    }
   }
 
+  // Nueva función para actualizar el item existente
+  actualizarItem(): void {
+    console.log('Actualizando item en edición');
+    if (this.facturaForm.invalid || this.itemEnEdicionIndex === null) {
+      console.error('Formulario inválido o no se está editando ningún item');
+      this.alertService.info('Formulario inválido o estado de edición incorrecto', undefined, 3000);
+      return;
+    }
+
+    const formValue = this.facturaForm.value;
+    const cantidad = Number(formValue.cantidad);
+    const unitario = Number(formValue.unitario);
+
+    if (!this.facturacionService.validarItem(cantidad, unitario)) {
+      console.error('Valores inválidos para actualizar: cantidad y precio deben ser mayores a cero');
+      this.alertService.info('Cantidad y precio deben ser mayores a cero', undefined, 3000);
+      return;
+    }
+
+    // Obtenemos el item original del servicio para preservar propiedades como id, codSKU, etc.
+    const itemsOriginales = this.itemsService.getItemsArray();
+    if (this.itemEnEdicionIndex >= itemsOriginales.length) {
+      console.error('Índice de item en edición fuera de rango');
+      return;
+    }
+
+    const itemOriginal = itemsOriginales[this.itemEnEdicionIndex];
+
+    // Creamos el nuevo item con los datos actualizados
+    // Mantenemos el id, codSKU, barra, unidad, iva, impInt, etc. del original
+    // Actualizamos descripción, cantidad, unitario, neto, total
+    const nuevoNeto = this.facturacionService['calcularNeto'](unitario, itemOriginal.iva); // Accedemos al método privado
+    const nuevoTotal = cantidad * unitario;
+
+    const itemActualizado: ItemFactura = {
+      ...itemOriginal, // Copiamos todas las propiedades originales
+      descripcion: formValue.codigo, // Actualizamos la descripción
+      cantidad: cantidad,
+      unitario: unitario,
+      neto: nuevoNeto,
+      total: nuevoTotal
+      // No actualizamos codSKU ni barra si se está editando la descripción manualmente
+      // Si se busca un nuevo producto, eso sería otra lógica más compleja, fuera del scope actual
+    };
+
+    // Actualizar en el servicio usando el ID
+    this.itemsService.actualizarItem(itemOriginal.id, itemActualizado, cantidad, unitario);
+
+    // Salir del modo edición
+    this.cierraEditar();
+
+    // Mantener foco en el campo de código para el próximo ingreso
+    setTimeout(() => {
+      if (this.cmpCodigo && this.cmpCodigo.nativeElement) {
+        this.cmpCodigo.nativeElement.focus();
+      }
+    }, 100);
+
+  }
+
+  // Modificar la función agregarItem para que solo funcione si no estamos en edición
   agregarItem(): void {
+    if (this.edicion) {
+      // Si estamos en edición, debería llamar a actualizarItem
+      this.actualizarItem();
+      return;
+    }
+
+    // El resto de la lógica original de agregarItem
     if (this.facturaForm.invalid) return;
 
     const formValue = this.facturaForm.value;
-
-    // Validar que los valores sean números válidos y no cero
     const cantidad = Number(formValue.cantidad);
     const unitario = Number(formValue.unitario);
 
@@ -286,11 +441,9 @@ export class FacturaFormaComponent implements OnInit {
 
     let nuevoItem: ItemFactura;
 
-    // Si tenemos un producto guardado, usamos crearItemDesdeProducto
     if (this.productoActual) {
       nuevoItem = this.facturacionService.crearItemDesdeProducto(this.productoActual, cantidad, false);
     } else {
-      // Si no tenemos producto guardado, es una descripción libre
       nuevoItem = this.facturacionService.crearItemDesdeDescripcion(
         formValue.codigo,
         cantidad,
@@ -298,21 +451,15 @@ export class FacturaFormaComponent implements OnInit {
       );
     }
 
-    // Agregar al servicio
     this.facturacionService.agregarItem(nuevoItem, cantidad, unitario);
-
-    // Limpiar el producto actual después de usarlo
     this.productoActual = null;
-
-    // Resetear formulario
     this.resetearFormulario();
+    this.facturaForm.patchValue({ cantidad: 1 }); // Inicializar cantidad con 1 para el siguiente
 
-    // Inicializar cantidad con 1 para el siguiente producto
-    this.facturaForm.patchValue({ cantidad: 1 });
-
-    // Mantener foco en el campo de código
     setTimeout(() => {
-      this.cmpCodigo.nativeElement.focus();
+      if (this.cmpCodigo && this.cmpCodigo.nativeElement) {
+        this.cmpCodigo.nativeElement.focus();
+      }
     }, 100);
   }
 

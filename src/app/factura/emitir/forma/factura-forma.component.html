@@ -1,17 +1,13 @@
 <!-- app/emitir/forma/factura-forma.component.html -->
-<!-- Ingreso Item -->
 <mat-card class="daxa-card edit-product-card mb-25 bg-white border-none">
 
   <mat-card-header>
-    <!-- Título con estilo Daxa -->
     <mat-card-title class="mat-mdc-card-title text-daxa-hover">
       <h1 class="text-primary total-grande">$ {{ total.toFixed(2) }}</h1>
     </mat-card-title>
 
-    <!-- Subtítulo con dos filas -->
     <mat-card-subtitle class="d-flex flex-column gap-10">
 
-      <!-- Fila 1: Cliente, Descuento, Scanner -->
       <div class="d-flex align-items-center gap-15 ">
 
         <div>
@@ -27,12 +23,11 @@
         </form>
       </div>
 
-      <!-- Fila 2: Acciones de edición y agregar -->
       <div class="d-flex align-items-center gap-15">
 
         <!-- Botón Buscar -->
-        <button mat-icon-button *ngIf="!flagLectorBarra" (click)="abrirBusquedaProductos()" aria-label="Buscar"
-          matTooltip="Busqueda de producto" class="text-daxa">
+        <button mat-icon-button *ngIf="!flagLectorBarra && !edicion" (click)="abrirBusquedaProductos()"
+          aria-label="Buscar" matTooltip="Busqueda de producto" class="text-daxa">
           <mat-icon>search</mat-icon>
         </button>
 
@@ -42,59 +37,64 @@
         </button>
 
         <!-- Botón Descuento -->
-        <button mat-icon-button aria-label="Descuento" class="text-info">
+        <button mat-icon-button aria-label="Descuento" class="text-info" disabled="true">
           <mat-icon>percent_discount</mat-icon>
         </button>
 
-        <!-- Botón Scanner (cambia color con estado) -->
-        <button mat-icon-button *ngIf="flagScanner" (click)="toggleBarra($event)" aria-label="Scanner"
+        <!-- Botón Scanner -->
+        <button mat-icon-button *ngIf="flagScanner && !edicion" (click)="toggleBarra($event)" aria-label="Scanner"
           matTooltip="Activar/Desactivar Lector de Barra" class="text-hover-primary">
           <mat-icon [class.text-warning]="flagLectorBarra" [class.text-muted]="!flagLectorBarra">
             highlight
           </mat-icon>
         </button>
 
-        <!-- Cancelar edición -->
+        <!-- Botón Cancelar Edición (Visible solo en modo edición) -->
         <button mat-icon-button *ngIf="edicion" (click)="cierraEditar()" aria-label="Cancelar edición"
-          class="text-danger">
+          matTooltip="Salir de edición sin guardar cambios" class="text-danger">
           <mat-icon>cancel</mat-icon>
         </button>
 
-        <!-- Borrar ítem -->
-        <button mat-icon-button *ngIf="edicion" (click)="borraItem()" aria-label="Borrar ítem" class="text-danger">
+        <!-- Botón Borrar Item (Visible solo en modo edición) -->
+        <button mat-icon-button *ngIf="edicion" (click)="borraItem()" aria-label="Borrar ítem"
+          matTooltip="Borrar ítem de la factura" class="text-danger">
           <mat-icon>delete</mat-icon>
         </button>
 
-        <!-- Agregar ítem -->
-        <button mat-icon-button color="warn" (click)="agregarItem()" aria-label="Agregar ítem" class="text-warning">
+        <!-- Botón Actualizar/Agregar (Cambia según el modo) -->
+        <!-- <button mat-icon-button *ngIf="!edicion" color="warn" (click)="agregarItem()" aria-label="Agregar ítem"
+          class="text-warning">
           <mat-icon>playlist_add</mat-icon>
-        </button>
+        </button> -->
+        <!-- <button mat-icon-button *ngIf="edicion" color="primary" (click)="actualizarItem()" aria-label="Actualizar ítem"
+          class="text-success">
+          <mat-icon>save</mat-icon> 
+        </button> -->
 
-        <!-- Nuevo producto -->
-        <a mat-icon-button matTooltip="Ingresar Nuevo Producto" routerLink="/stock/edita-producto/nuevo"
-          aria-label="Ingresar Nuevo Producto" class="text-daxa">
+        <!-- Botón Nuevo Producto (Visible solo cuando NO está en edición) -->
+        <!-- <a mat-icon-button *ngIf="!edicion" matTooltip="Ingresar Nuevo Producto"
+          routerLink="/stock/edita-producto/nuevo" aria-label="Ingresar Nuevo Producto" class="text-daxa">
           <mat-icon>add_circle_outline</mat-icon>
-        </a>
+        </a> -->
       </div>
     </mat-card-subtitle>
   </mat-card-header>
 
-  <!-- Contenido del formulario -->
   <mat-card-content>
-    <form [formGroup]="facturaForm" #formDirective="ngForm" (ngSubmit)="agregarItem()">
+    <form [formGroup]="facturaForm" #formDirective="ngForm" (ngSubmit)="edicion ? actualizarItem() : agregarItem()">
+      <!-- Cambiamos la acción onSubmit -->
       <div class="d-flex flex-nowrap gap-15 mb-25" style="flex-wrap: wrap;">
 
-        <!-- Descripción -->
         <div class="flex-grow-1 min-width-200">
           <label class="main-label d-block lh-1 text-black mb-1">Código / Descripción</label>
           <mat-form-field class="w-100">
-            <input matInput name="codigo" formControlName="codigo" placeholder="Ingrese el Código" autocomplete="off"
-              #cmpCodigo (keyup.enter)="onEnter('codigo',$event)" (keydown.tab)="onEnter('codigo',$event)"
-              (blur)="onCodigoBlur($event)" />
+            <input matInput name="codigo" formControlName="codigo" placeholder="Ingrese el Código / Descripción"
+              autocomplete="off" #cmpCodigo (keyup.enter)="onEnter('codigo',$event)"
+              (keydown.tab)="onEnter('codigo',$event)" (blur)="onCodigoBlur($event)" [disabled]="edicion" />
+            <!-- Opcionalmente deshabilitar si solo se edita cantidad/precio -->
           </mat-form-field>
         </div>
 
-        <!-- Cantidad -->
         <div class="w-25 min-width-120">
           <label class="main-label d-block lh-1 text-black mb-1">Cantidad</label>
           <mat-form-field class="w-100">
@@ -104,7 +104,6 @@
           </mat-form-field>
         </div>
 
-        <!-- Importe -->
         <div class="w-25 min-width-120">
           <label class="main-label d-block lh-1 text-black mb-1">Precio Unitario</label>
           <mat-form-field class="w-100">

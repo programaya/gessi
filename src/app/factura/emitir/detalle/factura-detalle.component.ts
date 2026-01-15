@@ -30,14 +30,12 @@ export class FacturaDetalleComponent implements OnInit {
   displayedColumns: string[] = ['cantidad', 'descripcion', 'importeUnitario', 'importeTotal', 'acciones'];
   dataSource = new MatTableDataSource<any>([]);
 
-  constructor(private itemsService: FactItemsService) { }
+  constructor(private itemsService: FactItemsService) { } // Asegúrate de inyectar FactItemsService
 
   ngOnInit(): void {
     console.log('FacturaDetalleComponent iniciado');
-    // Aseguramos que el dataSource está inicializado
     this.dataSource.data = [];
 
-    // Suscribirse a los cambios en los items
     this.itemsService.getItems().subscribe(items => {
       console.log('Items recibidos en detalle:', items);
       this.dataSource.data = [...items];
@@ -47,5 +45,20 @@ export class FacturaDetalleComponent implements OnInit {
   eliminarItem(index: number): void {
     console.log('Eliminando item en índice:', index);
     this.itemsService.borraItem(index);
+  }
+
+  // Nueva función para editar un item
+  editarItem(index: number): void {
+    console.log('Editando item en índice:', index);
+    const items = this.itemsService.getItemsArray(); // Obtenemos el array actual
+    if (index >= 0 && index < items.length) {
+      const item = { ...items[index] }; // Copiamos el item para no mutar directamente el del servicio
+      console.log('Item a editar emitido:', item, 'en índice:', index); // Log para verificar
+      // Notificamos al componente de forma que debe editar este item
+      // Pasamos el índice también para poder actualizarlo posteriormente
+      this.itemsService.editarItemSubject.next({ item, index }); // Usamos el Subject del servicio
+    } else {
+      console.error('Índice de item fuera de rango para editar:', index);
+    }
   }
 }

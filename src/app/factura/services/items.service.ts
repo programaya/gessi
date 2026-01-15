@@ -1,8 +1,6 @@
 // app/services/items.service.ts
 import { Injectable } from '@angular/core';
-
-// RXJS
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs'; // Importamos Subject
 import { v4 as uuidv4 } from 'uuid';
 
 export interface ItemFactura {
@@ -34,6 +32,9 @@ export class FactItemsService {
   // Para almacenar los totales
   private totalSubject = new BehaviorSubject<number>(0);
   public total$ = this.totalSubject.asObservable();
+
+  // Nuevo Subject para notificar la edición de un item
+  editarItemSubject = new Subject<{ item: ItemFactura, index: number }>();
 
   constructor() { }
 
@@ -70,7 +71,7 @@ export class FactItemsService {
     this.actualizarTotal(newItems);
   }
 
-  // Modificar un item
+  // Modificar un item (método existente, opcionalmente mantenido)
   modificaItem(index: number, cantidad?: number, unitario?: number) {
     const currentItems = this.itemsSubject.value;
     if (index >= 0 && index < currentItems.length) {
