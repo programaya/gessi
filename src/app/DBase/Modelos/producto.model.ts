@@ -1,4 +1,5 @@
 // Producto
+// app/DBase/Modelos/producto.model.ts
 
 import { SyncItem, EsquemaSyncVersion, EsquemaSyncPendiente, EsquemaSyncConflicto, EsquemaSyncBranch } from '@dbSync/sync.interface'
 

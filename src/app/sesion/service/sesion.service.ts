@@ -1,17 +1,23 @@
 import { inject, Injectable } from '@angular/core';
-import { Auth, 
-         GoogleAuthProvider, 
-         signInWithPopup, 
-         signOut} from '@angular/fire/auth';
-import { Firestore, 
-         getDoc, 
-         doc, 
-         setDoc} from '@angular/fire/firestore';
+import {
+  Auth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut
+} from '@angular/fire/auth';
+import {
+  Firestore,
+  getDoc,
+  doc,
+  setDoc
+} from '@angular/fire/firestore';
 
 //Bases
-import { Usuarios, 
-         Cuentas, 
-         Equipo} from '@dbTabla/cuenta.model' 
+import {
+  Usuarios,
+  Cuentas,
+  Equipo
+} from '@dbTabla/cuenta.model'
 import { StorageService, Local } from '@serv/localStorage/localStorage.service'
 
 // DiPS
@@ -37,7 +43,7 @@ export class SesionService {
     private _usuarioService: DipsUsuarioService,
     private _db: Firestore,
     private _local: StorageService,
-  ) {  }
+  ) { }
 
   async loginConGoogle(): Promise<AuthResult> {
 
@@ -55,11 +61,11 @@ export class SesionService {
         return {
           success: true,
           user: result.user
-        };  
+        };
 
       } else {
 
-        this.#alertaService.danger('No se obtuvo información del usuario','', 3000, true);
+        this.#alertaService.danger('No se obtuvo información del usuario', '', 3000, true);
 
         return {
           success: false,
@@ -70,23 +76,27 @@ export class SesionService {
 
     } catch (error: any) {
 
-      this.#alertaService.danger('Error en autenticación','', 3000, true);
- 
+      this.#alertaService.danger('Error en autenticación', '', 3000, true);
+
       return {
         success: false,
         error: 'Error desconocido en el inicio de sesión',
         errorCode: 'unknown-error'
       };
-      
+
     }
-  }  
+  }
 
   private async _actualizaUsuario(usuario: any) {
 
     let datos: Usuarios
 
     // Analiza si es o no nuevo, es decir si ya existe
-    const usuarioRef = doc(this._db, this._usuarioService.coleccionUsuarios, usuario.uid)
+    const usuarioRef = doc(this._db, /* In the TypeScript code provided, `this` is used to refer to the
+    current instance of the class `SesionService`. Within the class
+    methods, `this` is used to access properties and methods of the
+    current instance of the class. */
+      this._usuarioService.coleccionUsuarios, usuario.uid)
     const verificaUsuario = await getDoc(usuarioRef)
 
     if (!verificaUsuario.exists()) {    // Si es un usuario nuevo
@@ -112,7 +122,7 @@ export class SesionService {
         fechaCreacion: new Date(),
         fechaUltimoIngreso: new Date(),
         // fechaVencimiento: this.sumarDias(new Date(usuario.metadata.creationTime), 30),
-        sesion:  DipsUtils.generateGUID(),
+        sesion: DipsUtils.generateGUID(),
         sucursal: 'central',
         onLine: true,
       }
@@ -126,9 +136,9 @@ export class SesionService {
 
       datos = {   //verificaUsuario.data() as Usuarios;
         ...usuarioExistente,
-        foto: usuario.photoURL.trim(),  
+        foto: usuario.photoURL.trim(),
         fechaUltimoIngreso: new Date(),
-        sesion:  DipsUtils.generateGUID(),
+        sesion: DipsUtils.generateGUID(),
         onLine: true
       }
 
@@ -136,7 +146,7 @@ export class SesionService {
       if (usuarioExistente.foto !== usuario.photoURL.trim()) {
         this._actualizaEquipo(datos)
       }
-      
+
     }
 
     // Crea o actualiza el usuario 
@@ -146,10 +156,10 @@ export class SesionService {
     } catch (e) {
       console.error('Error al guardar usuario en Firestore', e);
 
-      this.#alertaService.danger('No se pudo guardar la sesión','', 3000, true);
+      this.#alertaService.danger('No se pudo guardar la sesión', '', 3000, true);
       throw new Error('No se pudo guardar la sesión');
     }
-    
+
     // Si es nuevo o es admin, crea o actualiza la cuenta
     if (verificaUsuario.data()?.['tipoAdmin'] === true || !verificaUsuario.exists()) {
       await this._actualizaCuenta(usuario, datos.idCuenta, true)
@@ -164,13 +174,13 @@ export class SesionService {
   }
 
   private async _actualizaCuenta(cuenta: any, uid: any, nuevo: boolean = false) {
-   
+
     let datos: Cuentas
     // Verifica si ya existe la cuenta
     const verificaCuenta = await getDoc(doc(this._db, this._usuarioService.coleccionCuentas, uid))
     // usuario nuevo ?
     if (!nuevo) {     // si el usuario no es nuevo solo lee datos
-      datos = verificaCuenta.data() as Cuentas; 
+      datos = verificaCuenta.data() as Cuentas;
 
 
     } else { // usuario usuario nuevo - crea datos
@@ -186,12 +196,12 @@ export class SesionService {
           return;
         }
 
-            //Calculo de fechas
+        //Calculo de fechas
         const fechaActual = new Date();
         const fechaVencimiento = new Date(fechaActual);
 
         const planData = leeplan.data();  // Datos del plan para que no de nulo
-      
+
         // Verificación segura de datos
         const diasDuracion = planData?.['diasDuracion'] ?? 0;
         const diasPeriodoGracia = planData?.['diasPeriodoGracia'] ?? 0;
@@ -202,13 +212,13 @@ export class SesionService {
 
         const fechaFinGracia = new Date(fechaVencimiento);
         fechaFinGracia.setDate(fechaVencimiento.getDate() + diasPeriodoGracia);
-    
-        datos = {      
+
+        datos = {
           uid: cuenta.uid,
           email: cuenta.email,
           nombre: 'Empresa ' + cuenta.displayName,
           busqueda: DipsUtils.buscaNombreMail(cuenta.displayName, cuenta.email),
-          eslogan: '',        
+          eslogan: '',
           foto: '',
           comparteCuenta: false,
 
@@ -222,7 +232,7 @@ export class SesionService {
             web: '',
           },
 
-          sucursales: [{nombre: 'central', puntoVenta: 1}],
+          sucursales: [{ nombre: 'central', puntoVenta: 1 }],
 
           fiscal: {
             iva: 0,
@@ -232,13 +242,13 @@ export class SesionService {
             sede: '',
             inicioActividad: cuenta.metadata.creationTime,
             percepcion: '',
-            retencion: '',    
-            vencimientoFE: ''       
+            retencion: '',
+            vencimientoFE: ''
           },
 
-          plan: { 
+          plan: {
             id: leeplan.id,
-            nombre: nombrePlan,       
+            nombre: nombrePlan,
             permisos: permisos,
 
             fechaInicio: fechaActual,
@@ -259,18 +269,18 @@ export class SesionService {
         datos.fechaUltimoIngreso = new Date();
 
       }
-   
+
       // Crea o actualiza la cuenta
       await setDoc(doc(this._db, this._usuarioService.coleccionCuentas, cuenta.uid), datos, { merge: true })
-   
-    }  
+
+    }
 
     console.log(" CUENTA en session", datos)
     this._usuarioService.setCuenta(datos) // salva cuenta nueva o actualizada
 
   }
 
-  private _actualizaLocal(datos: any){
+  private _actualizaLocal(datos: any) {
 
     //* 1 se verifica que si ha usado antes en este dipositivo    
     const item = this._local.getItem<Local>('gessi')
@@ -281,7 +291,7 @@ export class SesionService {
         device: DipsUtils.generateGUID(),
         sucursal: datos.sucursal,
         sesion: datos.sesion,
-      }          
+      }
 
       this._local.setItem('gessi', local) // salva nuevo
 
@@ -297,7 +307,7 @@ export class SesionService {
 
     }
 
-  }  
+  }
 
   private async _actualizaEquipo(datos: any) {
 
@@ -306,7 +316,7 @@ export class SesionService {
     // Analiza si es o no nuevo, es decir si ya existe
 
     const equipoRef = doc(this._db, this._usuarioService.coleccionCuentas, datos.uid, 'equipo', datos.token)
- 
+
     const verificaEquipo = await getDoc(equipoRef)
 
     if (!verificaEquipo.exists()) {    // Si es un usuario nuevo en el equipo
@@ -319,7 +329,7 @@ export class SesionService {
         foto: datos.foto,
         rol: datos.rol,
         tipoAdmin: datos.tipoAdmin,
-  
+
         direccion: {
           calle: '',
           ciudad: '',
@@ -327,10 +337,10 @@ export class SesionService {
           pais: '',
           codPostal: '',
           telefono: '',
-        },  
-  
+        },
+
         estado: datos.estado,
-  
+
         // Generales
         idUsuario: datos.uid,
         sucursal: datos.sucursal,
@@ -342,7 +352,7 @@ export class SesionService {
 
       const equipoExistente = verificaEquipo.data() as Equipo;
 
-      datosEquipo = {   
+      datosEquipo = {
         ...equipoExistente,
         foto: datos.photoURL.trim()
       }
@@ -362,7 +372,7 @@ export class SesionService {
   /**
    * userFinSesion
    */
-  async userFinSesion(){
+  async userFinSesion() {
 
     await signOut(this._auth); // Cierra Sesion firebase
 

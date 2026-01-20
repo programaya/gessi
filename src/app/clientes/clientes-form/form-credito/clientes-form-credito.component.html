@@ -1,0 +1,96 @@
+<!-- stock/clientes-form/form-credito/clientes-form-credito.component.html -->
+
+<!-- Edit Perfil -->
+<mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
+    <mat-card-content>
+        <form [formGroup]="datoGroup">
+            <div class="row">
+
+                <!-- CONDICIONES DE PAGO -->
+                <div class="col-lg-6">
+                    <h5 class="title mt-0">
+                        Condiciones de Pago
+                    </h5>
+                    <div class="col">
+                        <!-- CONDICION DE PAGO -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Condición de Pago
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Condición de Pago
+                                    </mat-label>
+                                    <mat-select placeholder="Condición de Pago" formControlName="condicionPago">
+                                        <mat-option value="contado">Contado</mat-option>
+                                        <mat-option value="credito">Crédito</mat-option>
+                                        <mat-option value="otro">Otro</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+
+                        <!-- LÍMITE DE CRÉDITO -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Límite de Crédito
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Límite de Crédito
+                                    </mat-label>
+                                    <input matInput placeholder="$ 0.00"
+                                        [currencyMask]="{ thousands: '.', decimal: ',' }"
+                                        formControlName="limiteCredito" />
+                                </mat-form-field>
+                            </div>
+                        </div>
+
+                        <!-- DÍAS DE CRÉDITO -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Días de Crédito
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Días de Crédito
+                                    </mat-label>
+                                    <input matInput placeholder="0" formControlName="diasCredito" />
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- DESCUENTOS -->
+                <div class="col-lg-6">
+                    <h5 class="title mt-0">
+                        Descuentos
+                    </h5>
+                    <div class="col">
+                        <!-- DESCUENTO -->
+                        <div class="col-sm-6">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
+                                    Descuento por Defecto
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Descuento %
+                                    </mat-label>
+                                    <input matInput placeholder="% 0.00"
+                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                        formControlName="descuento" />
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </mat-card-content>
+</mat-card>

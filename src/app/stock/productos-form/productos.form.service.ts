@@ -1,4 +1,4 @@
-// productos.form.service.ts
+// stock/productos.form.service.ts
 import { Injectable } from '@angular/core';
 //import { BehaviorSubject, combineLatest, map, Observable, startWith } from 'rxjs';
 import { BehaviorSubject, combineLatest, map, Observable, startWith, Subscription } from 'rxjs';
@@ -35,18 +35,17 @@ export class ProductosFormService {
 
   // Observable que combina si hay cambios Y si todos los formularios hijos son válidos
   botonGuardarHabilitado$: Observable<boolean> = combineLatest([
-        this.hayCambios$,
-        this._validacionForms$
-        .pipe(
-          map(validaciones => Object.values(validaciones).every(v => v)) // Verifica que todos sean true
-        )])
-        .pipe(
-          map(([hayCambios, todosValidos]) => hayCambios && todosValidos)
-        );
+    this.hayCambios$,
+    this._validacionForms$
+      .pipe(
+        map(validaciones => Object.values(validaciones).every(v => v)) // Verifica que todos sean true
+      )])
+    .pipe(
+      map(([hayCambios, todosValidos]) => hayCambios && todosValidos)
+    );
 
   constructor(
-        private _tipoService: TipoService) 
-    {}
+    private _tipoService: TipoService) { }
 
   // Método para cargar el producto original
   setProductoOriginal(producto: Producto): void {
@@ -71,7 +70,7 @@ export class ProductosFormService {
 
   // Nuevo: Método para actualizar la plantilla del tipo actual
   setPlantillaTipo(plantilla: PlantillaTipo | null): void {
-//    console.log('[Servicio] Actualizando plantilla tipo:', plantilla);
+    //    console.log('[Servicio] Actualizando plantilla tipo:', plantilla);
     this._plantillaTipoSource.next(plantilla);
   }
 
@@ -85,9 +84,9 @@ export class ProductosFormService {
 
   // Al actualizar cualquier campo:
   actualizarCampo<K extends keyof Producto>(
-            campo: K,
-            valor: Producto[K]
-          ): void {
+    campo: K,
+    valor: Producto[K]
+  ): void {
 
     const actual = this._productoSource.getValue();
     this._productoSource.next({ ...actual, [campo]: valor });
@@ -121,24 +120,24 @@ export class ProductosFormService {
       startWith(formGroup.status), // Usar status para asegurar el valor inicial correcto
       map(status => status === 'VALID')
     );
-  
+
     const subscription = validacion$.subscribe(esValido => {
       const validacionesActuales = this._validacionFormsSource.value;
       this._validacionFormsSource.next({
-            ...validacionesActuales,
-            [id]: esValido
+        ...validacionesActuales,
+        [id]: esValido
       });
-     // console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
+      // console.log(`[Servicio] Estado de formulario ${id}: ${esValido}`, this._validacionFormsSource.value);
     });
 
     return subscription;
   }
 
   desRegistrarForm(id: string): void {
- //   console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
+    //   console.log(`[Servicio] Desregistrando formulario hijo: ${id}`);
     const validacionesActuales = { ...this._validacionFormsSource.value };
     delete validacionesActuales[id];
     this._validacionFormsSource.next(validacionesActuales);
-  //  console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
+    //  console.log(`[Servicio] Estado de formularios después de desregistrar ${id}:`, this._validacionFormsSource.value);
   }
 }

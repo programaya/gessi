@@ -1,6 +1,7 @@
+// File: src/app/stock/productos-form/form-gral/chips-with-input/productos-chips.component.ts
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { Component, inject, Input, OnInit } from '@angular/core'; 
-import { AbstractControl, FormControl } from '@angular/forms'; 
+import { Component, inject, Input, OnInit } from '@angular/core';
+import { AbstractControl, FormControl } from '@angular/forms';
 import { MatChipEditedEvent, MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,7 +14,7 @@ export interface Etiqueta {
 }
 
 @Component({
-    selector: 'app-producto-chips-input', 
+    selector: 'app-producto-chips-input',
     imports: [
         MatFormFieldModule,
         MatChipsModule,

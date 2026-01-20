@@ -4,9 +4,10 @@ import { CanActivateFn, Router } from '@angular/router';
 import { map, take } from 'rxjs/operators';
 
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
-import { PermisoService } from '../permisos/permiso.service'; 
+import { PermisoService } from '../permisos/permiso.service';
 import { planPermiso } from '../permisos/plan.permiso';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
+import { environment } from '@base/src/environments/environment';
 
 
 export const PerfilCredencialGuard: CanActivateFn = (route, state) => {
@@ -19,8 +20,10 @@ export const PerfilCredencialGuard: CanActivateFn = (route, state) => {
     take(1), // Tomamos solo el primer valor emitido (evita suscripciones largas en SSR)
     map(cuenta => {
 
+      if (environment.beta) { return true; } // En entorno beta, permitir todo el acceso
+
       if (cuenta.plan?.permisos !== undefined &&
-          permisoService.tienePermiso(cuenta.plan.permisos, 1)) {
+        permisoService.tienePermiso(cuenta.plan.permisos, 1)) {
         return true; // Permitir acceso
 
       } else {

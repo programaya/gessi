@@ -1,5 +1,5 @@
 
-// productos-form-gral.component.ts
+// stock/productos-form/form-gral/productos-form-gral.component.ts
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NgIf, CommonModule } from '@angular/common';
