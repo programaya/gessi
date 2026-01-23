@@ -53,8 +53,8 @@ private static generarHtml(
   resultado: ArcaResponse,
   empresa: any
 ): string {
-  const fecha = (factura.fechaComprobante ?? new Date()).toLocaleDateString('es-AR');
-  const vto = resultado.caeFechaVencimiento?.toLocaleDateString('es-AR') || '-';
+  const fecha = (factura.fechaComprobante ?? new Date()).toLocaleDateString("es-AR");
+  const vto = resultado.caeFechaVencimiento?.toLocaleDateString("es-AR") || "-";
 
   // Generar filas de ítems
   const filasItems = factura.items.map(item => {
@@ -68,14 +68,14 @@ private static generarHtml(
         <td class="border p-2 text-right">$${importe.toFixed(2)}</td>
       </tr>
     `;
-  }).join('');
+  }).join("");
 
   // Fila de IVA (simplificado, puedes expandir para múltiples alicuotas)
   const alicuotaText = factura.items
     .filter(i => i.alicuotaIva)
     .map(i => `${i.alicuotaIva}%`)
     .filter((v, i, a) => a.indexOf(v) === i)
-    .join(', ') || '0%';
+    .join(", ") || "0%";
 
   return `
     <!DOCTYPE html>
@@ -95,7 +95,7 @@ private static generarHtml(
               CUIT: ${empresa.cuit}<br>
               Domicilio: ${empresa.direccion}<br>
               Inicio de actividades: ${empresa.inicioActividades}<br>
-              ${empresa.iibb ? `IIBB: ${empresa.iibb}<br>` : ''}
+              ${empresa.iibb ? `IIBB: ${empresa.iibb}<br>` : ""}
               </p>
             </td>
             <td width="30%" class="text-right">
@@ -141,7 +141,7 @@ private static generarHtml(
                 <tr>
                   <td>Exento:</td>
                   <td class="text-right">$${factura.importeNoGravado.toFixed(2)}</td>
-                </tr>` : ''}
+                </tr>` : ""}
                 <tr>
                   <td>Gravado:</td>
                   <td class="text-right">$${(factura.importeGravado ?? 0).toFixed(2)}</td>
@@ -188,28 +188,28 @@ const factura = {
   concepto: 1,
   tipoDocumento: 80,
   nroDocumento: 20123456789,
-  moneda: 'PES',
+  moneda: "PES",
   importeTotal: 1506.50,
   importeGravado: 1245.00,
   importeIva: 261.45,
   fechaComprobante: new Date(),
   items: [
     {
-      descripcion: 'Notebook Lenovo IdeaPad',
+      descripcion: "Notebook Lenovo IdeaPad",
       cantidad: 1,
       precioUnitario: 1000.00,
       alicuotaIva: 21,
       tipoIva: 5
     },
     {
-      descripcion: 'Mouse inalámbrico',
+      descripcion: "Mouse inalámbrico",
       cantidad: 3,
       precioUnitario: 85.00,
       alicuotaIva: 21,
       tipoIva: 5
     },
     {
-      descripcion: 'Servicio de configuración',
+      descripcion: "Servicio de configuración",
       cantidad: 1,
       precioUnitario: 200.00,
       alicuotaIva: 21,
@@ -219,11 +219,11 @@ const factura = {
 };
 
 const empresa = {
-  nombre: 'TecnoSoluciones S.A.',
-  cuit: '30-712345678-9',
-  direccion: 'Av. Siempreviva 1234, CABA',
-  inicioActividades: '01/01/2020',
-  iibb: '9-12345678-9'
+  nombre: "TecnoSoluciones S.A.",
+  cuit: "30-712345678-9",
+  direccion: "Av. Siempreviva 1234, CABA",
+  inicioActividades: "01/01/2020",
+  iibb: "9-12345678-9"
 };
 ```
 

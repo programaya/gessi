@@ -26,10 +26,10 @@
 ```ts
 // afip-wsfe.service.ts
 
-import * as admin from 'firebase-admin';
-import { createClient } from 'soap';
-import * as forge from 'node-forge';
-import { ArcaError } from './ArcaError';
+import * as admin from "firebase-admin";
+import { createClient } from "soap";
+import * as forge from "node-forge";
+import { ArcaError } from "./ArcaError";
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -41,7 +41,7 @@ const db = admin.firestore();
 const memoryCache = {
   ticket: null as TicketAcceso | null,
   wsfeClient: null as any, // Cliente SOAP reutilizable
-  lastCertUrls: { certUrl: '', keyUrl: '' }, // Para detectar cambios
+  lastCertUrls: { certUrl: "", keyUrl: "" }, // Para detectar cambios
   ticketExpiresAt: 0
 };
 
@@ -62,10 +62,10 @@ interface WsfeInvoiceRequest {
 }
 
 export class AfipWsfeService {
-  private readonly WSDL_LOGIN_URL_HOMO = 'https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl';
-  private readonly WSDL_LOGIN_URL_PROD = 'https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl';
-  private readonly WSDL_WSFE_URL_HOMO = 'https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL';
-  private readonly WSDL_WSFE_URL_PROD = 'https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL';
+  private readonly WSDL_LOGIN_URL_HOMO = "https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl";
+  private readonly WSDL_LOGIN_URL_PROD = "https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl";
+  private readonly WSDL_WSFE_URL_HOMO = "https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL";
+  private readonly WSDL_WSFE_URL_PROD = "https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL";
 
   constructor(
     private certUrl: string,
@@ -77,16 +77,16 @@ export class AfipWsfeService {
    * Obtiene un TA válido (caché → Firestore → generar nuevo)
    */
   private async getTicketAcceso(): Promise<TicketAcceso> {
-    const cacheKey = 'wsfe';
+    const cacheKey = "wsfe";
 
     // 1. ✅ Caché en memoria (gratis, rápido)
     if (memoryCache.ticket && memoryCache.ticketExpiresAt > Date.now()) {
-      console.log('✅ TA desde caché en memoria');
+      console.log("✅ TA desde caché en memoria");
       return memoryCache.ticket;
     }
 
     // 2. 🔍 Firestore (1 lectura por TA válido)
-    const docRef = db.collection('afip-tickets').doc(cacheKey);
+    const docRef = db.collection("afip-tickets").doc(cacheKey);
     const snapshot = await docRef.get();
 
     if (snapshot.exists) {
@@ -101,10 +101,10 @@ export class AfipWsfeService {
         };
 
         this.updateMemoryCache(ticket, docRef);
-        console.log('✅ TA desde Firestore');
+        console.log("✅ TA desde Firestore");
         return ticket;
       } else {
-        console.log('🗑️ TA expirado en Firestore');
+        console.log("🗑️ TA expirado en Firestore");
       }
     }
 
@@ -119,7 +119,7 @@ export class AfipWsfeService {
     });
 
     this.updateMemoryCache(newTicket, docRef);
-    console.log('🆕 Nuevo TA generado y guardado');
+    console.log("🆕 Nuevo TA generado y guardado");
     return newTicket;
   }
 
@@ -145,7 +145,7 @@ export class AfipWsfeService {
       createClient(wsdlUrl, {
         wsdl_options: { rejectUnauthorized: false }
       }, async (err: any, client: any) => {
-        if (err) return reject(new ArcaError('Error SOAP', 'SOAP_ERR', err.message, err));
+        if (err) return reject(new ArcaError("Error SOAP", "SOAP_ERR", err.message, err));
 
         const uniqueId = Math.floor(Date.now() / (12 * 3600000));
         const genTime = new Date(Date.now() - 60000).toISOString();
@@ -166,11 +166,11 @@ export class AfipWsfeService {
           cert = forge.pki.certificateFromPem(certPem);
           key = forge.pki.privateKeyFromPem(keyPem);
         } catch (e) {
-          return reject(new ArcaError('Error cert', 'CERT_ERR', this.getErrMsg(e), e));
+          return reject(new ArcaError("Error cert", "CERT_ERR", this.getErrMsg(e), e));
         }
 
         const p7 = forge.pkcs7.createSignedData();
-        p7.content = forge.util.createBuffer(xml, 'utf8');
+        p7.content = forge.util.createBuffer(xml, "utf8");
         p7.addCertificate(cert);
         p7.addSigner({
           key, certificate: cert,
@@ -187,14 +187,14 @@ export class AfipWsfeService {
         const cms = forge.util.encode64(der);
 
         client.loginCms({ in0: cms }, (err: any, res: any) => {
-          if (err) return reject(new ArcaError('loginCms falló', 'LOGIN_CMS_ERR', err.message, err));
+          if (err) return reject(new ArcaError("loginCms falló", "LOGIN_CMS_ERR", err.message, err));
 
           const taXml = res.loginCmsReturn;
           const token = taXml.match(/<token>(.*?)<\/token>/s)?.[1]?.trim();
           const sign = taXml.match(/<sign>(.*?)<\/sign>/s)?.[1]?.trim();
 
           if (!token || !sign) {
-            return reject(new ArcaError('TA inválido', 'INVALID_TA', taXml?.substr(0, 500)));
+            return reject(new ArcaError("TA inválido", "INVALID_TA", taXml?.substr(0, 500)));
           }
 
           resolve({ token, sign, expirationTime: expTime });
@@ -217,7 +217,7 @@ export class AfipWsfeService {
 
     return new Promise((resolve, reject) => {
       createClient(wsdlUrl, {}, (err: any, client: any) => {
-        if (err) return reject(new ArcaError('Error WSFE client', 'WSFE_CLIENT_ERR', err.message, err));
+        if (err) return reject(new ArcaError("Error WSFE client", "WSFE_CLIENT_ERR", err.message, err));
 
         // ⚙️ Configurar header de autenticación
         client.setSecurity(new client.AfipSecurity({
@@ -258,7 +258,7 @@ export class AfipWsfeService {
             ImpNeto: request.importeTotal,
             ImpOpEx: 0,
             ImpIva: 0,
-            MonId: 'PES',
+            MonId: "PES",
             MonCotiz: 1
           }
         }
@@ -268,15 +268,15 @@ export class AfipWsfeService {
     return new Promise((resolve, reject) => {
       client.FECAESolicitar(params, (err: any, result: any) => {
         if (err) {
-          return reject(new ArcaError('Error en FECAESolicitar', 'WSFE_ERROR', err.message, err));
+          return reject(new ArcaError("Error en FECAESolicitar", "WSFE_ERROR", err.message, err));
         }
 
         const response = result.FECAESolicitarResult;
-        if (response.Cabejera?.Resultado !== 'A') {
+        if (response.Cabejera?.Resultado !== "A") {
           const obs = response.Observaciones?.Obs || [];
           return reject(new ArcaError(
-            `AFIP rechazó la factura: ${obs.map((o: any) => o?.Detalle).join(', ')}`,
-            'WSFE_REJECTED',
+            `AFIP rechazó la factura: ${obs.map((o: any) => o?.Detalle).join(", ")}`,
+            "WSFE_REJECTED",
             JSON.stringify(response)
           ));
         }
@@ -299,18 +299,18 @@ export class AfipWsfeService {
   }
 
   private getErrMsg(err: any): string {
-    return err?.message || err?.toString() || 'Unknown error';
+    return err?.message || err?.toString() || "Unknown error";
   }
 
   private getSigningTime(): string {
     const d = new Date();
-    return `${d.getUTCFullYear()}${String(d.getUTCMonth()+1).padStart(2,'0')}${String(d.getUTCDate()).padStart(2,'0')}${String(d.getUTCHours()).padStart(2,'0')}${String(d.getUTCMinutes()).padStart(2,'0')}${String(d.getUTCSeconds()).padStart(2,'0')}Z`;
+    return `${d.getUTCFullYear()}${String(d.getUTCMonth()+1).padStart(2,"0")}${String(d.getUTCDate()).padStart(2,"0")}${String(d.getUTCHours()).padStart(2,"0")}${String(d.getUTCMinutes()).padStart(2,"0")}${String(d.getUTCSeconds()).padStart(2,"0")}Z`;
   }
 
   private getCuitFromCert(certPem: string): string {
     const cert = forge.pki.certificateFromPem(certPem);
-    const subj = cert.subject.attributes.find((a: any) => a.shortName === 'serialNumber');
-    return subj?.value?.replace('CUIT ', '') || '';
+    const subj = cert.subject.attributes.find((a: any) => a.shortName === "serialNumber");
+    return subj?.value?.replace("CUIT ", "") || "";
   }
 }
 ```
@@ -322,13 +322,13 @@ export class AfipWsfeService {
 ```ts
 // functions/src/index.ts
 
-import * as functions from 'firebase-functions';
-import { AfipWsfeService } from './afip-wsfe.service';
+import * as functions from "firebase-functions";
+import { AfipWsfeService } from "./afip-wsfe.service";
 
 export const emitirFacturaElectronica = functions.https.onCall(async (data, context) => {
   // ✅ Autenticación (opcional)
   if (!context.auth) {
-    throw new functions.https.HttpsError('unauthenticated', 'Requiere autenticación');
+    throw new functions.https.HttpsError("unauthenticated", "Requiere autenticación");
   }
 
   const { certUrl, keyUrl, demo } = functions.config().afip || {};
@@ -341,13 +341,13 @@ export const emitirFacturaElectronica = functions.https.onCall(async (data, cont
       tipoComprobante: 1,
       numeroComprobante: 1001,
       importeTotal: 1000,
-      fecha: '20250405'
+      fecha: "20250405"
     });
 
     return { success: true, ...resultado };
   } catch (error: any) {
-    console.error('Error en factura:', error);
-    throw new functions.https.HttpsError('internal', error.message || 'Error desconocido');
+    console.error("Error en factura:", error);
+    throw new functions.https.HttpsError("internal", error.message || "Error desconocido");
   }
 });
 ```
@@ -375,7 +375,7 @@ export const emitirFacturaElectronica = functions.https.onCall(async (data, cont
 ## ✅ 4. Reglas de Firestore (seguridad)
 
 ```firestore.rules
-rules_version = '2';
+rules_version = "2";
 service cloud.firestore {
   match /databases/{database}/documents {
     match /afip-tickets/{docId} {

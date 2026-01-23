@@ -1,11 +1,11 @@
 // functions/src/afip/index.ts
 
-import { createClient } from 'soap';
-import * as admin from 'firebase-admin';
-import * as forge from 'node-forge';
+import { createClient } from "soap";
+import * as admin from "firebase-admin";
+import * as forge from "node-forge";
 
-import { ArcaCredentials, TicketAcceso } from './modelos';
-import { ArcaError } from './errores';
+import { ArcaCredentials, TicketAcceso } from "./modelos";
+import { ArcaError } from "./errores";
 
 // Uso de firestore y storage
 // if (!admin.apps.length){
@@ -13,7 +13,7 @@ import { ArcaError } from './errores';
 admin.initializeApp();
 // }else {
 //   console.log("longitud", admin.apps.length)
-  //admin.app();
+//admin.app();
 // } 
 
 const db = admin.firestore();
@@ -28,19 +28,18 @@ const memoryCache = {
 
 // Servicios internos (puedes separarlos después)
 export class TicketService {
-  private readonly WSDL_LOGIN_HOMO = 'https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl';
-  private readonly WSDL_LOGIN_PROD = 'https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl';
+  private readonly WSDL_LOGIN_HOMO = "https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl";
+  private readonly WSDL_LOGIN_PROD = "https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl";
 
   private readonly credenciales: ArcaCredentials;
   private readonly _demo: boolean;
 
   constructor(
-      private credentials: ArcaCredentials, 
-      private esDemo: boolean = false
-      )
-       {
-        this.credenciales = this.credentials;
-        this._demo = this.esDemo;
+    private credentials: ArcaCredentials,
+    private esDemo: boolean = false
+  ) {
+    this.credenciales = this.credentials;
+    this._demo = this.esDemo;
 
   }
 
@@ -57,9 +56,9 @@ export class TicketService {
         return memCached.ticket;
       }
 
-      console.log("📩 COLECCION FIRESTORE ", this.pathCuenta + 'arca-tickets')
+      console.log("📩 COLECCION FIRESTORE ", this.pathCuenta + "arca-tickets")
       // 2. Verificar en Firestore
-      const docRef = db.collection(this.pathCuenta + 'arca-tickets').doc(this.cuit.toString());
+      const docRef = db.collection(this.pathCuenta + "arca-tickets").doc(this.cuit.toString());
       const snap = await docRef.get();
 
       if (snap.exists) {
@@ -68,7 +67,7 @@ export class TicketService {
         const expTime = data?.expirationTime.toDate();
 
         if (expTime > new Date()) {
-           const ticket: TicketAcceso = {
+          const ticket: TicketAcceso = {
             token: data?.token,
             sign: data?.sign,
             expirationTime: expTime
@@ -110,9 +109,9 @@ export class TicketService {
     } catch (error) {
       if (error instanceof ArcaError) throw error;
       throw new ArcaError(
-        'Error inesperado al obtener el ticket de acceso.',
-        'INTERNAL_ERROR',
-        'Error en obtener()',
+        "Error inesperado al obtener el ticket de acceso.",
+        "INTERNAL_ERROR",
+        "Error en obtener()",
         error
       )
     }
@@ -130,16 +129,16 @@ export class TicketService {
     const [certPem, keyPem] = await Promise.all([
       this.leerArchivo(this.certUrl).catch(err => {
         throw new ArcaError(
-          'No se pudo leer el certificado o clave privada.',
-          'FILE_READ_ERROR',
+          "No se pudo leer el certificado o clave privada.",
+          "FILE_READ_ERROR",
           `URL: ${this.certUrl} o ${this.keyUrl}`,
           err
         );
       }),
       this.leerArchivo(this.keyUrl).catch(err => {
         throw new ArcaError(
-          'No se pudo leer el certificado o clave privada.',
-          'FILE_READ_ERROR',
+          "No se pudo leer el certificado o clave privada.",
+          "FILE_READ_ERROR",
           `URL: ${this.keyUrl}`,
           err
         );
@@ -156,17 +155,17 @@ export class TicketService {
           if (err) {
             const message = err.message || String(err);
             // Distinguir errores comunes
-            if (message.includes('ECONNREFUSED') || message.includes('ETIMEDOUT')) {
+            if (message.includes("ECONNREFUSED") || message.includes("ETIMEDOUT")) {
               return reject(new ArcaError(
-                'No se pudo conectar con el servicio de AFIP.',
-                'AFIP_CONNECTION_ERROR',
+                "No se pudo conectar con el servicio de AFIP.",
+                "AFIP_CONNECTION_ERROR",
                 `WSDL: ${this.wsdlLoginUrl}`,
                 err
               ));
             }
             return reject(new ArcaError(
-              'Error al inicializar el cliente SOAP.',
-              'SOAP_CLIENT_ERROR',
+              "Error al inicializar el cliente SOAP.",
+              "SOAP_CLIENT_ERROR",
               message,
               err
             ));
@@ -192,15 +191,15 @@ export class TicketService {
             key = forge.pki.privateKeyFromPem(keyPem);
           } catch (e) {
             return reject(new ArcaError(
-              'Error al procesar el certificado o la clave privada.',
-              'CERT_INVALID',
-              'Verifique que el certificado y la clave sean válidos (PEM).',
+              "Error al procesar el certificado o la clave privada.",
+              "CERT_INVALID",
+              "Verifique que el certificado y la clave sean válidos (PEM).",
               e instanceof Error ? e : undefined
             ));
           }
 
           const p7 = forge.pkcs7.createSignedData();
-          p7.content = forge.util.createBuffer(xml, 'utf8');
+          p7.content = forge.util.createBuffer(xml, "utf8");
           p7.addCertificate(cert);
           try {
             p7.addSigner({
@@ -216,9 +215,9 @@ export class TicketService {
             p7.sign({ detached: false });
           } catch (e) {
             return reject(new ArcaError(
-              'Error al firmar el CMS.',
-              'CMS_SIGN_ERROR',
-              'Error:Posiblemente clave privada incorrecta o formato inválido.',
+              "Error al firmar el CMS.",
+              "CMS_SIGN_ERROR",
+              "Error:Posiblemente clave privada incorrecta o formato inválido.",
               e instanceof Error ? e : undefined
             ));
           }
@@ -231,33 +230,33 @@ export class TicketService {
             if (err) {
               const msg = err.message || String(err);
               // Mapeo de errores comunes de AFIP
-              if (msg.includes('401') || msg.includes('Unauthorized')) {
+              if (msg.includes("401") || msg.includes("Unauthorized")) {
                 return reject(new ArcaError(
-                  'Acceso denegado. Verifique el certificado y la clave privada.',
-                  'AFIP_AUTH_ERROR',
-                  'Error:Error 401 en loginCms',
+                  "Acceso denegado. Verifique el certificado y la clave privada.",
+                  "AFIP_AUTH_ERROR",
+                  "Error:Error 401 en loginCms",
                   err
                 ));
               }
-              if (msg.includes('500') || msg.includes('Internal Server Error')) {
+              if (msg.includes("500") || msg.includes("Internal Server Error")) {
                 return reject(new ArcaError(
-                  'El servicio de ARCA está temporalmente indisponible.',
-                  'AFIP_SERVICE_UNAVAILABLE',
-                  'Error:Error 500 en loginCms',
+                  "El servicio de ARCA está temporalmente indisponible.",
+                  "AFIP_SERVICE_UNAVAILABLE",
+                  "Error:Error 500 en loginCms",
                   err
                 ));
               }
-              if (msg.includes('ECONNABORTED') || msg.includes('ETIMEDOUT')) {
+              if (msg.includes("ECONNABORTED") || msg.includes("ETIMEDOUT")) {
                 return reject(new ArcaError(
-                  'Tiempo de espera agotado al conectar con ARCA.',
-                  'AFIP_CONNECTION_ERROR',
-                  'Error:Timeout en loginCms',
+                  "Tiempo de espera agotado al conectar con ARCA.",
+                  "AFIP_CONNECTION_ERROR",
+                  "Error:Timeout en loginCms",
                   err
                 ));
               }
               return reject(new ArcaError(
-                'Error al comunicarse con ARCA.',
-                'AFIP_CONNECTION_ERROR',
+                "Error al comunicarse con ARCA.",
+                "AFIP_CONNECTION_ERROR",
                 msg,
                 err
               ));
@@ -266,9 +265,9 @@ export class TicketService {
             const taXml = res?.loginCmsReturn;
             if (!taXml) {
               return reject(new ArcaError(
-                'Respuesta vacía del servicio de ARCA.',
-                'AFIP_INVALID_RESPONSE',
-                'Error:No se recibió XML de ticket de acceso'
+                "Respuesta vacía del servicio de ARCA.",
+                "AFIP_INVALID_RESPONSE",
+                "Error:No se recibió XML de ticket de acceso"
               ));
             }
 
@@ -282,15 +281,15 @@ export class TicketService {
 
               if (errorCode || errorMsg) {
                 return reject(new ArcaError(
-                  `ARCA rechazó la solicitud: ${errorMsg || 'Error desconocido'}`,
-                  `ARCA_ERROR_${errorCode || 'UNKNOWN'}`,
+                  `ARCA rechazó la solicitud: ${errorMsg || "Error desconocido"}`,
+                  `ARCA_ERROR_${errorCode || "UNKNOWN"}`,
                   `Respuesta: ${taXml.substring(0, 500)}...`
                 ));
               }
 
               return reject(new ArcaError(
-                'Respuesta de ARCA inválida: no contiene token ni sign.',
-                'ARCA',
+                "Respuesta de ARCA inválida: no contiene token ni sign.",
+                "ARCA",
                 `XML recibido: ${taXml.substring(0, 500)}...`
               ));
             }
@@ -306,7 +305,7 @@ export class TicketService {
    * Lee un archivo desde una URL pública (certificado o clave)
    */
   private async leerArchivo(url: string): Promise<string> {
-    console.log('📥 Leyendo archivo:', url);
+    console.log("📥 Leyendo archivo:", url);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Error al leer archivo ${url}: ${res.status} ${res.statusText}`);
     return await res.text();
@@ -317,7 +316,7 @@ export class TicketService {
    */
   private getSigningTime() {
     const d = new Date();
-    return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}${String(d.getUTCHours()).padStart(2, '0')}${String(d.getUTCMinutes()).padStart(2, '0')}${String(d.getUTCSeconds()).padStart(2, '0')}Z`;
+    return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}${String(d.getUTCMinutes()).padStart(2, "0")}${String(d.getUTCSeconds()).padStart(2, "0")}Z`;
   }
 
   // ------------------------------------
@@ -363,7 +362,7 @@ export class TicketService {
 //     //         PtoVta: puntoVenta,
 //     //         CbteTipo: tipoComprobante
 //     //     };
-//     //     return this.callWsfe('FECompUltimoAutorizado', params);
+//     //     return this.callWsfe("FECompUltimoAutorizado", params);
 //     // }
 
 //     /**
@@ -404,7 +403,7 @@ export class TicketService {
 //                 }
 //             }
 //         };
-//         return this.callWsfe('FECAESolicitar', params);
+//         return this.callWsfe("FECAESolicitar", params);
 
 
 //     }
@@ -424,7 +423,7 @@ export class TicketService {
 //     //             CbteNro: numeroComprobante
 //     //         }
 //     //     };
-//     //     return this.callWsfe('FECompConsultar', params);
+//     //     return this.callWsfe("FECompConsultar", params);
 //     // }
 
 //     // // === MÉTODOS DE CONFIGURACIÓN ===
@@ -434,7 +433,7 @@ export class TicketService {
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getPuntosVenta(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetPtosVenta', {});
+//     //     return this.callWsfe("FEParamGetPtosVenta", {});
 //     // }
 
 //     // /**
@@ -442,7 +441,7 @@ export class TicketService {
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposComprobante(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposCbte', {});
+//     //     return this.callWsfe("FEParamGetTiposCbte", {});
 //     // }
 
 //     // /**
@@ -450,7 +449,7 @@ export class TicketService {
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposDocumento(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposDoc', {});
+//     //     return this.callWsfe("FEParamGetTiposDoc", {});
 //     // }
 
 //     // /**
@@ -458,7 +457,7 @@ export class TicketService {
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposConcepto(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposConcepto', {});
+//     //     return this.callWsfe("FEParamGetTiposConcepto", {});
 //     // }
 
 //     // /**
@@ -466,7 +465,7 @@ export class TicketService {
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposMoneda(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposMonedas', {});
+//     //     return this.callWsfe("FEParamGetTiposMonedas", {});
 //     // }
 
 //     // /**
@@ -474,7 +473,7 @@ export class TicketService {
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposIVA(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposIva', {});
+//     //     return this.callWsfe("FEParamGetTiposIva", {});
 //     // }
 
 //     // /**
@@ -482,7 +481,7 @@ export class TicketService {
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposTributo(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposTributos', {});
+//     //     return this.callWsfe("FEParamGetTiposTributos", {});
 //     // }
 
 //     // /**
@@ -490,7 +489,7 @@ export class TicketService {
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getAlicuotasIVA(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposIva', {});
+//     //     return this.callWsfe("FEParamGetTiposIva", {});
 //     // }
 
 //     // === MÉTODOS DE VALIDACIÓN ===
@@ -533,7 +532,7 @@ export class TicketService {
 //     //             }
 //     //         }
 //     //     };
-//     //     return this.callWsfe('FECAESolicitar', { ...params, soloValidar: true });
+//     //     return this.callWsfe("FECAESolicitar", { ...params, soloValidar: true });
 //     // }
 
 //     // === MÉTODOS DE UTILIDAD ===
@@ -558,7 +557,7 @@ export class TicketService {
 //     //     if (response.success && response.data?.FECompUltimoAutorizadoResult?.CbteNro) {
 //     //         return response.data.FECompUltimoAutorizadoResult.CbteNro + 1;
 //     //     }
-//     //     throw new Error('No se pudo obtener el próximo número de comprobante');
+//     //     throw new Error("No se pudo obtener el próximo número de comprobante");
 //     // }
 // }
 
@@ -610,8 +609,8 @@ export class TicketService {
 
 // /** Códigos de moneda */
 // export const ARCA_MONEDAS = {
-//     PESO_ARGENTINO: 'PES',
-//     DOLAR_ESTADOUNIDENSE: 'DOL'
+//     PESO_ARGENTINO: "PES",
+//     DOLAR_ESTADOUNIDENSE: "DOL"
 // };
 
 // /** Alícuotas de IVA reconocidas por AFIP */

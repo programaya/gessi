@@ -49,7 +49,7 @@ echo "✅ Variables de AFIP configuradas (modo homologación)"
 
 # 5. Instalar dependencias
 echo "📦 Instalando dependencias..."
-cd functions || { echo "❌ Carpeta 'functions' no encontrada"; exit 1; }
+cd functions || { echo "❌ Carpeta "functions" no encontrada"; exit 1; }
 npm install
 
 # 6. Desplegar funciones
@@ -101,19 +101,19 @@ AFIP provee **datos de prueba oficiales** para homologación:
 ```ts
 // functions/src/test-afip.ts
 
-import * as functions from 'firebase-functions';
-import { AfipWsfeService } from './afip-wsfe.service';
+import * as functions from "firebase-functions";
+import { AfipWsfeService } from "./afip-wsfe.service";
 
 export const testAfipHomologacion = functions.https.onCall(async (data, context) => {
   // ✅ Autenticación básica
   if (!context.auth) {
-    throw new functions.https.HttpsError('unauthenticated', 'Requiere autenticación');
+    throw new functions.https.HttpsError("unauthenticated", "Requiere autenticación");
   }
 
   // 🔐 Usa las variables de entorno
   const certUrl = functions.config().afip.certurl;
   const keyUrl = functions.config().afip.keyurl;
-  const demo = functions.config().afip.demo === 'true' || true;
+  const demo = functions.config().afip.demo === "true" || true;
 
   const service = new AfipWsfeService(certUrl, keyUrl, demo);
 
@@ -124,22 +124,22 @@ export const testAfipHomologacion = functions.https.onCall(async (data, context)
     tipoComprobante: 1,        // Factura A
     numeroComprobante: Math.floor(Math.random() * 1000) + 1, // 1-1000
     importeTotal: 100.0,
-    fecha: new Date().toISOString().split('T')[0].replace(/-/g, '') // YYYYMMDD
+    fecha: new Date().toISOString().split("T")[0].replace(/-/g, "") // YYYYMMDD
   };
 
-  functions.logger.info('Emitiendo factura de prueba', { pruebaRequest });
+  functions.logger.info("Emitiendo factura de prueba", { pruebaRequest });
 
   try {
     const resultado = await service.emitirFactura(pruebaRequest);
-    functions.logger.info('✅ Factura de prueba emitida', resultado);
+    functions.logger.info("✅ Factura de prueba emitida", resultado);
     return {
       success: true,
-      message: 'Factura de prueba emitida en modo homologación',
+      message: "Factura de prueba emitida en modo homologación",
       ...resultado
     };
   } catch (error: any) {
-    functions.logger.error('❌ Error en prueba AFIP', error);
-    throw new functions.https.HttpsError('internal', error.message || 'Error desconocido');
+    functions.logger.error("❌ Error en prueba AFIP", error);
+    throw new functions.https.HttpsError("internal", error.message || "Error desconocido");
   }
 });
 ```
@@ -151,8 +151,8 @@ export const testAfipHomologacion = functions.https.onCall(async (data, context)
 ```ts
 // functions/src/index.ts
 
-import { testAfipHomologacion } from './test-afip';
-import { emitirFacturaElectronica } from './factura-function'; // tu función principal
+import { testAfipHomologacion } from "./test-afip";
+import { emitirFacturaElectronica } from "./factura-function"; // tu función principal
 
 export { testAfipHomologacion, emitirFacturaElectronica };
 ```
@@ -163,12 +163,12 @@ export { testAfipHomologacion, emitirFacturaElectronica };
 
 ```js
 // En tu frontend (web, app, etc.)
-const testFunction = firebase.functions().httpsCallable('testAfipHomologacion');
+const testFunction = firebase.functions().httpsCallable("testAfipHomologacion");
 
 testFunction().then(result => {
-  console.log('✅ Éxito:', result.data);
+  console.log("✅ Éxito:", result.data);
 }).catch(error => {
-  console.error('❌ Error:', error.message);
+  console.error("❌ Error:", error.message);
 });
 ```
 

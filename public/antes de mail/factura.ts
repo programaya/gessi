@@ -1,17 +1,17 @@
-// import { createClient } from 'soap';
-// // import { get } from 'https';
-// // import { tmpdir } from 'os';
-// // import { join } from 'path';
-// // import { readFile, unlink } from 'fs/promises';
-// // import { createWriteStream } from 'fs';
-// import * as admin from 'firebase-admin';
-// import * as forge from 'node-forge';
-// import { ArcaError } from './error/arcaError';
+// import { createClient } from "soap";
+// // import { get } from "https";
+// // import { tmpdir } from "os";
+// // import { join } from "path";
+// // import { readFile, unlink } from "fs/promises";
+// // import { createWriteStream } from "fs";
+// import * as admin from "firebase-admin";
+// import * as forge from "node-forge";
+// import { ArcaError } from "./error/arcaError";
 
 // import { ArcaCredentials, 
 //          TicketAcceso, 
 //          FacturaElectronica, 
-//          ArcaResponse } from './arca/modelos'
+//          ArcaResponse } from "./arca/modelos"
 
 
 // // === CLIENTE ARCA ===
@@ -23,10 +23,10 @@
 //     private credenciales: ArcaCredentials;
 //     private ticketAcceso: TicketAcceso | null = null;
 //     private wsfeClient: any = null;
-//     private readonly WSDL_URL_HOMO = 'https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL';
-//     private readonly WSDL_URL_PROD = 'https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL';
-//     private readonly WSDL_LOGIN_URL_HOMO = 'https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl';
-//     private readonly WSDL_LOGIN_URL_PROD = 'https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl';
+//     private readonly WSDL_URL_HOMO = "https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL";
+//     private readonly WSDL_URL_PROD = "https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL";
+//     private readonly WSDL_LOGIN_URL_HOMO = "https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl";
+//     private readonly WSDL_LOGIN_URL_PROD = "https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl";
 //     private readonly demo: boolean;
 //     private readonly bucket: any
 
@@ -50,17 +50,17 @@
 //     async leerArchivo(url: string): Promise<string> {
 
 //         try {
-//           console.log('📥 Leyendo archivo:', url);
+//           console.log("📥 Leyendo archivo:", url);
 //           const response = await fetch(url);
 //           return await response.text(); // ⚠️ Asegúrate de que no haya procesamiento adicional
   
 
 //         } catch (error: any) {
-//           console.error('❌ Error al leer archivo:', error);
+//           console.error("❌ Error al leer archivo:", error);
           
 //           throw new ArcaError(
-//             'No se pudo acceder al certificado o clave privada.',
-//             'FILE_ACCESS_ERROR',
+//             "No se pudo acceder al certificado o clave privada.",
+//             "FILE_ACCESS_ERROR",
 //             `URL solicitada: ${url}`,
 //             error
 //           );
@@ -78,13 +78,13 @@
 //     //         const fileStream = createWriteStream(tmpPath);
 //     //         get(url, (response) => {
 //     //             response.pipe(fileStream);
-//     //             fileStream.on('finish', () => {
+//     //             fileStream.on("finish", () => {
 //     //                 resolve(tmpPath);
 //     //             });
-//     //             fileStream.on('error', (err) => {
+//     //             fileStream.on("error", (err) => {
 //     //                 reject(err);
 //     //             });
-//     //         }).on('error', (err) => {
+//     //         }).on("error", (err) => {
 //     //             reject(err);
 //     //         });
 //     //     });
@@ -110,11 +110,11 @@
 //             }, async (err: any, client: any) => {
 
 //               if (err) {
-//                 console.error('❌ Error creando cliente SOAP:', err);
+//                 console.error("❌ Error creando cliente SOAP:", err);
 //                 return reject(
 //                   new ArcaError(
-//                     'No se pudo conectar con el servicio de autenticación de AFIP (WSAA).',
-//                     'SOAP_CLIENT_CREATION_ERROR',
+//                     "No se pudo conectar con el servicio de autenticación de AFIP (WSAA).",
+//                     "SOAP_CLIENT_CREATION_ERROR",
 //                     `Error al crear cliente SOAP: ${this.getErrorMessage(err)}`,
 //                     err
 //                   )
@@ -150,8 +150,8 @@
 //                 } catch (parseErr) {
 //                   return reject(
 //                     new ArcaError(
-//                       'No se pudo cargar el certificado o la clave privada. Verifique que los archivos sean válidos.',
-//                       'CERT_PARSE_ERROR',
+//                       "No se pudo cargar el certificado o la clave privada. Verifique que los archivos sean válidos.",
+//                       "CERT_PARSE_ERROR",
 //                       `Error al parsear PEM: ${this.getErrorMessage(parseErr)}`,
 //                       parseErr
 //                     )
@@ -159,15 +159,15 @@
 //                 }
       
 //                 // ✅ Validar que el certificado fue emitido por AFIP
-//                 const issuer = cert.issuer.attributes.map(attr => `${attr.shortName}=${attr.value}`).join(', ');
+//                 const issuer = cert.issuer.attributes.map(attr => `${attr.shortName}=${attr.value}`).join(", ");
 
 //                 console.log("Issuer:", issuer);
  
-//                 if (!issuer.includes('O=AFIP') && !issuer.includes('O=ARCA')) {
+//                 if (!issuer.includes("O=AFIP") && !issuer.includes("O=ARCA")) {
 //                   return reject(
 //                     new ArcaError(
-//                       'El certificado no fue emitido por una Autoridad de Certificación de ARCA.',
-//                       'CERT_NOT_TRUSTED',
+//                       "El certificado no fue emitido por una Autoridad de Certificación de ARCA.",
+//                       "CERT_NOT_TRUSTED",
 //                       `Issuer no válido: ${issuer}`,
 //                       null
 //                     )
@@ -176,26 +176,26 @@
       
 //                 // 🛡️ Crear PKCS#7 firmado
 //                 const p7 = forge.pkcs7.createSignedData();
-//                 p7.content = forge.util.createBuffer(xml, 'utf8');
+//                 p7.content = forge.util.createBuffer(xml, "utf8");
 //                 p7.addCertificate(cert);
       
 //                 p7.addSigner({
 //                   key: key,
 //                   certificate: cert,
-//                   digestAlgorithm: forge.pki.oids['sha256'],
+//                   digestAlgorithm: forge.pki.oids["sha256"],
 //                   authenticatedAttributes: [
-//                     { type: forge.pki.oids['contentType'], value: forge.pki.oids['data'] },
-//                     { type: forge.pki.oids['messageDigest'] },
+//                     { type: forge.pki.oids["contentType"], value: forge.pki.oids["data"] },
+//                     { type: forge.pki.oids["messageDigest"] },
 //                     {
-//                       type: forge.pki.oids['signingTime'],
+//                       type: forge.pki.oids["signingTime"],
 //                       value: (() => {
 //                         const d = new Date();
 //                         return `${d.getUTCFullYear()}${
-//                           String(d.getUTCMonth() + 1).padStart(2, '0')
-//                         }${String(d.getUTCDate()).padStart(2, '0')}${
-//                           String(d.getUTCHours()).padStart(2, '0')
-//                         }${String(d.getUTCMinutes()).padStart(2, '0')}${
-//                           String(d.getUTCSeconds()).padStart(2, '0')
+//                           String(d.getUTCMonth() + 1).padStart(2, "0")
+//                         }${String(d.getUTCDate()).padStart(2, "0")}${
+//                           String(d.getUTCHours()).padStart(2, "0")
+//                         }${String(d.getUTCMinutes()).padStart(2, "0")}${
+//                           String(d.getUTCSeconds()).padStart(2, "0")
 //                         }Z`;
 //                       })()
 //                     }
@@ -210,13 +210,13 @@
 //                 const base64Cms = forge.util.encode64(derBytes); // ✅ Evita problemas con Buffer
       
 //                 // 📡 Llamar al servicio loginCms
-//                 client['loginCms']({ in0: base64Cms }, (err: any, result: any) => {
+//                 client["loginCms"]({ in0: base64Cms }, (err: any, result: any) => {
 //                   if (err) {
-//                     console.error('❌ Error en loginCms:', err);
+//                     console.error("❌ Error en loginCms:", err);
 //                     return reject(
 //                       new ArcaError(
-//                         'Error de autenticación. No se pudo obtener el ticket de acceso.',
-//                         'LOGIN_CMS_ERROR',
+//                         "Error de autenticación. No se pudo obtener el ticket de acceso.",
+//                         "LOGIN_CMS_ERROR",
 //                         `loginCms falló: ${err.message || err.toString() || err}`,
 //                         err
 //                       )
@@ -235,8 +235,8 @@
 //                     if (!token || !sign) {
 //                       return reject(
 //                         new ArcaError(
-//                           'Respuesta inválida del servicio de autenticación. Token o firma faltantes.',
-//                           'INVALID_TA_RESPONSE',
+//                           "Respuesta inválida del servicio de autenticación. Token o firma faltantes.",
+//                           "INVALID_TA_RESPONSE",
 //                           `TA recibido: ${taXml?.substring(0, 500)}...`,
 //                           null
 //                         )
@@ -252,8 +252,8 @@
 //                     const errorMsg = this.getErrorMessage(parseError);
 //                     reject(
 //                       new ArcaError(
-//                         'No se pudo procesar la respuesta de autenticación.',
-//                         'PARSE_TA_ERROR',
+//                         "No se pudo procesar la respuesta de autenticación.",
+//                         "PARSE_TA_ERROR",
 //                         `Error al parsear TA: ${errorMsg}`,
 //                         parseError
 //                       )
@@ -262,11 +262,11 @@
 //                 });
 //               } catch (signError) {
 //                 const errorMsg = this.getErrorMessage(signError);
-//                 console.error('❌ Error al firmar el CMS:', errorMsg);
+//                 console.error("❌ Error al firmar el CMS:", errorMsg);
 //                 reject(
 //                   new ArcaError(
-//                     'Error al firmar la solicitud de autenticación. Verifique el certificado y la clave.',
-//                     'SIGN_CMS_ERROR',
+//                     "Error al firmar la solicitud de autenticación. Verifique el certificado y la clave.",
+//                     "SIGN_CMS_ERROR",
 //                     errorMsg,
 //                     signError
 //                   )
@@ -276,10 +276,10 @@
 //           });
 //         } catch (error) {
 //           const errorMsg = this.getErrorMessage(error);
-//           console.error('❌ Error en getTicketAcceso:', errorMsg);
+//           console.error("❌ Error en getTicketAcceso:", errorMsg);
 //           throw new ArcaError(
-//             'Error inesperado al obtener el ticket de acceso.',
-//             'GET_TICKET_ACCESO_ERROR',
+//             "Error inesperado al obtener el ticket de acceso.",
+//             "GET_TICKET_ACCESO_ERROR",
 //             errorMsg,
 //             error
 //           );
@@ -289,17 +289,17 @@
 //     // 👉 Función de ayuda 
 //     // private isErrorMessage(error: unknown): error is { message: string } {
 //     //     return (
-//     //         typeof error === 'object' &&
+//     //         typeof error === "object" &&
 //     //         error !== null &&
-//     //         'message' in error &&
-//     //         typeof (error as { message: string }).message === 'string'
+//     //         "message" in error &&
+//     //         typeof (error as { message: string }).message === "string"
 //     //     );
 //     // }
 
 //     private getErrorMessage(error: unknown): string {
 //         if (error instanceof Error) return error.message;
-//         if (typeof error === 'string') return error;
-//         return 'Error desconocido';
+//         if (typeof error === "string") return error;
+//         return "Error desconocido";
 //       }
 
 //     /**
@@ -373,8 +373,8 @@
 //                         // ❌ No devuelvas un objeto { success: false }, ¡lanza un ArcaError!
 //                         return reject(
 //                             new ArcaError(
-//                             'Error de comunicación con el servicio de AFIP.',
-//                             'WSFE_CALL_ERROR',
+//                             "Error de comunicación con el servicio de AFIP.",
+//                             "WSFE_CALL_ERROR",
 //                             `Método: ${method}, Error: ${err.message || err}`,
 //                             err
 //                             )
@@ -387,11 +387,11 @@
 //                         if (caeResult?.Errors) {
 //                           console.log(caeResult.Errors.Err)
 //                             const primerError = caeResult.Errors.Err?.[0];
-//                             const msg = primerError?.Mensaje || 'Error desconocido de ARCA';
+//                             const msg = primerError?.Mensaje || "Error desconocido de ARCA";
 //                             return reject(
 //                                 new ArcaError(
 //                                 `ARCA rechazó la factura: ${msg}`,
-//                                 'AFIP_REJECTED',
+//                                 "AFIP_REJECTED",
 //                                 `Código: ${primerError?.Code}, Mensaje: ${msg}`,
 //                                 caeResult.Errors
 //                                 )
@@ -400,7 +400,7 @@
 
 //                         if (caeResult?.ResultGet?.FECAEDetResponse?.[0]?.Observaciones?.Obs) {
 //                             const obs = caeResult.ResultGet.FECAEDetResponse[0].Observaciones.Obs;
-//                             console.warn('Observaciones ARCA:', obs);
+//                             console.warn("Observaciones ARCA:", obs);
 //                             // Podrías querer lanzar advertencia, o dejar que siga
 //                         }
 
@@ -416,8 +416,8 @@
 //             if (error instanceof ArcaError) throw error;
 
 //             throw new ArcaError(
-//             'Error interno al procesar la solicitud.',
-//             'INTERNAL_WSFE_ERROR',
+//             "Error interno al procesar la solicitud.",
+//             "INTERNAL_WSFE_ERROR",
 //             error.message,
 //             error
 //             );
@@ -437,7 +437,7 @@
 //     //         PtoVta: puntoVenta,
 //     //         CbteTipo: tipoComprobante
 //     //     };
-//     //     return this.callWsfe('FECompUltimoAutorizado', params);
+//     //     return this.callWsfe("FECompUltimoAutorizado", params);
 //     // }
 
 //     /**
@@ -478,7 +478,7 @@
 //                 }
 //             }
 //         };
-//         return this.callWsfe('FECAESolicitar', params);
+//         return this.callWsfe("FECAESolicitar", params);
 
 
 //     }
@@ -498,7 +498,7 @@
 //     //             CbteNro: numeroComprobante
 //     //         }
 //     //     };
-//     //     return this.callWsfe('FECompConsultar', params);
+//     //     return this.callWsfe("FECompConsultar", params);
 //     // }
 
 //     // // === MÉTODOS DE CONFIGURACIÓN ===
@@ -508,7 +508,7 @@
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getPuntosVenta(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetPtosVenta', {});
+//     //     return this.callWsfe("FEParamGetPtosVenta", {});
 //     // }
 
 //     // /**
@@ -516,7 +516,7 @@
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposComprobante(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposCbte', {});
+//     //     return this.callWsfe("FEParamGetTiposCbte", {});
 //     // }
 
 //     // /**
@@ -524,7 +524,7 @@
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposDocumento(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposDoc', {});
+//     //     return this.callWsfe("FEParamGetTiposDoc", {});
 //     // }
 
 //     // /**
@@ -532,7 +532,7 @@
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposConcepto(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposConcepto', {});
+//     //     return this.callWsfe("FEParamGetTiposConcepto", {});
 //     // }
 
 //     // /**
@@ -540,7 +540,7 @@
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposMoneda(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposMonedas', {});
+//     //     return this.callWsfe("FEParamGetTiposMonedas", {});
 //     // }
 
 //     // /**
@@ -548,7 +548,7 @@
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposIVA(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposIva', {});
+//     //     return this.callWsfe("FEParamGetTiposIva", {});
 //     // }
 
 //     // /**
@@ -556,7 +556,7 @@
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getTiposTributo(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposTributos', {});
+//     //     return this.callWsfe("FEParamGetTiposTributos", {});
 //     // }
 
 //     // /**
@@ -564,7 +564,7 @@
 //     //  * @returns Promise con la respuesta ArcaResponse.
 //     //  */
 //     // async getAlicuotasIVA(): Promise<ArcaResponse> {
-//     //     return this.callWsfe('FEParamGetTiposIva', {});
+//     //     return this.callWsfe("FEParamGetTiposIva", {});
 //     // }
 
 //     // === MÉTODOS DE VALIDACIÓN ===
@@ -607,7 +607,7 @@
 //     //             }
 //     //         }
 //     //     };
-//     //     return this.callWsfe('FECAESolicitar', { ...params, soloValidar: true });
+//     //     return this.callWsfe("FECAESolicitar", { ...params, soloValidar: true });
 //     // }
 
 //     // === MÉTODOS DE UTILIDAD ===
@@ -632,7 +632,7 @@
 //     //     if (response.success && response.data?.FECompUltimoAutorizadoResult?.CbteNro) {
 //     //         return response.data.FECompUltimoAutorizadoResult.CbteNro + 1;
 //     //     }
-//     //     throw new Error('No se pudo obtener el próximo número de comprobante');
+//     //     throw new Error("No se pudo obtener el próximo número de comprobante");
 //     // }
 // }
 
@@ -684,8 +684,8 @@
 
 // /** Códigos de moneda */
 // export const ARCA_MONEDAS = {
-//     PESO_ARGENTINO: 'PES',
-//     DOLAR_ESTADOUNIDENSE: 'DOL'
+//     PESO_ARGENTINO: "PES",
+//     DOLAR_ESTADOUNIDENSE: "DOL"
 // };
 
 // /** Alícuotas de IVA reconocidas por AFIP */

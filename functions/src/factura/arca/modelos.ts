@@ -124,14 +124,14 @@ export interface SolicitudConsultaPadronA13 {
 // Es crucial revisar el WSDL real de WSCDCP13 para conocer todos los campos posibles
 export interface RespuestaConsultaPadronA13 {
   success: boolean;
-  // La estructura interna de 'data' debe coincidir con 'DatosFiscales'
+  // La estructura interna de "data" debe coincidir con "DatosFiscales"
   data?: {
     cuit: number;
     razonSocial: string;
     nombre?: string; // <-- Cambiado a opcional (| undefined implícito)
     apellido?: string; // <-- Cambiado a opcional (| undefined implícito)
-    tipoPersona: 'FISICA' | 'JURIDICA' | string; // Tipo de contribuyente
-    estado: 'ACTIVO' | 'INACTIVO' | 'SUSPENDIDO' | 'BAJA' | string; // Estado tributario
+    tipoPersona: "FISICA" | "JURIDICA" | string; // Tipo de contribuyente
+    estado: "ACTIVO" | "INACTIVO" | "SUSPENDIDO" | "BAJA" | string; // Estado tributario
     condicionIVA: string; // Por ej. "Responsable Inscripto", "Consumidor Final"
     domicilioFiscal?: {
       direccion: string;
@@ -152,8 +152,8 @@ export interface DatosFiscales {
   razonSocial: string;
   nombre?: string; // Para personas físicas
   apellido?: string; // Para personas físicas
-  tipoPersona: 'FISICA' | 'JURIDICA' | string;
-  estado: 'ACTIVO' | 'INACTIVO' | 'SUSPENDIDO' | 'BAJA' | string;
+  tipoPersona: "FISICA" | "JURIDICA" | string;
+  estado: "ACTIVO" | "INACTIVO" | "SUSPENDIDO" | "BAJA" | string;
   condicionIVA: string;
   domicilioFiscal?: {
     direccion: string;

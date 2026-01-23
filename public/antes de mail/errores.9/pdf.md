@@ -28,9 +28,9 @@ npm install chrome-aws-lambda
 ```ts
 // pdf.service.ts
 
-import * as chrome from 'chrome-aws-lambda';
-import { FacturaElectronica } from './modelos';
-import { ArcaResponse } from './modelos';
+import * as chrome from "chrome-aws-lambda";
+import { FacturaElectronica } from "./modelos";
+import { ArcaResponse } from "./modelos";
 
 export class PdfService {
   static async generarPdfFactura(
@@ -54,7 +54,7 @@ export class PdfService {
 
     const html = this.generarHtml(factura, resultado, empresa);
 
-    await page.setContent(html, { waitUntil: 'networkidle0' });
+    await page.setContent(html, { waitUntil: "networkidle0" });
     await page.addStyleTag({
       content: `
         @media print {
@@ -70,13 +70,13 @@ export class PdfService {
     });
 
     const pdfBuffer = await page.pdf({
-      format: 'A4',
+      format: "A4",
       printBackground: true,
       margin: {
-        top: '20px',
-        bottom: '20px',
-        left: '20px',
-        right: '20px',
+        top: "20px",
+        bottom: "20px",
+        left: "20px",
+        right: "20px",
       },
     });
 
@@ -90,8 +90,8 @@ export class PdfService {
     resultado: ArcaResponse,
     empresa: any
   ): string {
-    const fecha = (factura.fechaComprobante ?? new Date()).toLocaleDateString('es-AR');
-    const vto = resultado.caeFechaVencimiento?.toLocaleDateString('es-AR') || '-';
+    const fecha = (factura.fechaComprobante ?? new Date()).toLocaleDateString("es-AR");
+    const vto = resultado.caeFechaVencimiento?.toLocaleDateString("es-AR") || "-";
 
     return `
       <!DOCTYPE html>
@@ -111,7 +111,7 @@ export class PdfService {
                 CUIT: ${empresa.cuit}<br>
                 Domicilio: ${empresa.direccion}<br>
                 Inicio de actividades: ${empresa.inicioActividades}<br>
-                ${empresa.iibb ? `IIBB: ${empresa.iibb}<br>` : ''}
+                ${empresa.iibb ? `IIBB: ${empresa.iibb}<br>` : ""}
                 </p>
               </td>
               <td width="30%" class="text-right">
@@ -190,20 +190,20 @@ export class PdfService {
 
   private static getTipoComprobante(tipo: number): string {
     const map: Record<number, string> = {
-      1: 'A', 2: 'B', 3: 'C', 6: 'B', 11: 'C', 51: 'A', 52: 'B'
+      1: "A", 2: "B", 3: "C", 6: "B", 11: "C", 51: "A", 52: "B"
     };
-    return map[tipo] || 'N/E';
+    return map[tipo] || "N/E";
   }
 
   private static getTipoDocumento(tipo: number): string {
     const map: Record<number, string> = {
-      80: 'CUIT', 86: 'CUIT', 96: 'DNI'
+      80: "CUIT", 86: "CUIT", 96: "DNI"
     };
-    return map[tipo] || 'DNI';
+    return map[tipo] || "DNI";
   }
 
   private static getCondicionIva(tipo: number): string {
-    return tipo === 1 || tipo === 11 || tipo === 51 ? 'Responsable Inscripto' : 'No inscripto';
+    return tipo === 1 || tipo === 11 || tipo === 51 ? "Responsable Inscripto" : "No inscripto";
   }
 }
 ```
@@ -215,11 +215,11 @@ export class PdfService {
 ```ts
 // functions/index.ts
 
-import * as functions from 'firebase-functions';
-import { WsfeService } from './wsfe.service';
-import { ArcaService } from './arca.service';
-import { PdfService } from './pdf.service';
-import { FacturaElectronica, ArcaResponse } from './modelos';
+import * as functions from "firebase-functions";
+import { WsfeService } from "./wsfe.service";
+import { ArcaService } from "./arca.service";
+import { PdfService } from "./pdf.service";
+import { FacturaElectronica, ArcaResponse } from "./modelos";
 
 export const emitirFacturaYGenerarPDF = functions.https.onCall(async (data, context) => {
   const { factura, empresa, cuit, certUrl, keyUrl, pathCuenta } = data;
@@ -239,14 +239,14 @@ export const emitirFacturaYGenerarPDF = functions.https.onCall(async (data, cont
     return {
       success: true,
       ...resultado,
-      pdfBase64: pdfBuffer.toString('base64') // Para descargar en frontend
+      pdfBase64: pdfBuffer.toString("base64") // Para descargar en frontend
     };
 
   } catch (error) {
-    console.error('Error:', error);
+    console.error("Error:", error);
     throw new functions.https.HttpsError(
-      'internal',
-      error instanceof Error ? error.message : 'Error al generar factura o PDF'
+      "internal",
+      error instanceof Error ? error.message : "Error al generar factura o PDF"
     );
   }
 });
@@ -257,10 +257,10 @@ export const emitirFacturaYGenerarPDF = functions.https.onCall(async (data, cont
 ## ✅ 4. En el frontend: Descargar el PDF
 
 ```ts
-const callable = functions.httpsCallable('emitirFacturaYGenerarPDF');
+const callable = functions.httpsCallable("emitirFacturaYGenerarPDF");
 callable({ factura, empresa, cuit, certUrl, keyUrl }).then(result => {
-  const link = document.createElement('a');
-  link.href = 'data:application/pdf;base64,' + result.data.pdfBase64;
+  const link = document.createElement("a");
+  link.href = "data:application/pdf;base64," + result.data.pdfBase64;
   link.download = `factura-${result.data.puntoVenta}-${result.data.numero}.pdf`;
   link.click();
 });

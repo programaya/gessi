@@ -25,8 +25,8 @@ export interface FacturaElectronica {
   importeGravado?: number;     // Si no se pasa, se asume igual a importeTotal
   importeNoGravado?: number;   // Default: 0
   importeIva?: number;         // Si no se pasa, se calcula
-  moneda: string;              // 'PES', 'DOL'
-  cotizacion?: number;         // Solo si moneda ≠ 'PES'
+  moneda: string;              // "PES", "DOL"
+  cotizacion?: number;         // Solo si moneda ≠ "PES"
   fechaComprobante?: Date;     // Default: hoy
   periodoFacturadoDesde?: Date;
   periodoFacturadoHasta?: Date;
@@ -44,11 +44,11 @@ export interface FacturaElectronica {
 ```ts
 // wsfe.service.ts
 
-import { createClient } from 'soap';
-import * as admin from 'firebase-admin';
-import { FacturaElectronica, ArcaResponse, TicketAcceso } from './modelos';
-import { ArcaError } from './errores';
-import { ArcaService } from './arca.service';
+import { createClient } from "soap";
+import * as admin from "firebase-admin";
+import { FacturaElectronica, ArcaResponse, TicketAcceso } from "./modelos";
+import { ArcaError } from "./errores";
+import { ArcaService } from "./arca.service";
 
 const createClientAsync = (url: string, options: any = {}) => {
   return new Promise<any>((resolve, reject) => {
@@ -60,8 +60,8 @@ const createClientAsync = (url: string, options: any = {}) => {
 };
 
 export class WsfeService {
-  private readonly WSDL_WSFE_HOMO = 'https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL';
-  private readonly WSDL_WSFE_PROD = 'https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL';
+  private readonly WSDL_WSFE_HOMO = "https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL";
+  private readonly WSDL_WSFE_PROD = "https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL";
 
   constructor(
     private arcaService: ArcaService,
@@ -95,7 +95,7 @@ export class WsfeService {
       const auth = {
         Token: ta.token,
         Sign: ta.sign,
-        Cuit: this.arcaService['cuit']
+        Cuit: this.arcaService["cuit"]
       };
 
       const feCAEReq = {
@@ -140,8 +140,8 @@ export class WsfeService {
         client.FECAESolicitar({ Auth: auth, FeCAEReq: feCAEReq }, (err: any, res: any) => {
           if (err) {
             return reject(new ArcaError(
-              'Error de conexión con WSFE',
-              'WSFE_SOAP_ERROR',
+              "Error de conexión con WSFE",
+              "WSFE_SOAP_ERROR",
               err.message,
               err
             ));
@@ -155,8 +155,8 @@ export class WsfeService {
 
       if (!caeResponse) {
         throw new ArcaError(
-          'Respuesta vacía de AFIP',
-          'WSFE_EMPTY_RESPONSE',
+          "Respuesta vacía de AFIP",
+          "WSFE_EMPTY_RESPONSE",
           JSON.stringify(result)
         );
       }
@@ -171,11 +171,11 @@ export class WsfeService {
         );
       }
 
-      if (caeResponse.Resultado !== 'A') {
+      if (caeResponse.Resultado !== "A") {
         const obs = caeResponse.Observaciones?.Obs?.[0];
         throw new ArcaError(
-          `Factura rechazada: ${obs?.Detalle || 'Sin detalles'}`,
-          `CAE_RECHAZADA_${caeResponse.CodAutorizacion || 'N/A'}`,
+          `Factura rechazada: ${obs?.Detalle || "Sin detalles"}`,
+          `CAE_RECHAZADA_${caeResponse.CodAutorizacion || "N/A"}`,
           `Obs: ${JSON.stringify(caeResponse.Observaciones)}`
         );
       }
@@ -192,15 +192,15 @@ export class WsfeService {
         numero: cbteNumero,
         puntoVenta: factura.puntoVenta,
         tipoComprobante: factura.tipoComprobante,
-        message: 'Factura emitida con éxito'
+        message: "Factura emitida con éxito"
       };
 
     } catch (error) {
       if (error instanceof ArcaError) throw error;
       throw new ArcaError(
-        'Error interno al emitir factura',
-        'INTERNAL_ERROR',
-        'Error en WsfeService.emitir',
+        "Error interno al emitir factura",
+        "INTERNAL_ERROR",
+        "Error en WsfeService.emitir",
         error
       );
     }
@@ -208,11 +208,11 @@ export class WsfeService {
 
   private formatDate(date: Date): string {
     const d = new Date(date);
-    return d.toISOString().split('T')[0].replace(/-/g, '');
+    return d.toISOString().split("T")[0].replace(/-/g, "");
   }
 
   private parseAFIPDate(afipDate: string): Date {
-    const str = afipDate.toString().padStart(8, '0');
+    const str = afipDate.toString().padStart(8, "0");
     const year = parseInt(str.substring(0, 4));
     const month = parseInt(str.substring(4, 6)) - 1;
     const day = parseInt(str.substring(6, 8));
@@ -228,24 +228,24 @@ export class WsfeService {
 ```ts
 // functions/index.ts
 
-import * as functions from 'firebase-functions';
-import { WsfeService } from './wsfe.service';
-import { ArcaService } from './arca.service';
-import { ArcaCredentials } from './modelos';
+import * as functions from "firebase-functions";
+import { WsfeService } from "./wsfe.service";
+import { ArcaService } from "./arca.service";
+import { ArcaCredentials } from "./modelos";
 
 export const emitirFacturaElectronica = functions.https.onCall(async (data, context) => {
   // Validar autenticación (opcional)
-  // if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Requiere login');
+  // if (!context.auth) throw new functions.https.HttpsError("unauthenticated", "Requiere login");
 
   const { factura, cuit, certUrl, keyUrl, pathCuenta } = data;
 
-  if (!factura) throw new functions.https.HttpsError('invalid-argument', 'Falta el objeto "factura"');
+  if (!factura) throw new functions.https.HttpsError("invalid-argument", "Falta el objeto "factura"");
 
   const credenciales: ArcaCredentials = {
     cuit,
     certUrl,
     keyUrl,
-    pathCuenta: pathCuenta || 'cuentas/123/' // Ajusta según tu DB
+    pathCuenta: pathCuenta || "cuentas/123/" // Ajusta según tu DB
   };
 
   try {
@@ -257,13 +257,13 @@ export const emitirFacturaElectronica = functions.https.onCall(async (data, cont
     return resultado;
 
   } catch (error) {
-    console.error('Error en emitirFacturaElectronica:', error);
+    console.error("Error en emitirFacturaElectronica:", error);
 
     if (error instanceof ArcaError) {
-      throw new functions.https.HttpsError('unknown', error.message, error.toJSON());
+      throw new functions.https.HttpsError("unknown", error.message, error.toJSON());
     }
 
-    throw new functions.https.HttpsError('internal', 'Error interno al emitir la factura');
+    throw new functions.https.HttpsError("internal", "Error interno al emitir la factura");
   }
 });
 ```
@@ -282,20 +282,20 @@ const factura = {
   importeTotal: 1210,
   importeGravado: 1000,
   importeIva: 210,
-  moneda: 'PES'
+  moneda: "PES"
 };
 
-const callable = functions.httpsCallable('emitirFacturaElectronica');
+const callable = functions.httpsCallable("emitirFacturaElectronica");
 callable({
   factura,
   cuit: 20123456789,
-  certUrl: 'https://.../cert.pem',
-  keyUrl: 'https://.../key.pem',
-  pathCuenta: 'cuentas/123/'
+  certUrl: "https://.../cert.pem",
+  keyUrl: "https://.../key.pem",
+  pathCuenta: "cuentas/123/"
 }).then(result => {
-  console.log('✅ CAE:', result.data.cae);
+  console.log("✅ CAE:", result.data.cae);
 }).catch(err => {
-  console.error('❌', err.message);
+  console.error("❌", err.message);
   // err.details tendrá el ArcaError
 });
 ```

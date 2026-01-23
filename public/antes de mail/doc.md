@@ -35,9 +35,9 @@ Aquí envolvemos tu lógica en una función HTTP.
 
 ```typescript
 // functions/src/index.ts
-import { onRequest } from 'firebase-functions/v2/https';
-import { logger } from 'firebase-functions';
-import { createAfipClient, FacturaElectronica, AfipCredentials } from './afip-client';
+import { onRequest } from "firebase-functions/v2/https";
+import { logger } from "firebase-functions";
+import { createAfipClient, FacturaElectronica, AfipCredentials } from "./afip-client";
 
 // Interfaz para la solicitud
 interface AfipRequest {
@@ -54,7 +54,7 @@ export const facturacionAfip = onRequest(
       const { credentials, demo = false, factura } = req.body as AfipRequest;
 
       if (!credentials || !factura) {
-        res.status(400).send({ error: 'Faltan credenciales o datos de factura.' });
+        res.status(400).send({ error: "Faltan credenciales o datos de factura." });
         return;
       }
 
@@ -63,8 +63,8 @@ export const facturacionAfip = onRequest(
 
       res.status(200).send(resultado);
     } catch (error: any) {
-      logger.error('Error en Cloud Function:', error);
-      res.status(500).send({ error: 'Error interno del servidor', message: error.message });
+      logger.error("Error en Cloud Function:", error);
+      res.status(500).send({ error: "Error interno del servidor", message: error.message });
     }
   }
 );
@@ -172,16 +172,16 @@ https://us-central1-<PROJECT_ID>.cloudfunctions.net/facturacionAfip
 
 ```typescript
 // src/app/services/afip.service.ts
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { FacturaElectronica, AfipCredentials, AfipResponse } from '../../functions/src/afip-client'; // Ajusta la ruta
+import { Injectable } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { Observable } from "rxjs";
+import { FacturaElectronica, AfipCredentials, AfipResponse } from "../../functions/src/afip-client"; // Ajusta la ruta
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root"
 })
 export class AfipService {
-  private cloudFunctionUrl = 'https://us-central1-<PROJECT_ID>.cloudfunctions.net/facturacionAfip';
+  private cloudFunctionUrl = "https://us-central1-<PROJECT_ID>.cloudfunctions.net/facturacionAfip";
 
   constructor(private http: HttpClient) {}
 
@@ -198,12 +198,12 @@ export class AfipService {
 
 ```typescript
 // src/app/app.component.ts
-import { Component } from '@angular/core';
-import { AfipService } from './services/afip.service';
-import { FacturaElectronica, AfipCredentials } from '../../functions/src/afip-client';
+import { Component } from "@angular/core";
+import { AfipService } from "./services/afip.service";
+import { FacturaElectronica, AfipCredentials } from "../../functions/src/afip-client";
 
 @Component({
-  selector: 'app-root',
+  selector: "app-root",
   template: `<button (click)="emitirFactura()">Emitir Factura</button>`
 })
 export class AppComponent {
@@ -211,8 +211,8 @@ export class AppComponent {
 
   emitirFactura() {
     const credentials: AfipCredentials = {
-      certUrl: 'https://example.com/cert.crt',
-      keyUrl: 'https://example.com/key.key',
+      certUrl: "https://example.com/cert.crt",
+      keyUrl: "https://example.com/key.key",
       cuit: 20123456789,
       puntoVenta: 1
     };
@@ -231,14 +231,14 @@ export class AppComponent {
       impOpEx: 0,
       impIVA: 210.0,
       impTrib: 0,
-      monId: 'PES',
+      monId: "PES",
       monCotiz: 1,
       iva: [{ id: 5, baseImp: 1000.0, importe: 210.0 }]
     };
 
     this.afipService.enviarFactura(credentials, factura, true).subscribe({
-      next: (response) => console.log('Factura emitida:', response),
-      error: (error) => console.error('Error:', error)
+      next: (response) => console.log("Factura emitida:", response),
+      error: (error) => console.error("Error:", error)
     });
   }
 }

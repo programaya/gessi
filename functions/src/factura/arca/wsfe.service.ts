@@ -1,16 +1,21 @@
-import { createClient } from 'soap';
-import { FacturaElectronica, ArcaResponse } from './modelos';
-import { ArcaError } from './errores';
-import { TicketService } from './ticket.Service'
+// functions/src/factura/arca/wsfe.service.ts
+import {createClient} from "soap";
+import {FacturaElectronica, ArcaResponse} from "./modelos";
+import {ArcaError} from "./errores";
+import {TicketService} from "./ticket.Service";
+
 /**
  * Crea un cliente SOAP de forma asíncrona.
- * @param url - URL del WSDL del servicio.
- * @param options - Opciones adicionales para el cliente SOAP.
- * @returns Cliente SOAP prometido.
+ * @param {string} url - URL del WSDL del servicio.
+ * @param {Record<string, unknown>} options - Opciones adicionales.
+ * @return {Promise<unknown>} Cliente SOAP prometido.
  */
-const createClientAsync = (url: string, options: any = {}): Promise<any> => {
+function createSoapClient(
+  url: string,
+  options: Record<string, unknown> = {}
+): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    createClient(url, options, (err: Error | null, client: any) => {
+    createClient(url, options, (err, client) => {
       if (err) {
         reject(err);
       } else {
@@ -18,21 +23,22 @@ const createClientAsync = (url: string, options: any = {}): Promise<any> => {
       }
     });
   });
-};
+}
 
 /**
- * Servicio para interactuar con el Web Service de Facturación Electrónica (WSFE) de AFIP.
- * Permite emitir facturas electrónicas (CAE) usando el método `FECAESolicitar`.
+ * Servicio para interactuar con WSFE de AFIP.
  */
 export class WsfeService {
-  // URLs oficiales de AFIP
-  private readonly WSDL_WSFE_HOMO = 'https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL';
-  private readonly WSDL_WSFE_PROD = 'https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL';
+  private readonly WSDL_WSFE_HOMO =
+    "https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL";
+  private readonly WSDL_WSFE_PROD =
+    "https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL";
 
   /**
    * Constructor del servicio WSFE.
-   * @param ticketService - Servicio encargado de obtener el TA (Token y Sign) desde WSAA.
-   * @param esDemo - Si es `true`, usa el entorno de homologación (HOMO). Si es `false`, usa producción.
+   * @param {TicketService} ticketService - Servicio para obtener TA.
+   * @param {boolean} esDemo - Entorno de homologación o producción.
+   * @return {void}
    */
   constructor(
     private ticketService: TicketService,
@@ -40,308 +46,256 @@ export class WsfeService {
   ) {}
 
   /**
-   * Obtiene la URL del WSDL según el entorno (homologación o producción).
+   * Obtiene la URL del WSDL según el entorno.
+   * @return {string} URL del WSDL.
    */
   private get wsdlUrl(): string {
     return this.esDemo ? this.WSDL_WSFE_HOMO : this.WSDL_WSFE_PROD;
   }
 
   /**
-   * Emite una factura electrónica y obtiene el CAE (Código de Autorización Electrónico).
-   * @param factura - Objeto con los datos de la factura a emitir.
-   * @returns Promesa con la respuesta estructurada (ArcaResponse).
+   * Emite una factura electrónica y obtiene el CAE.
+   * @param {FacturaElectronica} factura - Datos de la factura.
+   * @return {Promise<ArcaResponse>} Respuesta estructurada.
    */
   async emitir(factura: FacturaElectronica): Promise<ArcaResponse> {
     try {
-      // 1. Obtener el Token de Autorización (TA) del servicio WSAA
       const ta = await this.ticketService.obtener();
-
-      // 2. Crear cliente SOAP con logging para depuración
-      const client = await createClientAsync(this.wsdlUrl, {
-        wsdl_options: { rejectUnauthorized: false }, // Necesario por certificados auto-firmados
+      const client = await createSoapClient(this.wsdlUrl, {
+        wsdl_options: {rejectUnauthorized: false},
         forceSoap12Headers: false,
-        debug: true,      // Activa logs generales
-        soapDebug: true   // Muestra XML de request/response
+        debug: true,
+        soapDebug: true,
       });
 
-      // 3. Autenticación (Auth) requerida por AFIP
       const auth = {
         Token: ta.token,
         Sign: ta.sign,
-        Cuit: Number(this.ticketService['cuit']) // Asegura que sea número
+        Cuit: Number(this.ticketService.cuit),
       };
 
-      // 4. Calcular CbteDesde y CbteHasta (AFIP espera 0 si no se conoce)
-      const cbteDesde = factura.cbteDesde ? Number(factura.cbteDesde) : 0;
-      const cbteHasta = factura.cbteHasta ? Number(factura.cbteHasta) : 0;
+      // Preparar valores para evitar ternarios
+      let cbteDesde = 0;
+      if (factura.cbteDesde !== undefined) {
+        cbteDesde = Number(factura.cbteDesde);
+      }
 
-      // 5. Estructura correcta del request (FeCAEReq) según el WSDL de AFIP
+      let cbteHasta = 0;
+      if (factura.cbteHasta !== undefined) {
+        cbteHasta = Number(factura.cbteHasta);
+      }
+
+      let monCotiz = 1.0;
+      if (factura.monCotiz !== undefined) {
+        monCotiz = Number(factura.monCotiz);
+      }
+
       const feCAEReq = {
         FeCabReq: {
           CantReg: 1,
-          PtoVta: Number(factura.puntoVenta), 
-          CbteTipo: Number(factura.tipoComprobante), // Ej: 6 = Factura B
+          PtoVta: Number(factura.puntoVenta),
+          CbteTipo: Number(factura.tipoComprobante),
         },
         FeDetReq: {
           FECAEDetRequest: {
-            Concepto: Number(factura.concepto),           // 1=Producto, 2=Servicio, 3=Producto y Servicio
-            DocTipo: Number(factura.tipoDocumento),       // 80=CUIL, 86=CUIT, 96=DNI, etc.
+            Concepto: Number(factura.concepto),
+            DocTipo: Number(factura.tipoDocumento),
             DocNro: Number(factura.nroDocumento),
             CbteDesde: cbteDesde,
             CbteHasta: cbteHasta,
-            CbteFch: factura.cbteFecha,                   // Formato AAAAMMDD
-            ImpTotal: Number(factura.impTotal),           // Total con IVA
-            ImpTotConc: Number(factura.impTotConc),       // Importe no gravado (exento)
-            ImpNeto: Number(factura.impNeto),             // Base imponible
-            ImpOpEx: Number(factura.impOpEx),             // Importe exento
-            ImpIVA: Number(factura.impIVA),               // Total IVA
-            ImpTrib: Number(factura.impTrib),             // Otros tributos
-            FchServDesde: factura.fchServDesde || '',   // Solo para servicios
-            FchServHasta: factura.fchServHasta || '',
-            FchVtoPago: factura.fchVtoPago || '',
-            MonId: factura.monId || 'PES',                // 'PES' = Pesos Argentinos
-            MonCotiz: Number(factura.monCotiz) || 1.0,    // Cotización (1 para PES)
-            CanMisMonExt: factura.CanMisMonExt || 'S',    // 'S' o 'N'
-            CondicionIVAReceptorId: Number(factura.CondIVAReceptorId),
-            CondicionIVAReceptorDesc: factura.CondIVAReceptorDesc,
-
-            // Campos opcionales (solo si tienen valor)
-            CbtesAsoc: factura.cbtesAsoc?.length ? factura.cbtesAsoc : [],
-            Tributos: factura.tributos?.length ? factura.tributos : [],
-            Iva: factura.iva?.length ? factura.iva : [],
-            Opcionales: factura.opcionales?.length ? factura.opcionales : [],
-            Compradores: factura.compradores?.length ? factura.compradores : [],
-            PeriodoAsoc: factura.PeriodoAsoc?.length ? factura.PeriodoAsoc : [],
-            Actividades: factura.actividades?.length ? factura.actividades : []
-          }
-        }
+            CbteFch: factura.cbteFecha,
+            ImpTotal: Number(factura.impTotal),
+            ImpTotConc: Number(factura.impTotConc),
+            ImpNeto: Number(factura.impNeto),
+            ImpOpEx: Number(factura.impOpEx),
+            ImpTrib: Number(factura.impTrib),
+            ImpIVA: Number(factura.impIVA),
+            FchServDesde: factura.fchServDesde || "",
+            FchServHasta: factura.fchServHasta || "",
+            FchVtoPago: factura.fchVtoPago || "",
+            MonId: factura.monId || "PES",
+            MonCotiz: monCotiz,
+            CanMisMonExt: factura.CanMisMonExt || "S",
+            CondicionIVAReceptorId: Number(
+              factura.CondIVAReceptorId
+            ),
+            CbtesAsoc: factura.cbtesAsoc || [],
+            Tributos: factura.tributos || [],
+            Iva: factura.iva || [],
+            Opcionales: factura.opcionales || [],
+            Compradores: factura.compradores || [],
+            Actividades: factura.actividades || [],
+          },
+        },
       };
 
-      // 🔍 Logs útiles para debugging
-      console.log('🔧 [WSFE] Auth:', JSON.stringify(auth, null, 2));
-      console.log('🔧 [WSFE] FeCAEReq:', JSON.stringify(feCAEReq, null, 2));
+      const result = await new Promise<Record<string, unknown>>(
+        (resolve, reject) => {
+          const soapClient = client as Record<string, unknown>;
+          soapClient.FECAESolicitar(
+            {Auth: auth, FeCAEReq: feCAEReq},
+            (err: Error | null, res: Record<string, unknown>) => {
+              if (err) {
+                reject(
+                  new ArcaError(
+                    "Error de conexión con WSFE",
+                    "WSFE_SOAP_ERROR",
+                    err.message || "Error desconocido en SOAP",
+                    err
+                  )
+                );
+                return;
+              }
 
-      // 6. Llamar al método FECAESolicitar del servicio SOAP
-      const result = await new Promise<any>((resolve, reject) => {
-        client.FECAESolicitar({ Auth: auth, FeCAEReq: feCAEReq }, (err: any, res: any) => {
-          if (err) {
-            console.error('❌ [WSFE] Error de conexión SOAP:', err);
-            return reject(new ArcaError(
-              'Error de conexión con WSFE',
-              'WSFE_SOAP_ERROR',
-              err.message || 'Error desconocido en SOAP',
-              err
-            ));
-          }
+              const fault = (res as Record<string, unknown>).Fault;
+              if (fault) {
+                const f = fault as Record<string, unknown>;
+                reject(
+                  new ArcaError(
+                    "Error SOAP en WSFE",
+                    "WSFE_SOAP_FAULT",
+                    `${f.faultcode} - ${f.faultstring}`
+                  )
+                );
+                return;
+              }
 
-          // ✅ Validar si hay un Fault en la respuesta
-          if (res && res.Fault) {
-            const fault = res.Fault;
-            return reject(new ArcaError(
-              'Error SOAP en WSFE',
-              'WSFE_SOAP_FAULT',
-              `${fault.faultcode} - ${fault.faultstring}`
-            ));
-          }
+              const responseResult = (res as Record<string, unknown>)
+                .FECAESolicitarResult;
+              if (!responseResult) {
+                reject(
+                  new ArcaError(
+                    "Respuesta inválida del servicio WSFE",
+                    "WSFE_INVALID_RESPONSE",
+                    JSON.stringify(res)
+                  )
+                );
+                return;
+              }
 
-          // Validar que la respuesta tenga el resultado esperado
-          if (!res || !res.FECAESolicitarResult) {
-            return reject(new ArcaError(
-              'Respuesta inválida del servicio WSFE',
-              'WSFE_INVALID_RESPONSE',
-              `${JSON.stringify(res)}`
-            ));
-          }
+              resolve(responseResult);
+            }
+          );
+        }
+      );
 
-          resolve(res.FECAESolicitarResult);
-        });
-      });
-
-      // 7. Extraer la respuesta del primer comprobante
- //     const caeResponse = result?.FeDetResp?.FECAEDetResponse?.[0];
-      console.log("📩 Respuesta completa de AFIP:", JSON.stringify(result, null, 2));
-
-      // === MANEJO DE LA RESPUESTA ===
- //     const cabecera = result.FeCabResp;
-      const detalle = result.FeDetResp?.FECAEDetResponse?.[0];
-
-      if (!detalle) {
+      const feDetResp = (result as Record<string, unknown>).FeDetResp;
+      if (!feDetResp) {
         throw new ArcaError(
-          'No se recibió respuesta del comprobante',
-          'WSFE_NO_DETALLE',
-          'No se encontró FECAEDetResponse en la respuesta'
+          "No se recibió respuesta del comprobante",
+          "WSFE_NO_DETALLE",
+          "FeDetResp ausente en la respuesta"
         );
       }
 
-      // if (!caeResponse) {
-      //   throw new ArcaError(
-      //     'No se recibió respuesta válida del comprobante',
-      //     'WSFE_NO_CAE_RESPONSE',
-      //     `${JSON.stringify(result)}`
-      //   );
-      // }
-
-      // 8. Manejo de errores globales (nivel de lote)
-      // if (result.Errors) {
-      //   const errList = result.Errors.Err;
-      //   if (errList) {
-      //     const errorList = Array.isArray(errList) ? errList : [errList];
-      //     const firstError = errorList[0];
-      //     const afipCode = firstError.Code || firstError.ErrCode;
-      //     const afipMsg = firstError.Msg || firstError.ErrMsg;
-      
-      //     throw new ArcaError(
-      //       `Error global de AFIP: ${afipMsg}`,
-      //       `AFIP_ERROR_${afipCode}`,
-      //       afipMsg
-      //     );
-      //   }
-      // }
-
-      // 8. Errores globales (excluyentes) → Rechazo total
-      if (result.Errors && result.Errors.Err) {
-        const errs = Array.isArray(result.Errors.Err) ? result.Errors.Err : [result.Errors.Err];
-        const first = errs[0];
+      const detArray = (feDetResp as Record<string, unknown>)
+        .FECAEDetResponse;
+      if (!Array.isArray(detArray) || detArray.length === 0) {
         throw new ArcaError(
-          `Error global`,
+          "No se recibió respuesta del comprobante",
+          "WSFE_NO_DETALLE",
+          "FECAEDetResponse vacío o no es array"
+        );
+      }
+
+      const detalle = detArray[0] as Record<string, unknown>;
+
+      // Errores globales
+      const errors = (result as Record<string, unknown>).Errors;
+      if (errors && (errors as Record<string, unknown>).Err) {
+        const errList = (errors as Record<string, unknown>).Err;
+        const errs = Array.isArray(errList) ? errList : [errList];
+        const first = errs[0] as Record<string, unknown>;
+        throw new ArcaError(
+          "Error global",
           `AFIP_ERROR_${first.Code}`,
           `${first.Code} - ${first.Msg}`
         );
       }
 
-      // 9. Eventos (informativos)
+      // Eventos
       const eventos: string[] = [];
-      if (result.Events && result.Events.Evt) {
-        const evts = Array.isArray(result.Events.Evt) ? result.Events.Evt : [result.Events.Evt];
-        eventos.push(...evts.map((e: any) => e.Msg || 'Evento sin mensaje'));
+      const events = (result as Record<string, unknown>).Events;
+      if (events && (events as Record<string, unknown>).Evt) {
+        const evtList = (events as Record<string, unknown>).Evt;
+        const evts = Array.isArray(evtList) ? evtList : [evtList];
+        for (const e of evts) {
+          const msg = (e as Record<string, unknown>).Msg;
+          eventos.push(String(msg || "Evento sin mensaje"));
+        }
       }
 
-      // 10. Observaciones (no excluyentes)
+      // Observaciones
       const observaciones: string[] = [];
-      if (detalle.Observaciones && detalle.Observaciones.Obs) {
-        const obsList = Array.isArray(detalle.Observaciones.Obs)
-          ? detalle.Observaciones.Obs
-          : [detalle.Observaciones.Obs];
-        observaciones.push(...obsList.map((o: any) => `${o.Code || o.CodObs}: ${o.Msg || o.Detalle}`));
+      const obsList = (detalle as Record<string, unknown>).Observaciones?.Obs;
+      if (obsList) {
+        const list = Array.isArray(obsList) ? obsList : [obsList];
+        for (const o of list) {
+          const code = (o as Record<string, unknown>).Code;
+          const msg = (o as Record<string, unknown>).Msg;
+          observaciones.push(`${code}: ${msg}`);
+        }
       }
 
-      // 11. Resultado del comprobante
-      switch (detalle.Resultado) {
-        case 'A': // Aprobado
-          const cae = detalle.CAE;
-          const vto = this.parseAFIPDate(detalle.CAEFchVto);
-          const cbteNumero = detalle.CbteDesde;
-
+      const resultado = (detalle as Record<string, unknown>).Resultado as string;
+      switch (resultado) {
+        case "A":
           return {
             success: true,
-            cae,
-            caeFechaVencimiento: vto,
-            numero: cbteNumero,
-            puntoVenta: factura.puntoVenta,
-            tipoComprobante: factura.tipoComprobante,
-            message: 'Factura emitida con éxito',
-            observaciones: observaciones.length > 0 ? observaciones : undefined,
-            eventos: eventos.length > 0 ? eventos : undefined
-          };
+            cae: (detalle as Record<string, unknown>).CAE as string,
+          caeFechaVencimiento: this.parseAFIPDate(
+            (detalle as Record<string, unknown>).CAEFchVto as string
+          ),
+          numero: (detalle as Record<string, unknown>).CbteDesde as number,
+          puntoVenta: factura.puntoVenta,
+          tipoComprobante: factura.tipoComprobante,
+          message: "Factura emitida con éxito",
+          observaciones: observaciones.length > 0 ? 
+            observaciones : undefined,
+          eventos: eventos.length > 0 ? eventos : undefined,
+        };
 
-        case 'R': // Rechazado
-          const motivoRechazo = observaciones.length > 0
-            ? observaciones[0]
-            : 'Rechazo sin motivo detallado';
+      case "R":
+        throw new ArcaError(
+          "Factura rechazada",
+          "CAE_RECHAZADA",
+          observaciones.length > 0 ?
+            observaciones[0] : "Rechazo sin motivo detallado"
+        );
 
-          throw new ArcaError(
-            `Factura rechazada`,
-            'CAE_RECHAZADA',
-            motivoRechazo
-          );
+      case "P":
+        console.warn(
+          "⚠️ Factura aprobada con observaciones:",
+          observaciones
+        );
+        return {
+          success: true,
+          cae: (detalle as Record<string, unknown>).CAE as string,
+          caeFechaVencimiento: this.parseAFIPDate(
+            (detalle as Record<string, unknown>).CAEFchVto as string
+          ),
+          numero: (detalle as Record<string, unknown>).CbteDesde as number,
+          puntoVenta: factura.puntoVenta,
+          tipoComprobante: factura.tipoComprobante,
+          message: "Factura emitida con observaciones",
+          observaciones,
+          eventos: eventos.length > 0 ? eventos : undefined,
+        };
 
-        case 'P': // Aprobado con observaciones
-          const caeParcial = detalle.CAE;
-          const vtoParcial = this.parseAFIPDate(detalle.CAEFchVto);
-          const cbteNumParcial = detalle.CbteDesde;
-
-          console.warn('⚠️ Factura aprobada con observaciones:', observaciones);
-
-          return {
-            success: true,
-            cae: caeParcial,
-            caeFechaVencimiento: vtoParcial,
-            numero: cbteNumParcial,
-            puntoVenta: factura.puntoVenta,
-            tipoComprobante: factura.tipoComprobante,
-            message: 'Factura emitida con observaciones',
-            observaciones,
-            eventos: eventos.length > 0 ? eventos : undefined
-          };
-
-        default:
-          throw new ArcaError(
-            'Resultado desconocido del WSFE',
-            'WSFE_RESULTADO_DESCONOCIDO',
-            `${detalle.Resultado}`
-          );
-      }      
-      
-
-
-
-
-
-
-
-
-
-      // 9. Manejo de errores por comprobante (Resultado !== 'A')
-      // if (caeResponse.Resultado !== 'A') {
-      //   const obsList = caeResponse.Observaciones?.Obs || [];
-      //   const firstObs = Array.isArray(obsList) ? obsList[0] : obsList;
-
-      //   const code = firstObs?.Code || firstObs?.CodObs || 'N/A';
-      //   const detail = firstObs?.Detalle || 'Sin detalle';
-
-      //   console.error("caeResponse", caeResponse)
-      //   console.error("Resultado", caeResponse.Resultado)
-      //   console.error("Observaciones", caeResponse.Observaciones)
-      //   console.error("Obs", caeResponse.Observaciones.Obs)
-      //   console.error("Obs[0]", caeResponse.Observaciones.Obs[0])
-      //   console.error("Obs[0].Code", caeResponse.Observaciones.Obs[0].Code)
-      //   console.error("Obs[0].Detalle", caeResponse.Observaciones.Obs[0].Detalle)
-      //   console.error("Obs[0].CodObs", caeResponse.Observaciones.Obs[0].CodObs)
-      //   console.error("detail", detail)
-
-
-
-      //   throw new ArcaError(
-      //     `Factura rechazada`,
-      //     `CAE_RECHAZADA_${code}`,
-      //     `${detail}`
-      //   );
-      // }
-
-      // // 10. ✅ Éxito: Extraer datos del CAE
-      // const cae = caeResponse.CAE;
-      // const vto = this.parseAFIPDate(caeResponse.CAEFchVto);
-      // const cbteNumero = caeResponse.CbteDesde;
-
-      // return {
-      //   success: true,
-      //   cae,
-      //   caeFechaVencimiento: vto,
-      //   numero: cbteNumero,
-      //   puntoVenta: factura.puntoVenta,
-      //   tipoComprobante: factura.tipoComprobante,
-      //   message: 'Factura emitida con éxito'
-      // };
-
+      default:
+        throw new ArcaError(
+          "Resultado desconocido del WSFE",
+          "WSFE_RESULTADO_DESCONOCIDO",
+          String(resultado)
+        );
+      }
     } catch (error) {
-      // Re-lanzar errores personalizados
-      if (error instanceof ArcaError) throw error;
-
-      // Registrar error inesperado
-      console.error('🚨 [WSFE] Error inesperado en emitir():', error);
+      if (error instanceof ArcaError) {
+        throw error;
+      }
       throw new ArcaError(
-        'Error interno al emitir factura',
-        'INTERNAL_ERROR',
+        "Error interno al emitir factura",
+        "INTERNAL_ERROR",
         error instanceof Error ? error.message : String(error),
         error
       );
@@ -349,38 +303,15 @@ export class WsfeService {
   }
 
   /**
-   * Convierte una fecha en formato AFIP (AAAAMMDD como string o número) a un objeto Date.
-   * @param afipDate - Fecha en formato AAAAMMDD.
-   * @returns Objeto Date.
+   * Convierte fecha AAAAMMDD a Date.
+   * @param {string | number} afipDate - Fecha en formato AAAAMMDD.
+   * @return {Date} Objeto Date.
    */
   private parseAFIPDate(afipDate: string | number): Date {
-    const str = String(afipDate).padStart(8, '0');
+    const str = String(afipDate).padStart(8, "0");
     const year = parseInt(str.substring(0, 4), 10);
-    const month = parseInt(str.substring(4, 6), 10) - 1; // JS: Enero = 0
+    const month = parseInt(str.substring(4, 6), 10) - 1;
     const day = parseInt(str.substring(6, 8), 10);
     return new Date(year, month, day);
   }
 }
-
-
-
-
-
-// import { createClient } from 'soap';
-// import { FacturaElectronica, ArcaResponse, ArcaErrorResponse } from './modelos';
-// import { ArcaError } from './errores';
-// import { TicketService } from './ticket.Service';
-
-// const createClientAsync = (url: string, options: any = {}): Promise<any> => {
-//   return new Promise((resolve, reject) => {
-//     createClient(url, options, (err: Error | null, client: any) => {
-//       if (err) {
-//         reject(err);
-//       } else {
-//         resolve(client);
-//       }
-//     });
-//   });
-// };
-
-
