@@ -12,7 +12,7 @@ class ArcaError extends Error {
         this.errorCode = errorCode;
         this.details = details;
         this.originalError = originalError;
-        this.name = 'ArcaError';
+        this.name = "ArcaError";
     }
 }
 exports.ArcaError = ArcaError;

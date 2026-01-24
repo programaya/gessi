@@ -1,3 +1,4 @@
+// .eslintrc.js
 module.exports = {
   root: true,
   env: {
@@ -18,8 +19,8 @@ module.exports = {
     sourceType: "module",
   },
   ignorePatterns: [
-    "/lib/**/*", // Ignore built files.
-    "/generated/**/*", // Ignore generated files.
+    "/lib/**/*",
+    "/generated/**/*",
   ],
   plugins: [
     "@typescript-eslint",
@@ -29,5 +30,11 @@ module.exports = {
     "quotes": ["error", "double"],
     "import/no-unresolved": 0,
     "indent": ["error", 2],
+
+    // 🔥 Agrega esta regla para resolver el problema de { }
+    "object-curly-spacing": ["error", "never"],
+
+    // Opcional: también aplica a destructuring y otros contextos
+    "object-curly-newline": "off", // evita conflictos
   },
 };

@@ -1,5 +1,4 @@
-
-// productos-form-gral.component.ts
+// stock/productos-form/form-imp/productos-form-imp.component.ts
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NgIf, CommonModule } from '@angular/common';
@@ -22,7 +21,7 @@ import { NgxCurrencyDirective } from "ngx-currency";
 
 
 //Datos
-import { Producto  } from '@dbTabla/producto.model'
+import { Producto } from '@dbTabla/producto.model'
 import { ProductosFormService } from '../productos.form.service';
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 import { TipoService } from '../../share/tipo/tipo-stock.service';
@@ -32,29 +31,29 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from "@angular/material/tooltip";
 
 @Component({
-selector: 'app-tab-imp-product',
-standalone: true,
-imports: [
-    RouterLink,
-    ReactiveFormsModule,
-    NgIf,
-    CommonModule,
-    // Material
-    MatTabsModule,
-    MatCardModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonToggleModule,
-    MatSlideToggleModule,
-    MatInputModule,
-    MatIcon,
-    NgxCurrencyDirective,
-    MatTooltip
-],
-templateUrl: './productos-form-imp.component.html',
-styleUrl: './productos-form-imp.component.scss'
+   selector: 'app-tab-imp-product',
+   standalone: true,
+   imports: [
+      RouterLink,
+      ReactiveFormsModule,
+      NgIf,
+      CommonModule,
+      // Material
+      MatTabsModule,
+      MatCardModule,
+      MatButtonModule,
+      MatFormFieldModule,
+      MatInputModule,
+      MatSelectModule,
+      MatButtonToggleModule,
+      MatSlideToggleModule,
+      MatInputModule,
+      MatIcon,
+      NgxCurrencyDirective,
+      MatTooltip
+   ],
+   templateUrl: './productos-form-imp.component.html',
+   styleUrl: './productos-form-imp.component.scss'
 })
 
 export class ProductosFormImpComponent implements OnInit, OnDestroy {
@@ -78,7 +77,7 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
    //datoGroup: FormGroup = new FormGroup({});
 
    private _productoCambio!: Subscription;
-   
+
    // Suscripciones y observables 
    private _formValidationSub!: Subscription;
    private _unsubscribeAll = new RxjsSubject<void>();
@@ -98,7 +97,7 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
       this.datosProducto = this.#formService.getProducto()
-      
+
    }
 
    // -----------------------------------------------------------------------------------------------------
@@ -129,38 +128,38 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
 
       // Cambios en el form
       this._productoCambio = this.#formService.producto$
-                              .pipe(rxjsTakeUntil(this._unsubscribeAll))
-                              .subscribe(producto => {
-      //   console.log('[HIJO - PRECIO] Producto recibido del servicio:', producto);
+         .pipe(rxjsTakeUntil(this._unsubscribeAll))
+         .subscribe(producto => {
+            //   console.log('[HIJO - PRECIO] Producto recibido del servicio:', producto);
 
-         this.datosProducto = producto;
+            this.datosProducto = producto;
 
-         // Texto de Campos
-         // if (this.datosProducto.tipo == "servicio") {
-         //    this.txtCostoProducto  = "Costo Producto"
-         //    this.txtCostoAdicional = "Costo Adicional"
-         //    this.txtCostoTotal     = "Costo Operativo"
+            // Texto de Campos
+            // if (this.datosProducto.tipo == "servicio") {
+            //    this.txtCostoProducto  = "Costo Producto"
+            //    this.txtCostoAdicional = "Costo Adicional"
+            //    this.txtCostoTotal     = "Costo Operativo"
 
-         // } else if (this.datosProducto.tipo == "fabricado") {
-         //    this.txtCostoProducto  = "Costo Insumos"
-         //    this.txtCostoAdicional = "Costo Mano de Obra"
-         //    this.txtCostoTotal     = "Costo Total"
+            // } else if (this.datosProducto.tipo == "fabricado") {
+            //    this.txtCostoProducto  = "Costo Insumos"
+            //    this.txtCostoAdicional = "Costo Mano de Obra"
+            //    this.txtCostoTotal     = "Costo Total"
 
-         // } else {
-         //    this.txtCostoProducto  = "Costo Producto"
-         //    this.txtCostoAdicional = "Costo Adicional"
-         //    this.txtCostoTotal     = "Costo Reposición"
-   
-         // }   
+            // } else {
+            //    this.txtCostoProducto  = "Costo Producto"
+            //    this.txtCostoAdicional = "Costo Adicional"
+            //    this.txtCostoTotal     = "Costo Reposición"
 
-         // Datos
-         // if (producto.datos) {
-         //    this.enDolares = this.#tipoService.tieneDatoPorNombre(producto.datos, 'enDolares');
-         //    this.mayorista = this.#tipoService.tieneDatoPorNombre(producto.datos, 'mayorista');
-         //    this.actualizaPrecio = this.#tipoService.tieneDatoPorNombre(producto.datos, 'actualizaPrecio');
-         //  }
+            // }   
 
-      });
+            // Datos
+            // if (producto.datos) {
+            //    this.enDolares = this.#tipoService.tieneDatoPorNombre(producto.datos, 'enDolares');
+            //    this.mayorista = this.#tipoService.tieneDatoPorNombre(producto.datos, 'mayorista');
+            //    this.actualizaPrecio = this.#tipoService.tieneDatoPorNombre(producto.datos, 'actualizaPrecio');
+            //  }
+
+         });
 
 
    }
@@ -177,7 +176,7 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
    //* Inicialización y Construcción del Formulario
    // -----------------------------------------------------------------------------------------------------
 
-   construyeForm(){
+   construyeForm() {
       const datosActuales = this.#formService.getProducto();
       this.datosProducto = datosActuales;
 
@@ -189,22 +188,22 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
 
       // Inicializa o actualiza el FormGroup
       if (!this.datoGroup) {
-        this.datoGroup = this.#fb.group({
+         this.datoGroup = this.#fb.group({
 
-         iva:      [datosActuales.iva || 5, [Validators.required]],
-         ingBr:    [datosActuales.ingBr || '', [Validators.min(0.01)]],
-         impIntI:  [datosActuales.impIntI || '', [Validators.min(0.01)]],
-         impIntP:  [datosActuales.impIntP || '', [Validators.min(0.01)]],
-         PersIva:  [datosActuales.PersIva || '', [Validators.min(0.01)]],
-         PersIB:   [datosActuales.PersIB || '', [Validators.min(0.01)]],
-         PersGan:  [datosActuales.PersGan || '', [Validators.min(0.01)]],
-         ImpNac:   [datosActuales.ImpNac || '', [Validators.min(0.01)]],
-         ImpMun:   [datosActuales.ImpMun || '', [Validators.min(0.01)]],
-         ImpPrv:   [datosActuales.ImpPrv || '', [Validators.min(0.01)]]
-        });
+            iva: [datosActuales.iva || 5, [Validators.required]],
+            ingBr: [datosActuales.ingBr || '', [Validators.min(0.01)]],
+            impIntI: [datosActuales.impIntI || '', [Validators.min(0.01)]],
+            impIntP: [datosActuales.impIntP || '', [Validators.min(0.01)]],
+            PersIva: [datosActuales.PersIva || '', [Validators.min(0.01)]],
+            PersIB: [datosActuales.PersIB || '', [Validators.min(0.01)]],
+            PersGan: [datosActuales.PersGan || '', [Validators.min(0.01)]],
+            ImpNac: [datosActuales.ImpNac || '', [Validators.min(0.01)]],
+            ImpMun: [datosActuales.ImpMun || '', [Validators.min(0.01)]],
+            ImpPrv: [datosActuales.ImpPrv || '', [Validators.min(0.01)]]
+         });
 
       } else {
-        this.datoGroup.patchValue(datosActuales, { emitEvent: false });
+         this.datoGroup.patchValue(datosActuales, { emitEvent: false });
 
       };
 
@@ -218,25 +217,25 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
       this.suscribirACambiosDeCampos();
 
       //Inicializar visibilidad basada en valores iniciales
-//      this._onMayoristaChange(mayoristaInicial);
+      //      this._onMayoristaChange(mayoristaInicial);
 
       // Calcular el valor inicial del descuento
-//      this.calcularPublicoConDescuento();
+      //      this.calcularPublicoConDescuento();
    }
 
    private _aplicarDisableCampos(): void {
       Object.keys(this.camposConfig).forEach(nombreCampo => {
-        const config = this.camposConfig[nombreCampo];
-        const control = this.datoGroup.get(nombreCampo);
-    
-        if (control) {
-          if (config && config.disable === true) {
-            control.disable({ emitEvent: false });
-          } else {
-            control.enable({ emitEvent: false });
-          }
+         const config = this.camposConfig[nombreCampo];
+         const control = this.datoGroup.get(nombreCampo);
 
-        }
+         if (control) {
+            if (config && config.disable === true) {
+               control.disable({ emitEvent: false });
+            } else {
+               control.enable({ emitEvent: false });
+            }
+
+         }
       });
    }
 
@@ -260,12 +259,12 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
 
       // Suscripción para campos directos del producto
       ([
-         'iva', 
-         'ingBr', 
+         'iva',
+         'ingBr',
          'impIntI',
-         'impIntP', 
-         'PersIva', 
-         'PersIB', 
+         'impIntP',
+         'PersIva',
+         'PersIB',
          'PersGan',
          'ImpNac',
          'ImpMun',
@@ -285,7 +284,7 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
             //    this.calcularPublicoConDescuento();
             // }
 
-        
+
          });
       });
    }
@@ -322,5 +321,5 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
    }
 
 
-  
+
 }

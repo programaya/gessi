@@ -44,6 +44,7 @@ import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/
 import { LegalComponent } from './legal/legal.component';
 
 import { PDFCrearComponent } from './pdfCrear/pdfCrear.component'
+import { ClientesListComponent } from './clientes/clientes-list/clientes-list.component';
 
 export const routes: Routes = [
 
@@ -85,6 +86,18 @@ export const routes: Routes = [
         canActivate: [SesionGuard],
         children: [
             { path: 'emitir', component: FacturacionComponent },
+        ]
+    },
+
+    // Clientes
+    {
+        path: 'clientes',
+        component: StockPageComponent,
+        canActivate: [SesionGuard],
+        children: [
+            { path: 'listado', component: ClientesListComponent },
+            //           { path: 'edita-cliente/:id', component: ClientesFormComponent },
+
         ]
     },
 

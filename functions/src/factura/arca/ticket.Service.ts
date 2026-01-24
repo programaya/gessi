@@ -1,4 +1,4 @@
-// functions/src/afip/index.ts
+// functions/src/factura/arca/ticketService.ts
 
 import { createClient } from 'soap';
 import * as admin from 'firebase-admin';
@@ -13,7 +13,7 @@ import { ArcaError } from './errores';
 admin.initializeApp();
 // }else {
 //   console.log("longitud", admin.apps.length)
-  //admin.app();
+//admin.app();
 // } 
 
 const db = admin.firestore();
@@ -35,12 +35,11 @@ export class TicketService {
   private readonly _demo: boolean;
 
   constructor(
-      private credentials: ArcaCredentials, 
-      private esDemo: boolean = false
-      )
-       {
-        this.credenciales = this.credentials;
-        this._demo = this.esDemo;
+    private credentials: ArcaCredentials,
+    private esDemo: boolean = false
+  ) {
+    this.credenciales = this.credentials;
+    this._demo = this.esDemo;
 
   }
 
@@ -68,7 +67,7 @@ export class TicketService {
         const expTime = data?.expirationTime.toDate();
 
         if (expTime > new Date()) {
-           const ticket: TicketAcceso = {
+          const ticket: TicketAcceso = {
             token: data?.token,
             sign: data?.sign,
             expirationTime: expTime

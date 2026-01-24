@@ -1,4 +1,4 @@
-// productos-form.component.ts
+// stock/producto-form/productos-form.component.ts
 import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';

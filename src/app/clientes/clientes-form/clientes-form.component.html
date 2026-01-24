@@ -1,0 +1,75 @@
+<!-- File: src/app/stock/clientes-form/clientes-form.component.html -->
+<!-- Breadcrumb -->
+<div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
+    <h5 class="mb-0">
+        {{ tituloVentana }}
+    </h5>
+    <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
+        <li class="breadcrumb-item position-relative">
+            <a routerLink="/" class="d-inline-block position-relative">
+                <i class="ri-home-8-line"></i>
+                Inicio
+            </a>
+        </li>
+        <li class="breadcrumb-item position-relative">
+            Clientes
+        </li>
+        <li class="breadcrumb-item position-relative">
+            <a routerLink="/stock/clientes" class="d-inline-block position-relative">
+                Clientes
+            </a>
+
+        </li>
+        <li class="breadcrumb-item position-relative">
+            Edición
+        </li>
+    </ol>
+</div>
+
+<mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
+    <mat-card-content>
+        <form [formGroup]="datoGroup">
+            <div class="row">
+                <div class="col-lg-2">
+                    <div class="mb-25">
+                        <label class="main-label d-block lh-1 text-black">
+                            Tipo de Cliente
+                        </label>
+                        <mat-form-field>
+                            <mat-label>
+                                Tipo de Cliente
+                            </mat-label>
+                            <!-- <mat-select
+                                    placeholder="Tipo de Cliente"
+                                    required 
+                                    formControlName="tipo"
+                                    (valueChange)="onTipoChange($event)"
+                                    [value]="tipoSeleccionado">
+                                <mat-option value="">Selecciona un tipo</mat-option>
+                                <mat-option *ngFor="let tipo of tipos" 
+                                            [value]="tipo.id">{{ tipo.nombreMostrar }}
+                                </mat-option>
+                            </mat-select>    -->
+                        </mat-form-field>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                </div>
+                <div class="col-lg-2">
+
+                    <button mat-stroked-button class="daxa" (click)="onSave()"
+                        [disabled]="!(botonGuardarHabilitado$ | async)">
+                        <span>SALVAR</span>
+                    </button>
+
+                </div>
+            </div>
+        </form>
+    </mat-card-content>
+</mat-card>
+
+<!-- <mat-tab-group>                  
+  <mat-tab  label = "General" *ngIf="mostrarPestana('general')"> <app-tab-gral-cliente #tabForm></app-tab-gral-cliente> </mat-tab> 
+  <mat-tab  label = "Fiscal" *ngIf="mostrarPestana('fiscal')"> <app-tab-fiscal-cliente #tabForm></app-tab-fiscal-cliente> </mat-tab> 
+  <mat-tab  label = "Crédito" *ngIf="mostrarPestana('credito')"><app-tab-credito-cliente #tabForm></app-tab-credito-cliente> </mat-tab> 
+</mat-tab-group> -->

@@ -1,3 +1,5 @@
+// functions/src/mail/mailer.ts
+
 import * as nodemailer from 'nodemailer';
 
 // Cargar .env.local solo si estás en emulador o desarrollo

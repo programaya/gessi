@@ -1,4 +1,5 @@
 // functions/src/mail/enviarMail.ts
+
 import { onRequest } from 'firebase-functions/v2/https';
 import { Request, Response } from 'express';
 import { sendEmail } from './mailer';
@@ -12,7 +13,7 @@ export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: R
     return; // ✅ Esto es suficiente para salir
   }
 
-  const { destinatario, nombreUsuario, nombreEmpresa, enlace} = req.body;
+  const { destinatario, nombreUsuario, nombreEmpresa, enlace } = req.body;
 
   console.log('📧 Datos recibidos:', { destinatario, nombreUsuario, nombreEmpresa, enlace });
 
@@ -67,7 +68,7 @@ export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: R
     `;
 
     console.log('📧 Enviando correo a:', destinatario);
-    
+
     // Envía el correo
     await sendEmail(destinatario, `Invitación de ${nombreEmpresa}`, html);
 

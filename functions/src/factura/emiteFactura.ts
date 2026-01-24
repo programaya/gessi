@@ -1,4 +1,5 @@
-// functions/src/index.ts
+// functions/src/factura/emiteFactura.ts
+
 import { onRequest } from 'firebase-functions/v2/https';
 import { TicketService } from './arca/ticket.Service'
 import { Request, Response } from 'express';
@@ -17,7 +18,7 @@ export const emiteFactura = onRequest({ cors: true }, (req: Request, res: Respon
     res.status(405).json({ error: 'Método no permitido' });
     return; // ✅ return sin valor → Promise<void>
   }
-  
+
   const { credenciales, factura, demo = false } = req.body;
 
 
@@ -35,7 +36,7 @@ export const emiteFactura = onRequest({ cors: true }, (req: Request, res: Respon
   (async () => {
 
     try {
-      
+
       //? 1. Crear cliente Arca
       const ticket = new TicketService(credenciales, demo);
       const wsfe = new WsfeService(ticket, demo);
@@ -62,5 +63,5 @@ export const emiteFactura = onRequest({ cors: true }, (req: Request, res: Respon
 
       return { success: false, error: error.message };
     }
-  })();  
+  })();
 });

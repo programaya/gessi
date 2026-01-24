@@ -1,3 +1,5 @@
+// functions/src/factura/arca/wsfe.service.ts
+
 import { createClient } from 'soap';
 import { FacturaElectronica, ArcaResponse } from './modelos';
 import { ArcaError } from './errores';
@@ -37,7 +39,7 @@ export class WsfeService {
   constructor(
     private ticketService: TicketService,
     private esDemo: boolean = false
-  ) {}
+  ) { }
 
   /**
    * Obtiene la URL del WSDL según el entorno (homologación o producción).
@@ -79,7 +81,7 @@ export class WsfeService {
       const feCAEReq = {
         FeCabReq: {
           CantReg: 1,
-          PtoVta: Number(factura.puntoVenta), 
+          PtoVta: Number(factura.puntoVenta),
           CbteTipo: Number(factura.tipoComprobante), // Ej: 6 = Factura B
         },
         FeDetReq: {
@@ -158,11 +160,11 @@ export class WsfeService {
       });
 
       // 7. Extraer la respuesta del primer comprobante
- //     const caeResponse = result?.FeDetResp?.FECAEDetResponse?.[0];
+      //     const caeResponse = result?.FeDetResp?.FECAEDetResponse?.[0];
       console.log("📩 Respuesta completa de AFIP:", JSON.stringify(result, null, 2));
 
       // === MANEJO DE LA RESPUESTA ===
- //     const cabecera = result.FeCabResp;
+      //     const cabecera = result.FeCabResp;
       const detalle = result.FeDetResp?.FECAEDetResponse?.[0];
 
       if (!detalle) {
@@ -189,7 +191,7 @@ export class WsfeService {
       //     const firstError = errorList[0];
       //     const afipCode = firstError.Code || firstError.ErrCode;
       //     const afipMsg = firstError.Msg || firstError.ErrMsg;
-      
+
       //     throw new ArcaError(
       //       `Error global de AFIP: ${afipMsg}`,
       //       `AFIP_ERROR_${afipCode}`,
@@ -280,8 +282,8 @@ export class WsfeService {
             'WSFE_RESULTADO_DESCONOCIDO',
             `${detalle.Resultado}`
           );
-      }      
-      
+      }
+
 
 
 

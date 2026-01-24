@@ -1,12 +1,12 @@
+<!-- stock/productos-form/form-imp/productos-form-imp.component.html -->
 
 <!-- Edit Perfil -->
-<mat-card 
-    class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
+<mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
     <mat-card-content>
         <form [formGroup]="datoGroup">
             <div class="row">
 
-            <!-- PUBLICO -->
+                <!-- PUBLICO -->
                 <div class="col-lg-4">
                     <h5 class="title mt-0">
                         Impuestos Principales
@@ -22,12 +22,10 @@
                                     <mat-label>
                                         IVA
                                     </mat-label>
-                                    <mat-select
-                                            placeholder="IVA"
-                                            formControlName="iva">
-                                        <mat-option *ngFor="let alicuota of alicuotas" 
-                                                    [value]="alicuota.cod">{{ alicuota.nombre }}
-                                        </mat-option>     
+                                    <mat-select placeholder="IVA" formControlName="iva">
+                                        <mat-option *ngFor="let alicuota of alicuotas" [value]="alicuota.cod">{{
+                                            alicuota.nombre }}
+                                        </mat-option>
                                     </mat-select>
                                 </mat-form-field>
                             </div>
@@ -43,15 +41,13 @@
                                     <mat-label>
                                         Ingresos Brutos
                                     </mat-label>
-                                    <input
-                                    matInput
-                                    placeholder="% 0.00"
-                                    [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                    formControlName="ingBr"/>
+                                    <input matInput placeholder="% 0.00"
+                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                        formControlName="ingBr" />
                                 </mat-form-field>
                             </div>
                         </div>
-   
+
 
                         <!-- IMPUESTOS INTERNOS -->
                         <h5 class="title mt-0">
@@ -68,14 +64,12 @@
                                         <mat-label>
                                             Imp. Int. FIJO
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        placeholder="$ 0.00"
-                                        [currencyMask]="{prefix: '$ ', thousands: '.', decimal: ',' }"
-                                        formControlName="impIntI"/>
+                                        <input matInput placeholder="$ 0.00"
+                                            [currencyMask]="{prefix: '$ ', thousands: '.', decimal: ',' }"
+                                            formControlName="impIntI" />
                                     </mat-form-field>
                                 </div>
-                            </div>  
+                            </div>
                             <!-- IMPUESTO INTERNO PORCENTUAL -->
                             <div class="col-sm-4">
                                 <div class="mb-25">
@@ -86,20 +80,18 @@
                                         <mat-label>
                                             Imp. Int. Porcentual
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        placeholder="% 0.00"
-                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                        formControlName="impIntP"/>
+                                        <input matInput placeholder="% 0.00"
+                                            [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                            formControlName="impIntP" />
                                     </mat-form-field>
                                 </div>
-                            </div>                                
+                            </div>
                         </div>
                     </div>
                 </div>
- 
 
-            <!-- PERSEPCIONES -->
+
+                <!-- PERSEPCIONES -->
                 <div class="col-lg-4">
                     <h5 class="title mt-0">
                         Persepciones
@@ -115,11 +107,9 @@
                                     <mat-label>
                                         Persepción IVA
                                     </mat-label>
-                                    <input
-                                    matInput
-                                    placeholder="% 0.00"
-                                    [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                    formControlName="PersIva"/>
+                                    <input matInput placeholder="% 0.00"
+                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                        formControlName="PersIva" />
                                 </mat-form-field>
                             </div>
                         </div>
@@ -133,11 +123,9 @@
                                     <mat-label>
                                         Persepción Ing. Brutos
                                     </mat-label>
-                                    <input
-                                    matInput
-                                    placeholder="% 0.00"
-                                    [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                    formControlName="PersIB"/>
+                                    <input matInput placeholder="% 0.00"
+                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                        formControlName="PersIB" />
                                 </mat-form-field>
                             </div>
                         </div>
@@ -151,80 +139,72 @@
                                     <mat-label>
                                         Persepción Ganancias
                                     </mat-label>
-                                    <input
-                                    matInput
-                                    placeholder="% 0.00"
-                                    [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                    formControlName="PersGan"/>
+                                    <input matInput placeholder="% 0.00"
+                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                        formControlName="PersGan" />
                                 </mat-form-field>
                             </div>
                         </div>
                     </div>
                 </div>
 
-            <!-- OTROS IMPUESTOS -->
-            <div class="col-lg-4">
-                <h5 class="title mt-0">
-                    Otros Impuestos
-                </h5>
-                <div class="col">
-                    <!-- NACIONAL -->
-                    <div class="col-sm-4">
-                        <div class="mb-25">
-                            <label class="main-label d-block lh-1 text-black">
-                                Nacional
-                            </label>
-                            <mat-form-field>
-                                <mat-label>
+                <!-- OTROS IMPUESTOS -->
+                <div class="col-lg-4">
+                    <h5 class="title mt-0">
+                        Otros Impuestos
+                    </h5>
+                    <div class="col">
+                        <!-- NACIONAL -->
+                        <div class="col-sm-4">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
                                     Nacional
-                                </mat-label>
-                                <input
-                                matInput
-                                placeholder="% 0.00"
-                                [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                formControlName="ImpNac"/>
-                            </mat-form-field>
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Nacional
+                                    </mat-label>
+                                    <input matInput placeholder="% 0.00"
+                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                        formControlName="ImpNac" />
+                                </mat-form-field>
+                            </div>
                         </div>
-                    </div>
-                    <!-- PROVINCIAL -->
-                    <div class="col-sm-4">
-                        <div class="mb-25">
-                            <label class="main-label d-block lh-1 text-black">
-                                Provincial
-                            </label>
-                            <mat-form-field>
-                                <mat-label>
+                        <!-- PROVINCIAL -->
+                        <div class="col-sm-4">
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
                                     Provincial
-                                </mat-label>
-                                <input
-                                matInput
-                                placeholder="% 0.00"
-                                [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                formControlName="ImpMun"/>
-                            </mat-form-field>
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Provincial
+                                    </mat-label>
+                                    <input matInput placeholder="% 0.00"
+                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                        formControlName="ImpMun" />
+                                </mat-form-field>
+                            </div>
                         </div>
-                    </div>
-                    <!-- MUNICIPAL -->
-                    <div class="col-sm-4">
+                        <!-- MUNICIPAL -->
+                        <div class="col-sm-4">
 
-                        <div class="mb-25">
-                            <label class="main-label d-block lh-1 text-black">
-                                Municipal
-                            </label>
-                            <mat-form-field>
-                                <mat-label>
+                            <div class="mb-25">
+                                <label class="main-label d-block lh-1 text-black">
                                     Municipal
-                                </mat-label>
-                                <input
-                                matInput
-                                placeholder="% 0.00"
-                                [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                formControlName="ImpPrv"/>
-                            </mat-form-field>
+                                </label>
+                                <mat-form-field>
+                                    <mat-label>
+                                        Municipal
+                                    </mat-label>
+                                    <input matInput placeholder="% 0.00"
+                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                        formControlName="ImpPrv" />
+                                </mat-form-field>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>    
             </div>
         </form>
     </mat-card-content>
