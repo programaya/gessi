@@ -1,9 +1,13 @@
 // arca.service.ts
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { ArcaCredentials, 
-         ArcaResponse, 
-         FacturaElectronica } from '@cf/factura/arca/modelos'
+import {
+  ArcaCredentials,
+  ArcaResponse,
+  FacturaElectronica,
+  SolicitudConsultaPadronA13,
+  DatosFiscales
+} from '@cf/factura/arca/modelos';
 
 import { Observable } from 'rxjs';
 import { environment } from '@base/src/environments/environment';
@@ -33,8 +37,8 @@ export class ArcaService {
     }
 
     this._functionUrl = this._demo
-    ? 'http://localhost:5001/gessi-dips/us-central1'
-    : 'https://us-central1-gessi-dips.cloudfunctions.net'; 
+      ? 'http://localhost:5001/gessi-dips/us-central1'
+      : 'https://us-central1-gessi-dips.cloudfunctions.net';
 
   }
 
@@ -45,12 +49,33 @@ export class ArcaService {
     const functionUrl = this._demo
       ? 'http://localhost:5001/gessi-dips/us-central1/emiteFactura'
       : 'https://us-central1-gessi-dips.cloudfunctions.net/emiteFactura';
-  
+
     const demo = this._demo; //! este demo cambiara mas adelante
-  
-    const body = { credenciales, factura, demo};
-  
+
+    const body = { credenciales, factura, demo };
+
     return this._http.post<ArcaResponse>(functionUrl, body);
   }
 
+  /**
+ * Obtiene datos fiscales de un contribuyente desde AFIP usando WSCDCP13.
+ * @param credenciales Credenciales de AFIP (certUrl, keyUrl, cuit, etc.).
+ * @param solicitud Objeto con tipoDocumento y nroDocumento.
+ * @returns Observable que emite un objeto con 'success' y 'datosFiscales' o 'error'.
+ */
+  obtenerDatosFiscales(
+    credenciales: ArcaCredentials,
+    solicitud: SolicitudConsultaPadronA13
+  ): Observable<{ success: boolean, datosFiscales?: DatosFiscales, error?: string, details?: string }> {
+
+    const functionUrl = this._demo
+      ? 'http://localhost:5001/gessi-dips/us-central1/obtieneDatosFiscales' // Asegúrate de que el nombre coincida
+      : 'https://us-central1-gessi-dips.cloudfunctions.net/obtieneDatosFiscales'; // Asegúrate de que el nombre coincida
+
+    const demo = this._demo; // Puedes cambiar la lógica de demo aquí si es necesario
+
+    const body = { credenciales, solicitud, demo };
+
+    return this._http.post<{ success: boolean, datosFiscales?: DatosFiscales, error?: string, details?: string }>(functionUrl, body);
+  }
 }

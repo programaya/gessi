@@ -1,29 +1,30 @@
-// functions/src/index.ts
-import {onRequest} from "firebase-functions/v2/https";
-import {TicketService} from "../factura/arca/ticket.Service";
-import {Request, Response} from "express";
+// functions/src/padron/consultaPadron.ts
+
+import { onRequest } from "firebase-functions/v2/https";
+import { TicketService } from "../factura/arca/ticket.Service";
+import { Request, Response } from "express";
 // Importar nuevos elementos
-import {ConsultaPadronA13Service} from "../factura/arca/padron.service";
+import { ConsultaPadronA13Service } from "../factura/arca/padron.service";
 import {
   SolicitudConsultaPadronA13,
   RespuestaConsultaPadronA13,
 } from "../factura/arca/modelos";
-import {ArcaError} from "../factura/arca/errores";
+import { ArcaError } from "../factura/arca/errores";
 
-export const obtieneDatosFiscales = onRequest({cors: true},
+export const obtieneDatosFiscales = onRequest({ cors: true },
   async (req: Request, res: Response) => {
     console.log("📩 Llamada recibida a obtieneDatosFiscales");
 
     if (req.method !== "POST") {
-      res.status(405).json({error: "Método no permitido"});
+      res.status(405).json({ error: "Método no permitido" });
       return;
     }
 
-    const {credenciales, solicitud, demo = false} = req.body;
+    const { credenciales, solicitud, demo = false } = req.body;
 
     if (!credenciales || !solicitud) {
       console.warn("❌ Faltan datos en el cuerpo");
-      res.status(400).json({error: "Faltan credenciales o solicitud"});
+      res.status(400).json({ error: "Faltan credenciales o solicitud" });
       return;
     }
 
