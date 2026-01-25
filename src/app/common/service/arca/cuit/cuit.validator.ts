@@ -1,4 +1,4 @@
-// validators/cuit.validator.ts
+// common/service/arca/cuit/cuit.validator.ts
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { DipsUtils } from '@comun/utils';
 

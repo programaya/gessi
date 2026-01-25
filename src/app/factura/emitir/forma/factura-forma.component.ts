@@ -27,6 +27,15 @@ import { CamposValidacionService } from '../../services/campos-validacion.servic
 import { MatDialog } from '@angular/material/dialog';
 import { ProductosBusquedaModalComponent } from '../modal/productos/producto-modal.component'
 
+// Servicios y modelos para Arca
+import { ArcaService } from '@fe/services/arca.service'
+import {
+  SolicitudConsultaPadronA13,
+  DatosFiscales
+} from '@cf/factura/arca/modelos'
+import { ArcaCredentials } from '@cf/factura/arca/modelos'
+import { CuitService } from '@fe/cuit/cuit.service';
+
 @Component({
   selector: 'app-factura-forma',
   templateUrl: './factura-forma.component.html',
@@ -73,9 +82,14 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     private camposValidacionService: CamposValidacionService,
     private alertService: DipsAlertaService,
     private dialogoService: DipsDialogoService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private _arcaService: ArcaService,
+    private _cuitService: CuitService
   ) {
+
+
     this.facturaForm = this.fb.group({
+      cuit: [''],
       codigo: ['', Validators.required],
       cantidad: [0, [Validators.required, Validators.min(0)]], // Inialertcializamos con 0
       unitario: [0, [Validators.required, Validators.min(0.01)]]
@@ -465,5 +479,48 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
 
   calcularTotal(): void {
     // Ya se actualiza automáticamente a través del servicio
+  }
+
+  ingresoCUIT(valor: any): void {
+    console.log('Ingreso CUIT/DNI');
+    // const valorCuitDni = this.facturaForm.get('cuit')?.value;
+    // const soloDigitos = String(valorCuitDni).replace(/\D/g, '');
+    // const len = soloDigitos.length;
+
+    // console.log('Ingreso CUIT/DNI:', soloDigitos);
+    // let tipoDoc: number;
+    // if (len === 8) {
+    //   tipoDoc = 96; // Tipo de documento para DNI
+    // } else if (len === 11) {
+    //   tipoDoc = 80; // Tipo de documento para CUIT
+    // } else {
+    //   this.alertService.info('El DNI o CUIT ingresado no es válido.', undefined, 3000);
+    //   return;
+    // }
+
+    // this.buscarDatosFiscales(tipoDoc, soloDigitos);
+  }
+
+
+  async buscarDatosFiscales(tipoDoc: number, nroDoc: string | number) {
+    const solicitud: SolicitudConsultaPadronA13 = { tipoDocumento: tipoDoc, nroDocumento: nroDoc };
+    // Usar credenciales relevantes (las mismas que para WSFE, necesarias para WSAA)
+    // const credenciales: ArcaCredentials = {
+    //     /* Tus credenciales de AFIP (certUrl, keyUrl, cuit, puntoVenta, pathCuenta) */
+    // };
+
+    // this._arcaService.obtenerDatosFiscales(credenciales, solicitud).subscribe({
+    //     next: (respuesta) => {
+    //         if (respuesta.success && respuesta.datosFiscales) {
+    //             console.log('Datos fiscales obtenidos:', respuesta.datosFiscales);
+    //             // Procesa los datos recibidos (p.ej., rellena un formulario)
+    //         } else {
+    //             console.error('Error en la respuesta:', respuesta.error, respuesta.details);
+    //         }
+    //     },
+    //     error: (error) => {
+    //         console.error('Error al llamar a la función:', error);
+    //     }
+    // });
   }
 }

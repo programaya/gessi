@@ -1,4 +1,4 @@
-// pipes/cuit-format.pipe.ts
+// common/service/arca/cuit/cuit-format.pipe.ts
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({

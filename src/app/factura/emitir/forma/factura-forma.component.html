@@ -11,15 +11,16 @@
       <div class="d-flex align-items-center gap-15 ">
 
         <div>
-          Nombre de cliente
+          Cliente CUIT / DNI
         </div>
 
         <form class="search-box position-relative">
           <i class="material-symbols-outlined">
             id_card
           </i>
-          <input type="text" class="input-search d-block w-100 border-none outline-0" placeholder="DNI o CUIT Cliente"
-            (keyup)="toggleBarra($event)" #input>
+          <input type="text" name="cuit" class="input-search d-block w-100 border-none outline-0"
+            placeholder="DNI o CUIT Cliente" (keyup.enter)="ingresoCUIT(input.value)" #input autocomplete="off" />
+
         </form>
       </div>
 

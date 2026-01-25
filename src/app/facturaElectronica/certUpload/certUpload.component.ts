@@ -13,7 +13,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
-import { ArcaService } from '../services/arca.service';
+import { ArcaService } from '@fe/services/arca.service'
 
 
 //todo incorportar ngx-translate para que se pueda traducir el modulo de upload. leer traduccion.md
@@ -23,16 +23,16 @@ import { ArcaService } from '../services/arca.service';
   imports: [
     RouterLink,
     FileUploadModule,
-    
+
     // Material
-    MatCardModule, 
-    FormsModule, 
-    MatFormFieldModule, 
+    MatCardModule,
+    FormsModule,
+    MatFormFieldModule,
     ReactiveFormsModule
 
   ],
   templateUrl: './certUpload.component.html',
-  styleUrl: './certUpload.component.scss' 
+  styleUrl: './certUpload.component.scss'
 
 })
 export class CertUploadComponent {
@@ -87,24 +87,24 @@ export class CertUploadComponent {
   }
 
 
-  inicializaForm(){
+  inicializaForm() {
     this.datoGroup = new FormGroup({
-        filesCRT: new FormControl<File[]>([], FileUploadValidators.filesLimit(1)),
-        filesKEY: new FormControl<File[]>([], FileUploadValidators.filesLimit(1))
+      filesCRT: new FormControl<File[]>([], FileUploadValidators.filesLimit(1)),
+      filesKEY: new FormControl<File[]>([], FileUploadValidators.filesLimit(1))
 
     });
   }
 
-  construyeForm(){
+  construyeForm() {
 
-      if (this.datoGroup){
-        this.datoGroup.reset();
-      }
+    if (this.datoGroup) {
+      this.datoGroup.reset();
+    }
 
-      this.datoGroup = this._formBuilder.group({
-        filesCRT: [],
-        filesKEY: []
-      })
+    this.datoGroup = this._formBuilder.group({
+      filesCRT: [],
+      filesKEY: []
+    })
 
   }
 
@@ -181,15 +181,15 @@ export class CertUploadComponent {
   onFileChange() {
 
     const info = this.datoGroup.controls['filesCRT'].value
-    
-      // if (type == 'cert') {
-        this.certFile = info[0];
-      // } else {
-      //   this.keyFile = info[0];
-      // }
 
-  console.log("this.certFile", this.certFile)
-  // console.log("this.keyFile", this.keyFile)
+    // if (type == 'cert') {
+    this.certFile = info[0];
+    // } else {
+    //   this.keyFile = info[0];
+    // }
+
+    console.log("this.certFile", this.certFile)
+    // console.log("this.keyFile", this.keyFile)
 
     this.uploadFiles() //!provisorio
   }
@@ -226,7 +226,7 @@ export class CertUploadComponent {
 
   async uploadFiles() {
 
-//    if (!this.certFile || !this.keyFile) {
+    //    if (!this.certFile || !this.keyFile) {
     if (!this.certFile) {  //! alterado para prueba
       alert('Por favor, selecciona ambos archivos (.crt y .key)');
       return;
@@ -248,7 +248,7 @@ export class CertUploadComponent {
 
       // Subir a Firebase Storage
       //await this._firebaseStorage.uploadFile('certificates/cert.pem', certFile).toPromise();
-//      await this._firebaseStorage.uploadFile('certificates/key.pem', keyFile).toPromise();
+      //      await this._firebaseStorage.uploadFile('certificates/key.pem', keyFile).toPromise();
 
       alert('Archivos .pem subidos correctamente a Firebase Storage.');
     } catch (error) {
@@ -257,6 +257,6 @@ export class CertUploadComponent {
     }
   }
 
-  
+
 
 }
