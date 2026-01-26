@@ -1,15 +1,12 @@
 import { Injectable } from '@angular/core';
 import { AbstractControl, ValidatorFn } from '@angular/forms';
 
-// // RXJS
-// import { BehaviorSubject, Subject, Observable } from 'rxjs';
+// RXJS
+import { BehaviorSubject, Subject, Observable } from 'rxjs';
 
-// // Service
-// import { PHPService } from '../../php/servicio/php.service';
-
-// // Dialogo
-// import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-// import { DipsAtencionDialogComponent } from '../../../@dips/components/atencion-dialog/atencion-dialog.component';
+// DIALOGO ATENCION
+import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 @Injectable({
   providedIn: 'root'
@@ -17,21 +14,19 @@ import { AbstractControl, ValidatorFn } from '@angular/forms';
 
 export class CuitService {
 
-  //     // OBJETOS
+  // OBJETOS
   //     private datoContribuyente: BehaviorSubject<any> = new BehaviorSubject<any>("");  
-  //     private sexoRespuesta: Subject<any> = new Subject<any>();
-  //     private cuitArmado: Subject<any> = new Subject<any>();
-  //     private sexoDialogoRef: MatDialogRef<DipsAtencionDialogComponent>;
+  private _sexoRespuesta: Subject<any> = new Subject<any>();
+  private _cuitArmado: Subject<any> = new Subject<any>();
 
+  constructor(
+    private _dipsAlertaService: DipsAlertaService,
+    private _dipsDialogoService: DipsDialogoService,
+  ) { }
 
-  //   constructor(
-  //         public _php: PHPService,
-  //         private _matDialog: MatDialog,
-  //     ) {}
-
-  //     // -----------------------------------------------------------------------------------------------------
-  //     // MANEJO DE CUIT
-  //     // -----------------------------------------------------------------------------------------------------
+  // -----------------------------------------------------------------------------------------------------
+  // MANEJO DE CUIT
+  // -----------------------------------------------------------------------------------------------------
 
   //     busquedaCUIT(idPersona) {
 
@@ -82,201 +77,164 @@ export class CuitService {
   //             })
   //     }   
 
-  //     /** armaCUIT
-  //      * 
-  //      * esta funcion arma el CUIT a partir de un DNI
-  //      * 
-  //      * @param idPersona 
-  //      */
-  //     armaCUIT(idPersona) {
+  /** armaCUIT
+   * 
+   * esta funcion arma el CUIT a partir de un DNI
+   * 
+   * @param idPersona 
+   */
+  async armaCUIT(idPersona: any): Promise<void> {
+    let respuesta: any;
 
-  //         // definicion de variables
-  //         let respuesta;
+    idPersona = idPersona.replace(/\D/g, ''); // solo dígitos
 
-  //         idPersona = idPersona.replace(/\D/g, '');  // solo digitos
+    if (idPersona.length === 11) {
+      // Ya es un CUIT: validarlo antes de emitir
+      const esValido = await this.cuitOk(idPersona);
+      if (esValido) {
+        this.setCuitArmado(idPersona);
+      }
+    } else if (idPersona.length <= 8 && idPersona.length > 0) {
+      idPersona = this._cerosIzquierda(8, idPersona);
 
-  //         if (idPersona.length == 11) {            // es un cuit retorna
-  //             this.setCuitArmado(idPersona);
+      try {
+        const genero = await this._dipsDialogoService.confirm(
+          `Seleccione el Sexo del DNI ${idPersona}`,
+          {
+            titulo: 'Dato de Cliente',
+            btnAceptar: 'Masculino',
+            btnCancela: 'Femenino'
+          }
+        ).toPromise();
 
-  //         } else if (idPersona.length <= 8  && idPersona.length > 0) {     // es un DNI
-  //             idPersona = this.cerosIzquierda(8, idPersona);      // agrega ceros si hace falta
+        const sexo = genero ? 'M' : 'F';
+        const digito = (sexo === 'M') ? this.digitoVerificador('20' + idPersona) : this.digitoVerificador('27' + idPersona);
 
-  //             this.mensajeSexo();     // pregunta se es Masculino o Femenino el DNI
+        if (digito === 10) {
+          switch (sexo) {
+            case 'M':
+              respuesta = '23' + idPersona + '9';
+              break;
+            case 'F':
+              respuesta = '23' + idPersona + '4';
+              break;
+          }
+        } else {
+          respuesta = (sexo === 'M') ? '20' + idPersona + digito : '27' + idPersona + digito;
+        }
 
-  //             this.sexoRespuesta.subscribe((sexo) => {    // suscripcion a mensajeSexo
+        // Validar el CUIT generado antes de emitirlo
+        const esValido = await this.cuitOk(respuesta);
+        if (esValido) {
+          this.setCuitArmado(respuesta);
+        }
+      } catch (error) {
+        console.error('Diálogo cancelado o falló:', error);
+      }
+    } else {
+      console.log('ERROR longitud:', idPersona.length);
+    }
+  }
 
-  //                 // 20 = Masculino, 27 = Femenino
-  //                 const digito = (sexo == 'M')? this.digitoVerificador('20' + idPersona): this.digitoVerificador('27' + idPersona); 
+  /** cerosIzquierda
+   * 
+   * si la longitud del DNI es menor a 8 agrega los ceros faltantes
+   * 
+   * @param long 
+   * @param num 
+   */
+  private _cerosIzquierda(long: number, num: any): any {
+    return (long <= num.length) ? num : this._cerosIzquierda(long, "0" + num);
+  }
 
-  //                 if (digito == 10) {     // error se modifica tipo
-  //                     switch (sexo){
-  //                         case 'M':
-  //                             respuesta = '23' + idPersona + '9';
-  //                             break;
+  /** digitoVerificador
+   * 
+   * devuelve el digito verificador del CUIT ingresado
+   * 
+   * @param codigo 
+   */
+  digitoVerificador(codigo: any): number {
+    codigo = codigo.replace(/\D/g, '');  // solo digitos
 
-  //                         case 'F':
-  //                             respuesta = '23' + idPersona + '4';
-  //                             break;
-  //                         }
+    let cuit = codigo.substring(0, 10);
+    let multiplo = 0;
+    let suma = 0;
+    let resto = 0;
+    let verificador = 0;
 
-  //                 } else {   // no error
-  //                     respuesta = (sexo == 'M')? '20' + idPersona + digito: '27' + idPersona + digito; 
-  //                 }
+    /** Se recorre los 10 digitos haciendo los siguientes multiplos
+     *  y sumas cada multiplicacion
+     * 
+     *      CUIT     -> 2016448089
+     *      Multiplo -> 5432765432
+     */
 
-  //                 console.log('CUIT armado ' + respuesta)
-  //                 this.setCuitArmado(respuesta);
+    for (var digito = 9; digito >= 0; digito--) {
 
-  //             })
+      if (multiplo < 2 || multiplo == 7) {
+        multiplo = 2;
+      } else {
+        multiplo += 1
+      }
 
+      suma += cuit[digito] * multiplo;
 
-  //         } else {
-  //             console.log('ERROR longitud ' + idPersona.length)
-  //         }
+    }
 
+    resto = suma % 11;      // Se calcula el resto
+    resto = 11 - resto;
 
-  //     }  
+    verificador = (resto == 11) ? 0 : resto;
 
-  //     /**   mensajeSexo
-  //      * 
-  //      *  despliega un dialogo conde consulta por Masculino o Femenimo
-  //      * 
-  //      */
-  //     private mensajeSexo(){
+    return verificador
+  }
 
-  //         // arma mensaje
-  //         this.sexoDialogoRef = this._matDialog.open(DipsAtencionDialogComponent, {
-  //             panelClass: 'atencion-dialog',
-  //             disableClose: true,
-  //             data      : {
-  //                 titulo: 'Identificación de Persona',
-  //                 linea1: '',
-  //                 linea2: 'Seleccione el Sexo del DNI ingresado',
-  //                 linea3: '',
-  //                 botonAceptar: 'Masculino',
-  //                 botonCancela: 'Femenino'
-  //             }
+  /** cuitOk
+   * 
+   * vefifica que el cuit ingresado sea correcto 
+   * 
+   */
+  async cuitOk(cuit: string): Promise<boolean> {
 
-  //         });
+    cuit = cuit.replace(/\D/g, '');  // solo digitos
+    if (cuit.length == 11) {         // si es un cuit
 
-  //         // cuando cierra mensaje
-  //         this.sexoDialogoRef.afterClosed().subscribe(respuesta => {
+      let verificador = this.digitoVerificador(cuit);
 
-  //             this.sexoDialogoRef = null;
+      // Compara digito
+      if (verificador !== parseInt(cuit[10], 10)) {
+        this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
 
-  //             this.sexoRespuesta.next(respuesta? 'M': 'F');
+        return false
+      } else {
+        return true;
+      }
 
-  //         });                
-  //     }
-
-  //     /** cerosIzquierda
-  //      * 
-  //      * si la longitud del DNI es menor a 8 agrega los ceros faltantes
-  //      * 
-  //      * @param long 
-  //      * @param num 
-  //      */
-  //     private cerosIzquierda(long, num) {
-  //         return (long <= num.length) ? num : this.cerosIzquierda(long, "0" + num);
-  //     }
-
-  //     /** digitoVerificador
-  //      * 
-  //      * devuelve el digito verificador del CUIT ingresado
-  //      * 
-  //      * @param codigo 
-  //      */
-  //     digitoVerificador(codigo){
-
-  //         let cuit = codigo.substring(0,10);
-  //         let multiplo = 0;
-  //         let suma = 0;
-  //         let resto = 0;
-  //         let verificador = 0;
-
-  //         /** Se recorre los 10 digitos haciendo los siguientes multiplos
-  //          *  y sumas cada multiplicacion
-  //          * 
-  //          *      CUIT     -> 2016448089
-  //          *      Multiplo -> 5432765432
-  //          */
-
-  //         for (var digito = 9; digito >= 0; digito-- ){
-
-  //             if (multiplo < 2 || multiplo == 7){
-  //                 multiplo = 2;
-  //             } else {
-  //                 multiplo += 1
-  //             }
-
-  //             suma += cuit[digito] * multiplo;
-
-  //         } 
-
-  //         resto = suma % 11;      // Se calcula el resto
-  //         resto = 11 - resto;
-
-  //         verificador = (resto == 11)? 0: resto;
-
-  //         return verificador
-  //     }
-
-
-  //   // -----------------------------------------------------------------------------------------------------
-  //   // VALIDADORES
-  //   // -----------------------------------------------------------------------------------------------------
+    } else {
+      this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
+      return false;
+    }
+  }
 
 
-  //     /** cuitOk
-  //      * 
-  //      * vefifica que el cuit ingresado sea correcto 
-  //      * 
-  //      */
-  //     cuitOk(): ValidatorFn {
+  // -----------------------------------------------------------------------------------------------------
+  // @ manejo OBJETOS
+  // -----------------------------------------------------------------------------------------------------
 
-  //         return (control: AbstractControl): any => {
+  // getAfipContribuyente(): Observable<any> {
+  //     return this.datoContribuyente.asObservable();
+  // }
 
-  //             if ( !control ) { // no valor retorna
-  //                 return null;
-  //             }
+  // setAfipContribuyente(contribuyente) {
+  //     this.datoContribuyente.next(contribuyente);
+  // }
 
-  //             let codigo = control.value.toLowerCase(); // se analiza solo en minusculas
+  getCuitArmado(): Observable<any> {
+    return this._cuitArmado.asObservable();
+  }
 
-  //             codigo = codigo.replace(/\D/g, '');  // solo digitos
-
-  //             if (codigo.length == 11) {            // si es un cuit
-
-  //                 let verificador = this.digitoVerificador(codigo);
-
-  //                 // Compara digito
-  //                 return (verificador != codigo[10])? {'cuit-erroneo': true}: null;
-
-  //             } else if (codigo.length >= 9 && codigo.length != 11) {           // longitud erronea   
-  //                 return {'numero-erroneo': true}
-  //             }else { 
-  //                 return null;
-  //             }
-  //         }
-  //     }
-
-
-  //     // -----------------------------------------------------------------------------------------------------
-  //     // @ manejo OBJETOS
-  //     // -----------------------------------------------------------------------------------------------------
-
-  //     getAfipContribuyente(): Observable<any> {
-  //         return this.datoContribuyente.asObservable();
-  //     }
-
-  //     setAfipContribuyente(contribuyente) {
-  //         this.datoContribuyente.next(contribuyente);
-  //     }
-
-  //     getCuitArmador(): Observable<any> {
-  //         return this.cuitArmado.asObservable();
-  //     }
-
-  //     setCuitArmado(cuit) {
-  //         this.cuitArmado.next(cuit);
-  //     }
+  setCuitArmado(cuit: any) {
+    this._cuitArmado.next(cuit);
+  }
 
 }

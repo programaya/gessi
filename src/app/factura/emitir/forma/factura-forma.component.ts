@@ -36,6 +36,9 @@ import {
 import { ArcaCredentials } from '@cf/factura/arca/modelos'
 import { CuitService } from '@fe/cuit/cuit.service';
 
+// Importamos el nuevo componente
+import { CuitBusquedaComponent } from './cliente/busca-cuit.component'
+
 @Component({
   selector: 'app-factura-forma',
   templateUrl: './factura-forma.component.html',
@@ -51,7 +54,10 @@ import { CuitService } from '@fe/cuit/cuit.service';
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
-    MatTooltipModule
+    MatTooltipModule,
+
+    // Añadimos el nuevo componente a los imports
+    CuitBusquedaComponent
   ],
 })
 export class FacturaFormaComponent implements OnInit, OnDestroy {
@@ -87,9 +93,7 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     private _cuitService: CuitService
   ) {
 
-
     this.facturaForm = this.fb.group({
-      cuit: [''],
       codigo: ['', Validators.required],
       cantidad: [0, [Validators.required, Validators.min(0)]], // Inialertcializamos con 0
       unitario: [0, [Validators.required, Validators.min(0.01)]]
@@ -120,6 +124,9 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     console.log('Cargando item para edición:', item, 'en índice:', index);
     this.itemEnEdicionIndex = index;
     this.edicion = true; // Activamos el modo edición
+
+    // Deshabilitar el campo 'codigo' en modo edición
+    this.facturaForm.get('codigo')?.disable();
 
     // Rellenar el formulario con los datos del item
     this.facturaForm.patchValue({
@@ -206,12 +213,12 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
   onCodigoBlur(event: any) {
     // ... tu código actual ...
     // Tal vez deshabilitar esta lógica si estamos en edición y el código es editable libremente
-    // o permitir búsqueda si es un código reconocible
+    // o permitir búsqueda si se reconoce como código SKU/EAN
     if (this.edicion) {
       // En modo edición, tal vez no busquemos automáticamente si el código cambió manualmente
-      // o podríamos habilitar una búsqueda si se reconoce como código SKU/EAN
+      // o podríamos habilitar una búsqueda si se reconoce como código válido
       // Por ahora, dejamos que el usuario edite manualmente la descripción si lo desea
-      // Si quieres que aún busque si es un código válido, puedes adaptar la lógica aquí
+      // Si quieres que aún busque si es un código reconocible, puedes adaptar la lógica aquí
     } else {
       // Comportamiento normal
       if (!this.flagLectorBarra && !this.buscandoProducto) {
@@ -327,6 +334,8 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
       cantidad: 0, // Inicializar con 1 para el siguiente producto
       unitario: 0
     });
+
+    this.facturaForm.get('codigo')?.enable(); // Habilitar
     this.productoActual = null;
   }
 
@@ -349,6 +358,8 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     console.log('Cancelando edición');
     this.edicion = false;
     this.itemEnEdicionIndex = null;
+
+    this.facturaForm.get('codigo')?.enable(); // Habilitar el campo de código al salir de edición
     this.resetearFormulario(); // Reiniciamos el formulario al salir de edición
   }
 
@@ -481,24 +492,25 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     // Ya se actualiza automáticamente a través del servicio
   }
 
-  ingresoCUIT(valor: any): void {
-    console.log('Ingreso CUIT/DNI');
-    // const valorCuitDni = this.facturaForm.get('cuit')?.value;
-    // const soloDigitos = String(valorCuitDni).replace(/\D/g, '');
-    // const len = soloDigitos.length;
+  // Método actualizado para recibir el valor del componente hijo
+  ingresoCUIT(valor: string): void {
+    console.log('Ingreso CUIT/DNI desde componente hijo:', valor);
+    // Aquí puedes validar el valor recibido si es necesario
+    const soloDigitos = String(valor).replace(/\D/g, '');
+    const len = soloDigitos.length;
 
-    // console.log('Ingreso CUIT/DNI:', soloDigitos);
-    // let tipoDoc: number;
-    // if (len === 8) {
-    //   tipoDoc = 96; // Tipo de documento para DNI
-    // } else if (len === 11) {
-    //   tipoDoc = 80; // Tipo de documento para CUIT
-    // } else {
-    //   this.alertService.info('El DNI o CUIT ingresado no es válido.', undefined, 3000);
-    //   return;
-    // }
+    console.log('Ingreso CUIT/DNI (solo dígitos):', soloDigitos);
+    let tipoDoc: number;
+    if (len === 8 || len === 10) { // Ajustado para DNI de 7-8 dígitos (puede variar según tu lógica)
+      tipoDoc = 96; // Tipo de documento para DNI
+    } else if (len === 11 || len === 13) { // CUIT típicamente es 11 dígitos (XX-XXXXXXXX-X) o 13 sin guiones
+      tipoDoc = 80; // Tipo de documento para CUIT
+    } else {
+      this.alertService.info('El DNI o CUIT ingresado no es válido.', undefined, 3000);
+      return;
+    }
 
-    // this.buscarDatosFiscales(tipoDoc, soloDigitos);
+    this.buscarDatosFiscales(tipoDoc, soloDigitos);
   }
 
 
@@ -521,6 +533,6 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     //     error: (error) => {
     //         console.error('Error al llamar a la función:', error);
     //     }
-    // });
+    //});
   }
 }
