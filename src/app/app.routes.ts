@@ -16,6 +16,11 @@ import { StockPageComponent } from './stock/stock-page.component';
 import { ProductosListComponent } from './stock/productos-list/productos-list.component';
 import { ProductosFormComponent } from './stock/productos-form/productos-form.component';
 
+// Clientes
+import { ClientesPageComponent } from './clientes/clientes-page.component';
+import { ClientesListComponent } from './clientes/clientes-list/clientes-list.component';
+import { ClientesFormComponent } from './clientes/clientes-form/clientes-form.component';
+
 // Factura Electronica
 import { FacElecPageComponent } from './facturaElectronica/fe-page.component';
 import { CertUploadComponent } from './facturaElectronica/certUpload/certUpload.component';
@@ -44,7 +49,6 @@ import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/
 import { LegalComponent } from './legal/legal.component';
 
 import { PDFCrearComponent } from './pdfCrear/pdfCrear.component'
-import { ClientesListComponent } from './clientes/clientes-list/clientes-list.component';
 
 export const routes: Routes = [
 
@@ -92,11 +96,11 @@ export const routes: Routes = [
     // Clientes
     {
         path: 'clientes',
-        component: StockPageComponent,
+        component: ClientesPageComponent,
         canActivate: [SesionGuard],
         children: [
             { path: 'listado', component: ClientesListComponent },
-            //           { path: 'edita-cliente/:id', component: ClientesFormComponent },
+            { path: 'edita-cliente/:id', component: ClientesFormComponent },
 
         ]
     },

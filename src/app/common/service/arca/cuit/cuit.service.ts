@@ -28,54 +28,53 @@ export class CuitService {
   // MANEJO DE CUIT
   // -----------------------------------------------------------------------------------------------------
 
-  //     busquedaCUIT(idPersona) {
+  busquedaCUIT(idPersona: any) {
+
+    idPersona = idPersona.replace(/\D/g, ''); // solo numeros
+
+    //         this._php.afipPersona('iva.com.per', {
+    //                                                 idPersona: idPersona,
+    //                                                 sexo: 'E'
+    //                                             })
+    //             .subscribe((res) => {
+
+    //                  let objRes = JSON.parse(res);
+
+    //                 console.log(objRes)
+
+    //                 if (objRes.estado == 'OK') {   // No error
+
+    //                     console.log('NO ERROR')
+
+    //                     // actualiza Datos
+    //                     this.setAfipContribuyente(objRes.datos);
 
 
-  //         idPersona = idPersona.replace(/\D/g, ''); // solo numeros
+    //                 } else if (objRes.estado == 'ERROR') {
 
-  //         this._php.afipPersona('iva.com.per', {
-  //                                                 idPersona: idPersona,
-  //                                                 sexo: 'E'
-  //                                             })
-  //             .subscribe((res) => {
+    //                     console.log('ERROR')
 
-  //                  let objRes = JSON.parse(res);
+    //                     if (objRes.mensaje == 'cuitrepresenta'){
+    //                     console.log('error de representacion')
+    //                     }
 
-  //                 console.log(objRes)
+    //                 } else {
 
-  //                 if (objRes.estado == 'OK') {   // No error
+    //                     console.log('ESTADO NO RECONOCIDO')
 
-  //                     console.log('NO ERROR')
-
-  //                     // actualiza Datos
-  //                     this.setAfipContribuyente(objRes.datos);
-
-
-  //                 } else if (objRes.estado == 'ERROR') {
-
-  //                     console.log('ERROR')
-
-  //                     if (objRes.mensaje == 'cuitrepresenta'){
-  //                     console.log('error de representacion')
-  //                     }
-
-  //                 } else {
-
-  //                     console.log('ESTADO NO RECONOCIDO')
-
-  //                     this.setAfipContribuyente('desconocido');
+    //                     this.setAfipContribuyente('desconocido');
 
 
 
-  //                 }
+    //                 }
 
-  //             },
+    //             },
 
-  //             error => {
+    //             error => {
 
-  //                 console.log(error);
-  //             })
-  //     }   
+    //                 console.log(error);
+    //             })
+  }
 
   /** armaCUIT
    * 

@@ -69,13 +69,18 @@ export class ArcaService {
   ): Observable<{ success: boolean, datosFiscales?: DatosFiscales, error?: string, details?: string }> {
 
     const functionUrl = this._demo
-      ? 'http://localhost:5001/gessi-dips/us-central1/obtieneDatosFiscales' // Asegúrate de que el nombre coincida
-      : 'https://us-central1-gessi-dips.cloudfunctions.net/obtieneDatosFiscales'; // Asegúrate de que el nombre coincida
+      ? 'http://localhost:5001/gessi-dips/us-central1/obtieneDatosFiscales'
+      : 'https://us-central1-gessi-dips.cloudfunctions.net/obtieneDatosFiscales';
 
     const demo = this._demo; // Puedes cambiar la lógica de demo aquí si es necesario
 
     const body = { credenciales, solicitud, demo };
 
-    return this._http.post<{ success: boolean, datosFiscales?: DatosFiscales, error?: string, details?: string }>(functionUrl, body);
+    return this._http.post<{
+      success: boolean,
+      datosFiscales?: DatosFiscales,
+      error?: string,
+      details?: string
+    }>(functionUrl, body);
   }
 }

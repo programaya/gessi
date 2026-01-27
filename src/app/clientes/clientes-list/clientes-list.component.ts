@@ -19,16 +19,14 @@ import { SelectionModel } from '@angular/cdk/collections';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service'
 
 //Datos
-import { Producto } from '@dbTabla/producto.model'
-import { ProductoService } from '@dbIx/producto.service'
-
+import { Clientes } from '@dbTabla/clientes.model';
+import { ClienteService } from '@dbIx/clientes.service';
 
 //? prueba
 import { faker } from '@faker-js/faker';
 import { SyncService } from '../../DBase/sync/sync.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { MatSelectModule } from '@angular/material/select';
-//import { CATEGORIAS_PRODUCTOS } from '../share/categoria/categoria-producto';
 
 // Services
 import { DatoPDFService } from '@base/src/app/common/service/pdf/dato-PDF/datoPDF.service';
@@ -39,7 +37,7 @@ import { PdfModalService } from '@serv/pdf/pdf-viewer/pdf-modal.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
-    selector: 'app-productos-list',
+    selector: 'app-clientes-list',
     imports: [
         RouterLink,
         //        NgIf,
@@ -68,17 +66,9 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
     #dbService = inject(NgxIndexedDBService);
 
     displayedColumns: string[] = [
-        //'select', 
-        //        'productId', 
         'nombre',
-        //        'descripcion', 
-        'sku',
-        // 'stockQuantity', 
-        // 'date', 
-        'precio',
-        // 'revenue', 
-        // 'rating', 
-
+        'cuit',
+        'email',
     ];
 
     // Propiedades para manejar la vista previa no modal
@@ -87,24 +77,14 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
     mostrandoPdf = false; // Controla si se muestra el visor
     cargandoPdf = false; // Indicador de carga
 
-    //filas: Producto[] = []
-
-    //   dataSource = new MatTableDataSource<Producto>(this.filas);
-    //   dataSource = new MatTableDataSource<Producto>
-    //selection = new SelectionModel<Producto>(true, []);
-
-    // MatTableDataSource gestiona los datos de la tabla, incluyendo filtrado, paginación y ordenamiento
-    dataSource = new MatTableDataSource<Producto>();
+    dataSource = new MatTableDataSource<Clientes>();
 
     @ViewChild(MatPaginator) paginator!: MatPaginator;
     @ViewChild(MatSort) sort!: MatSort;
 
-    // Categorias de Productos
-    //  categorias = CATEGORIAS_PRODUCTOS;
-
     constructor(
         public themeService: CustomizerSettingsService,
-        private dbService: ProductoService,
+        private dbService: ClienteService,
         private _syncService: SyncService,
         private _datoPDF: DatoPDFService,
         private _pdfService: PdfGeneratorService,
@@ -113,19 +93,6 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
         @Inject(PLATFORM_ID) private platformId: Object
 
     ) {
-
-        // this.dbService.getAllProductos().subscribe( datos => {
-        //    // console.log(datos)
-        //     datos.forEach(dato => {
-        //        // console.log(dato)
-        //     this.dataSource.data.push(dato)
-        //     console.log(this.dataSource.data.length)
-        //     })
-        //     //this.filas = datos
-        //     //this.dataSource.data = datos
-
-        // })
-
 
     }
 
@@ -136,10 +103,9 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
     ngOnInit(): void {
         this.cargandoDatos = true
 
-        this.#dbService.getAll<Producto>('productos').subscribe(
-            (productos) => {
-                //  console.log("listado", productos)
-                this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
+        this.#dbService.getAll<Clientes>('clientes').subscribe(
+            (clientes) => {
+                this.dataSource.data = clientes; // Asigna los datos al MatTableDataSource
                 this.dataSource.paginator = this.paginator; // Asigna el paginador
                 this.dataSource.sort = this.sort;       // Asigna el ordenamiento
 
@@ -148,13 +114,14 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
                     const searchString = filter.trim().toLowerCase();
 
                     const nombreMatch = (data.nombre || '').toLowerCase().includes(searchString);
-                    const skuMatch = (data.sku || '').toLowerCase().includes(searchString);
+                    const cuitMatch = (data.cuit || '').toLowerCase().includes(searchString);
+                    const emailMatch = (data.email || '').toLowerCase().includes(searchString);
 
                     // Búsqueda en un campo de tipo array.
                     const arrayFieldMatch = Array.isArray(data.etiquetas)
                         && data.etiquetas.some((item: string) => (item || '').toLowerCase().includes(searchString));
 
-                    return nombreMatch || skuMatch || arrayFieldMatch;
+                    return nombreMatch || cuitMatch || emailMatch || arrayFieldMatch;
                 };
 
                 this.cargandoDatos = false
@@ -181,17 +148,17 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
 
             try {
 
-                //? 1. Orden de Lista de precios según la tabla visible
-                let productos = [...this.dataSource.filteredData];
+                //? 1. Orden de Lista de clientes
+                let clientes = [...this.dataSource.filteredData];
 
                 if (this.dataSource.sort && this.dataSource.sort.active) {
                     const sort = this.dataSource.sort;
                     const direction = sort.direction;
                     const active = sort.active;
 
-                    productos.sort((a, b) => {
-                        let aValue = a[active as keyof Producto];
-                        let bValue = b[active as keyof Producto];
+                    clientes.sort((a, b) => {
+                        let aValue = a[active as keyof Clientes];
+                        let bValue = b[active as keyof Clientes];
 
                         let comparison = 0;
                         if (aValue !== null && bValue !== null) {
@@ -207,13 +174,13 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
                 }
 
                 //? 2. Generar la estructura de datos para el PDF
-                const dataParaPDF = this._datoPDF.generarDatosListaPrecios(productos);
+                const dataParaPDF = this._datoPDF.generarDatosListaPrecios(clientes);
 
                 //? 3. Imprimir PDF
-                const pdfBlob = await this._pdfService.imprimirPDF('pdf/precios.json', dataParaPDF)
+                const pdfBlob = await this._pdfService.imprimirPDF('pdf/clientes.json', dataParaPDF)
 
                 //? 4. Mostrar el PDF en el visor
-                this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Precios', 'lista-precios.pdf');
+                this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Clientes', 'lista-clientes.pdf');
 
             } catch (error) {
                 console.error('Error generando PDF:', error);

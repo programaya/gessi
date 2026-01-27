@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -6,6 +6,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { CuitService } from '@base/src/app/common/service/arca/cuit/cuit.service';
+import { ArcaService } from '@fe/services/arca.service';
+import { DipsUsuarioService } from '@serv/usuario/usuario.service';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
+import { DipsAlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
 
 @Component({
   selector: 'app-cliente-busqueda',
@@ -19,11 +23,11 @@ import { CuitService } from '@base/src/app/common/service/arca/cuit/cuit.service
     MatIconModule
   ],
   template: `
-    <div class="d-flex align-items-center gap-15">
+     <div class="d-flex align-items-center gap-10">
       <div>
         Cliente CUIT / DNI
       </div>
-      
+
       <form [formGroup]="clienteForm" class="search-box position-relative flex-grow-1" 
         (ngSubmit)="onSubmit()">
         <i class="material-symbols-outlined">
@@ -70,17 +74,32 @@ import { CuitService } from '@base/src/app/common/service/arca/cuit/cuit.service
 })
 export class CuitBusquedaComponent implements OnInit {
   @Output() documentoIngresado = new EventEmitter<string>();
+  @Output() datosFiscalesRecibidos = new EventEmitter<any>(); // Nuevo evento para datos del padrón
   @Input() valorInicial: string = '';
 
+  @ViewChild('inputRef', { static: true }) inputRef!: ElementRef;
+
   clienteForm: FormGroup;
+  cuentaDatos: any;
+  pathCertificado: string = '';
 
   constructor(
     private fb: FormBuilder,
-    private _cuitService: CuitService
+    private _cuitService: CuitService,
+    private _arcaService: ArcaService,
+    private _usuarioService: DipsUsuarioService,
+    private _alertaService: DipsAlertaService
   ) {
     this.clienteForm = this.fb.group({
-      //documento: ['', [Validators.pattern(/^\d{10}|\d{11}|\d{13}$/)]]
       documento: ['']
+    });
+
+    // Obtener datos de cuenta
+    this._usuarioService.cuenta$.subscribe((cuenta) => {
+      this.cuentaDatos = cuenta;
+      if (cuenta) {
+        this.pathCertificado = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/`;
+      }
     });
   }
 
@@ -90,22 +109,104 @@ export class CuitBusquedaComponent implements OnInit {
     }
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     if (this.clienteForm.valid) {
       const documento = this.clienteForm.get('documento')?.value;
 
       // Aseguramos que el input pierda foco antes de abrir el diálogo
-      const input = document.querySelector('.input-search') as HTMLElement;
-      if (input) input.blur();
+      this.inputRef.nativeElement.blur();
 
       // Llamamos al servicio que manejará el diálogo
       this._cuitService.armaCUIT(documento);
 
-      // esperar el CUIT generado si necesitas actuar inmediatamente
-      this._cuitService.getCuitArmado().subscribe((cuit: any) => {
+      // Esperar el CUIT generado
+      this._cuitService.getCuitArmado().subscribe(async (cuit: any) => {
         console.log('CUIT recibido:', cuit);
-        //  this.documentoIngresado.emit(cuit);
+
+        //? Buscar en cliente por cuit
+        // this.documentoIngresado.emit(cuit);
+
+        // Buscar en AFIP por cuit
+        await this.buscarEnAfip(cuit);
       });
+    }
+  }
+
+  private async buscarEnAfip(cuit: string): Promise<void> {
+    if (!cuit || cuit.length !== 11) {
+      this._alertaService.danger('Debe ingresar un CUIT válido de 11 dígitos');
+      return;
+    }
+
+    this._alertaService.info('Consultando Padrón...', "home", 6000);
+
+    try {
+      const certUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.crt');
+      const keyUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.key');
+
+      const credenciales = {
+        certUrl: certUrl,
+        keyUrl: keyUrl,
+        cuit: 20164480896,    // cuit del emisor
+        puntoVenta: 1,
+        pathCuenta: `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/`
+      };
+
+      // Preparar la solicitud de consulta
+      const solicitud = {
+        tipoDocumento: 80, // CUIT
+        nroDocumento: parseInt(cuit, 10)
+      };
+
+      // Llamar al servicio de consulta de Padrón
+      this._arcaService.obtenerDatosFiscales(credenciales, solicitud).subscribe({
+        next: (response) => {
+          if (response.success && response.datosFiscales) {
+            this._alertaService.info('Consulta exitosa');
+
+            // Emitir los datos fiscales para que el componente padre pueda usarlos
+            this.datosFiscalesRecibidos.emit(response.datosFiscales);
+          } else {
+            this._alertaService.warning(response.error || 'Contribuyente no encontrado');
+            console.warn('Consulta no exitosa:', response);
+
+            // Aún así emitir el evento para que el padre pueda tomar acción
+            this.datosFiscalesRecibidos.emit(null);
+          }
+        },
+        error: (err) => {
+          console.error('Error al consultar Padrón:', err);
+          this._alertaService.danger('Error al consultar Padrón AFIP');
+
+          // Emitir null para indicar error
+          this.datosFiscalesRecibidos.emit(null);
+        }
+      });
+    } catch (error: any) {
+      console.error('Error al preparar la consulta:', error);
+      this._alertaService.danger(error.message || 'Error al preparar la consulta');
+      this.datosFiscalesRecibidos.emit(null);
+    }
+  }
+
+  private async _obtenerUrlDescarga(ruta: string): Promise<string> {
+    try {
+      const storage = getStorage();
+      const fileRef = ref(storage, ruta);
+      const url = await getDownloadURL(fileRef);
+      return url;
+    } catch (error: any) {
+      console.error('Error al obtener URL de descarga para la ruta:', ruta, error);
+
+      if (error.code === 'storage/object-not-found') {
+        throw new Error(`El archivo no existe en la ruta: ${ruta}`);
+      } else if (error.code === 'storage/unauthorized') {
+        throw new Error(`No tienes permisos para acceder al archivo: ${ruta}`);
+      } else if (error.code === 'storage/unknown') {
+        throw new Error(`Error desconocido al acceder al archivo: ${ruta}`);
+      } else {
+        throw new Error(`Error al obtener URL de descarga: ${error.message}`);
+      }
     }
   }
 
