@@ -1,10 +1,10 @@
 // functions/src/padron/consultaPadron.ts
 
 import { onRequest } from "firebase-functions/v2/https";
-import { TicketService } from "../factura/arca/ticket.Service";
 import { Request, Response } from "express";
-// Importar nuevos elementos
+// Importar nuevos elementos, incluyendo el nuevo servicio
 import { ConsultaPadronA13Service } from "../factura/arca/padron.service";
+import { TicketPadronService } from "../factura/arca/ticketPadron.service"; // Importar el nuevo servicio
 import {
   SolicitudConsultaPadronA13,
   RespuestaConsultaPadronA13,
@@ -59,20 +59,21 @@ export const obtieneDatosFiscales = onRequest({ cors: true },
     }
 
     try {
-      // 1. Crear servicios
-      const ticketService = new TicketService(credenciales, demo);
+      // 1. Crear el servicio de ticket ESPECÍFICO para Padrón A13
+      const ticketPadronService = new TicketPadronService(credenciales, demo); // Usar el nuevo servicio
+      // 2. Crear el servicio de consulta pasando el servicio de ticket adecuado
       const consultaPadronService = new ConsultaPadronA13Service(
-        ticketService,
+        ticketPadronService, // Inyectar TicketPadronService
         demo
       );
 
-      // 2. Llamar al servicio para obtener datos
+      // 3. Llamar al servicio para obtener datos
       const respuestaPadron: RespuestaConsultaPadronA13 =
         await consultaPadronService.consultar(
           solicitud as SolicitudConsultaPadronA13
         );
 
-      // 3. Responder con éxito o error según la respuesta del servicio
+      // 4. Responder con éxito o error según la respuesta del servicio
       if (respuestaPadron.success && respuestaPadron.data) {
         res.status(200).json({
           success: true,

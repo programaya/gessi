@@ -1,7 +1,7 @@
 // stock/clientes/clientes.form.service.ts
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, combineLatest, map, Observable, startWith, Subscription } from 'rxjs';
-//import { Cliente, Clientes } from  '@dbTabla/cliente.model';
+import { Cliente, Clientes } from '@dbTabla/clientes.model';
 import { FormGroup } from '@angular/forms';
 //import { DatosTipoCliente, PlantillaTipo } from '../share/tipo/tipo-cliente.modelo'; // Asegúrate que la ruta sea correcta
 //import { TipoService } from '../share/tipo/tipo-service'; // Asumiendo un servicio genérico para tipos
@@ -12,7 +12,7 @@ import { FormGroup } from '@angular/forms';
 export class ClientesFormService {
 
     // Estado del cliente completo
-    //? private _clienteSource = new BehaviorSubject<Cliente>(this.crearVacio());
+    private _clienteSource = new BehaviorSubject<Cliente>(this.crearVacio());
     // cliente$ = this._clienteSource.asObservable();
 
     // // Estado original del cliente (para comparar cambios)
@@ -62,19 +62,19 @@ export class ClientesFormService {
     //     this.actualizarCampo('datos', newDatosNumber);
     // }
 
-    // // Método para actualizar el cliente actual
-    // setCliente(cliente: Cliente): void {
-    //     this._clienteSource.next({ ...cliente });
-    // }
+    // Método para actualizar el cliente actual
+    setCliente(cliente: Cliente): void {
+        this._clienteSource.next({ ...cliente });
+    }
 
     // // Nuevo: Método para actualizar la plantilla del tipo actual
     // setPlantillaTipo(plantilla: PlantillaTipo | null): void {
     //     this._plantillaTipoSource.next(plantilla);
     // }
 
-    // getCliente(): Cliente {
-    //     return this._clienteSource.getValue();
-    // }
+    getCliente(): Cliente {
+        return this._clienteSource.getValue();
+    }
 
     // getPlantillaTipo(): PlantillaTipo | null { // <-- Nuevo getter
     //     return this._plantillaTipoSource.getValue();
@@ -96,9 +96,9 @@ export class ClientesFormService {
     //     this._clienteSource.next({ ...actual, ...datos });
     // }
 
-    // crearVacio(): Cliente {
-    //     return new Clientes();
-    // }
+    crearVacio(): Cliente {
+        return new Clientes();
+    }
 
     // // Método privado para comparar clientes
     // private _clientesSonDiferentes(cli1: Cliente, cli2: Cliente): boolean {

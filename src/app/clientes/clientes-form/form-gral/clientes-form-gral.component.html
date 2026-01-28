@@ -15,15 +15,15 @@
                         <div class="col-sm-6">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
-                                    Código del Cliente
+                                    CUIT del Cliente
                                 </label>
                                 <mat-form-field>
                                     <mat-label>
-                                        Código
+                                        DNI / CUIT
                                     </mat-label>
-                                    <input matInput placeholder="Código" formControlName="codigo" required>
+                                    <input matInput placeholder="DNI / CUIT" formControlName="codigo" required>
                                     <mat-error>
-                                        <span>El código es requerido.</span>
+                                        <span>El DNI / CUIT es requerido.</span>
                                     </mat-error>
                                 </mat-form-field>
 
@@ -95,7 +95,7 @@
                         </div>
 
                         <!-- NOMBRE COMPLETO -->
-                        <div class="col-sm-6">
+                        <!-- <div class="col-sm-6">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Nombre Completo / Razón Social
@@ -110,7 +110,7 @@
                                     </mat-error>
                                 </mat-form-field>
                             </div>
-                        </div>
+                        </div> -->
 
                         <!-- EMAIL -->
                         <div class="col-sm-6">
@@ -218,7 +218,7 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Categoria
                                 </label>
-                                <mat-form-field>
+                                <!-- <mat-form-field>
                                     <mat-label>
                                         Categoria
                                     </mat-label>
@@ -229,7 +229,7 @@
                                             categoria.nombreMostrar }}
                                         </mat-option>
                                     </mat-select>
-                                </mat-form-field>
+                                </mat-form-field> -->
                             </div>
                         </div>
                         <!-- SUBCATEGORIA -->
@@ -238,7 +238,7 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Subcategoria
                                 </label>
-                                <mat-form-field>
+                                <!-- <mat-form-field>
                                     <mat-label>
                                         Subcategoria
                                     </mat-label>
@@ -248,11 +248,11 @@
                                         <mat-option *ngFor="let subcat of subcategorias" [value]="subcat">{{ subcat }}
                                         </mat-option>
                                     </mat-select>
-                                </mat-form-field>
+                                </mat-form-field> -->
                             </div>
                         </div>
                         <!-- ETIQUETAS -->
-                        <div class="col-sm-6 col-lg-12">
+                        <!-- <div class="col-sm-6 col-lg-12">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Etiquetas
@@ -260,7 +260,7 @@
                                 <app-cliente-chips-input
                                     [etiquetasControl]="etiquetasFormControl"></app-cliente-chips-input>
                             </div>
-                        </div>
+                        </div> -->
 
                         <!-- ESTADO -->
                         <div class="col-sm-6 col-lg-12">

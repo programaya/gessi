@@ -19,317 +19,317 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
 
 //Datos
-// import { Cliente } from '@dbTabla/cliente.model'
-// import { ClientesFormService } from '../clientes.form.service';
-// import { ClientesChipsComponent, Etiqueta } from './chips-with-input/clientes-chips.component';
+import { Cliente } from '@dbTabla/clientes.model'
+import { ClientesFormService } from '../clientes-form.service'
+import { ClientesChipsComponent, Etiqueta } from './chips-with-input/clientes-chips.component';
 // import { CATEGORIAS_CLIENTES } from '../../share/categoria/categoria-cliente';
 // import { TipoService } from '../../share/tipo/tipo-service';
 // import { PlantillaTipo, DatosTipoCliente, ConfiguracionCampo } from '../../share/tipo/tipo-cliente.modelo';
 
-// @Component({
-//     selector: 'app-tab-gral-cliente',
-//     standalone: true,
-//     imports: [
-//         RouterLink,
-//         ReactiveFormsModule,
-//         NgIf,
-//         CommonModule,
+@Component({
+    selector: 'app-tab-gral-cliente',
+    standalone: true,
+    imports: [
+        RouterLink,
+        ReactiveFormsModule,
+        NgIf,
+        CommonModule,
 
-//         // Material
-//         MatTabsModule,
-//         MatCardModule,
-//         MatButtonModule,
-//         MatFormFieldModule,
-//         MatInputModule,
-//         MatSelectModule,
-//         MatButtonToggleModule,
-//         MatSlideToggleModule,
+        // Material
+        MatTabsModule,
+        MatCardModule,
+        MatButtonModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatButtonToggleModule,
+        MatSlideToggleModule,
 
-//  //       ClientesChipsComponent, // Asegúrate de importar el componente que define Etiqueta
+        //       ClientesChipsComponent, // Asegúrate de importar el componente que define Etiqueta
 
-//     ],
-//     // templateUrl: './clientes-form-gral.component.html',
-//     // styleUrl: './clientes-form-gral.component.scss'
-// })
+    ],
+    templateUrl: './clientes-form-gral.component.html',
+    //  styleUrl: './clientes-form-gral.component.scss'
+})
 
-// export class ClientesFormGralComponent implements OnInit, OnDestroy {
+export class ClientesFormGralComponent implements OnInit, OnDestroy {
 
-//     // Datos del cliente
-//     datosCliente: any
+    // Datos del cliente
+    datosCliente: any
 
-//     // injectar servicio
-//     #formService = inject(ClientesFormService)
-//     #fb = inject(FormBuilder);
-//     #tipoService = inject(TipoService)
+    // injectar servicio
+    #formService = inject(ClientesFormService)
+    #fb = inject(FormBuilder);
+    //   #tipoService = inject(TipoService)
 
-//     // Propiedad para almacenar la configuración de los campos de esta pestaña
-//     camposConfig: { [nombreCampo: string]: ConfiguracionCampo } = {};
+    // Propiedad para almacenar la configuración de los campos de esta pestaña
+    // camposConfig: { [nombreCampo: string]: ConfiguracionCampo } = {};
 
-//     tipoPlantilla: PlantillaTipo | null = null;
+    // tipoPlantilla: PlantillaTipo | null = null;
 
-//     // Define tu FormGroup local
-//     datoGroup!: FormGroup;
+    // Define tu FormGroup local
+    datoGroup!: FormGroup;
 
-//     private _clienteCambio!: Subscription;
+    private _clienteCambio!: Subscription;
 
-//     // Suscripciones y observables 
-//     private _formValidationSub!: Subscription;
-//     private _unsubscribeAll = new RxjsSubject<void>();
+    // Suscripciones y observables 
+    private _formValidationSub!: Subscription;
+    private _unsubscribeAll = new RxjsSubject<void>();
 
-//     // Categorias de Clientes
-//     categorias = CATEGORIAS_CLIENTES;
-//     subcategorias: string[] = [];
-//     categoriaSeleccionada: string = '';
-//     subcategoriaSeleccionada: string = '';
+    // Categorias de Clientes
+    // categorias = CATEGORIAS_CLIENTES;
+    subcategorias: string[] = [];
+    categoriaSeleccionada: string = '';
+    subcategoriaSeleccionada: string = '';
 
-//     // Datos del cliente
-//     esEmpresa: boolean = false
-//     activo: boolean = true
+    // Datos del cliente
+    esEmpresa: boolean = false
+    activo: boolean = true
 
-//     constructor() {
-//         this._unsubscribeAll = new RxjsSubject();
-//         this.datosCliente = this.#formService.getCliente()
-//     }
+    constructor() {
+        this._unsubscribeAll = new RxjsSubject();
+        //       this.datosCliente = this.#formService.getCliente()
+    }
 
-//     // -----------------------------------------------------------------------------------------------------
-//     //* Ciclo de Vida
-//     // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Ciclo de Vida
+    // -----------------------------------------------------------------------------------------------------
 
-//     ngOnInit(): void {
+    ngOnInit(): void {
 
-//         // Suscribirse a los cambios de plantilla para saber qué campos mostrar/ocultar
-//         this.#formService.plantillaTipo$
-//             .pipe(rxjsTakeUntil(this._unsubscribeAll))
-//             .subscribe(plantilla => {
-//                 if (plantilla && plantilla.campos['general']) {
-//                     this.camposConfig = plantilla.campos['general'];
-//                     this.#tipoService.aplicarConfiguracion(this.datoGroup, plantilla, 'general', this.datosCliente);
+        // Suscribirse a los cambios de plantilla para saber qué campos mostrar/ocultar
+        // this.#formService.plantillaTipo$
+        //     .pipe(rxjsTakeUntil(this._unsubscribeAll))
+        //     .subscribe(plantilla => {
+        //         if (plantilla && plantilla.campos['general']) {
+        //             this.camposConfig = plantilla.campos['general'];
+        //             this.#tipoService.aplicarConfiguracion(this.datoGroup, plantilla, 'general', this.datosCliente);
 
-//                 } else {
-//                     this.camposConfig = {}; // Si no hay plantilla, se resetea
-//                     this.#tipoService.aplicarConfiguracion(this.datoGroup, { pestañas: {}, campos: { general: {} } }, 'general', this.datosCliente);
+        //         } else {
+        //             this.camposConfig = {}; // Si no hay plantilla, se resetea
+        //             this.#tipoService.aplicarConfiguracion(this.datoGroup, { pestañas: {}, campos: { general: {} } }, 'general', this.datosCliente);
 
-//                 }
-//             });
+        //         }
+        //     });
 
-//         // Cambios en el form
-//         this._clienteCambio = this.#formService.cliente$
-//             .pipe(rxjsTakeUntil(this._unsubscribeAll))
-//             .subscribe(cliente => {
-//                 //     console.log('[HIJO - FormGral] Cliente recibido del servicio:', cliente);
+        // Cambios en el form
+        // this._clienteCambio = this.#formService.cliente$
+        //     .pipe(rxjsTakeUntil(this._unsubscribeAll))
+        //     .subscribe(cliente => {
+        //         //     console.log('[HIJO - FormGral] Cliente recibido del servicio:', cliente);
 
-//                 // Datos
-//                 if (cliente.datos) {
-//                     this.esEmpresa = this.#tipoService.tieneDatoPorNombre(cliente.datos, 'esEmpresa');
-//                     this.activo = this.#tipoService.tieneDatoPorNombre(cliente.datos, 'activo');
-//                 }
+        //         // Datos
+        //         if (cliente.datos) {
+        //             this.esEmpresa = this.#tipoService.tieneDatoPorNombre(cliente.datos, 'esEmpresa');
+        //             this.activo = this.#tipoService.tieneDatoPorNombre(cliente.datos, 'activo');
+        //         }
 
-//             });
+        //     });
 
-//         this.construyeForm()
-//     }
+        this.construyeForm()
+    }
 
-//     /**
-//      * Helper para el template HTML. Verifica si un campo debe ser visible
-//      * según la plantilla del tipo de cliente actual.
-//      * @param nombreCampo El nombre del campo a verificar.
-//      * @returns `true` si el campo debe ser visible, `false` en caso contrario.
-//      */
-//     esVisible(nombreCampo: string): boolean {
-//         const config = this.camposConfig[nombreCampo];
-//         return !(config && config.visible === false);
-//     }
+    /**
+     * Helper para el template HTML. Verifica si un campo debe ser visible
+     * según la plantilla del tipo de cliente actual.
+     * @param nombreCampo El nombre del campo a verificar.
+     * @returns `true` si el campo debe ser visible, `false` en caso contrario.
+     */
+    // esVisible(nombreCampo: string): boolean {
+    //     // const config = this.camposConfig[nombreCampo];
+    //     // return !(config && config.visible === false);
+    // }
 
-//     ngOnDestroy(): void {
-//         this._formValidationSub?.unsubscribe();
+    ngOnDestroy(): void {
+        this._formValidationSub?.unsubscribe();
 
-//         this._unsubscribeAll.next();
-//         this._unsubscribeAll.complete();
-//     }
+        this._unsubscribeAll.next();
+        this._unsubscribeAll.complete();
+    }
 
-//     // -----------------------------------------------------------------------------------------------------
-//     //* Inicialización y Construcción del Formulario
-//     // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Inicialización y Construcción del Formulario
+    // -----------------------------------------------------------------------------------------------------
 
-//     construyeForm() {
-//         const datosActuales = this.#formService.getCliente();
-//         this.datosCliente = datosActuales;
+    construyeForm() {
+        const datosActuales = this.#formService.getCliente();
+        this.datosCliente = datosActuales;
 
-//         //? Datos Iniciales
-//         // Etiquetas
-//         const etiquetasIniciales: Etiqueta[] = (datosActuales?.etiquetas || []).map((nombre: string) => ({ nombre } as Etiqueta));
+        //? Datos Iniciales
+        // Etiquetas
+        const etiquetasIniciales: Etiqueta[] = (datosActuales?.etiquetas || []).map((nombre: string) => ({ nombre } as Etiqueta));
 
-//         // Categorias
-//         const categoriaInicial = datosActuales?.categoria || '';
-//         let subcategoriaInicial = datosActuales?.subcategoria || '';
-//         this.subcategorias = [];
+        // Categorias
+        const categoriaInicial = datosActuales?.categoria || '';
+        let subcategoriaInicial = datosActuales?.subcategoria || '';
+        this.subcategorias = [];
 
-//         if (categoriaInicial) {
-//             const cat = this.categorias.find(c => c.id === categoriaInicial);
-//             if (cat && cat.subcategorias) {
-//                 this.subcategorias = cat.subcategorias;
-//                 if (subcategoriaInicial && !this.subcategorias.includes(subcategoriaInicial)) {
-//                     subcategoriaInicial = '';
-//                 }
-//             }
-//         }
+        // if (categoriaInicial) {
+        //     const cat = this.categorias.find(c => c.id === categoriaInicial);
+        //     if (cat && cat.subcategorias) {
+        //         this.subcategorias = cat.subcategorias;
+        //         if (subcategoriaInicial && !this.subcategorias.includes(subcategoriaInicial)) {
+        //             subcategoriaInicial = '';
+        //         }
+        //     }
+        // }
 
-//         // Determinar el valor inicial de esEmpresa
-//         const esEmpresaInicial = this.esEmpresa; // Usar el valor obtenido del servicio
+        // Determinar el valor inicial de esEmpresa
+        const esEmpresaInicial = this.esEmpresa; // Usar el valor obtenido del servicio
 
-//         // Reinicializa Form
-//         if (this.datoGroup) {
-//             // Si el form se reconstruye, desregistrar el anterior para evitar fugas
-//             this._formValidationSub?.unsubscribe();
-//             this.#formService.desRegistrarForm('cli_gral');
+        // Reinicializa Form
+        // if (this.datoGroup) {
+        //     // Si el form se reconstruye, desregistrar el anterior para evitar fugas
+        //     this._formValidationSub?.unsubscribe();
+        //     this.#formService.desRegistrarForm('cli_gral');
 
-//             this.datoGroup.reset();
-//         }
+        //     this.datoGroup.reset();
+        // }
 
-//         this.datoGroup = this.#fb.group({
-//             codigo: [datosActuales.codigo || '', Validators.required],
-//             esEmpresa: [esEmpresaInicial || false],
-//             nombres: [datosActuales.nombres || '', esEmpresaInicial ? null : [Validators.required]],
-//             apellido: [datosActuales.apellido || '', esEmpresaInicial ? null : [Validators.required]],
-//             empresa: [datosActuales.empresa || '', esEmpresaInicial ? [Validators.required] : null],
-//             nombre: [datosActuales.nombre || '', Validators.required],
-//             email: [datosActuales.email || '', [Validators.email]],
-//             tel: [datosActuales.tel || ''],
-//             domicilio: [datosActuales.domicilio || ''],
-//             ciudad: [datosActuales.ciudad || ''],
-//             provincia: [datosActuales.provincia || ''],
-//             codPostal: [datosActuales.codPostal || ''],
-//             etiquetas: [etiquetasIniciales], // Ahora es del tipo correcto
-//             categoria: [categoriaInicial],
-//             subcategoria: [{ value: subcategoriaInicial, disabled: !categoriaInicial }],
-//             activo: [this.activo || true],
-//         });
+        this.datoGroup = this.#fb.group({
+            codigo: [datosActuales.codigo || '', Validators.required],
+            esEmpresa: [esEmpresaInicial || false],
+            nombres: [datosActuales.nombres || '', esEmpresaInicial ? null : [Validators.required]],
+            apellido: [datosActuales.apellido || '', esEmpresaInicial ? null : [Validators.required]],
+            empresa: [datosActuales.empresa || '', esEmpresaInicial ? [Validators.required] : null],
+            nombre: [datosActuales.nombre || '', Validators.required],
+            email: [datosActuales.email || '', [Validators.email]],
+            tel: [datosActuales.tel || ''],
+            domicilio: [datosActuales.domicilio || ''],
+            ciudad: [datosActuales.ciudad || ''],
+            provincia: [datosActuales.provincia || ''],
+            codPostal: [datosActuales.codPostal || ''],
+            etiquetas: [etiquetasIniciales], // Ahora es del tipo correcto
+            categoria: [categoriaInicial],
+            subcategoria: [{ value: subcategoriaInicial, disabled: !categoriaInicial }],
+            activo: [this.activo || true],
+        });
 
-//         // Aplicar validadores condicionales
-//         this._aplicarValidadoresCondicionales(esEmpresaInicial);
+        // Aplicar validadores condicionales
+        this._aplicarValidadoresCondicionales(esEmpresaInicial);
 
-//         // Registrar el formulario en el servicio para la validación centralizada
-//         this._formValidationSub = this.#formService.registrarForm('cli_gral', this.datoGroup);
+        // Registrar el formulario en el servicio para la validación centralizada
+        //    this._formValidationSub = this.#formService.registrarForm('cli_gral', this.datoGroup);
 
-//         //? Suscripción a los cambios de cada campo para notificar al servicio
-//         this.suscribirACambiosDeCampos();
+        //? Suscripción a los cambios de cada campo para notificar al servicio
+        this.suscribirACambiosDeCampos();
 
-//         //Inicializar visibilidad basada en valores iniciales
-//         this._onEsEmpresaChange(esEmpresaInicial);
-//     }
+        //Inicializar visibilidad basada en valores iniciales
+        this._onEsEmpresaChange(esEmpresaInicial);
+    }
 
-//     private _aplicarValidadoresCondicionales(esEmpresa: boolean): void {
-//         const nombresControl = this.datoGroup.get('nombres');
-//         const apellidoControl = this.datoGroup.get('apellido');
-//         const empresaControl = this.datoGroup.get('empresa');
+    private _aplicarValidadoresCondicionales(esEmpresa: boolean): void {
+        const nombresControl = this.datoGroup.get('nombres');
+        const apellidoControl = this.datoGroup.get('apellido');
+        const empresaControl = this.datoGroup.get('empresa');
 
-//         if (nombresControl) {
-//             if (esEmpresa) {
-//                 nombresControl.clearValidators();
-//                 apellidoControl?.clearValidators();
-//                 empresaControl?.setValidators([Validators.required]);
-//             } else {
-//                 nombresControl.setValidators([Validators.required]);
-//                 apellidoControl?.setValidators([Validators.required]);
-//                 empresaControl?.clearValidators();
-//             }
-//             nombresControl.updateValueAndValidity();
-//             apellidoControl?.updateValueAndValidity();
-//             empresaControl?.updateValueAndValidity();
-//         }
-//     }
+        if (nombresControl) {
+            if (esEmpresa) {
+                nombresControl.clearValidators();
+                apellidoControl?.clearValidators();
+                empresaControl?.setValidators([Validators.required]);
+            } else {
+                nombresControl.setValidators([Validators.required]);
+                apellidoControl?.setValidators([Validators.required]);
+                empresaControl?.clearValidators();
+            }
+            nombresControl.updateValueAndValidity();
+            apellidoControl?.updateValueAndValidity();
+            empresaControl?.updateValueAndValidity();
+        }
+    }
 
-//     private suscribirACambiosDeCampos(): void {
-//         const camposAObservar: (keyof Cliente | keyof DatosTipoCliente)[] = [
-//             'codigo', 'nombres', 'apellido', 'empresa', 'nombre', 'email', 'tel',
-//             'domicilio', 'ciudad', 'provincia', 'codPostal', 'categoria', 'subcategoria',
-//             'activo', 'esEmpresa'
-//         ];
+    private suscribirACambiosDeCampos(): void {
+        // const camposAObservar: (keyof Cliente | keyof DatosTipoCliente)[] = [
+        //     'codigo', 'nombres', 'apellido', 'empresa', 'nombre', 'email', 'tel',
+        //     'domicilio', 'ciudad', 'provincia', 'codPostal', 'categoria', 'subcategoria',
+        //     'activo', 'esEmpresa'
+        // ];
 
-//         // Suscripción para campos que son flags de 'datos'
-//         (['activo', 'esEmpresa'] as const).forEach(flagName => {
-//             this.datoGroup.get(flagName)?.valueChanges.pipe(
-//                 rxjsTakeUntil(this._unsubscribeAll),
-//                 distinctUntilChanged()
-//             ).subscribe(value => {
-//                 this.#formService.actualizarDatoFlag(flagName, value);
+        // Suscripción para campos que son flags de 'datos'
+        (['activo', 'esEmpresa'] as const).forEach(flagName => {
+            this.datoGroup.get(flagName)?.valueChanges.pipe(
+                rxjsTakeUntil(this._unsubscribeAll),
+                distinctUntilChanged()
+            ).subscribe(value => {
+                //                this.#formService.actualizarDatoFlag(flagName, value);
 
-//                 // Lógica de interdependencia de flags
-//                 if (flagName === 'esEmpresa') {
-//                     this._onEsEmpresaChange(value);
-//                 }
-//             });
-//         });
+                // Lógica de interdependencia de flags
+                if (flagName === 'esEmpresa') {
+                    this._onEsEmpresaChange(value);
+                }
+            });
+        });
 
-//         // Suscripción para campos directos del cliente
-//         (['codigo', 'nombres', 'apellido', 'empresa', 'nombre', 'email', 'tel',
-//             'domicilio', 'ciudad', 'provincia', 'codPostal', 'categoria', 'subcategoria'] as const).forEach(fieldName => {
-//                 this.datoGroup.get(fieldName)?.valueChanges.pipe(
-//                     rxjsTakeUntil(this._unsubscribeAll),
-//                     distinctUntilChanged()
-//                 ).subscribe(value => {
-//                     this.#formService.actualizarCampo(fieldName, value);
-//                     if (fieldName === 'categoria') {
-//                         this._onCategoriaChangeFromForm(value);
-//                     }
-//                 });
-//             });
+        // Suscripción para campos directos del cliente
+        (['codigo', 'nombres', 'apellido', 'empresa', 'nombre', 'email', 'tel',
+            'domicilio', 'ciudad', 'provincia', 'codPostal', 'categoria', 'subcategoria'] as const).forEach(fieldName => {
+                this.datoGroup.get(fieldName)?.valueChanges.pipe(
+                    rxjsTakeUntil(this._unsubscribeAll),
+                    distinctUntilChanged()
+                ).subscribe(value => {
+                    //                    this.#formService.actualizarCampo(fieldName, value);
+                    if (fieldName === 'categoria') {
+                        this._onCategoriaChangeFromForm(value);
+                    }
+                });
+            });
 
-//         // Suscripción especial para etiquetas (que es un array de objetos)
-//         this.datoGroup.get('etiquetas')?.valueChanges.pipe(
-//             rxjsTakeUntil(this._unsubscribeAll),
-//             distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr))
-//         ).subscribe((etiquetas: Etiqueta[]) => {
-//             const nombresEtiquetas = etiquetas.map(e => e.nombre);
-//             this.#formService.actualizarCampo('etiquetas', nombresEtiquetas);
-//         });
-//     }
+        // Suscripción especial para etiquetas (que es un array de objetos)
+        this.datoGroup.get('etiquetas')?.valueChanges.pipe(
+            rxjsTakeUntil(this._unsubscribeAll),
+            distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr))
+        ).subscribe((etiquetas: Etiqueta[]) => {
+            const nombresEtiquetas = etiquetas.map(e => e.nombre);
+            //            this.#formService.actualizarCampo('etiquetas', nombresEtiquetas);
+        });
+    }
 
-//     // ? esEmpresa ---------------------------------------------------------------
-//     private _onEsEmpresaChange(valor: boolean): void {
-//         this._aplicarValidadoresCondicionales(valor);
-//     }
+    // ? esEmpresa ---------------------------------------------------------------
+    private _onEsEmpresaChange(valor: boolean): void {
+        this._aplicarValidadoresCondicionales(valor);
+    }
 
-//     // ? fin esEmpresa ---------------------------------------------------------------
+    // ? fin esEmpresa ---------------------------------------------------------------
 
 
-//     // Añadir la propiedad para acceder al FormControl de etiquetas con el tipo correcto
-//     get etiquetasFormControl(): FormControl<Etiqueta[] | null> {
-//         // Asumiendo que 'etiquetas' es un FormControl dentro de 'datoGroup'
-//         // El '!' asume que 'etiquetas' siempre existe en el FormGroup después de construirlo.
-//         // Si hay posibilidad de que no exista, maneja el caso nulo.
-//         // Importante: Hacer la conversión de tipo explícita aquí.
-//         return this.datoGroup.get('etiquetas') as FormControl<Etiqueta[] | null>;
-//     }
+    // Añadir la propiedad para acceder al FormControl de etiquetas con el tipo correcto
+    get etiquetasFormControl(): FormControl<Etiqueta[] | null> {
+        // Asumiendo que 'etiquetas' es un FormControl dentro de 'datoGroup'
+        // El '!' asume que 'etiquetas' siempre existe en el FormGroup después de construirlo.
+        // Si hay posibilidad de que no exista, maneja el caso nulo.
+        // Importante: Hacer la conversión de tipo explícita aquí.
+        return this.datoGroup.get('etiquetas') as FormControl<Etiqueta[] | null>;
+    }
 
-//     // -----------------------------------------------------------------------------------------------------
-//     //* Metodos
-//     // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Metodos
+    // -----------------------------------------------------------------------------------------------------
 
-//     onCategoriaChange(nuevaCategoria: string): void {
-//         this.#formService.actualizarCampo("categoria", nuevaCategoria);
-//         this._onCategoriaChangeFromForm(nuevaCategoria)
-//     }
+    onCategoriaChange(nuevaCategoria: string): void {
+        //        this.#formService.actualizarCampo("categoria", nuevaCategoria);
+        this._onCategoriaChangeFromForm(nuevaCategoria)
+    }
 
-//     private _onCategoriaChangeFromForm(categoriaId: string): void {
-//         // Esta lógica ahora es llamada únicamente desde la suscripción reactiva del formulario.
-//         if (categoriaId) {
-//             const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
-//             if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
-//                 this.subcategorias = categoriaSeleccionada.subcategorias;
-//                 this.datoGroup.get('subcategoria')?.enable();
-//                 if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
-//                     this.datoGroup.get('subcategoria')?.setValue('');
-//                 }
-//             } else {
-//                 this.subcategorias = [];
-//                 this.datoGroup.get('subcategoria')?.disable();
-//                 this.datoGroup.get('subcategoria')?.setValue('');
-//             }
-//         } else {
-//             this.subcategorias = [];
-//             this.datoGroup.get('subcategoria')?.disable();
-//             this.datoGroup.get('subcategoria')?.setValue('');
-//         }
-//     }
-// }
+    private _onCategoriaChangeFromForm(categoriaId: string): void {
+        // Esta lógica ahora es llamada únicamente desde la suscripción reactiva del formulario.
+        if (categoriaId) {
+            // const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
+            // if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
+            //     this.subcategorias = categoriaSeleccionada.subcategorias;
+            //     this.datoGroup.get('subcategoria')?.enable();
+            //     if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
+            //         this.datoGroup.get('subcategoria')?.setValue('');
+            //     }
+            // } else {
+            //     this.subcategorias = [];
+            //     this.datoGroup.get('subcategoria')?.disable();
+            //     this.datoGroup.get('subcategoria')?.setValue('');
+            // }
+        } else {
+            this.subcategorias = [];
+            this.datoGroup.get('subcategoria')?.disable();
+            this.datoGroup.get('subcategoria')?.setValue('');
+        }
+    }
+}

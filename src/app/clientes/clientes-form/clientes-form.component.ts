@@ -32,7 +32,7 @@ import { ClientesFormService } from './clientes-form.service'
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 // Pestañas de formulario de cliente
-//import { ClientesFormGralComponent } from './form-gral/clientes-form-gral.component';
+import { ClientesFormGralComponent } from './form-gral/clientes-form-gral.component';
 import { ClientesFormFiscalComponent } from './form-fiscal/clientes-form-fiscal.component';
 //import { ClientesFormCreditoComponent } from './form-credito/clientes-form-credito.component';
 
@@ -56,7 +56,7 @@ interface ResultadoVerificacion {
         MatSelectModule,
 
         // Pestañas
-        //        ClientesFormGralComponent,
+        ClientesFormGralComponent,
         ClientesFormFiscalComponent,
         //      ClientesFormCreditoComponent
     ],
@@ -175,7 +175,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     //     }
     // }
 
-    //? mostrarPestana(nombre: keyof PlantillaTipo['pestañas']): boolean {
+    // mostrarPestana(nombre: keyof PlantillaTipo['pestañas']): boolean {
     //     return this.tipoPlantilla ? this.tipoPlantilla.pestañas[nombre] : false;
     // }
 

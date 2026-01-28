@@ -61,7 +61,7 @@ export let clienteEsquema = {
     {
       name: 'cuitIndex',
       keypath: 'cuit',
-      options: { unique: false }
+      options: { unique: true }
     },
     {
       name: 'emailIndex',

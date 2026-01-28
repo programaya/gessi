@@ -1,15 +1,21 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+
+// Material
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+
+
 import { CuitService } from '@base/src/app/common/service/arca/cuit/cuit.service';
 import { ArcaService } from '@fe/services/arca.service';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { DipsAlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
+import { DipsDialogo } from '@base/src/app/common/service/dialogo/dips-dialogo.component';
 
 @Component({
   selector: 'app-cliente-busqueda',
@@ -83,12 +89,16 @@ export class CuitBusquedaComponent implements OnInit {
   cuentaDatos: any;
   pathCertificado: string = '';
 
+  atencionDialogoRef?: MatDialogRef<DipsDialogo>
+
+
   constructor(
     private fb: FormBuilder,
     private _cuitService: CuitService,
     private _arcaService: ArcaService,
     private _usuarioService: DipsUsuarioService,
-    private _alertaService: DipsAlertaService
+    private _alertaService: DipsAlertaService,
+    private _matDialog: MatDialog
   ) {
     this.clienteForm = this.fb.group({
       documento: ['']
@@ -175,12 +185,45 @@ export class CuitBusquedaComponent implements OnInit {
           }
         },
         error: (err) => {
-          console.error('Error al consultar Padrón:', err);
-          this._alertaService.danger('Error al consultar Padrón AFIP');
+          // Manejo de errores específicos de AFIP
+          const msg = err.error?.message || 'Error desconocido';
+          const msg2 = err.error?.details.split(':') || err.error?.details;
 
-          // Emitir null para indicar error
-          this.datosFiscalesRecibidos.emit(null);
+          // arma mensaje
+          this.atencionDialogoRef = this._matDialog.open(DipsDialogo, {
+            width: '250px',
+            enterAnimationDuration: '3000ms',
+            exitAnimationDuration: '1500ms',
+
+            data: {
+              titulo: 'ARCA Informa',
+              linea1: msg,
+              linea2: msg2.length == 1 ? msg2[0] : msg2[2],
+              linea3: msg2.length == 1 ? '' : msg2[1],
+              btnAceptar: 'Entendido',
+              btnCancela: '',
+              unBoton: true
+            }
+
+          });
+
+          // cuando cierra mensaje
+          this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
+
+            if (!respuesta) {
+              console.log("respuesta NO", respuesta)
+
+            } else {
+              console.log("respuesta OK", respuesta)
+            }
+          });
+
+          // O actuar según el tipo
+          // if (err.error?.errorCode === 'CERTIFICATE_EXPIRED') {
+          //   this.router.navigate(['/admin/certificados']);
+          // }
         }
+
       });
     } catch (error: any) {
       console.error('Error al preparar la consulta:', error);
