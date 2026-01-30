@@ -13,45 +13,45 @@ export class ClientesFormService {
 
     // Estado del cliente completo
     private _clienteSource = new BehaviorSubject<Cliente>(this.crearVacio());
-    // cliente$ = this._clienteSource.asObservable();
+    cliente$ = this._clienteSource.asObservable();
 
-    // // Estado original del cliente (para comparar cambios)
-    // private _clienteOriginalSource = new BehaviorSubject<Cliente>(this.crearVacio());
-    // clienteOriginal$ = this._clienteOriginalSource.asObservable();
+    // Estado original del cliente (para comparar cambios)
+    private _clienteOriginalSource = new BehaviorSubject<Cliente>(this.crearVacio());
+    clienteOriginal$ = this._clienteOriginalSource.asObservable();
 
     // // Nuevo: Estado de la plantilla del tipo actual
     // private _plantillaTipoSource = new BehaviorSubject<PlantillaTipo | null>(null);
     // plantillaTipo$ = this._plantillaTipoSource.asObservable(); // <-- Nuevo observable
 
     // Observable para saber si ha habido cambios
-    // hayCambios$ = combineLatest([this.cliente$, this.clienteOriginal$]).pipe(
-    //     map(([actual, original]) => this._clientesSonDiferentes(actual, original))
-    // );
+    hayCambios$ = combineLatest([this.cliente$, this.clienteOriginal$]).pipe(
+        map(([actual, original]) => this._clientesSonDiferentes(actual, original))
+    );
 
     // BehaviorSubject para el estado de validez de los formularios hijos
     private _validacionFormsSource = new BehaviorSubject<Record<string, boolean>>({});
     private _validacionForms$ = this._validacionFormsSource.asObservable();
 
     // Observable que combina si hay cambios Y si todos los formularios hijos son válidos
-    //? botonGuardarHabilitado$: Observable<boolean> = combineLatest([
-    //     this.hayCambios$,
-    //     this._validacionForms$
-    //         .pipe(
-    //             map(validaciones => Object.values(validaciones).every(v => v)) // Verifica que todos sean true
-    //         )])
-    //     .pipe(
-    //         map(([hayCambios, todosValidos]) => hayCambios && todosValidos)
-    //     );
+    botonGuardarHabilitado$: Observable<boolean> = combineLatest([
+        this.hayCambios$,
+        this._validacionForms$
+            .pipe(
+                map(validaciones => Object.values(validaciones).every(v => v)) // Verifica que todos sean true
+            )])
+        .pipe(
+            map(([hayCambios, todosValidos]) => hayCambios && todosValidos)
+        );
 
-    // constructor()
+    constructor() { }
     //?        private _tipoService: TipoService) { }
 
     // Método para cargar el cliente original
-    // ?setClienteOriginal(cliente: Cliente): void {
-    //     console.log('[Servicio] Cargando cliente original:', cliente);
-    //     this._clienteOriginalSource.next({ ...cliente });
-    //     this._clienteSource.next({ ...cliente });
-    // }
+    setClienteOriginal(cliente: Cliente): void {
+        console.log('[Servicio] Cargando cliente original:', cliente);
+        this._clienteOriginalSource.next({ ...cliente });
+        this._clienteSource.next({ ...cliente });
+    }
 
     // Actualiza un solo flag dentro del campo 'datos'
     //? actualizarDatoFlag(flagName: keyof DatosTipoCliente, value: boolean): void {
@@ -100,16 +100,16 @@ export class ClientesFormService {
         return new Clientes();
     }
 
-    // // Método privado para comparar clientes
-    // private _clientesSonDiferentes(cli1: Cliente, cli2: Cliente): boolean {
-    //     const keys = Object.keys(cli1) as (keyof Cliente)[];
-    //     for (const key of keys) {
-    //         if (JSON.stringify(cli1[key]) !== JSON.stringify(cli2[key])) {
-    //             return true;
-    //         }
-    //     }
-    //     return false;
-    // }
+    // Método privado para comparar clientes
+    private _clientesSonDiferentes(cli1: Cliente, cli2: Cliente): boolean {
+        const keys = Object.keys(cli1) as (keyof Cliente)[];
+        for (const key of keys) {
+            if (JSON.stringify(cli1[key]) !== JSON.stringify(cli2[key])) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     // // --- MÉTODOS PARA VALIDACIÓN DE FORMULARIOS HIJOS ---
     // registrarForm(id: string, formGroup: FormGroup): Subscription {

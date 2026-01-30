@@ -25,6 +25,8 @@ import { ClientesFormService } from '../clientes-form.service'
 import { ClientesChipsComponent, Etiqueta } from './chips-with-input/clientes-chips.component';
 import { CuitService } from '@serv/arca/cuit/cuit.service';
 
+import { responsables } from '@serv/arca/afip.interfase';
+
 // import { CATEGORIAS_CLIENTES } from '../../share/categoria/categoria-cliente';
 // import { TipoService } from '../../share/tipo/tipo-service';
 // import { PlantillaTipo, DatosTipoCliente, ConfiguracionCampo } from '../../share/tipo/tipo-cliente.modelo';
@@ -48,8 +50,7 @@ import { CuitService } from '@serv/arca/cuit/cuit.service';
         MatButtonToggleModule,
         MatSlideToggleModule,
 
-        //       ClientesChipsComponent, // Asegúrate de importar el componente que define Etiqueta
-
+        ClientesChipsComponent,
     ],
     templateUrl: './clientes-form-gral.component.html',
     //  styleUrl: './clientes-form-gral.component.scss'
@@ -83,14 +84,21 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
     private _unsubscribeAll = new RxjsSubject<void>();
 
     // Categorias de Clientes
-    // categorias = CATEGORIAS_CLIENTES;
-    subcategorias: string[] = [];
+    categorias = [
+        'Consumidor-Final',
+        'Minorista',
+        'Mayorista',
+        'Distribuidor'
+    ];
     categoriaSeleccionada: string = '';
-    subcategoriaSeleccionada: string = '';
 
     // Datos del cliente
     esEmpresa: boolean = false
     activo: boolean = true
+
+    // IVA
+    ivaSeleccionado: any
+    responsables: any = responsables
 
 
     constructor() {
@@ -169,8 +177,6 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
 
         // Categorias
         const categoriaInicial = datosActuales?.categoria || '';
-        let subcategoriaInicial = datosActuales?.subcategoria || '';
-        this.subcategorias = [];
 
         // if (categoriaInicial) {
         //     const cat = this.categorias.find(c => c.id === categoriaInicial);
@@ -207,9 +213,8 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
             ciudad: [datosActuales.ciudad || ''],
             provincia: [datosActuales.provincia || ''],
             codPostal: [datosActuales.codPostal || ''],
-            etiquetas: [etiquetasIniciales], // Ahora es del tipo correcto
+            etiquetas: [etiquetasIniciales],
             categoria: [categoriaInicial],
-            subcategoria: [{ value: subcategoriaInicial, disabled: !categoriaInicial }],
             activo: [this.activo || true],
         });
 
@@ -271,14 +276,14 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
 
         // Suscripción para campos directos del cliente
         (['cuit', 'nombres', 'apellido', 'empresa', 'nombre', 'email', 'tel',
-            'domicilio', 'ciudad', 'provincia', 'codPostal', 'categoria', 'subcategoria'] as const).forEach(fieldName => {
+            'domicilio', 'ciudad', 'provincia', 'codPostal', 'categoria'] as const).forEach(fieldName => {
                 this.datoGroup.get(fieldName)?.valueChanges.pipe(
                     rxjsTakeUntil(this._unsubscribeAll),
                     distinctUntilChanged()
                 ).subscribe(value => {
                     //                    this.#formService.actualizarCampo(fieldName, value);
                     if (fieldName === 'categoria') {
-                        this._onCategoriaChangeFromForm(value);
+                        //                       this._onCategoriaChangeFromForm(value);
                     }
                 });
             });
@@ -291,6 +296,10 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
             const nombresEtiquetas = etiquetas.map(e => e.nombre);
             //            this.#formService.actualizarCampo('etiquetas', nombresEtiquetas);
         });
+    }
+
+    onIvaChange(event: any): void {
+        this.ivaSeleccionado = event.value;
     }
 
     // ? esEmpresa ---------------------------------------------------------------
@@ -332,25 +341,25 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
 
     }
 
-    private _onCategoriaChangeFromForm(categoriaId: string): void {
-        // Esta lógica ahora es llamada únicamente desde la suscripción reactiva del formulario.
-        if (categoriaId) {
-            // const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
-            // if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
-            //     this.subcategorias = categoriaSeleccionada.subcategorias;
-            //     this.datoGroup.get('subcategoria')?.enable();
-            //     if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
-            //         this.datoGroup.get('subcategoria')?.setValue('');
-            //     }
-            // } else {
-            //     this.subcategorias = [];
-            //     this.datoGroup.get('subcategoria')?.disable();
-            //     this.datoGroup.get('subcategoria')?.setValue('');
-            // }
-        } else {
-            this.subcategorias = [];
-            this.datoGroup.get('subcategoria')?.disable();
-            this.datoGroup.get('subcategoria')?.setValue('');
-        }
-    }
+    // private _onCategoriaChangeFromForm(categoriaId: string): void {
+    //     // Esta lógica ahora es llamada únicamente desde la suscripción reactiva del formulario.
+    //     if (categoriaId) {
+    //         // const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
+    //         // if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
+    //         //     this.subcategorias = categoriaSeleccionada.subcategorias;
+    //         //     this.datoGroup.get('subcategoria')?.enable();
+    //         //     if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
+    //         //         this.datoGroup.get('subcategoria')?.setValue('');
+    //         //     }
+    //         // } else {
+    //         //     this.subcategorias = [];
+    //         //     this.datoGroup.get('subcategoria')?.disable();
+    //         //     this.datoGroup.get('subcategoria')?.setValue('');
+    //         // }
+    //     } else {
+    //         this.subcategorias = [];
+    //         this.datoGroup.get('subcategoria')?.disable();
+    //         this.datoGroup.get('subcategoria')?.setValue('');
+    //     }
+    // }
 }

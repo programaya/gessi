@@ -1,12 +1,14 @@
 import { Component, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { Location, NgFor, NgIf } from '@angular/common';
 
-import { FormBuilder, 
-         FormControl, 
-         FormGroup, 
-         FormsModule, 
-         ReactiveFormsModule, 
-         Validators } from '@angular/forms';
+import {
+    FormBuilder,
+    FormControl,
+    FormGroup,
+    FormsModule,
+    ReactiveFormsModule,
+    Validators
+} from '@angular/forms';
 
 // Material
 import { MatButtonModule } from '@angular/material/button';
@@ -32,7 +34,8 @@ import { NgxEditorModule } from 'ngx-editor';
 import { es } from '@faker-js/faker';
 import { isEqual } from 'lodash';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
-import { responsables } from '@base/src/app/common/service/afip/afip.interfase';
+import { responsables } from '@serv/arca/afip.interfase';
+//import { AllProjectsComponent } from '@base/src/app/common/service/arca/afip.interfase';
 //import { AllProjectsComponent } from' '@base/src/app/common/service/alerta/dips-alerta.service';
 
 // CUIT
@@ -44,28 +47,28 @@ import { PerfilSucursalesComponent } from "./sucursales/sucursales.component";
 @Component({
     selector: 'app-negocio-datos',
     imports: [
-    MatCardModule,
-    MatButtonModule,
-    MatMenuModule,
-    ReactiveFormsModule,
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    FileUploadModule,
-    NgxEditorModule,
-    NgFor,
-    NgIf,
-    CuitFormatDirective,
-    CuitFormatPipe,
-    PerfilSucursalesComponent
-],
+        MatCardModule,
+        MatButtonModule,
+        MatMenuModule,
+        ReactiveFormsModule,
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatDatepickerModule,
+        MatNativeDateModule,
+        FileUploadModule,
+        NgxEditorModule,
+        NgFor,
+        NgIf,
+        CuitFormatDirective,
+        CuitFormatPipe,
+        PerfilSucursalesComponent
+    ],
     templateUrl: './negocio-datos.component.html',
     styleUrl: './negocio-datos.component.scss'
 })
-export class NegocioDatosComponent  implements OnInit, OnDestroy{
+export class NegocioDatosComponent implements OnInit, OnDestroy {
 
     //cuentaDatos: any
     //dato!: Cuentas 
@@ -85,15 +88,15 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
         private _formBuilder: FormBuilder,
         private _location: Location,
         private _alerta: DipsAlertaService
-    ) { 
+    ) {
         // Dato original
         this.cuentaDatosOriginal = this._usuarioService.getCuenta
         console.log("****this.cuentaDatosOriginal", this.cuentaDatosOriginal)
     }
 
-  // -----------------------------------------------------------------------------------------------------
-  //* Ciclo de Vida
-  // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Ciclo de Vida
+    // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
 
@@ -101,15 +104,15 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
 
         // Datos de cuenta
         this._usuarioService.cuenta$
-                .pipe(takeUntil(this._unsubscribeAll))
-                .subscribe((cuenta) => {
-                    console.log("cambio cuenta+++++++++++++++", cuenta)
-                    this.cuentaDatos = cuenta
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe((cuenta) => {
+                console.log("cambio cuenta+++++++++++++++", cuenta)
+                this.cuentaDatos = cuenta
 
-                    this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
-                    this.cuentaDatos.email = this.cuentaDatos.email.trim()
-                    this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
-                })
+                this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
+                this.cuentaDatos.email = this.cuentaDatos.email.trim()
+                this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
+            })
 
         // //Traer datos
         // this.dato = this._dipsUsuarioService.getCuenta
@@ -127,7 +130,7 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
                 console.log('Formulario cambió:', formData);
                 this._usuarioService.setCuenta(formData);
             });
-    
+
     }
 
     ngOnDestroy(): void {
@@ -170,15 +173,15 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
         this._unsubscribeAll.complete();
     }
 
-    private _retornaPagAnterior(){
+    private _retornaPagAnterior() {
         this._location.back();
     }
 
-  // -----------------------------------------------------------------------------------------------------
-  //* Metodos
-  // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Metodos
+    // -----------------------------------------------------------------------------------------------------
 
-    inicializaForm(){
+    inicializaForm() {
         this.datoGroup = new FormGroup({
             id: new FormControl(),
             nombre: new FormControl(),
@@ -215,21 +218,21 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
 
     }
 
-    construyeForm(){
+    construyeForm() {
 
-        if (this.datoGroup){
+        if (this.datoGroup) {
             this.datoGroup.reset();
         }
 
         // Repormatea cuit
-        if (this.cuentaDatos.fiscal?.cuit){
+        if (this.cuentaDatos.fiscal?.cuit) {
             this.cuentaDatos.fiscal.cuit = this._formatCUIT(this.cuentaDatos.fiscal.cuit.toString())
         }
 
         // Construye el formulario
         this.datoGroup = this._formBuilder.group({
             id: [this.cuentaDatos.uid],
-            nombre: [this.cuentaDatos.nombre,[Validators.required, Validators.minLength(3)]],
+            nombre: [this.cuentaDatos.nombre, [Validators.required, Validators.minLength(3)]],
             email: [this.cuentaDatos.email, [Validators.required, Validators.email]],
             fantasia: [this.cuentaDatos.fantasia],
             eslogan: [this.cuentaDatos.eslogan],
@@ -238,13 +241,13 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
             // Direccion
             direccion: this._formBuilder.group({
                 calle: [this.cuentaDatos.direccion?.calle ? this.cuentaDatos.direccion.calle : null],
-                ciudad: [this.cuentaDatos.direccion?.ciudad ?  this.cuentaDatos.direccion.ciudad : null],
+                ciudad: [this.cuentaDatos.direccion?.ciudad ? this.cuentaDatos.direccion.ciudad : null],
                 provincia: [this.cuentaDatos.direccion?.provincia ? this.cuentaDatos.direccion.provincia : null],
                 pais: [this.cuentaDatos.direccion?.pais ? this.cuentaDatos.direccion.pais : null],
                 codPostal: [this.cuentaDatos.direccion?.codPostal ? this.cuentaDatos.direccion.codPostal : null],
                 telefono: [this.cuentaDatos.direccion?.telefono ? this.cuentaDatos.direccion.telefono : null],
                 web: [this.cuentaDatos.direccion?.web ? this.cuentaDatos.direccion.web : null],
-              }),
+            }),
 
             // Fiscal
             fiscal: this._formBuilder.group({
@@ -256,20 +259,20 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
                 inicioActividad: [DipsUtils.formatoFecha(this.cuentaDatos.fiscal?.inicioActividad ? this.cuentaDatos.fiscal.inicioActividad : null)],
                 percepcion: [this.cuentaDatos.fiscal?.percepcion ? this.cuentaDatos.fiscal.percepcion : null],
                 retencion: [this.cuentaDatos.fiscal?.retencion ? this.cuentaDatos.fiscal.retencion : null],
-            })    
+            })
         })
 
     }
 
     onIvaChange(event: any) {
         console.log('IVA seleccionado:', event);
-        
+
     }
 
     // Método para verificar si hay cambios
     private _hayCambios(): boolean {
         console.log('this.cuentaDatosOriginal', this.cuentaDatosOriginal)
-        console.log('this.cuentaDatos', this.cuentaDatos    )
+        console.log('this.cuentaDatos', this.cuentaDatos)
 
         return !isEqual(this.cuentaDatosOriginal, this.cuentaDatos);
     }

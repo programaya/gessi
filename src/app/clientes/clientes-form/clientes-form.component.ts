@@ -89,7 +89,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
 
     // Tipos de Clientes
     //tipos = TIPOS_CLIENTES;
-    tipoSeleccionado: string = '';
+    //   tipoSeleccionado: string = '';
     //tipoPlantilla: PlantillaTipo | null = null;
     //tipoDato: DatosTipoCliente | null = null;
 
@@ -182,7 +182,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     inicializaForm() {
         // Asegura que el form esté inicializado antes de registrarlo, aunque vacío temporalmente
         this.datoGroup = this._formBuilder.group({
-            tipo: [''], // Inicialmente vacío, se llenará en construyeForm
+            //            tipo: [''], // Inicialmente vacío, se llenará en construyeForm
         });
     }
 
@@ -197,7 +197,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
 
         // Construir el form con los datos del cliente y validadores
         this.datoGroup = this._formBuilder.group({
-            tipo: [this.dato.tipo || '', Validators.required], // Asumiendo 'tipo' necesita validación
+            //        tipo: [this.dato.tipo || '', Validators.required], // Asumiendo 'tipo' necesita validación
         });
 
         // Registrar el FormGroup padre en el servicio

@@ -26,7 +26,7 @@ import { ProductosFormService } from '../productos.form.service';
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 import { TipoService } from '../../share/tipo/tipo-stock.service';
 import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../share/tipo/tipo-stock.modelo';
-import { alicuotas } from '@base/src/app/common/service/afip/afip.interfase';
+import { alicuotas } from '@base/src/app/common/service/arca/afip.interfase';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from "@angular/material/tooltip";
 

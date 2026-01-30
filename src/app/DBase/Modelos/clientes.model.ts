@@ -22,7 +22,7 @@ export interface Cliente extends SyncItem {
   tel: string;          // Teléfono
   noIngBruto: string;   // Número de inscripción en ingresos brutos
   datos: number;        // Campo para flags de configuración
-  categoria?: 'consumidor-final' | 'Minorista' | 'Mayorista' | 'Distribuidor';   // Campo opcional
+  categoria?: 'Consumidor-Final' | 'Minorista' | 'Mayorista' | 'Distribuidor';   // Campo opcional
   etiquetas?: string[]; // Campo opcional
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
@@ -102,7 +102,7 @@ export class Clientes implements Cliente {
   tel: string;
   noIngBruto: string;
   datos: number;
-  categoria?: 'consumidor-final' | 'Minorista' | 'Mayorista' | 'Distribuidor';
+  categoria?: 'Consumidor-Final' | 'Minorista' | 'Mayorista' | 'Distribuidor';
   etiquetas?: string[];
   fechaCreacion: string;
   fechaModificacion: string;

@@ -213,47 +213,48 @@
                         Clasificación
                     </h5>
                     <div class="row">
+                        <div class="mb-25">
+
+                            <label class="main-label d-block lh-1 text-black">
+                                IVA
+                            </label>
+                            <mat-form-field>
+                                <mat-label>
+                                    IVA
+                                </mat-label>
+                                <mat-select [(value)]="ivaSeleccionado" placeholder="Seleccionar" formControlName="iva"
+                                    required (selectionChange)="onIvaChange($event)">
+                                    <mat-option *ngFor="let responsable of responsables" [value]="responsable.cod">
+                                        {{ responsable.nombre }}
+                                    </mat-option>
+
+
+                                </mat-select>
+                                <mat-error> El IVA es obligatorio. </mat-error>
+                            </mat-form-field>
+                        </div>
                         <!-- CATEGORIA -->
                         <div class="col-sm-6 col-lg-12">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Categoria
                                 </label>
-                                <!-- <mat-form-field>
+                                <mat-form-field>
                                     <mat-label>
                                         Categoria
                                     </mat-label>
                                     <mat-select placeholder="Categoria" formControlName="categoria"
-                                        (valueChange)="onCategoriaChange($event)" [value]="categoriaSeleccionada">
+                                        [value]="categoriaSeleccionada">
                                         <mat-option value="">Selecciona una categoria</mat-option>
-                                        <mat-option *ngFor="let categoria of categorias" [value]="categoria.id">{{
-                                            categoria.nombreMostrar }}
+                                        <mat-option *ngFor="let categoria of categorias" [value]="categoria">{{
+                                            categoria }}
                                         </mat-option>
                                     </mat-select>
-                                </mat-form-field> -->
-                            </div>
-                        </div>
-                        <!-- SUBCATEGORIA -->
-                        <div class="col-sm-6 col-lg-12">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Subcategoria
-                                </label>
-                                <!-- <mat-form-field>
-                                    <mat-label>
-                                        Subcategoria
-                                    </mat-label>
-                                    <mat-select placeholder="Subcategoria" formControlName="subcategoria"
-                                        [value]="subcategoriaSeleccionada">
-                                        <mat-option value="">Selecciona una subcategoria</mat-option>
-                                        <mat-option *ngFor="let subcat of subcategorias" [value]="subcat">{{ subcat }}
-                                        </mat-option>
-                                    </mat-select>
-                                </mat-form-field> -->
+                                </mat-form-field>
                             </div>
                         </div>
                         <!-- ETIQUETAS -->
-                        <!-- <div class="col-sm-6 col-lg-12">
+                        <div class="col-sm-6 col-lg-12">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Etiquetas
@@ -261,7 +262,7 @@
                                 <app-cliente-chips-input
                                     [etiquetasControl]="etiquetasFormControl"></app-cliente-chips-input>
                             </div>
-                        </div> -->
+                        </div>
 
                         <!-- ESTADO -->
                         <div class="col-sm-6 col-lg-12">
