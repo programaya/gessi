@@ -16,8 +16,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
-
 import { RouterLink } from '@angular/router';
+import { EnterToTabDirective } from '@serv/directiva/enter-to-tab.directive'
 
 //Datos
 import { Producto } from '@dbTabla/producto.model'
@@ -35,6 +35,8 @@ import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../shar
       ReactiveFormsModule,
       NgIf,
       CommonModule,
+
+      EnterToTabDirective,
 
       // Material
       MatTabsModule,

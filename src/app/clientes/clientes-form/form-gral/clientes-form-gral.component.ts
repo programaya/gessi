@@ -1,5 +1,5 @@
 // stock/clientes-form/form-gral/clientes-form-gral.component.ts
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ViewChild, ElementRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NgIf, CommonModule } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms'; // Añadir AbstractControl
@@ -17,11 +17,14 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 
 import { RouterLink } from '@angular/router';
+import { CuitFormatPipe } from '@serv/arca/cuit/cuit-format.pipe';
 
 //Datos
 import { Cliente } from '@dbTabla/clientes.model'
 import { ClientesFormService } from '../clientes-form.service'
 import { ClientesChipsComponent, Etiqueta } from './chips-with-input/clientes-chips.component';
+import { CuitService } from '@serv/arca/cuit/cuit.service';
+
 // import { CATEGORIAS_CLIENTES } from '../../share/categoria/categoria-cliente';
 // import { TipoService } from '../../share/tipo/tipo-service';
 // import { PlantillaTipo, DatosTipoCliente, ConfiguracionCampo } from '../../share/tipo/tipo-cliente.modelo';
@@ -54,12 +57,15 @@ import { ClientesChipsComponent, Etiqueta } from './chips-with-input/clientes-ch
 
 export class ClientesFormGralComponent implements OnInit, OnDestroy {
 
+    @ViewChild('cuitInput') cuitInput!: ElementRef<HTMLInputElement>;
+
     // Datos del cliente
     datosCliente: any
 
     // injectar servicio
     #formService = inject(ClientesFormService)
     #fb = inject(FormBuilder);
+    #cuit = inject(CuitService)
     //   #tipoService = inject(TipoService)
 
     // Propiedad para almacenar la configuración de los campos de esta pestaña
@@ -85,6 +91,7 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
     // Datos del cliente
     esEmpresa: boolean = false
     activo: boolean = true
+
 
     constructor() {
         this._unsubscribeAll = new RxjsSubject();
@@ -127,6 +134,7 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
         //     });
 
         this.construyeForm()
+
     }
 
     /**
@@ -187,7 +195,7 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
         // }
 
         this.datoGroup = this.#fb.group({
-            codigo: [datosActuales.codigo || '', Validators.required],
+            cuit: [datosActuales.cuit || '', Validators.required],
             esEmpresa: [esEmpresaInicial || false],
             nombres: [datosActuales.nombres || '', esEmpresaInicial ? null : [Validators.required]],
             apellido: [datosActuales.apellido || '', esEmpresaInicial ? null : [Validators.required]],
@@ -262,7 +270,7 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
         });
 
         // Suscripción para campos directos del cliente
-        (['codigo', 'nombres', 'apellido', 'empresa', 'nombre', 'email', 'tel',
+        (['cuit', 'nombres', 'apellido', 'empresa', 'nombre', 'email', 'tel',
             'domicilio', 'ciudad', 'provincia', 'codPostal', 'categoria', 'subcategoria'] as const).forEach(fieldName => {
                 this.datoGroup.get(fieldName)?.valueChanges.pipe(
                     rxjsTakeUntil(this._unsubscribeAll),
@@ -306,9 +314,22 @@ export class ClientesFormGralComponent implements OnInit, OnDestroy {
     //* Metodos
     // -----------------------------------------------------------------------------------------------------
 
-    onCategoriaChange(nuevaCategoria: string): void {
-        //        this.#formService.actualizarCampo("categoria", nuevaCategoria);
-        this._onCategoriaChangeFromForm(nuevaCategoria)
+    dniCUIT(): void {
+        const cuit = this.datoGroup.get('cuit')?.value;
+        if (cuit) {
+            // Aseguramos que el input pierda foco antes de abrir el diálogo
+            this.cuitInput.nativeElement.blur();
+
+            // Llamamos al servicio que manejará el diálogo
+            this.#cuit.armaCUIT(cuit);
+
+            // Esperar el CUIT generado
+            this.#cuit.getCuitArmado().subscribe(async (cuit: any) => {
+                this.cuitInput.nativeElement.value = cuit;
+                this.datoGroup.get('cuit')?.setValue(cuit);
+            });
+        }
+
     }
 
     private _onCategoriaChangeFromForm(categoriaId: string): void {

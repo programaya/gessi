@@ -22,14 +22,12 @@ export interface Cliente extends SyncItem {
   tel: string;          // Teléfono
   noIngBruto: string;   // Número de inscripción en ingresos brutos
   datos: number;        // Campo para flags de configuración
-  categoria?: string;   // Campo opcional
-  subcategoria?: string; // Campo opcional
-  categoriaDatos: number;
+  categoria?: 'consumidor-final' | 'Minorista' | 'Mayorista' | 'Distribuidor';   // Campo opcional
   etiquetas?: string[]; // Campo opcional
-  tipo: 'consumidor-final' | 'minorista' | 'mayorista' | 'empresa'; // Tipo de Cliente  
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
   usuario: string; // Usuario que creó o modificó el cliente
+  nota: string;       // Nota adicional
 
   // Crédito y Condición de Pago
   limiteCredito: number;  // Límite de crédito
@@ -104,15 +102,12 @@ export class Clientes implements Cliente {
   tel: string;
   noIngBruto: string;
   datos: number;
-  categoria?: string;
-  subcategoria?: string;
-  categoriaDatos: number;
+  categoria?: 'consumidor-final' | 'Minorista' | 'Mayorista' | 'Distribuidor';
   etiquetas?: string[];
-  tipo: 'consumidor-final' | 'minorista' | 'mayorista' | 'empresa';
-  tipoDatos: number;
   fechaCreacion: string;
   fechaModificacion: string;
   usuario: string;
+  nota: string;
 
   // Crédito y Condición de Pago
   limiteCredito: number;
@@ -154,11 +149,8 @@ export class Clientes implements Cliente {
     this.noIngBruto = dato.noIngBruto || '';
     this.datos = dato.datos || 0;
     this.categoria = dato.categoria || '';
-    this.subcategoria = dato.subcategoria || '';
-    this.categoriaDatos = dato.categoriaDatos || 0;
     this.etiquetas = dato.etiquetas || [];
-    this.tipo = dato.tipo || 'consumidor-final';
-    this.tipoDatos = dato.tipoDato || 0;
+    this.nota = dato.nota || '';
 
     this.fechaCreacion = dato.fechaCreacion || new Date().toISOString();
     this.fechaModificacion = dato.fechaModificacion || new Date().toISOString();

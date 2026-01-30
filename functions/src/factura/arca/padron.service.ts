@@ -115,7 +115,7 @@ export class ConsultaPadronA13Service {
       console.log("📩 Respuesta completa de Padrón A13:", JSON.stringify(result, null, 2));
 
       // 5. Mapear la respuesta SOAP al modelo DatosFiscales
-      if (!result || !result.persona) {
+      if (!result || !result.personaReturn || !result.personaReturn.persona) {
         throw new ArcaError(
           "Respuesta inválida del servicio Padrón A13",
           "PADRON_A13_INVALID_RESPONSE",
@@ -123,7 +123,7 @@ export class ConsultaPadronA13Service {
         );
       }
 
-      const persona = result.persona;
+      const persona = result.personaReturn.persona;
 
       // Obtener domicilio fiscal (tipoDomicilio = "FISCAL")
       const domicilioFiscal = persona.domicilio?.find((d: any) => d.tipoDomicilio === "FISCAL") ||

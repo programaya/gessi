@@ -132,6 +132,8 @@ export class CuitService {
       }
     } else {
       console.log('ERROR longitud:', idPersona.length);
+      this._dipsAlertaService.warning('Longitud incorrecta de DNI o CUIT', '', 3000, true);
+
     }
   }
 

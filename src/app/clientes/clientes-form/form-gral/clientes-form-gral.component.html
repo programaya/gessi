@@ -21,7 +21,8 @@
                                     <mat-label>
                                         DNI / CUIT
                                     </mat-label>
-                                    <input matInput placeholder="DNI / CUIT" formControlName="codigo" required>
+                                    <input matInput placeholder="DNI / CUIT" formControlName="cuit" #cuitInput required
+                                        (keyup.enter)="dniCUIT()" (keydown.tab)="dniCUIT()" (blur)="dniCUIT()">
                                     <mat-error>
                                         <span>El DNI / CUIT es requerido.</span>
                                     </mat-error>

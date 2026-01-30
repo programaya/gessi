@@ -16,6 +16,7 @@ import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { DipsAlertaService } from '@base/src/app/common/service/alerta/dips-alerta.service';
 import { DipsDialogo } from '@base/src/app/common/service/dialogo/dips-dialogo.component';
+import { doc } from '@firebase/firestore';
 
 @Component({
   selector: 'app-cliente-busqueda',
@@ -148,7 +149,7 @@ export class CuitBusquedaComponent implements OnInit {
       return;
     }
 
-    this._alertaService.info('Consultando Padrón...', "home", 6000);
+    this._alertaService.info('Consultando Padrón...', "home", 2000);
 
     try {
       const certUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.crt');
