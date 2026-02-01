@@ -6,8 +6,6 @@ export interface Cliente extends SyncItem {
 
   // Generales
   id: string;           // Identificador único (Firestore ID, UUID, etc.)
-  codigo: string;       // Código del cliente
-  esEmpresa: boolean;   // Indica si es empresa o persona
   nombres: string;      // Nombres (para personas)
   apellido: string;     // Apellido (para personas)
   empresa: string;      // Nombre de la empresa
@@ -52,11 +50,6 @@ export let clienteEsquema = {
 
   storeSchema: [
     {
-      name: 'codigoIndex',
-      keypath: 'codigo',
-      options: { unique: true }
-    },
-    {
       name: 'cuitIndex',
       keypath: 'cuit',
       options: { unique: true }
@@ -86,8 +79,6 @@ export class Clientes implements Cliente {
 
   // Generales
   id: string;
-  codigo: string;
-  esEmpresa: boolean;
   nombres: string;
   apellido: string;
   empresa: string;
@@ -132,8 +123,6 @@ export class Clientes implements Cliente {
 
     // Generales
     this.id = dato.id || '';
-    this.codigo = dato.codigo || '';
-    this.esEmpresa = dato.esEmpresa !== undefined ? dato.esEmpresa : false;
     this.nombres = dato.nombres || '';
     this.apellido = dato.apellido || '';
     this.empresa = dato.empresa || '';

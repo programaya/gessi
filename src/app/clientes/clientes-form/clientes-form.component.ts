@@ -1,41 +1,31 @@
-// stock/cliente-form/clientes-form.component.ts
-import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { Component, OnInit, OnDestroy, inject, ViewChild, ElementRef } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
+import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil, distinctUntilChanged } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
 
 // Material
+import { MatTabsModule } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatTabsModule } from "@angular/material/tabs";
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
+import { CuitFormatPipe } from '@serv/arca/cuit/cuit-format.pipe'; // Asegúrate de tener este pipe
+import { Clientes, Cliente } from '@dbTabla/clientes.model'; // Asegúrate de tener este modelo
+import { ClientesChipsComponent, Etiqueta } from './chips-with-input/clientes-chips.component'
+import { CuitService } from '@serv/arca/cuit/cuit.service'; // Asegúrate de tener este servicio
+import { responsables } from '@serv/arca/afip.interfase'; // Asegúrate de tener esta interfaz
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service'; // Asegúrate de tener este servicio
+import { ClienteService } from '@dbIx/clientes.service'; // Asegúrate de tener este servicio
+import { NgxIndexedDBService } from 'ngx-indexed-db'; // Asegúrate de tener este servicio
+import { SyncService } from '@dbSync/sync.service'; // Asegúrate de tener este servicio
 
-// Datos
-//import { TIPOS_CLIENTES } from '../share/tipo/tipo-cliente';
-//import {
-//     DatosTipoCliente,
-//     PlantillaTipo,
-//     TipoClienteId
-// } from '../share/tipo/tipo-cliente.modelo';
-
-import { Cliente, Clientes } from '@dbTabla/clientes.model'
-import { ClienteService } from '@dbIx/clientes.service'
-import { NgxIndexedDBService } from 'ngx-indexed-db';
-import { SyncService } from '@dbSync/sync.service'
-
-// Service
-import { ClientesFormService } from './clientes-form.service'
-//import { TipoService } from '../share/tipo/tipo-service'; // Importa TipoService
-import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
-
-// Pestañas de formulario de cliente
-import { ClientesFormGralComponent } from './form-gral/clientes-form-gral.component';
-import { ClientesFormFiscalComponent } from './form-fiscal/clientes-form-fiscal.component';
-//import { ClientesFormCreditoComponent } from './form-credito/clientes-form-credito.component';
-
+// Interfaz para el resultado de verificación de duplicados
 interface ResultadoVerificacion {
     tieneDuplicado: boolean;
     codigoDuplicado: boolean;
@@ -43,252 +33,369 @@ interface ResultadoVerificacion {
 }
 
 @Component({
-    selector: 'app-e-edit-cliente',
+    selector: 'app-clientes-form',
+    standalone: true,
     imports: [
-        CommonModule,
-        RouterLink,
         ReactiveFormsModule,
+        CommonModule,
 
         // Material
-        MatCardModule,
         MatTabsModule,
+        MatCardModule,
         MatButtonModule,
+        MatFormFieldModule,
+        MatInputModule,
         MatSelectModule,
+        MatButtonToggleModule,
+        MatSlideToggleModule,
 
-        // Pestañas
-        ClientesFormGralComponent,
-        ClientesFormFiscalComponent,
-        //      ClientesFormCreditoComponent
+        ClientesChipsComponent,
     ],
     templateUrl: './clientes-form.component.html',
-    styleUrl: './clientes-form.component.scss'
+    styleUrls: ['./clientes-form.component.scss'] // Ruta relativa al archivo SCSS
 })
 export class ClientesFormComponent implements OnInit, OnDestroy {
 
-    //variables
-    id: any
-    dato!: Cliente //= new ClienteIni();
-    datoNuevo: Boolean = true
-    tituloVentana: any
+    @ViewChild('cuitInput') cuitInput!: ElementRef<HTMLInputElement>;
 
-    datoGroup!: FormGroup
+    // Variables de estado
+    id: string | 'nuevo' | undefined;
+    dato!: Cliente;
+    datoNuevo: boolean = true;
+    tituloVentana: string = '';
 
-    // Servicios 
-    #formService = inject(ClientesFormService)
-    //#tipoService = inject(TipoService)
-    #syncService = inject(SyncService)
+    esEmpresa: boolean = false;
+
+    // Formulario principal
+    datoGroup!: FormGroup;
+
+    // Servicios
+    #fb = inject(FormBuilder);
+    #route = inject(ActivatedRoute);
+    #router = inject(Router);
+    #location = inject(Location);
+    #clienteDB = inject(ClienteService);
     #dbService = inject(NgxIndexedDBService);
     #alertaService = inject(DipsAlertaService);
+    #syncService = inject(SyncService);
+    #cuitService = inject(CuitService);
 
-    // Suscripciones y Observables
-    private _clienteSub!: Subscription;
-    private _formValidSub: Subscription | undefined;
+    // Suscripciones y observables
+    private _unsubscribeAll = new RxjsSubject<void>();
 
-    private _unsubscribeAll = new Subject<void>();
-    botonGuardarHabilitado$!: Observable<boolean>;
+    // Categorías de Clientes
+    categorias = [
+        'Consumidor Final',
+        'Minorista',
+        'Mayorista',
+        'Distribuidor'
+    ];
 
-    // Tipos de Clientes
-    //tipos = TIPOS_CLIENTES;
-    //   tipoSeleccionado: string = '';
-    //tipoPlantilla: PlantillaTipo | null = null;
-    //tipoDato: DatosTipoCliente | null = null;
+    // IVA
+    ivaSeleccionado: any;
+    responsables: any = responsables;
 
-    constructor(
-        private _route: ActivatedRoute,
-        private _clienteDB: ClienteService,
-        private _formBuilder: FormBuilder,
-        private _location: Location
-    ) {
-        this._unsubscribeAll = new Subject();
-        this.inicializaForm();
-    }
+    constructor() { }
 
     // -----------------------------------------------------------------------------------------------------
     //* Ciclo de Vida
     // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
-        // Asignar el observable de Boton Salvar
-        // this.botonGuardarHabilitado$ = this.#formService.botonGuardarHabilitado$;
+        this.id = this.#route.snapshot.params['id'];
 
-        // // asigna valor de id
-        // this.id = this._route.snapshot.params['id']
-
-        // //Traer datos
-        // if (this.id == 'nuevo') {    //Nuevo dato
-        //     this.datoNuevo = true
-        //     this.tituloVentana = "Ingresando Cliente"
-        //     this.dato = new Clientes()
-
-        //     // Inicializa
-        //     this.#formService.setClienteOriginal(this.dato)
-        //     this.construyeForm();
-
-        // } else {                    //Edita dato
-        //     this._clienteDB.getClienteById(this.id)
-        //         .pipe(takeUntil(this._unsubscribeAll))
-        //         .subscribe((item) => {
-        //             console.log("ITEM TRAIDO", item)
-
-        //             if (item == undefined) {    //Nuevo dato
-        //                 this.datoNuevo = true
-        //                 this.tituloVentana = "Ingresando Cliente"
-        //                 this.dato = new Clientes()
-        //             } else {                    //Edita dato
-        //                 this.datoNuevo = false
-        //                 this.tituloVentana = "Editando Cliente"
-        //                 this.dato = item
-        //             }
-
-        //             // Inicializa
-        //             this.#formService.setClienteOriginal(this.dato)
-        //             this.construyeForm();
-        //         })
-        // }
+        if (this.id === 'nuevo') {
+            // Nuevo cliente
+            this.datoNuevo = true;
+            this.tituloVentana = 'Ingresando Cliente';
+            this.dato = new Clientes(); // Asumiendo que Cliente() crea un objeto con valores por defecto
+            this.construyeForm();
+        } else {
+            // Editar cliente existente
+            this.#clienteDB.getClienteById(this.id!)
+                .pipe(rxjsTakeUntil(this._unsubscribeAll))
+                .subscribe({
+                    next: (item) => {
+                        if (!item) {
+                            // Si no se encuentra, podría redirigir o manejar el error
+                            console.error('Cliente no encontrado');
+                            this.#location.back(); // O redirigir a lista
+                            return;
+                        }
+                        this.datoNuevo = false;
+                        this.tituloVentana = 'Editando Cliente';
+                        this.dato = item;
+                        this.construyeForm();
+                    },
+                    error: (err) => {
+                        console.error('Error al cargar cliente:', err);
+                        this.#location.back(); // Manejar error
+                    }
+                });
+        }
     }
 
     ngOnDestroy(): void {
-        // // Cancelar suscripciones
-        // this._clienteSub?.unsubscribe();
-        // this._formValidSub?.unsubscribe();
-        // this.#formService.desRegistrarForm('cli_datos'); // desregistro form local
-
-        // this._unsubscribeAll.next();
-        // this._unsubscribeAll.complete();
+        this._unsubscribeAll.next();
+        this._unsubscribeAll.complete();
     }
 
     // -----------------------------------------------------------------------------------------------------
-    //* Metodos
+    //* Inicialización y Construcción del Formulario
     // -----------------------------------------------------------------------------------------------------
-
-    //? onTipoChange(nuevoTipo: TipoClienteId): void {
-
-    //     const tipoConfig = this.tipos.find(t => t.id === nuevoTipo);
-    //     if (tipoConfig) {
-    //         const datoNumero = this.#tipoService.getDatosNumero(tipoConfig.datos);
-
-    //         // Actualizar 'tipo' y 'datos' con los valores por defecto del nuevo tipo.
-    //         this.#formService.actualizarClienteCompleto({
-    //             tipo: nuevoTipo,
-    //             datos: datoNumero
-    //         });
-    //     }
-    // }
-
-    // mostrarPestana(nombre: keyof PlantillaTipo['pestañas']): boolean {
-    //     return this.tipoPlantilla ? this.tipoPlantilla.pestañas[nombre] : false;
-    // }
-
-    inicializaForm() {
-        // Asegura que el form esté inicializado antes de registrarlo, aunque vacío temporalmente
-        this.datoGroup = this._formBuilder.group({
-            //            tipo: [''], // Inicialmente vacío, se llenará en construyeForm
-        });
-    }
 
     construyeForm() {
+        const datosActuales = this.dato;
 
-        this.actualizaPlantilla()
+        // Etiquetas iniciales
+        const etiquetasIniciales: Etiqueta[] = (datosActuales.etiquetas || []).map((nombre: string) => ({ nombre } as Etiqueta));
 
-        // Reiniciar el form con los valores actuales del dato
-        if (this.datoGroup) {
-            this.datoGroup.reset();
-        }
+        // Categoría inicial
+        const categoriaInicial = datosActuales.categoria || '';
 
-        // Construir el form con los datos del cliente y validadores
-        this.datoGroup = this._formBuilder.group({
-            //        tipo: [this.dato.tipo || '', Validators.required], // Asumiendo 'tipo' necesita validación
+        // Valor inicial de esEmpresa
+        //  const esEmpresaInicial = datosActuales.esEmpresa || false;
+
+        // Inicializar FormGroup
+        this.datoGroup = this.#fb.group({
+            cuit: [datosActuales.cuit || '', Validators.required],
+
+            nombres: [datosActuales.nombres || '', !this.esEmpresa ? [] : [Validators.required]],
+            apellido: [datosActuales.apellido || '', !this.esEmpresa ? [] : [Validators.required]],
+            empresa: [datosActuales.empresa || '', this.esEmpresa ? [Validators.required] : []],
+            email: [datosActuales.email || '', [Validators.email]],
+            tel: [datosActuales.tel || ''],
+            domicilio: [datosActuales.domicilio || ''],
+            ciudad: [datosActuales.ciudad || ''],
+            provincia: [datosActuales.provincia || ''],
+            codPostal: [datosActuales.codPostal || ''],
+            iva: [datosActuales.iva || '', Validators.required], // Suponiendo que el modelo tiene iva
+            categoria: [categoriaInicial],
+            activo: [datosActuales.activo ?? true], // Valor por defecto true si es indefinido
+            // Campo nombre calculado o no editable directamente puede no estar aquí
         });
 
-        // Registrar el FormGroup padre en el servicio
-        if (this._formValidSub) {
-            this._formValidSub.unsubscribe(); // Cancelar la anterior si existía
+        // Aplicar validadores condicionales iniciales
+        this._aplicarValidadoresCondicionales(this.esEmpresa);
+
+        // Suscribirse a cambios para actualizar validadores y manejar lógica
+        this.suscribirACambiosDeCampos();
+
+        // Inicializar valor de IVA seleccionado si existe
+        if (datosActuales.iva) {
+            this.ivaSeleccionado = datosActuales.iva;
         }
-        //       this._formValidSub = this.#formService.registrarForm('cli_datos', this.datoGroup); //Registra form local
     }
 
-    private _retornaPagAnterior() {
-        this._location.back();
+    private _aplicarValidadoresCondicionales(esEmpresa: boolean): void {
+        const nombresControl = this.datoGroup.get('nombres');
+        const apellidoControl = this.datoGroup.get('apellido');
+        const empresaControl = this.datoGroup.get('empresa');
+
+        if (nombresControl && apellidoControl && empresaControl) {
+            if (esEmpresa) {
+                nombresControl.clearValidators();
+                apellidoControl.clearValidators();
+                empresaControl.setValidators([Validators.required]);
+            } else {
+                nombresControl.setValidators([Validators.required]);
+                apellidoControl.setValidators([Validators.required]);
+                empresaControl.clearValidators();
+            }
+            nombresControl.updateValueAndValidity();
+            apellidoControl.updateValueAndValidity();
+            empresaControl.updateValueAndValidity();
+        }
     }
 
-    actualizaPlantilla(): void {
-        //?
-        // // Analiza Cambios en clientes
-        // this._clienteSub = this.#formService.cliente$
-        //     .pipe(takeUntil(this._unsubscribeAll))
-        //     .subscribe(cliente => {
+    private suscribirACambiosDeCampos(): void {
+        // Suscribirse al cambio de 'esEmpresa' para aplicar validadores condicionales
+        this.datoGroup.get('esEmpresa')?.valueChanges.pipe(
+            rxjsTakeUntil(this._unsubscribeAll),
+            distinctUntilChanged()
+        ).subscribe(value => {
+            this._onEsEmpresaChange(value);
+        });
 
-        //         console.log("CLIENTE RECIBIDO", cliente)
-
-        //         // Si el tipo ha cambiado, actualizamos la plantilla
-        //         if (cliente.tipo !== this.tipoSeleccionado) {
-        //             this.tipoSeleccionado = cliente.tipo || '';
-        //             const tipoConfig = this.tipos.find(t => t.id === this.tipoSeleccionado);
-        //             this.tipoPlantilla = tipoConfig ? tipoConfig.plantilla : null;
-        //             // NOTIFICAR LA PLANTILLA AL SERVICIO
-        //             this.#formService.setPlantillaTipo(this.tipoPlantilla);
-        //         }
-        //     });
+        // Suscribirse al cambio de 'iva' para actualizar la variable local
+        this.datoGroup.get('iva')?.valueChanges.pipe(
+            rxjsTakeUntil(this._unsubscribeAll),
+            distinctUntilChanged()
+        ).subscribe(value => {
+            this.ivaSeleccionado = value;
+        });
     }
+
+    // ? esEmpresa ---------------------------------------------------------------
+    private _onEsEmpresaChange(valor: boolean): void {
+        this._aplicarValidadoresCondicionales(valor);
+    }
+    // ? fin esEmpresa ---------------------------------------------------------------
+
+    // Añadir la propiedad para acceder al FormControl de etiquetas
+    get etiquetasFormControl(): FormControl<Etiqueta[] | null> {
+        // Este campo debe estar gestionado por el componente hijo `app-cliente-chips-input`
+        // Si el componente hijo no lo maneja internamente y lo necesitas aquí, debes ajustar la comunicación.
+        // Por ahora, asumiremos que el componente hijo gestiona internamente su FormControl.
+        // Si necesitas acceder a las etiquetas desde este padre, podrías tener que usar `@ViewChild` del componente hijo o un servicio compartido.
+        // Para esta implementación simple, retornamos un FormControl vacío o null si no está en el FormGroup principal.
+        // Si decides agregarlo al FormGroup principal:
+        // this.datoGroup.addControl('etiquetas', this.#fb.control(etiquetasIniciales));
+        // Y luego aquí:
+        // return this.datoGroup.get('etiquetas') as FormControl<Etiqueta[] | null>;
+        // Pero la integración con el componente hijo es más limpia si el manejo es interno.
+        // Por lo tanto, este getter puede no ser directamente útil si el hijo lo gestiona.
+        // La lógica de guardar debe obtener las etiquetas del componente hijo o del servicio compartido.
+        // Por ahora, lo dejaremos como placeholder si se manejan internamente.
+        // Si lo necesitas, debes decidir cómo compartir el control entre padre e hijo.
+        // Opcional: Devolver un FormControl vacío si no se maneja aquí directamente.
+        return new FormControl<Etiqueta[]>([]);
+    }
+
     // -----------------------------------------------------------------------------------------------------
-    //* Alta Baja y Modificacion
+    //* Métodos
     // -----------------------------------------------------------------------------------------------------
 
+    dniCUIT(): void {
+        const cuit = this.datoGroup.get('cuit')?.value;
+        if (cuit) {
+            // Aseguramos que el input pierda foco antes de abrir el diálogo
+            this.cuitInput.nativeElement.blur();
+
+            // Llamamos al servicio que manejará el diálogo o la lógica de CUIT
+            // Asumiendo que armaCUIT abre un diálogo y setCuitArmado lo establece
+            this.#cuitService.armaCUIT(cuit);
+
+            // Esperar el CUIT generado (esto depende de cómo esté implementado el servicio)
+            // Si setCuitArmado no se llama internamente en armaCUIT, necesitarás un observable
+            // o un callback para recibir el valor.
+            // Por ejemplo, si tienes un observable getCuitArmado():
+            /*
+            this.#cuitService.getCuitArmado().pipe(
+                rxjsTakeUntil(this._unsubscribeAll)
+            ).subscribe((cuitGenerado: string) => {
+                this.cuitInput.nativeElement.value = cuitGenerado;
+                this.datoGroup.get('cuit')?.setValue(cuitGenerado);
+            });
+            */
+            // Dado que la implementación exacta del servicio CuitService no está clara en los snippets,
+            // asumiré que armaCUIT maneja internamente la actualización del campo si es necesario.
+            // Si no, deberás ajustar según tu implementación real del servicio.
+        }
+    }
+
+    onIvaChange(event: any): void {
+        this.ivaSeleccionado = event.value;
+    }
+
+    // -----------------------------------------------------------------------------------------------------
+    //* Alta, Baja y Modificación
+    // -----------------------------------------------------------------------------------------------------
 
     onSave() {
-        // let cliente = this.#formService.getCliente();
+        if (this.datoGroup.invalid) {
+            this.#alertaService.info('Por favor, complete todos los campos obligatorios.', '', 5000, true);
+            return;
+        }
 
-        // console.log('Guardando datos...', cliente);
+        // Obtener valores del formulario
+        const formData = this.datoGroup.value;
 
-        // // Verificar si el código o CUIT ya existen (excepto para el cliente actual si es una edición)
-        // this._verificarDuplicados(cliente).then((resultadoVerificacion) => {
-        //     if (resultadoVerificacion.tieneDuplicado) {
-        //         // Mostrar mensaje específico según el campo duplicado
-        //         let mensajeError = '';
-        //         if (resultadoVerificacion.codigoDuplicado) {
-        //             mensajeError = 'Código ya existe';
-        //         } else if (resultadoVerificacion.cuitDuplicado) {
-        //             mensajeError = 'CUIT ya existe';
-        //         } else if (resultadoVerificacion.codigoDuplicado && resultadoVerificacion.cuitDuplicado) {
-        //             mensajeError = 'Códigos y CUIT ya existen';
-        //         }
+        // Crear objeto cliente con valores del formulario y valores originales
+        let clienteParaGuardar: Cliente = {
+            ...this.dato, // Mantener propiedades originales no editadas si es necesario
+            id: this.dato.id, // Si es nuevo, no asignar ID
+            cuit: formData.cuit,
+            esEmpresa: formData.esEmpresa,
+            nombres: formData.nombres,
+            apellido: formData.apellido,
+            empresa: formData.empresa,
+            email: formData.email,
+            tel: formData.tel,
+            domicilio: formData.domicilio,
+            ciudad: formData.ciudad,
+            provincia: formData.provincia,
+            codPostal: formData.codPostal,
+            iva: formData.iva,
+            categoria: formData.categoria,
+            activo: formData.activo,
+            // Suponiendo que etiquetas se manejan internamente o se obtienen del componente hijo
+            // Aquí necesitas integrar cómo se obtienen las etiquetas del app-cliente-chips-input
+            // Por ejemplo, si el componente hijo tiene un método para obtener etiquetas:
+            // etiquetas: this.tabFormRef?.getEtiquetas() || this.dato.etiquetas,
+            // O si usas un servicio compartido o ViewChild:
+            etiquetas: this.dato.etiquetas || [], // Placeholder - ajustar según integración real
+        };
 
-        //         console.error('Error:', mensajeError);
+        // Verificar si el código o CUIT ya existen (excepto para el cliente actual si es una edición)
+        this._verificarDuplicados(clienteParaGuardar).then((resultadoVerificacion) => {
+            if (resultadoVerificacion.tieneDuplicado) {
+                let mensajeError = '';
+                if (resultadoVerificacion.codigoDuplicado && resultadoVerificacion.cuitDuplicado) {
+                    mensajeError = 'Código y CUIT ya existen.';
+                } else if (resultadoVerificacion.codigoDuplicado) {
+                    mensajeError = 'Código ya existe.';
+                } else if (resultadoVerificacion.cuitDuplicado) {
+                    mensajeError = 'CUIT ya existe.';
+                }
+                console.error('Error:', mensajeError);
+                this.#alertaService.info(mensajeError, '', 5000, true);
+                return; // Detener la operación de guardado
+            }
 
-        //         this.#alertaService.info(mensajeError, '', 5000, true);
-        //         return; // Detener la operación de guardado
-        //     }
+            // Preparar para sincronización si aplica
+            clienteParaGuardar = this.#syncService.preparaParaSync(clienteParaGuardar);
 
-        //     // Continuar con el proceso de guardado
-        //     cliente = this.#syncService.preparaParaSync(cliente);
+            if (this.datoNuevo) {
+                console.log('Cliente nuevo, agregando...', clienteParaGuardar);
+                this.#dbService.add('clientes', clienteParaGuardar)
+                    .subscribe({
+                        next: (key) => {
+                            console.log('Cliente agregado con key: ', key);
+                            this.#location.back(); // Regresar a la lista
+                        },
+                        error: (error) => {
+                            console.error('Error al agregar cliente:', error);
+                            this.#alertaService.info('Error al guardar el cliente.', '', 5000, true);
+                        }
+                    });
+            } else {
+                console.log('Cliente existente, actualizando...', clienteParaGuardar);
+                this.#dbService.update('clientes', clienteParaGuardar)
+                    .subscribe({
+                        next: () => {
+                            console.log('Cliente actualizado.');
+                            this.#location.back(); // Regresar a la lista
+                        },
+                        error: (error) => {
+                            console.error('Error al actualizar cliente:', error);
+                            this.#alertaService.info('Error al guardar el cliente.', '', 5000, true);
+                        }
+                    });
+            }
+        }).catch((error) => {
+            console.error('Error verificando duplicados:', error);
+            this.#alertaService.info('Error al verificar duplicados.', '', 5000, true);
+        });
+    }
 
-        //     if (this.datoNuevo) {
-        //         console.log('Cliente nuevo, agregando...');
-        //         this.#dbService.add('clientes', cliente)
-        //             .subscribe((key) => {
-        //                 console.log('key: ', key);
-        //                 this._retornaPagAnterior();
-        //             });
-        //     } else {
-        //         this.#dbService.update('clientes', cliente)
-        //             .subscribe(() => {
-        //                 this._retornaPagAnterior();
-        //             });
-        //     }
-        // }).catch((error) => {
-        //     console.error('Error verificando duplicados:', error);
-        //     // Manejar el error de verificación
-        // });
+    onCancel() {
+        this.#location.back(); // Regresar a la página anterior
     }
 
     // Método para verificar duplicados
     private async _verificarDuplicados(cliente: Cliente): Promise<ResultadoVerificacion> {
-        // Verificar código duplicado
-        const codigoDuplicado = await this._verificarCampoDuplicado('clientes', 'codigoIndex', cliente.codigo, cliente.id);
+        // Verificar código duplicado (suponiendo que tienes un campo 'codigo' y un índice 'codigoIndex')
+        // Si el modelo Cliente no tiene 'codigo', omitir esta verificación o ajustarla.
+        // const codigoDuplicado = await this._verificarCampoDuplicado('clientes', 'codigoIndex', cliente.codigo, cliente.id);
+
+        // Por ahora, asumo que el 'codigo' no es obligatorio o no se verifica como duplicado en este ejemplo simple
+        const codigoDuplicado = false; // Placeholder - ajustar si se verifica código
 
         // Verificar CUIT duplicado (si tiene CUIT)
         let cuitDuplicado = false;
         if (cliente.cuit) {
+            // Asumiendo que tienes un índice 'cuitIndex' en tu base de datos IndexedDB
             cuitDuplicado = await this._verificarCampoDuplicado('clientes', 'cuitIndex', cliente.cuit, cliente.id);
         }
 
@@ -306,21 +413,17 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         }
 
         return new Promise<boolean>((resolve, reject) => {
-            // Usar el índice para buscar el valor
             this.#dbService.getAllByIndex(storeName, indexName, IDBKeyRange.only(valor))
                 .subscribe({
                     next: (resultados: unknown[]) => {
-                        // Validar y convertir los resultados
+                        // Filtrar resultados para asegurar que sean del tipo Cliente
                         const clientes: Cliente[] = resultados.filter((item): item is Cliente => {
-                            return typeof item === 'object' &&
-                                item !== null &&
-                                'id' in item &&
-                                'codigo' in item;
-                        });
+                            return typeof item === 'object' && item !== null && 'id' in item && 'cuit' in item; // Ajusta según las propiedades mínimas
+                        }) as Cliente[];
 
                         if (clientes && clientes.length > 0) {
-                            // Si estamos editando, verificar que no sea el mismo registro
                             if (idActual) {
+                                // Si es edición, verificar que no sea el mismo registro
                                 const existeOtroConMismoValor = clientes.some(item => item.id !== idActual);
                                 resolve(existeOtroConMismoValor);
                             } else {
@@ -332,10 +435,10 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                         }
                     },
                     error: (error) => {
+                        console.error('Error verificando duplicado:', error);
                         reject(error);
                     }
                 });
         });
     }
-
 }

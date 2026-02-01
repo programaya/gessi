@@ -18,7 +18,6 @@ export interface Factura extends SyncItem {
   // === Cliente ===
   cliente: {
     id: string      // ID del cliente (ej: "CLI-001")
-    esEmpresa: boolean
     nombres: string
     apellido: string
     empresa: string

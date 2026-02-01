@@ -85,14 +85,18 @@ export class CuitService {
   async armaCUIT(idPersona: any): Promise<void> {
     let respuesta: any;
 
-    idPersona = idPersona.replace(/\D/g, ''); // solo dígitos
+    idPersona = idPersona.replace(/[-\s]/g, ''); // solo dígitos
 
     if (idPersona.length === 11) {
       // Ya es un CUIT: validarlo antes de emitir
       const esValido = await this.cuitOk(idPersona);
+
       if (esValido) {
         this.setCuitArmado(idPersona);
+      } else {
+        this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
       }
+
     } else if (idPersona.length <= 8 && idPersona.length > 0) {
       idPersona = this._cerosIzquierda(8, idPersona);
 
@@ -126,6 +130,8 @@ export class CuitService {
         const esValido = await this.cuitOk(respuesta);
         if (esValido) {
           this.setCuitArmado(respuesta);
+        } else {
+          this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
         }
       } catch (error) {
         console.error('Diálogo cancelado o falló:', error);
@@ -148,75 +154,103 @@ export class CuitService {
     return (long <= num.length) ? num : this._cerosIzquierda(long, "0" + num);
   }
 
-  /** digitoVerificador
-   * 
-   * devuelve el digito verificador del CUIT ingresado
-   * 
-   * @param codigo 
-   */
-  digitoVerificador(codigo: any): number {
-    codigo = codigo.replace(/\D/g, '');  // solo digitos
+  /**
+ * Calcula el dígito verificador para un CUIT/CUIL argentino
+ * @param cuitBase - Los primeros 10 dígitos del CUIT (sin el dígito verificador)
+ *                   Puede incluir guiones o no (ej: "2012345678" o "20-12345678")
+ * @returns El dígito verificador calculado (0-9)
+ */
+  digitoVerificador(cuitBase: string): number {
+    // Limpiar guiones y espacios
+    const cuitLimpio = cuitBase.replace(/[-\s]/g, '');
 
-    let cuit = codigo.substring(0, 10);
-    let multiplo = 0;
-    let suma = 0;
-    let resto = 0;
-    let verificador = 0;
-
-    /** Se recorre los 10 digitos haciendo los siguientes multiplos
-     *  y sumas cada multiplicacion
-     * 
-     *      CUIT     -> 2016448089
-     *      Multiplo -> 5432765432
-     */
-
-    for (var digito = 9; digito >= 0; digito--) {
-
-      if (multiplo < 2 || multiplo == 7) {
-        multiplo = 2;
-      } else {
-        multiplo += 1
-      }
-
-      suma += cuit[digito] * multiplo;
-
+    // Validar que tenga exactamente 10 dígitos
+    if (!/^\d{10}$/.test(cuitLimpio)) {
+      throw new Error('El CUIT base debe contener exactamente 10 dígitos numéricos');
     }
 
-    resto = suma % 11;      // Se calcula el resto
-    resto = 11 - resto;
+    // Factores de multiplicación según AFIP (de izquierda a derecha)
+    const factores = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
 
-    verificador = (resto == 11) ? 0 : resto;
+    // Calcular suma ponderada
+    let suma = 0;
+    for (let i = 0; i < 10; i++) {
+      suma += parseInt(cuitLimpio.charAt(i)) * factores[i];
+    }
 
-    return verificador
+    // Calcular resto
+    const resto = suma % 11;
+
+    // Calcular dígito verificador
+    let digitoVerificador = 11 - resto;
+
+    // Ajustes especiales según AFIP
+    if (digitoVerificador === 11) {
+      digitoVerificador = 0;
+    } else if (digitoVerificador === 10) {
+      // Para personas físicas con prefijo 20/27, AFIP asigna DV=9 y cambia el prefijo a 23
+      // Pero para el cálculo puro, devolvemos 10 para que el llamador decida el tratamiento
+      digitoVerificador = 10;
+    }
+
+    return digitoVerificador;
   }
 
-  /** cuitOk
-   * 
-   * vefifica que el cuit ingresado sea correcto 
-   * 
+  /**
+   * Valida si un CUIT/CUIL completo es válido
+   * @param cuitCompleto - CUIT completo con o sin guiones (ej: "20-12345678-9" o "20123456789")
+   * @returns true si es válido, false si no lo es
    */
-  async cuitOk(cuit: string): Promise<boolean> {
+  cuitOk(cuitCompleto: string): boolean {
+    // Limpiar guiones y espacios
+    const cuitLimpio = cuitCompleto.replace(/[-\s]/g, '');
 
-    cuit = cuit.replace(/\D/g, '');  // solo digitos
-    if (cuit.length == 11) {         // si es un cuit
+    console.log('CUIT validación:', cuitLimpio);
 
-      let verificador = this.digitoVerificador(cuit);
-
-      // Compara digito
-      if (verificador !== parseInt(cuit[10], 10)) {
-        this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
-
-        return false
-      } else {
-        return true;
-      }
-
-    } else {
+    // Validar longitud y formato
+    if (!/^\d{11}$/.test(cuitLimpio)) {
       this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
       return false;
     }
+
+    // Extraer los primeros 10 dígitos y el dígito verificador
+    const cuitBase = cuitLimpio.substring(0, 10);
+    const digitoIngresado = parseInt(cuitLimpio.charAt(10));
+
+    // Calcular el dígito verificador esperado
+    const digitoCalculado = this.digitoVerificador(cuitBase);
+
+    // Caso especial: DV calculado = 10
+    if (digitoCalculado === 10) {
+      // Para personas físicas con prefijo 20/27, AFIP usa DV=9 con prefijo 23
+      const prefijo = cuitLimpio.substring(0, 2);
+      if ((prefijo === '20' || prefijo === '27') && digitoIngresado === 9) {
+        return true;
+      }
+      // Para empresas (30/33/34), DV=10 es inválido
+      console.log('CUIT inválido: DV=10');
+
+      return false;
+    }
+
+    // Comparar dígitos
+    return digitoCalculado === digitoIngresado;
   }
 
+  /**
+   * Formatea un CUIT con guiones (XX-XXXXXXXX-X)
+   * @param cuit - CUIT con o sin formato
+   * @returns CUIT formateado o null si es inválido
+   */
+  formatearCuit(cuit: string): string | null {
+    const cuitLimpio = cuit.replace(/[-\s]/g, '');
+
+    if (!/^\d{11}$/.test(cuitLimpio)) {
+      return null;
+    }
+
+    return `${cuitLimpio.substring(0, 2)}-${cuitLimpio.substring(2, 10)}-${cuitLimpio.substring(10)}`;
+  }
 
   // -----------------------------------------------------------------------------------------------------
   // @ manejo OBJETOS

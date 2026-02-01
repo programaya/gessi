@@ -15,31 +15,30 @@ export class factItems {
 
     // solo de vista
     hovered?: boolean;
-  
-    constructor(dato?){
-    
+
+    constructor(dato?) {
+
         dato = dato || {};
         this.codSKU = dato.codSKU || '';
         this.descripcion = dato.nombre || '';
         this.barra = dato.codBarra || '';
         this.unitario = dato.precio || '';
- 
+
     }
 }
-  
+
 export class Cliente {
 
     codigo: string;
 
     // Basico
-    esEmpresa: boolean;
     nombres: string;
     apellido: string;
     empresa: string;
     nombre: string;
     iva: string;
     cuit: string;
-    email:string;
+    email: string;
 
 
     // Datos Domicilio
@@ -51,13 +50,12 @@ export class Cliente {
 
     noIngBruto: string;
 
-    constructor(dato?){
-    
+    constructor(dato?) {
+
         dato = dato || {};
         this.codigo = dato.codigo || '';
 
         //Basico
-        this.esEmpresa = dato.esEmpresa || '';
         this.nombres = dato.nombres || '';
         this.apellido = dato.apellido || '';
         this.empresa = dato.empresa || '';
@@ -76,7 +74,7 @@ export class Cliente {
         this.noIngBruto = dato.noIngBruto || '';
 
     }
-  
+
 }
 
 export class Totales {
@@ -92,9 +90,9 @@ export class Totales {
     percMuni: number;
     descuento: number;
     textDescuento: string;
- 
-    constructor(dato?){
-    
+
+    constructor(dato?) {
+
         dato = dato || {};
         this.total = dato.total || 0;
         this.netoIVA = dato.netoIVA || [];
@@ -107,7 +105,7 @@ export class Totales {
         this.percMuni = dato.percMuni || 0;
         this.descuento = dato.descuento || 0;
         this.textDescuento = dato.email || '';
-     
+
     }
-  
+
 }

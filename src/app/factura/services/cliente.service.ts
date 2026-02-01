@@ -21,7 +21,6 @@ export class FactClienteService {
   constructor() {
     this.cliente = {
       id: '',
-      esEmpresa: false,
       nombres: '',
       apellido: '',
       empresa: '',
