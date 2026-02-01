@@ -237,6 +237,23 @@ export class CuitService {
     return digitoCalculado === digitoIngresado;
   }
 
+  esCuitEmpresa(cuitCompleto: string): boolean {
+    // Limpiar guiones y espacios
+    const cuitLimpio = cuitCompleto.replace(/[-\s]/g, '');
+
+    // Validar longitud y formato
+    if (!/^\d{11}$/.test(cuitLimpio)) {
+      return false;
+    }
+
+    // Es Empresa? (30/33/34)
+    const prefijo = cuitLimpio.substring(0, 2);
+    if (prefijo === '30' || prefijo === '33' || prefijo === '34') {
+      return true;
+    }
+    return false;
+  }
+
   /**
    * Formatea un CUIT con guiones (XX-XXXXXXXX-X)
    * @param cuit - CUIT con o sin formato

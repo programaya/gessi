@@ -12,11 +12,8 @@
             </a>
         </li>
         <li class="breadcrumb-item position-relative">
-            Clientes
-        </li>
-        <li class="breadcrumb-item position-relative">
-            <a routerLink="/stock/clientes" class="d-inline-block position-relative">
-                Listado de Clientes
+            <a routerLink="/clientes/listado" class="d-inline-block position-relative">
+                Clientes
             </a>
         </li>
         <li class="breadcrumb-item position-relative">
@@ -32,9 +29,9 @@
         <button mat-stroked-button class="daxa mr-10" (click)="onSave()" [disabled]="datoGroup?.invalid">
             <span>SALVAR</span>
         </button>
-        <button mat-stroked-button class="daxa" (click)="onCancel()">
+        <!-- <button mat-stroked-button class="daxa" (click)="onCancel()">
             <span>CANCELAR</span>
-        </button>
+        </button> -->
     </div>
 </div>
 
@@ -48,27 +45,6 @@
                         Datos Generales
                     </h5>
                     <div class="row">
-
-                        <!-- CODIGO (Opcional, no mostrado si no se usa como campo editable primario) -->
-                        <!-- Si el modelo Cliente tiene un campo 'codigo' editable aquí, descomentar -->
-                        <!--
-                        <div class="col-sm-6">
-                            <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    Código
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        Código
-                                    </mat-label>
-                                    <input matInput placeholder="Código" formControlName="codigo">
-                                    <mat-error>
-                                        <span>El código es requerido.</span>
-                                    </mat-error>
-                                </mat-form-field>
-                            </div>
-                        </div>
-                        -->
 
                         <!-- CUIT -->
                         <div class="col-sm-6">
@@ -91,16 +67,16 @@
 
                         <!-- ES EMPRESA -->
                         <div class="col-sm-6">
-                            <div class="row mb-5">
+                            <!--    <div class="row mb-5">
                                 <label class="main-label d-block lh-1 text-black">
                                     Tipo de Cliente
                                 </label>
                                 <mat-slide-toggle formControlName="esEmpresa">Empresa</mat-slide-toggle>
-                            </div>
+                            </div> -->
                         </div>
 
                         <!-- NOMBRES -->
-                        <div class="col-sm-6" *ngIf="!datoGroup.get('esEmpresa')?.value">
+                        <div class="col-sm-6" *ngIf="!esEmpresa">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Nombres
@@ -119,7 +95,7 @@
                         </div>
 
                         <!-- APELLIDO -->
-                        <div class="col-sm-6" *ngIf="!datoGroup.get('esEmpresa')?.value">
+                        <div class="col-sm-6" *ngIf="!esEmpresa">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Apellido
@@ -138,7 +114,7 @@
                         </div>
 
                         <!-- EMPRESA -->
-                        <div class="col-sm-6" *ngIf="datoGroup.get('esEmpresa')?.value">
+                        <div class="col-sm-12" *ngIf="esEmpresa">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Empresa

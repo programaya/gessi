@@ -266,6 +266,10 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
             // Asumiendo que armaCUIT abre un diálogo y setCuitArmado lo establece
             this.#cuitService.armaCUIT(cuit);
 
+            // Verificar si el cuit es de una empresa o persona física
+            this.esEmpresa = this.#cuitService.esCuitEmpresa(cuit);
+            this._aplicarValidadoresCondicionales(this.esEmpresa);
+
             // Esperar el CUIT generado (esto depende de cómo esté implementado el servicio)
             // Si setCuitArmado no se llama internamente en armaCUIT, necesitarás un observable
             // o un callback para recibir el valor.
@@ -329,15 +333,8 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
 
         // Verificar si el código o CUIT ya existen (excepto para el cliente actual si es una edición)
         this._verificarDuplicados(clienteParaGuardar).then((resultadoVerificacion) => {
-            if (resultadoVerificacion.tieneDuplicado) {
-                let mensajeError = '';
-                if (resultadoVerificacion.codigoDuplicado && resultadoVerificacion.cuitDuplicado) {
-                    mensajeError = 'Código y CUIT ya existen.';
-                } else if (resultadoVerificacion.codigoDuplicado) {
-                    mensajeError = 'Código ya existe.';
-                } else if (resultadoVerificacion.cuitDuplicado) {
-                    mensajeError = 'CUIT ya existe.';
-                }
+            if (resultadoVerificacion.cuitDuplicado) {
+                let mensajeError = 'CUIT ya existe.';
                 console.error('Error:', mensajeError);
                 this.#alertaService.info(mensajeError, '', 5000, true);
                 return; // Detener la operación de guardado
@@ -379,9 +376,9 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         });
     }
 
-    onCancel() {
-        this.#location.back(); // Regresar a la página anterior
-    }
+    // onCancel() {
+    //     this.#location.back(); // Regresar a la página anterior
+    // }
 
     // Método para verificar duplicados
     private async _verificarDuplicados(cliente: Cliente): Promise<ResultadoVerificacion> {
