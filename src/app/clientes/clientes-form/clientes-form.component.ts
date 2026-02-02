@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
-import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil, distinctUntilChanged } from 'rxjs';
+import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil, distinctUntilChanged, take } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
@@ -28,7 +28,6 @@ import { SyncService } from '@dbSync/sync.service'; // Asegúrate de tener este 
 // Interfaz para el resultado de verificación de duplicados
 interface ResultadoVerificacion {
     tieneDuplicado: boolean;
-    codigoDuplicado: boolean;
     cuitDuplicado: boolean;
 }
 
@@ -209,13 +208,6 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     }
 
     private suscribirACambiosDeCampos(): void {
-        // Suscribirse al cambio de 'esEmpresa' para aplicar validadores condicionales
-        this.datoGroup.get('esEmpresa')?.valueChanges.pipe(
-            rxjsTakeUntil(this._unsubscribeAll),
-            distinctUntilChanged()
-        ).subscribe(value => {
-            this._onEsEmpresaChange(value);
-        });
 
         // Suscribirse al cambio de 'iva' para actualizar la variable local
         this.datoGroup.get('iva')?.valueChanges.pipe(
@@ -225,12 +217,6 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
             this.ivaSeleccionado = value;
         });
     }
-
-    // ? esEmpresa ---------------------------------------------------------------
-    private _onEsEmpresaChange(valor: boolean): void {
-        this._aplicarValidadoresCondicionales(valor);
-    }
-    // ? fin esEmpresa ---------------------------------------------------------------
 
     // Añadir la propiedad para acceder al FormControl de etiquetas
     get etiquetasFormControl(): FormControl<Etiqueta[] | null> {
@@ -266,25 +252,33 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
             // Asumiendo que armaCUIT abre un diálogo y setCuitArmado lo establece
             this.#cuitService.armaCUIT(cuit);
 
-            // Verificar si el cuit es de una empresa o persona física
-            this.esEmpresa = this.#cuitService.esCuitEmpresa(cuit);
-            this._aplicarValidadoresCondicionales(this.esEmpresa);
-
-            // Esperar el CUIT generado (esto depende de cómo esté implementado el servicio)
-            // Si setCuitArmado no se llama internamente en armaCUIT, necesitarás un observable
-            // o un callback para recibir el valor.
-            // Por ejemplo, si tienes un observable getCuitArmado():
-            /*
+            // Esperar el CUIT generado
             this.#cuitService.getCuitArmado().pipe(
+                take(1),
                 rxjsTakeUntil(this._unsubscribeAll)
             ).subscribe((cuitGenerado: string) => {
+                // Actualizar el campo de entrada con el CUIT generado
                 this.cuitInput.nativeElement.value = cuitGenerado;
                 this.datoGroup.get('cuit')?.setValue(cuitGenerado);
+
+                // Verificar si el CUIT ya existe
+                const cliente: Cliente = {
+                    ...this.dato,
+                    cuit: cuitGenerado
+                };
+
+                this._verificarCampoDuplicado('clientes', 'cuitIndex', cliente.cuit, cliente.id)
+                    .then((cuitDuplicado) => {
+                        if (cuitDuplicado) {
+                            this.#alertaService.info('CUIT ya existe.', '', 5000, true);
+                        }
+                    });
+
+                // Verificar si el cuit es de una empresa o persona física
+                this.esEmpresa = this.#cuitService.esCuitEmpresa(cuit);
+                this._aplicarValidadoresCondicionales(this.esEmpresa);
+
             });
-            */
-            // Dado que la implementación exacta del servicio CuitService no está clara en los snippets,
-            // asumiré que armaCUIT maneja internamente la actualización del campo si es necesario.
-            // Si no, deberás ajustar según tu implementación real del servicio.
         }
     }
 
@@ -303,7 +297,19 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         }
 
         // Obtener valores del formulario
-        const formData = this.datoGroup.value;
+        let formData = this.datoGroup.value;
+        let nombre = '';
+
+        // Limpiar campos no utilizados
+        if (!formData.esEmpresa) {
+            formData.empresa = null;
+            nombre = `${formData.apellido || ''}, ${formData.nombres || ''}`;
+
+        } else {
+            formData.nombres = null;
+            formData.apellido = null;
+            nombre = formData.empresa || '';
+        }
 
         // Crear objeto cliente con valores del formulario y valores originales
         let clienteParaGuardar: Cliente = {
@@ -314,6 +320,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
             nombres: formData.nombres,
             apellido: formData.apellido,
             empresa: formData.empresa,
+            nombre: nombre,
             email: formData.email,
             tel: formData.tel,
             domicilio: formData.domicilio,
@@ -397,8 +404,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         }
 
         return {
-            tieneDuplicado: codigoDuplicado || cuitDuplicado,
-            codigoDuplicado: codigoDuplicado,
+            tieneDuplicado: cuitDuplicado,
             cuitDuplicado: cuitDuplicado
         };
     }
