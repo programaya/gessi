@@ -261,18 +261,24 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                 this.cuitInput.nativeElement.value = cuitGenerado;
                 this.datoGroup.get('cuit')?.setValue(cuitGenerado);
 
-                // Verificar si el CUIT ya existe
-                const cliente: Cliente = {
-                    ...this.dato,
-                    cuit: cuitGenerado
-                };
+                // Verificar cuit duplicado
+                const cuitDuplicado = this._cuitDuplicado(cuitGenerado);
+                if (cuitDuplicado) {
+                    return; // Detener la operación
+                }
 
-                this._verificarCampoDuplicado('clientes', 'cuitIndex', cliente.cuit, cliente.id)
-                    .then((cuitDuplicado) => {
-                        if (cuitDuplicado) {
-                            this.#alertaService.info('CUIT ya existe.', '', 5000, true);
-                        }
-                    });
+                // Verificar si el CUIT ya existe
+                // const cliente: Cliente = {
+                //     ...this.dato,
+                //     cuit: cuitGenerado
+                // };
+
+                // this._verificarCampoDuplicado('clientes', 'cuitIndex', cliente.cuit, cliente.id)
+                //     .then((cuitDuplicado) => {
+                //         if (cuitDuplicado) {
+                //             this.#alertaService.info('CUIT ya existe.', '', 5000, true);
+                //         }
+                //     });
 
                 // Verificar si el cuit es de una empresa o persona física
                 this.esEmpresa = this.#cuitService.esCuitEmpresa(cuit);
@@ -280,6 +286,23 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
 
             });
         }
+    }
+
+    private _cuitDuplicado(cuit: string): boolean {
+        if (!cuit) {
+            return false;
+        }
+        this._verificarCampoDuplicado('clientes', 'cuitIndex', cuit, this.dato.id)
+            .then((cuitDuplicado) => {
+                if (cuitDuplicado) {
+                    this.#alertaService.info('CUIT ya existe.', '', 5000, true);
+
+                    return true;
+                } else {
+                    return false;
+                }
+            });
+        return false;
     }
 
     onIvaChange(event: any): void {
@@ -338,49 +361,43 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
             etiquetas: this.dato.etiquetas || [], // Placeholder - ajustar según integración real
         };
 
-        // Verificar si el código o CUIT ya existen (excepto para el cliente actual si es una edición)
-        this._verificarDuplicados(clienteParaGuardar).then((resultadoVerificacion) => {
-            if (resultadoVerificacion.cuitDuplicado) {
-                let mensajeError = 'CUIT ya existe.';
-                console.error('Error:', mensajeError);
-                this.#alertaService.info(mensajeError, '', 5000, true);
-                return; // Detener la operación de guardado
-            }
+        // Verificar cuit duplicado
+        const cuitDuplicado = this._cuitDuplicado(clienteParaGuardar.cuit || '');
 
-            // Preparar para sincronización si aplica
-            clienteParaGuardar = this.#syncService.preparaParaSync(clienteParaGuardar);
+        if (cuitDuplicado) {
+            return; // Detener la operación de guardado
+        }
 
-            if (this.datoNuevo) {
-                console.log('Cliente nuevo, agregando...', clienteParaGuardar);
-                this.#dbService.add('clientes', clienteParaGuardar)
-                    .subscribe({
-                        next: (key) => {
-                            console.log('Cliente agregado con key: ', key);
-                            this.#location.back(); // Regresar a la lista
-                        },
-                        error: (error) => {
-                            console.error('Error al agregar cliente:', error);
-                            this.#alertaService.info('Error al guardar el cliente.', '', 5000, true);
-                        }
-                    });
-            } else {
-                console.log('Cliente existente, actualizando...', clienteParaGuardar);
-                this.#dbService.update('clientes', clienteParaGuardar)
-                    .subscribe({
-                        next: () => {
-                            console.log('Cliente actualizado.');
-                            this.#location.back(); // Regresar a la lista
-                        },
-                        error: (error) => {
-                            console.error('Error al actualizar cliente:', error);
-                            this.#alertaService.info('Error al guardar el cliente.', '', 5000, true);
-                        }
-                    });
-            }
-        }).catch((error) => {
-            console.error('Error verificando duplicados:', error);
-            this.#alertaService.info('Error al verificar duplicados.', '', 5000, true);
-        });
+        // Preparar para sincronización si aplica
+        clienteParaGuardar = this.#syncService.preparaParaSync(clienteParaGuardar);
+
+        if (this.datoNuevo) {
+            console.log('Cliente nuevo, agregando...', clienteParaGuardar);
+            this.#dbService.add('clientes', clienteParaGuardar)
+                .subscribe({
+                    next: (key) => {
+                        console.log('Cliente agregado con key: ', key);
+                        this.#location.back(); // Regresar a la lista
+                    },
+                    error: (error) => {
+                        console.error('Error al agregar cliente:', error);
+                        this.#alertaService.info('Error al guardar el cliente.', '', 5000, true);
+                    }
+                });
+        } else {
+            console.log('Cliente existente, actualizando...', clienteParaGuardar);
+            this.#dbService.update('clientes', clienteParaGuardar)
+                .subscribe({
+                    next: () => {
+                        console.log('Cliente actualizado.');
+                        this.#location.back(); // Regresar a la lista
+                    },
+                    error: (error) => {
+                        console.error('Error al actualizar cliente:', error);
+                        this.#alertaService.info('Error al guardar el cliente.', '', 5000, true);
+                    }
+                });
+        }
     }
 
     // onCancel() {
