@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import {
   FacturaElectronica,
   ArcaCredentials
-} from '@cf/factura/arca/modelos'
+} from '@cf/factura/models/factura.model'
 
 import { ArcaService } from '@fe/services/arca.service'
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
@@ -53,7 +53,7 @@ export class FEComponent {
     const credenciales: ArcaCredentials = {
       certUrl: certUrl,
       keyUrl: keyUrl,
-      cuit: 20164480896,    // cuit del emisor
+      cuit: '20164480896',    // cuit del emisor
       puntoVenta: 1,
       pathCuenta: `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/`
     }

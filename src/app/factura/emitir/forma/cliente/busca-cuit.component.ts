@@ -170,62 +170,64 @@ export class CuitBusquedaComponent implements OnInit {
       };
 
       // Llamar al servicio de consulta de Padrón
-      this._arcaService.obtenerDatosFiscales(credenciales, solicitud).subscribe({
-        next: (response) => {
-          if (response.success && response.datosFiscales) {
-            this._alertaService.info('Consulta exitosa');
+      // this._arcaService.obtenerDatosFiscales(credenciales, solicitud).subscribe({
+      //   next: (response: any) => {
+      //     if (response.success && response.datosFiscales) {
+      //       this._alertaService.info('Consulta exitosa');
 
-            // Emitir los datos fiscales para que el componente padre pueda usarlos
-            this.datosFiscalesRecibidos.emit(response.datosFiscales);
-          } else {
-            this._alertaService.warning(response.error || 'Contribuyente no encontrado');
-            console.warn('Consulta no exitosa:', response);
+      //       // Emitir los datos fiscales para que el componente padre pueda usarlos
+      //       //            this.datosFiscalesRecibidos.emit(response.datosFiscales);
 
-            // Aún así emitir el evento para que el padre pueda tomar acción
-            this.datosFiscalesRecibidos.emit(null);
-          }
-        },
-        error: (err) => {
-          // Manejo de errores específicos de AFIP
-          const msg = err.error?.message || 'Error desconocido';
-          const msg2 = err.error?.details.split(':') || err.error?.details;
+      //     } else {
+      //       this._alertaService.warning(response.error || 'Contribuyente no encontrado');
+      //       console.warn('Consulta no exitosa:', response);
 
-          // arma mensaje
-          this.atencionDialogoRef = this._matDialog.open(DipsDialogo, {
-            width: '250px',
-            enterAnimationDuration: '3000ms',
-            exitAnimationDuration: '1500ms',
+      //       // Aún así emitir el evento para que el padre pueda tomar acción
+      //       //            this.datosFiscalesRecibidos.emit(null);
+      //     }
+      //   },
+      //   error: (err: any) => {
+      //     // Manejo de errores específicos de AFIP
+      //     const msg = err.error?.message || 'Error desconocido';
+      //     const msg2 = err.error?.details.split(':') || err.error?.details;
 
-            data: {
-              titulo: 'ARCA Informa',
-              linea1: msg,
-              linea2: msg2.length == 1 ? msg2[0] : msg2[2],
-              linea3: msg2.length == 1 ? '' : msg2[1],
-              btnAceptar: 'Entendido',
-              btnCancela: '',
-              unBoton: true
-            }
+      //     // arma mensaje
+      //     this.atencionDialogoRef = this._matDialog.open(DipsDialogo, {
+      //       width: '250px',
+      //       enterAnimationDuration: '3000ms',
+      //       exitAnimationDuration: '1500ms',
 
-          });
+      //       data: {
+      //         titulo: 'ARCA Informa',
+      //         linea1: msg,
+      //         linea2: msg2.length == 1 ? msg2[0] : msg2[2],
+      //         linea3: msg2.length == 1 ? '' : msg2[1],
+      //         btnAceptar: 'Entendido',
+      //         btnCancela: '',
+      //         unBoton: true
+      //       }
 
-          // cuando cierra mensaje
-          this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
+      //     });
 
-            if (!respuesta) {
-              console.log("respuesta NO", respuesta)
+      //     // cuando cierra mensaje
+      //     this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
 
-            } else {
-              console.log("respuesta OK", respuesta)
-            }
-          });
+      //       if (!respuesta) {
+      //         console.log("respuesta NO", respuesta)
 
-          // O actuar según el tipo
-          // if (err.error?.errorCode === 'CERTIFICATE_EXPIRED') {
-          //   this.router.navigate(['/admin/certificados']);
-          // }
-        }
+      //       } else {
+      //         console.log("respuesta OK", respuesta)
+      //       }
+      //     });
 
-      });
+      //     // O actuar según el tipo
+      //     // if (err.error?.errorCode === 'CERTIFICATE_EXPIRED') {
+      //     //   this.router.navigate(['/admin/certificados']);
+      //     // }
+      //   }
+
+      // });
+
     } catch (error: any) {
       console.error('Error al preparar la consulta:', error);
       this._alertaService.danger(error.message || 'Error al preparar la consulta');

@@ -3,6 +3,8 @@ import { environment } from '@envs/environment';
 
 // Esquemas
 import { productoEsquema } from '@dbTabla/producto.model'
+import { clienteEsquema } from '@dbTabla/clientes.model'
+
 
 export const DB_CONFIG: DBConfig = {
   name: environment.DBNombre,
@@ -11,5 +13,6 @@ export const DB_CONFIG: DBConfig = {
 
     // Esquemas
     productoEsquema,
+    clienteEsquema,
   ],
 };

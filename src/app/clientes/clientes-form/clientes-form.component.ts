@@ -267,23 +267,12 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                     return; // Detener la operación
                 }
 
-                // Verificar si el CUIT ya existe
-                // const cliente: Cliente = {
-                //     ...this.dato,
-                //     cuit: cuitGenerado
-                // };
-
-                // this._verificarCampoDuplicado('clientes', 'cuitIndex', cliente.cuit, cliente.id)
-                //     .then((cuitDuplicado) => {
-                //         if (cuitDuplicado) {
-                //             this.#alertaService.info('CUIT ya existe.', '', 5000, true);
-                //         }
-                //     });
-
                 // Verificar si el cuit es de una empresa o persona física
-                this.esEmpresa = this.#cuitService.esCuitEmpresa(cuit);
+                this.esEmpresa = this.#cuitService.esCuitEmpresa(cuitGenerado);
                 this._aplicarValidadoresCondicionales(this.esEmpresa);
 
+                // Buscar en AFIP por cuit
+                this.#cuitService.buscarEnAfip(cuitGenerado);
             });
         }
     }

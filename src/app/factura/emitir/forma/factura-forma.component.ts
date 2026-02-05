@@ -29,11 +29,11 @@ import { ProductosBusquedaModalComponent } from '../modal/productos/producto-mod
 
 // Servicios y modelos para Arca
 import { ArcaService } from '@fe/services/arca.service'
-import {
-  SolicitudConsultaPadronA13,
-  DatosFiscales
-} from '@cf/factura/arca/modelos'
-import { ArcaCredentials } from '@cf/factura/arca/modelos'
+// import {
+//     SolicitudConsultaPadronA13,
+//     DatosFiscales
+//   } from '@cf/factura/models/factura.model' 
+import { ArcaCredentials } from '@cf/factura/models/factura.model';
 import { CuitService } from '@fe/cuit/cuit.service';
 
 // Importamos el nuevo componente
@@ -515,7 +515,7 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
 
 
   async buscarDatosFiscales(tipoDoc: number, nroDoc: string | number) {
-    const solicitud: SolicitudConsultaPadronA13 = { tipoDocumento: tipoDoc, nroDocumento: nroDoc };
+    //    const solicitud: SolicitudConsultaPadronA13 = { tipoDocumento: tipoDoc, nroDocumento: nroDoc };
     // Usar credenciales relevantes (las mismas que para WSFE, necesarias para WSAA)
     // const credenciales: ArcaCredentials = {
     //     /* Tus credenciales de AFIP (certUrl, keyUrl, cuit, puntoVenta, pathCuenta) */

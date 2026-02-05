@@ -5,9 +5,9 @@ import {
   ArcaCredentials,
   ArcaResponse,
   FacturaElectronica,
-  SolicitudConsultaPadronA13,
-  DatosFiscales
-} from '@cf/factura/arca/modelos';
+  // SolicitudConsultaPadronA13,
+  // DatosFiscales
+} from '@cf/factura/models/factura.model';
 
 import { Observable } from 'rxjs';
 import { environment } from '@base/src/environments/environment';
@@ -63,24 +63,24 @@ export class ArcaService {
  * @param solicitud Objeto con tipoDocumento y nroDocumento.
  * @returns Observable que emite un objeto con 'success' y 'datosFiscales' o 'error'.
  */
-  obtenerDatosFiscales(
-    credenciales: ArcaCredentials,
-    solicitud: SolicitudConsultaPadronA13
-  ): Observable<{ success: boolean, datosFiscales?: DatosFiscales, error?: string, details?: string }> {
+  // obtenerDatosFiscales(
+  //   credenciales: ArcaCredentials,
+  //   solicitud: SolicitudConsultaPadronA13
+  // ): Observable<{ success: boolean, datosFiscales?: DatosFiscales, error?: string, details?: string }> {
 
-    const functionUrl = this._demo
-      ? 'http://localhost:5001/gessi-dips/us-central1/obtieneDatosFiscales'
-      : 'https://us-central1-gessi-dips.cloudfunctions.net/obtieneDatosFiscales';
+  //   const functionUrl = this._demo
+  //     ? 'http://localhost:5001/gessi-dips/us-central1/obtieneDatosFiscales'
+  //     : 'https://us-central1-gessi-dips.cloudfunctions.net/obtieneDatosFiscales';
 
-    const demo = this._demo; // Puedes cambiar la lógica de demo aquí si es necesario
+  //   const demo = this._demo; // Puedes cambiar la lógica de demo aquí si es necesario
 
-    const body = { credenciales, solicitud, demo };
+  //   const body = { credenciales, solicitud, demo };
 
-    return this._http.post<{
-      success: boolean,
-      datosFiscales?: DatosFiscales,
-      error?: string,
-      details?: string
-    }>(functionUrl, body);
-  }
+  //   return this._http.post<{
+  //     success: boolean,
+  //     datosFiscales?: DatosFiscales,
+  //     error?: string,
+  //     details?: string
+  //   }>(functionUrl, body);
+  // }
 }
