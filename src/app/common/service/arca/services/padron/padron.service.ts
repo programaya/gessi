@@ -1,8 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
-import { ArcaError } from '../core/models/arca-error.model';
+import { Observable, throwError, from, Subscription } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { environment } from '@envs/environment';
+import { ArcaError } from '@cf/core/errors/arca-error';
+
+// Servicios
+import { DipsUsuarioService } from '@serv/usuario/usuario.service';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 /**
  * Tipos de documento soportados por AFIP
@@ -10,14 +16,22 @@ import { ArcaError } from '../core/models/arca-error.model';
 export const TIPOS_DOCUMENTO = {
     CUIT: 80,
     CUIL: 86,
-    CDI: 87,
-    LE: 89,
-    LC: 90,
-    CI_EXTRANJERA: 91,
+    // CDI: 87,
+    // LE: 89,
+    // LC: 90,
+    // CI_EXTRANJERA: 91,
     DNI: 96
 } as const;
 
 export type TipoDocumento = typeof TIPOS_DOCUMENTO[keyof typeof TIPOS_DOCUMENTO];
+
+/**
+ * Solicitud para consultar Padrón A13
+ */
+export interface SolicitudConsultaPadron {
+    tipoDocumento: number;
+    nroDocumento: string;
+}
 
 /**
  * Datos fiscales COMPLETOS del Padrón A13
@@ -25,8 +39,8 @@ export type TipoDocumento = typeof TIPOS_DOCUMENTO[keyof typeof TIPOS_DOCUMENTO]
 export interface DatosFiscales {
     // Identificación
     idPersona?: string | null;
-    tipoPersona: string; // "FISICA" | "JURIDICA"
-    tipoClave?: string | null; // "CUIT" | "CUIL" | "CDI" | "DNI"
+    tipoPersona: string;
+    tipoClave?: string | null;
     numeroDocumento: string;
 
     // Nombre/Razón Social
@@ -35,7 +49,7 @@ export interface DatosFiscales {
     razonSocial?: string | null;
 
     // Estado y fechas
-    estadoClave: string; // "ACTIVO" | "INACTIVO" | "BLOQUEADO"
+    estadoClave: string;
     fechaInicioActividades?: Date | null;
     fechaCierre?: Date | null;
 
@@ -74,19 +88,11 @@ export interface DatosFiscales {
 }
 
 /**
- * Solicitud para consultar Padrón A13
- */
-export interface SolicitudConsultaPadron {
-    tipoDocumento: TipoDocumento;
-    nroDocumento: string;
-}
-
-/**
  * Respuesta del servicio Padrón A13
  */
-export interface RespuestaConsultaPadron {
+export interface RespuestaConsultaPadronA13 {
     success: boolean;
-    datosFiscales?: DatosFiscales | null;
+    data?: DatosFiscales | null;
     error?: string | null;
     details?: string | null;
 }
@@ -94,10 +100,37 @@ export interface RespuestaConsultaPadron {
 @Injectable({
     providedIn: 'root'
 })
-export class PadronService {
-    private readonly API_URL = '/api/padron/consulta'; // Ajustar según tu configuración
+export class PadronService implements OnDestroy {
+    // URLs directas según modo demo usando environment
+    private readonly URL_OBTIENE_DATOS_FISCALES = !environment.production
+        ? 'http://localhost:5001/gessi-dips/us-central1/obtieneDatosFiscales'
+        : 'https://us-central1-gessi-dips.cloudfunctions.net/obtieneDatosFiscales';
 
-    constructor(private http: HttpClient) { }
+    cuentaDatos: any;
+    pathCertificado: string = '';
+    puntoVenta: any;
+    private cuentaSubscription?: Subscription;
+
+    constructor(
+        private _usuarioService: DipsUsuarioService,
+        private _http: HttpClient,
+        private _dipsAlertaService: DipsAlertaService,
+    ) {
+        // Obtener datos de cuenta
+        this.cuentaSubscription = this._usuarioService.cuenta$.subscribe((cuenta) => {
+            this.cuentaDatos = cuenta;
+            if (cuenta && cuenta.fiscal?.cuit) {
+                this.pathCertificado = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/`;
+                this.puntoVenta = this._usuarioService.getPuntoVentaActual;
+            } else {
+                console.warn('Datos de cuenta incompletos o sin CUIT fiscal');
+            }
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.cuentaSubscription?.unsubscribe();
+    }
 
     /**
      * Consulta datos fiscales por CUIT
@@ -105,7 +138,6 @@ export class PadronService {
      * @returns Observable con los datos fiscales
      */
     consultarPorCUIT(cuit: string): Observable<DatosFiscales> {
-        // Normalizar CUIT: eliminar guiones y validar formato
         const cuitLimpio = cuit.replace(/[-.]/g, '');
 
         if (!this.validarCUIT(cuitLimpio)) {
@@ -126,7 +158,6 @@ export class PadronService {
      * @returns Observable con los datos fiscales
      */
     consultarPorDNI(dni: string): Observable<DatosFiscales> {
-        // Normalizar DNI: eliminar puntos y validar formato
         const dniLimpio = dni.replace(/[.]/g, '');
 
         if (!this.validarDNI(dniLimpio)) {
@@ -160,51 +191,86 @@ export class PadronService {
      * Método privado para realizar la consulta real
      */
     private consultar(solicitud: SolicitudConsultaPadron): Observable<DatosFiscales> {
-        const body = {
-            credenciales: this.obtenerCredenciales(),
-            solicitud,
-            demo: this.esAmbienteDemo()
-        };
+        return from(this._obtenerCredenciales()).pipe(
+            switchMap(credenciales => {
+                console.log('Preparando solicitud para Padrón A13:', credenciales);
+                const body = {
+                    credenciales,
+                    solicitud,
+                    demo: !environment.production
+                };
 
-        return this.http.post<RespuestaConsultaPadron>(this.API_URL, body).pipe(
-            map(response => {
-                if (response.success && response.datosFiscales) {
-                    return response.datosFiscales;
-                } else {
-                    throw new ArcaError(
-                        response.error || 'Error al consultar Padrón A13',
-                        'PADRON_CONSULTA_ERROR',
-                        response.details || 'Respuesta sin datos fiscales'
-                    );
-                }
+                console.log('Enviando solicitud al servicio Padrón A13:', body);
+
+                return this._http.post<RespuestaConsultaPadronA13>(
+                    this.URL_OBTIENE_DATOS_FISCALES.trim(),
+                    body
+                ).pipe(
+                    map(response => {
+                        if (response.success && response.data) {
+                            return response.data;
+                        } else {
+                            throw new ArcaError(
+                                response.error || 'Error al consultar Padrón A13',
+                                'PADRON_CONSULTA_ERROR',
+                                response.details || 'Respuesta sin datos fiscales'
+                            );
+                        }
+                    })
+                );
             }),
             catchError(this.handleError)
         );
     }
 
     /**
-     * Obtiene credenciales desde el almacenamiento local o servicio de autenticación
+     * Obtiene credenciales desde el almacenamiento local
      */
-    private obtenerCredenciales(): any {
-        // Obtener credenciales del usuario actual
-        const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
-        const cuenta = JSON.parse(localStorage.getItem('cuentaActiva') || '{}');
+    private async _obtenerCredenciales(): Promise<any> {
+        if (!this.cuentaDatos || !this.cuentaDatos.fiscal?.cuit) {
+            throw new Error('No hay datos de cuenta disponibles. Por favor, inicie sesión.');
+        }
 
-        return {
-            certUrl: user.certUrl,
-            keyUrl: user.keyUrl,
-            cuit: cuenta.cuit || user.cuit,
-            pathCuenta: cuenta.path || `cuentas/${user.uid}/`
-        };
+        try {
+            const certUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.crt');
+            const keyUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.key');
+
+            const credenciales = {
+                certUrl: certUrl,
+                keyUrl: keyUrl,
+                cuit: this.cuentaDatos.fiscal.cuit,  // cuit del emisor
+                //                puntoVenta: this.puntoVenta,
+                pathCuenta: `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/`
+            };
+
+            console.log('Credenciales obtenidas:', credenciales);
+            return credenciales;
+
+        } catch (error) {
+            this._dipsAlertaService.danger('Error al preparar la consulta', '', 3000, true);
+            throw new Error('No se pudieron obtener las credenciales del usuario. Por favor, inicie sesión nuevamente.');
+        }
     }
 
-    /**
-     * Determina si estamos en ambiente de demostración
-     */
-    private esAmbienteDemo(): boolean {
-        return window.location.hostname.includes('localhost') ||
-            window.location.hostname.includes('homo') ||
-            localStorage.getItem('ambienteDemo') === 'true';
+    private async _obtenerUrlDescarga(ruta: string): Promise<string> {
+        try {
+            const storage = getStorage();
+            const fileRef = ref(storage, ruta);
+            const url = await getDownloadURL(fileRef);
+            return url;
+        } catch (error: any) {
+            console.error('Error al obtener URL de descarga para la ruta:', ruta, error);
+
+            if (error.code === 'storage/object-not-found') {
+                throw new Error(`El archivo no existe en la ruta: ${ruta}`);
+            } else if (error.code === 'storage/unauthorized') {
+                throw new Error(`No tienes permisos para acceder al archivo: ${ruta}`);
+            } else if (error.code === 'storage/unknown') {
+                throw new Error(`Error desconocido al acceder al archivo: ${ruta}`);
+            } else {
+                throw new Error(`Error al obtener URL de descarga: ${error.message}`);
+            }
+        }
     }
 
     /**
@@ -230,10 +296,12 @@ export class PadronService {
         if (error instanceof ArcaError) {
             errorMessage = error.message;
         } else if (error.error instanceof ErrorEvent) {
-            // Error del lado del cliente
-            errorMessage = `Error: ${error.error.message}`;
+            errorMessage = `Error del lado del cliente: ${error.error.message}`;
+        } else if (error.status === 0) {
+            errorMessage = 'No se pudo conectar con el servidor. Verifica que las Cloud Functions estén corriendo.';
+        } else if (error.status === 200 && typeof error.error === 'string' && error.error.includes('<!DOCTYPE')) {
+            errorMessage = 'Error: se recibió HTML en lugar de JSON. Verifica que las Cloud Functions estén corriendo.';
         } else if (error.error?.error) {
-            // Error de la API
             errorMessage = error.error.error;
             if (error.error.details) {
                 errorMessage += ` - ${error.error.details}`;
@@ -277,10 +345,10 @@ export class PadronService {
         const tipos: Record<TipoDocumento, string> = {
             [TIPOS_DOCUMENTO.CUIT]: 'CUIT',
             [TIPOS_DOCUMENTO.CUIL]: 'CUIL',
-            [TIPOS_DOCUMENTO.CDI]: 'CDI',
-            [TIPOS_DOCUMENTO.LE]: 'LE',
-            [TIPOS_DOCUMENTO.LC]: 'LC',
-            [TIPOS_DOCUMENTO.CI_EXTRANJERA]: 'CI Extranjera',
+            // [TIPOS_DOCUMENTO.CDI]: 'CDI',
+            // [TIPOS_DOCUMENTO.LE]: 'LE',
+            // [TIPOS_DOCUMENTO.LC]: 'LC',
+            // [TIPOS_DOCUMENTO.CI_EXTRANJERA]: 'CI Extranjera',
             [TIPOS_DOCUMENTO.DNI]: 'DNI'
         };
         return tipos[tipo] || 'Documento';

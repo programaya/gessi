@@ -7,15 +7,34 @@ import { PadronA13Service } from '../services/padron-a13.service';
 import { SolicitudConsultaPadronA13 } from '../models/padron-a13.model';
 import { ArcaError } from '../../core/errors/arca-error';
 
-export const obtieneDatosFiscales = onRequest({ cors: true },
+export const obtieneDatosFiscales = onRequest(
+  {
+    // Quitamos la opción cors: true para manejarlo manualmente
+  },
   async (req: Request, res: Response) => {
     console.log('📩 Llamada recibida a obtieneDatosFiscales');
 
-    if (req.method !== 'POST') {
-      res.status(405).json({ error: 'Método no permitido' });
+    // Manejo manual del preflight OPTIONS
+    if (req.method === 'OPTIONS') {
+      console.log('OptionsResolver OPTIONS recibida');
+      res.set('Access-Control-Allow-Origin', 'http://localhost:4200'); // Origen permitido
+      res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); // Métodos permitidos
+      res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization'); // Cabeceras permitidas
+      res.set('Access-Control-Max-Age', '3600'); // Cachear la respuesta del preflight por 1 hora
+      res.status(204).send(''); // No Content para OPTIONS
       return;
     }
 
+    // Aseguramos que sea POST
+    if (req.method !== 'POST') {
+      res.status(405).setHeader('Allow', 'POST').json({ error: 'Método no permitido' });
+      return;
+    }
+
+    // Agregamos la cabecera Allow para POST también
+    res.set('Access-Control-Allow-Origin', 'http://localhost:4200');
+
+    // El resto del código permanece igual
     const { credenciales, solicitud, demo = false } = req.body;
 
     if (!credenciales || !solicitud) {
@@ -24,9 +43,9 @@ export const obtieneDatosFiscales = onRequest({ cors: true },
       return;
     }
 
-    if (!credenciales.certUrl || !credenciales.keyUrl || !credenciales.cuit) {
-      console.warn('❌ Faltan certUrl, keyUrl o cuit', credenciales);
-      res.status(400).json({ error: 'credenciales: faltan certUrl, keyUrl o cuit' });
+    if (!credenciales.certUrl || !credenciales.keyUrl || !credenciales.cuit || !credenciales.pathCuenta) {
+      console.warn('❌ Faltan credenciales: certUrl, keyUrl, cuit o pathCuenta', credenciales);
+      res.status(400).json({ error: 'credenciales: faltan certUrl, keyUrl, cuit o pathCuenta' });
       return;
     }
 
@@ -37,28 +56,25 @@ export const obtieneDatosFiscales = onRequest({ cors: true },
     }
 
     try {
-      // 1. Crear servicio WSAA para Padrón A13
       const wsaaService = new WSAAService(
         {
           certUrl: credenciales.certUrl,
           keyUrl: credenciales.keyUrl,
-          cuit: credenciales.cuit.toString()
+          cuit: credenciales.cuit.toString(),
+          pathCuenta: credenciales.pathCuenta // Asegúrate de que sea string
         },
         'ws_sr_padron_a13',
         demo
       );
 
-      // 2. Crear servicio de consulta Padrón A13
       const padronService = new PadronA13Service(
         () => wsaaService.obtener(),
         credenciales.cuit.toString(),
         demo
       );
 
-      // 3. Consultar
       const respuesta = await padronService.consultar(solicitud as SolicitudConsultaPadronA13);
 
-      // 4. Responder
       if (respuesta.success && respuesta.data) {
         res.status(200).json({
           success: true,

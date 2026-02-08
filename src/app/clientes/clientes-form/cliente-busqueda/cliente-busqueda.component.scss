@@ -1,0 +1,359 @@
+/* Contenedor principal */
+.cliente-busqueda-container {
+    width: 100%;
+    position: relative;
+}
+
+/* Spinner de búsqueda */
+.search-spinner {
+    margin-right: 8px;
+
+    ::ng-deep circle {
+        stroke: var(--daxaColor) !important;
+    }
+}
+
+/* Botón limpiar */
+.clear-button {
+    color: rgba(0, 0, 0, 0.54);
+
+    &:hover {
+        color: var(--dangerColor);
+    }
+}
+
+/* Resultado del cliente */
+.cliente-resultado {
+    margin-top: 16px;
+    padding: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #4caf50;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+
+    &:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+}
+
+.resultado-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.header-icon {
+    flex-shrink: 0;
+}
+
+.icon-success {
+    color: #4caf50;
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+}
+
+.header-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cliente-nombre {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #2c3e50;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.cliente-detalles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #555;
+}
+
+.detalle-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    strong {
+        font-weight: 600;
+        color: #333;
+    }
+}
+
+.estado-badge {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    background-color: #f0f0f0;
+    color: #666;
+
+    &.activo {
+        background-color: #d4edda;
+        color: #155724;
+    }
+}
+
+/* Datos del cliente */
+.resultado-datos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
+}
+
+.dato-row {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.dato-label {
+    font-weight: 600;
+    color: #495057;
+    min-width: 130px;
+    flex-shrink: 0;
+}
+
+.dato-value {
+    color: #212529;
+    flex: 1;
+    word-wrap: break-word;
+}
+
+/* Indicador de búsqueda */
+.buscando-indicator {
+    margin-top: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background-color: #e7f3ff;
+    border: 1px solid #b3d7ff;
+    border-radius: 6px;
+    color: #004085;
+    font-size: 14px;
+    animation: fadeIn 0.3s ease;
+}
+
+.spinner-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.buscando-texto {
+    font-weight: 500;
+}
+
+/* Sin resultados */
+.sin-resultados {
+    margin-top: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 6px;
+    color: #000000;
+    font-size: 14px;
+    animation: fadeIn 0.3s ease;
+}
+
+.sin-resultados-icon {
+    flex-shrink: 0;
+    color: #251d02;
+
+    mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+    }
+}
+
+.sin-resultados-texto {
+    p {
+        margin: 0 0 4px 0;
+        font-weight: 600;
+        color: #393424;
+    }
+
+    small {
+        display: block;
+        color: #524d3c;
+        opacity: 0.8;
+    }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        max-height: 0;
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        max-height: 500px;
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cliente-resultado {
+    animation: slideDown 0.4s ease;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+    .cliente-nombre {
+        font-size: 14px;
+    }
+
+    .cliente-detalles {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .dato-label {
+        min-width: 100px;
+        font-size: 12px;
+    }
+
+    .dato-value {
+        font-size: 12px;
+    }
+}
+
+/* Tema oscuro (opcional) */
+@media (prefers-color-scheme: dark) {
+    .cliente-resultado {
+        background-color: #2d3748;
+        border-color: #4caf50;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .cliente-nombre {
+        color: #fff;
+    }
+
+    .dato-label {
+        color: #cbd5e0;
+    }
+
+    .dato-value {
+        color: #e2e8f0;
+    }
+
+    .buscando-indicator {
+        background-color: #2d3748;
+        border-color: #4299e1;
+        color: #63b3ed;
+    }
+
+    .sin-resultados {
+        background-color: #4a5568;
+        border-color: #645521;
+        color: #766a29;
+    }
+}
+
+/* Estilos adicionales para consistencia con el formulario existente */
+.w-100 {
+    width: 100%;
+}
+
+/* Estilos para el input */
+::ng-deep {
+    .mat-mdc-form-field {
+        .mat-mdc-text-field-wrapper {
+            .mat-mdc-form-field-input-control {
+                input {
+                    font-size: 14px;
+
+                    &::placeholder {
+                        color: rgba(0, 0, 0, 0.42);
+                    }
+                }
+            }
+        }
+
+        &.mat-form-field-invalid {
+            .mat-mdc-text-field-wrapper {
+                .mat-mdc-form-field-input-control {
+                    input {
+                        color: var(--dangerColor);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Estilos para el label */
+::ng-deep {
+    .mat-mdc-form-field {
+        .mat-mdc-floating-label {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.6);
+
+            &.mat-mdc-floating-label-required::after {
+                color: var(--dangerColor);
+            }
+        }
+
+        &.mat-form-field-invalid {
+            .mat-mdc-floating-label {
+                color: var(--dangerColor) !important;
+            }
+        }
+    }
+}
+
+/* Estilos para el subrayado */
+::ng-deep {
+    .mat-mdc-form-field {
+        .mat-mdc-text-field-wrapper {
+            .mat-mdc-form-field-subscript-wrapper {
+                .mat-mdc-form-field-hint {
+                    font-size: 12px;
+                    color: rgba(0, 0, 0, 0.6);
+                }
+
+                .mat-mdc-form-field-error {
+                    font-size: 12px;
+                    color: var(--dangerColor);
+                }
+            }
+        }
+    }
+}

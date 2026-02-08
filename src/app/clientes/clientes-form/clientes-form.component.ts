@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ViewChild, ElementRef, ViewChildren, QueryList } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { Subject as RxjsSubject, takeUntil as rxjsTakeUntil, distinctUntilChanged, take } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -15,15 +15,19 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
-import { CuitFormatPipe } from '@serv/arca/cuit/cuit-format.pipe'; // Asegúrate de tener este pipe
-import { Clientes, Cliente } from '@dbTabla/clientes.model'; // Asegúrate de tener este modelo
-import { ClientesChipsComponent, Etiqueta } from './chips-with-input/clientes-chips.component'
-import { CuitService } from '@serv/arca/cuit/cuit.service'; // Asegúrate de tener este servicio
-import { responsables } from '@serv/arca/afip.interfase'; // Asegúrate de tener esta interfaz
-import { DipsAlertaService } from '@serv/alerta/dips-alerta.service'; // Asegúrate de tener este servicio
-import { ClienteService } from '@dbIx/clientes.service'; // Asegúrate de tener este servicio
-import { NgxIndexedDBService } from 'ngx-indexed-db'; // Asegúrate de tener este servicio
-import { SyncService } from '@dbSync/sync.service'; // Asegúrate de tener este servicio
+import { CuitFormatPipe } from '@serv/arca/cuit/cuit-format.pipe';
+import { Clientes, Cliente } from '@dbTabla/clientes.model';
+import { ClientesChipsComponent, Etiqueta } from './chips-with-input/clientes-chips.component';
+import { CuitService } from '@serv/arca/cuit/cuit.service';
+import { responsables } from '@serv/arca/afip.interfase';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
+import { ClienteService } from '@dbIx/clientes.service';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { SyncService } from '@dbSync/sync.service';
+
+// Importar nuevo componente y tipos
+import { ClienteBusquedaComponent } from './cliente-busqueda/cliente-busqueda.component'
+import { DatosFiscales } from '@serv/arca/services/padron/padron.service'
 
 // Interfaz para el resultado de verificación de duplicados
 interface ResultadoVerificacion {
@@ -49,13 +53,19 @@ interface ResultadoVerificacion {
         MatSlideToggleModule,
 
         ClientesChipsComponent,
+        ClienteBusquedaComponent, // Nuevo componente
     ],
     templateUrl: './clientes-form.component.html',
-    styleUrls: ['./clientes-form.component.scss'] // Ruta relativa al archivo SCSS
+    styleUrls: ['./clientes-form.component.scss']
 })
 export class ClientesFormComponent implements OnInit, OnDestroy {
 
-    @ViewChild('cuitInput') cuitInput!: ElementRef<HTMLInputElement>;
+    // Eliminar @ViewChild del input CUIT (ya no se usa)
+    // @ViewChild('cuitInput') cuitInput!: ElementRef<HTMLInputElement>;
+
+    // Nuevos @ViewChildren para navegación con Enter
+    @ViewChildren('apellidoInput, emailInput, telInput, domicilioInput, ciudadInput, provinciaInput, codPostalInput, ivaInput, categoriaInput, etiquetasInput, activoInput')
+    formInputs!: QueryList<ElementRef>;
 
     // Variables de estado
     id: string | 'nuevo' | undefined;
@@ -64,6 +74,8 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     tituloVentana: string = '';
 
     esEmpresa: boolean = false;
+    clienteDesdeAFIP: DatosFiscales | null = null; // Cliente obtenido de AFIP
+    errorBusqueda: string | null = null;
 
     // Formulario principal
     datoGroup!: FormGroup;
@@ -107,7 +119,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
             // Nuevo cliente
             this.datoNuevo = true;
             this.tituloVentana = 'Ingresando Cliente';
-            this.dato = new Clientes(); // Asumiendo que Cliente() crea un objeto con valores por defecto
+            this.dato = new Clientes();
             this.construyeForm();
         } else {
             // Editar cliente existente
@@ -116,9 +128,8 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                 .subscribe({
                     next: (item) => {
                         if (!item) {
-                            // Si no se encuentra, podría redirigir o manejar el error
                             console.error('Cliente no encontrado');
-                            this.#location.back(); // O redirigir a lista
+                            this.#location.back();
                             return;
                         }
                         this.datoNuevo = false;
@@ -128,7 +139,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                     },
                     error: (err) => {
                         console.error('Error al cargar cliente:', err);
-                        this.#location.back(); // Manejar error
+                        this.#location.back();
                     }
                 });
         }
@@ -152,13 +163,9 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         // Categoría inicial
         const categoriaInicial = datosActuales.categoria || '';
 
-        // Valor inicial de esEmpresa
-        //  const esEmpresaInicial = datosActuales.esEmpresa || false;
-
         // Inicializar FormGroup
         this.datoGroup = this.#fb.group({
             cuit: [datosActuales.cuit || '', Validators.required],
-
             nombres: [datosActuales.nombres || '', !this.esEmpresa ? [] : [Validators.required]],
             apellido: [datosActuales.apellido || '', !this.esEmpresa ? [] : [Validators.required]],
             empresa: [datosActuales.empresa || '', this.esEmpresa ? [Validators.required] : []],
@@ -168,10 +175,9 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
             ciudad: [datosActuales.ciudad || ''],
             provincia: [datosActuales.provincia || ''],
             codPostal: [datosActuales.codPostal || ''],
-            iva: [datosActuales.iva || '', Validators.required], // Suponiendo que el modelo tiene iva
+            iva: [datosActuales.iva || '', Validators.required],
             categoria: [categoriaInicial],
-            activo: [datosActuales.activo ?? true], // Valor por defecto true si es indefinido
-            // Campo nombre calculado o no editable directamente puede no estar aquí
+            activo: [datosActuales.activo ?? true],
         });
 
         // Aplicar validadores condicionales iniciales
@@ -208,7 +214,6 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     }
 
     private suscribirACambiosDeCampos(): void {
-
         // Suscribirse al cambio de 'iva' para actualizar la variable local
         this.datoGroup.get('iva')?.valueChanges.pipe(
             rxjsTakeUntil(this._unsubscribeAll),
@@ -218,79 +223,154 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         });
     }
 
-    // Añadir la propiedad para acceder al FormControl de etiquetas
     get etiquetasFormControl(): FormControl<Etiqueta[] | null> {
-        // Este campo debe estar gestionado por el componente hijo `app-cliente-chips-input`
-        // Si el componente hijo no lo maneja internamente y lo necesitas aquí, debes ajustar la comunicación.
-        // Por ahora, asumiremos que el componente hijo gestiona internamente su FormControl.
-        // Si necesitas acceder a las etiquetas desde este padre, podrías tener que usar `@ViewChild` del componente hijo o un servicio compartido.
-        // Para esta implementación simple, retornamos un FormControl vacío o null si no está en el FormGroup principal.
-        // Si decides agregarlo al FormGroup principal:
-        // this.datoGroup.addControl('etiquetas', this.#fb.control(etiquetasIniciales));
-        // Y luego aquí:
-        // return this.datoGroup.get('etiquetas') as FormControl<Etiqueta[] | null>;
-        // Pero la integración con el componente hijo es más limpia si el manejo es interno.
-        // Por lo tanto, este getter puede no ser directamente útil si el hijo lo gestiona.
-        // La lógica de guardar debe obtener las etiquetas del componente hijo o del servicio compartido.
-        // Por ahora, lo dejaremos como placeholder si se manejan internamente.
-        // Si lo necesitas, debes decidir cómo compartir el control entre padre e hijo.
-        // Opcional: Devolver un FormControl vacío si no se maneja aquí directamente.
         return new FormControl<Etiqueta[]>([]);
     }
 
     // -----------------------------------------------------------------------------------------------------
-    //* Métodos
+    //* Manejo del nuevo componente de búsqueda de cliente
     // -----------------------------------------------------------------------------------------------------
 
-    dniCUIT(): void {
-        const cuit = this.datoGroup.get('cuit')?.value;
-        if (cuit) {
-            // Aseguramos que el input pierda foco antes de abrir el diálogo
-            this.cuitInput.nativeElement.blur();
+    /**
+     * Maneja la selección de un cliente desde el componente de búsqueda
+     */
+    onClienteSeleccionado(cliente: DatosFiscales): void {
+        this.errorBusqueda = null;
+        this.clienteDesdeAFIP = cliente;
 
-            // Llamamos al servicio que manejará el diálogo o la lógica de CUIT
-            // Asumiendo que armaCUIT abre un diálogo y setCuitArmado lo establece
-            this.#cuitService.armaCUIT(cuit);
+        // Actualizar el campo CUIT del formulario
+        this.datoGroup.get('cuit')?.setValue(cliente.numeroDocumento);
 
-            // Esperar el CUIT generado
-            this.#cuitService.getCuitArmado().pipe(
-                take(1),
-                rxjsTakeUntil(this._unsubscribeAll)
-            ).subscribe((cuitGenerado: string) => {
-                // Actualizar el campo de entrada con el CUIT generado
-                this.cuitInput.nativeElement.value = cuitGenerado;
-                this.datoGroup.get('cuit')?.setValue(cuitGenerado);
+        // Verificar cuit duplicado
+        const cuitDuplicado = this._cuitDuplicado(cliente.numeroDocumento);
+        if (cuitDuplicado) {
+            return; // Detener la operación
+        }
 
-                // Verificar cuit duplicado
-                const cuitDuplicado = this._cuitDuplicado(cuitGenerado);
-                if (cuitDuplicado) {
-                    return; // Detener la operación
+        // Determinar si es empresa o persona física
+        this.esEmpresa = this.esPersonaJuridica(cliente);
+        this._aplicarValidadoresCondicionales(this.esEmpresa);
+
+        // Actualizar campos del formulario con datos de AFIP
+        this.actualizarCamposDesdeAFIP(cliente);
+
+        // Enfocar el siguiente campo (nombres o empresa)
+        setTimeout(() => {
+            if (this.esEmpresa) {
+                // Enfocar empresa
+                const empresaControl = document.querySelector('[formcontrolname="empresa"]');
+                if (empresaControl) {
+                    (empresaControl as HTMLElement).focus();
                 }
+            } else {
+                // Enfocar nombres
+                const nombresControl = document.querySelector('[formcontrolname="nombres"]');
+                if (nombresControl) {
+                    (nombresControl as HTMLElement).focus();
+                }
+            }
+        }, 100);
+    }
 
-                // Verificar si el cuit es de una empresa o persona física
-                this.esEmpresa = this.#cuitService.esCuitEmpresa(cuitGenerado);
-                this._aplicarValidadoresCondicionales(this.esEmpresa);
+    /**
+     * Maneja errores en la búsqueda de cliente
+     */
+    onClienteError(error: string): void {
+        this.errorBusqueda = error;
+        this.clienteDesdeAFIP = null;
+        this.#alertaService.info(error, '', 5000, true);
+    }
 
-                // Buscar en AFIP por cuit
-                this.#cuitService.buscarEnAfip(cuitGenerado);
-            });
+    /**
+     * Determina si el cliente es persona jurídica
+     */
+    private esPersonaJuridica(cliente: DatosFiscales): boolean {
+        return cliente.tipoPersona?.toUpperCase() === 'JURIDICA' ||
+            cliente.tipoClave === 'CUIT';
+    }
+
+    /**
+     * Actualiza los campos del formulario con datos de AFIP
+     */
+    private actualizarCamposDesdeAFIP(cliente: DatosFiscales): void {
+        // Nombres y apellido para persona física
+        if (!this.esEmpresa) {
+            if (cliente.nombre) {
+                this.datoGroup.get('nombres')?.setValue(cliente.nombre);
+            }
+            if (cliente.apellido) {
+                this.datoGroup.get('apellido')?.setValue(cliente.apellido);
+            }
+        } else {
+            // Empresa para persona jurídica
+            if (cliente.razonSocial) {
+                this.datoGroup.get('empresa')?.setValue(cliente.razonSocial);
+            }
+        }
+
+        // Domicilio
+        if (cliente.domicilioFiscal) {
+            const dom = cliente.domicilioFiscal;
+            if (dom.direccion) {
+                this.datoGroup.get('domicilio')?.setValue(dom.direccion);
+            }
+            if (dom.localidad) {
+                this.datoGroup.get('ciudad')?.setValue(dom.localidad);
+            }
+            if (dom.provincia) {
+                this.datoGroup.get('provincia')?.setValue(dom.provincia);
+            }
+            if (dom.codPostal) {
+                this.datoGroup.get('codPostal')?.setValue(dom.codPostal);
+            }
+        }
+
+        // Condición IVA
+        if (cliente.condicionIVA) {
+            const ivaCod = this.obtenerCodigoIVA(cliente.condicionIVA);
+            if (ivaCod) {
+                this.datoGroup.get('iva')?.setValue(ivaCod);
+                this.ivaSeleccionado = ivaCod;
+            }
         }
     }
 
+    /**
+     * Obtiene el código de IVA según la descripción
+     */
+    private obtenerCodigoIVA(condicionIVA: string): string | null {
+        const match = this.responsables.find((r: any) =>
+            r.nombre.toLowerCase().includes(condicionIVA.toLowerCase())
+        );
+        return match ? match.cod : null;
+    }
+
+
+    // -----------------------------------------------------------------------------------------------------
+    //* Métodos existentes adaptados
+    // -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Método adaptado - ahora se llama desde onClienteSeleccionado
+     */
     private _cuitDuplicado(cuit: string): boolean {
         if (!cuit) {
             return false;
         }
+
         this._verificarCampoDuplicado('clientes', 'cuitIndex', cuit, this.dato.id)
             .then((cuitDuplicado) => {
                 if (cuitDuplicado) {
                     this.#alertaService.info('CUIT ya existe.', '', 5000, true);
-
                     return true;
-                } else {
-                    return false;
                 }
+                return false;
+            })
+            .catch(error => {
+                console.error('Error verificando duplicado:', error);
+                return false;
             });
+
         return false;
     }
 
@@ -313,10 +393,9 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         let nombre = '';
 
         // Limpiar campos no utilizados
-        if (!formData.esEmpresa) {
+        if (!this.esEmpresa) {
             formData.empresa = null;
             nombre = `${formData.apellido || ''}, ${formData.nombres || ''}`;
-
         } else {
             formData.nombres = null;
             formData.apellido = null;
@@ -325,10 +404,10 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
 
         // Crear objeto cliente con valores del formulario y valores originales
         let clienteParaGuardar: Cliente = {
-            ...this.dato, // Mantener propiedades originales no editadas si es necesario
-            id: this.dato.id, // Si es nuevo, no asignar ID
+            ...this.dato,
+            id: this.dato.id,
             cuit: formData.cuit,
-            esEmpresa: formData.esEmpresa,
+            esEmpresa: this.esEmpresa,
             nombres: formData.nombres,
             apellido: formData.apellido,
             empresa: formData.empresa,
@@ -342,17 +421,11 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
             iva: formData.iva,
             categoria: formData.categoria,
             activo: formData.activo,
-            // Suponiendo que etiquetas se manejan internamente o se obtienen del componente hijo
-            // Aquí necesitas integrar cómo se obtienen las etiquetas del app-cliente-chips-input
-            // Por ejemplo, si el componente hijo tiene un método para obtener etiquetas:
-            // etiquetas: this.tabFormRef?.getEtiquetas() || this.dato.etiquetas,
-            // O si usas un servicio compartido o ViewChild:
-            etiquetas: this.dato.etiquetas || [], // Placeholder - ajustar según integración real
+            etiquetas: this.dato.etiquetas || [],
         };
 
         // Verificar cuit duplicado
         const cuitDuplicado = this._cuitDuplicado(clienteParaGuardar.cuit || '');
-
         if (cuitDuplicado) {
             return; // Detener la operación de guardado
         }
@@ -366,7 +439,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                 .subscribe({
                     next: (key) => {
                         console.log('Cliente agregado con key: ', key);
-                        this.#location.back(); // Regresar a la lista
+                        this.#location.back();
                     },
                     error: (error) => {
                         console.error('Error al agregar cliente:', error);
@@ -379,7 +452,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                 .subscribe({
                     next: () => {
                         console.log('Cliente actualizado.');
-                        this.#location.back(); // Regresar a la lista
+                        this.#location.back();
                     },
                     error: (error) => {
                         console.error('Error al actualizar cliente:', error);
@@ -389,23 +462,12 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         }
     }
 
-    // onCancel() {
-    //     this.#location.back(); // Regresar a la página anterior
-    // }
-
     // Método para verificar duplicados
     private async _verificarDuplicados(cliente: Cliente): Promise<ResultadoVerificacion> {
-        // Verificar código duplicado (suponiendo que tienes un campo 'codigo' y un índice 'codigoIndex')
-        // Si el modelo Cliente no tiene 'codigo', omitir esta verificación o ajustarla.
-        // const codigoDuplicado = await this._verificarCampoDuplicado('clientes', 'codigoIndex', cliente.codigo, cliente.id);
-
-        // Por ahora, asumo que el 'codigo' no es obligatorio o no se verifica como duplicado en este ejemplo simple
-        const codigoDuplicado = false; // Placeholder - ajustar si se verifica código
-
-        // Verificar CUIT duplicado (si tiene CUIT)
+        const codigoDuplicado = false;
         let cuitDuplicado = false;
+
         if (cliente.cuit) {
-            // Asumiendo que tienes un índice 'cuitIndex' en tu base de datos IndexedDB
             cuitDuplicado = await this._verificarCampoDuplicado('clientes', 'cuitIndex', cliente.cuit, cliente.id);
         }
 
@@ -418,25 +480,22 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     // Método auxiliar para verificar si un campo ya existe
     private async _verificarCampoDuplicado(storeName: string, indexName: string, valor: string, idActual?: string): Promise<boolean> {
         if (!valor) {
-            return false; // Si no hay valor, no hay duplicado
+            return false;
         }
 
         return new Promise<boolean>((resolve, reject) => {
             this.#dbService.getAllByIndex(storeName, indexName, IDBKeyRange.only(valor))
                 .subscribe({
                     next: (resultados: unknown[]) => {
-                        // Filtrar resultados para asegurar que sean del tipo Cliente
                         const clientes: Cliente[] = resultados.filter((item): item is Cliente => {
-                            return typeof item === 'object' && item !== null && 'id' in item && 'cuit' in item; // Ajusta según las propiedades mínimas
+                            return typeof item === 'object' && item !== null && 'id' in item && 'cuit' in item;
                         }) as Cliente[];
 
                         if (clientes && clientes.length > 0) {
                             if (idActual) {
-                                // Si es edición, verificar que no sea el mismo registro
                                 const existeOtroConMismoValor = clientes.some(item => item.id !== idActual);
                                 resolve(existeOtroConMismoValor);
                             } else {
-                                // Si es nuevo, cualquier coincidencia es un duplicado
                                 resolve(true);
                             }
                         } else {
@@ -450,4 +509,45 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                 });
         });
     }
+
+
+    // -----------------------------------------------------------------------------------------------------
+    //* Navegación con tecla Enter
+    // -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Maneja el evento Enter en el formulario para navegar entre campos
+     */
+    onFormEnter(event: Event): void {
+        // Verificar que es un KeyboardEvent y prevenir submit
+        if (event instanceof KeyboardEvent) {
+            if (event.target instanceof HTMLInputElement ||
+                event.target instanceof HTMLSelectElement) {
+                event.preventDefault();
+            }
+        }
+    }
+
+    /**
+     * Enfoca el siguiente campo en el formulario
+     */
+    focusNextField(fieldName: string): void {
+        setTimeout(() => {
+            const elements = this.formInputs.toArray();
+            const currentIndex = elements.findIndex(el =>
+                el.nativeElement === document.activeElement
+            );
+
+            if (currentIndex >= 0 && currentIndex < elements.length - 1) {
+                const nextElement = elements[currentIndex + 1].nativeElement;
+                if (nextElement && typeof nextElement.focus === 'function') {
+                    nextElement.focus();
+                }
+            }
+        }, 50);
+    }
+
+
+
+
 }

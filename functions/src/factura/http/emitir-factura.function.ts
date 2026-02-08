@@ -6,14 +6,32 @@ import { WsfeService } from '../services/wsfe.service';
 import { FacturaElectronica } from '../models/factura.model';
 import { ArcaError } from '../../core/errors/arca-error';
 
-export const emiteFactura = onRequest({ cors: true },
+export const emiteFactura = onRequest(
+    {
+        // Quitamos la opción cors: true para manejarlo manualmente
+    },
     async (req: Request, res: Response) => {
         console.log('📩 Llamada recibida a emiteFactura');
 
-        if (req.method !== 'POST') {
-            res.status(405).json({ error: 'Método no permitido' });
+        // Manejo manual del preflight OPTIONS
+        if (req.method === 'OPTIONS') {
+            console.log('OptionsResolver OPTIONS recibida');
+            res.set('Access-Control-Allow-Origin', 'http://localhost:4200'); // Origen permitido
+            res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); // Métodos permitidos
+            res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization'); // Cabeceras permitidas
+            res.set('Access-Control-Max-Age', '3600'); // Cachear la respuesta del preflight por 1 hora
+            res.status(204).send(''); // No Content para OPTIONS
             return;
         }
+
+        // Aseguramos que sea POST
+        if (req.method !== 'POST') {
+            res.status(405).setHeader('Allow', 'POST').json({ error: 'Método no permitido' });
+            return;
+        }
+
+        // Agregamos la cabecera Allow para POST también
+        res.set('Access-Control-Allow-Origin', 'http://localhost:4200');
 
         const { credenciales, factura, demo = false } = req.body;
 
@@ -23,38 +41,35 @@ export const emiteFactura = onRequest({ cors: true },
             return;
         }
 
-        if (!credenciales.certUrl || !credenciales.keyUrl || !credenciales.cuit) {
-            console.warn('❌ Faltan certUrl, keyUrl o cuit', credenciales);
-            res.status(400).json({ error: 'credenciales: faltan certUrl, keyUrl o cuit' });
+        if (!credenciales.certUrl || !credenciales.keyUrl || !credenciales.cuit || !credenciales.pathCuenta) {
+            console.warn('❌ Faltan credenciales: certUrl, keyUrl, cuit o pathCuenta', credenciales);
+            res.status(400).json({ error: 'credenciales: faltan certUrl, keyUrl, cuit o pathCuenta' });
             return;
         }
 
         try {
-            // 1. Crear servicio WSAA para WSFE
             const wsaaService = new WSAAService(
                 {
                     certUrl: credenciales.certUrl,
                     keyUrl: credenciales.keyUrl,
-                    cuit: credenciales.cuit.toString()
+                    cuit: credenciales.cuit.toString(),
+                    pathCuenta: credenciales.pathCuenta // <-- Añadir esta línea
                 },
                 'wsfe',
                 demo
             );
 
-            // 2. Crear servicio WSFE
             const wsfeService = new WsfeService(
                 () => wsaaService.obtener(),
                 credenciales.cuit.toString(),
                 demo
             );
 
-            // 3. Emitir factura
             const resultado = await wsfeService.emitir(factura as FacturaElectronica);
 
-            // 4. Responder
             res.status(200).json({
                 success: true,
-                data: resultado
+                resultado
             });
 
         } catch (error) {

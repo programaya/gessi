@@ -3,7 +3,7 @@
 export class ArcaError extends Error {
   readonly code: string;
   readonly details?: string;
-  readonly cause?: any;
+  override readonly cause?: any; // ← Agregado 'override'
 
   constructor(message: string, code: string, details?: string, cause?: any) {
     super(message);

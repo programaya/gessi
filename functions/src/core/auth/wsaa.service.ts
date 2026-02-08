@@ -11,6 +11,7 @@ export interface WSAACredentials {
     certUrl: string; // URL del certificado en Firebase Storage
     keyUrl: string; // URL de la clave privada en Firebase Storage
     cuit: string; // CUIT de la empresa (ej: "20123456789")
+    pathCuenta: string; // Path base en Firestore para datos de la cuenta (ej: "empresas/123/")
 }
 
 /**
@@ -22,9 +23,15 @@ export interface TicketAcceso {
     expirationTime: Date;
 }
 
+// Caché en memoria por CUIT y Servicio (por instancia de función)
+// Esta capa es la más rápida si ya se solicitó el TA en esta ejecución.
+const memoryCache = new Map<string, { ticket: TicketAcceso; expiresAt: number }>();
+
+const db = admin.firestore(); // Inicialización única de Firestore
+
 /**
- * Servicio base para obtener Ticket de Acceso (TA) de WSAA
- * Es genérico y puede usarse para cualquier servicio de AFIP
+ * Servicio para obtener Ticket de Acceso (TA) de WSAA con caché en memoria y Firestore.
+ * Es genérico y puede usarse para cualquier servicio de AFIP (ej: wsfe, ws_sr_padron_a13).
  */
 export class WSAAService {
     private readonly WSDL_WSAA_HOMO = 'https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl';
@@ -35,101 +42,88 @@ export class WSAAService {
         private readonly service: string, // Ej: 'wsfe', 'ws_sr_padron_a13'
         private readonly esDemo: boolean = false
     ) {
-        if (!credentials.certUrl || !credentials.keyUrl || !credentials.cuit) {
+        if (!credentials.certUrl || !credentials.keyUrl || !credentials.cuit || !credentials.pathCuenta) {
             throw new ArcaError(
                 'Credenciales WSAA incompletas',
                 'WSAA_CREDENCIALES_INVALIDAS',
-                'Faltan certUrl, keyUrl o cuit'
+                'Faltan certUrl, keyUrl, cuit o pathCuenta'
             );
         }
     }
 
     /**
-     * Obtiene un TA vigente desde caché o genera uno nuevo
+     * Obtiene un TA vigente: primero desde caché en memoria, luego desde Firestore,
+     * y si no, genera uno nuevo.
      */
     async obtener(): Promise<TicketAcceso> {
-        console.log(`🎫 [WSAA] Obteniendo TA para servicio: ${this.service}`);
+        const cacheKey = `${this.credentials.cuit}-${this.service}`;
+        console.log(`🎫 [WSAA] Obteniendo TA para servicio: ${this.service}, CUIT: ${this.credentials.cuit}`);
 
-        // Intentar obtener TA vigente desde caché
-        const taCacheado = await this.obtenerDesdeCache();
-        if (taCacheado) {
-            console.log('✅ [WSAA] TA vigente encontrado en caché');
-            return taCacheado;
+        // 1. Verificar en caché en memoria
+        const memCached = memoryCache.get(cacheKey);
+        if (memCached && memCached.expiresAt > Date.now()) {
+            console.log('✅ [WSAA] TA encontrado en caché en memoria');
+            return memCached.ticket;
         }
 
-        // Generar nuevo TA
+        // 2. Verificar en Firestore
+        const docRef = db.collection(`${this.credentials.pathCuenta}arca-tickets`).doc(`${this.credentials.cuit}-${this.service}`);
+        const snap = await docRef.get();
+
+        if (snap.exists) {
+            console.log('🔍 [WSAA] TA encontrado en Firestore, verificando vigencia...');
+            const data = snap.data();
+            const expTimeFirestore = data?.expirationTime.toDate();
+
+            // Verificar vigencia (margen de 10 minutos antes de expirar)
+            const ahora = Date.now();
+            const expTimeMs = expTimeFirestore.getTime();
+            if (expTimeMs - 600000 > ahora) { // Vigente
+                const ticket: TicketAcceso = {
+                    token: data?.token,
+                    sign: data?.sign,
+                    expirationTime: expTimeFirestore
+                };
+
+                console.log('✅ [WSAA] TA vigente encontrado en Firestore');
+                // Actualizar caché en memoria
+                memoryCache.set(cacheKey, {
+                    ticket,
+                    expiresAt: expTimeMs
+                });
+                return ticket;
+            } else {
+                console.log('⏰ [WSAA] TA en Firestore expirado o por expirar, eliminando...');
+                // Borrar ticket expirado de Firestore
+                await docRef.delete();
+            }
+        } else {
+            console.log('ostringstream [WSAA] No hay TA en Firestore');
+        }
+
+        // 3. Generar nuevo TA
         console.log('🆕 [WSAA] Generando nuevo TA...');
         const nuevoTA = await this.generarNuevo();
 
-        // Guardar en caché
-        await this.guardarEnCache(nuevoTA);
+        // 4. Guardar en Firestore
+        await docRef.set({
+            token: nuevoTA.token,
+            sign: nuevoTA.sign,
+            expirationTime: nuevoTA.expirationTime,
+            servicio: this.service, // Para futura referencia o limpieza
+            cuit: this.credentials.cuit // Para futura referencia o limpieza
+        });
 
+        console.log('💾 [WSAA] Nuevo TA guardado en Firestore');
+
+        // 5. Guardar en caché en memoria
+        memoryCache.set(cacheKey, {
+            ticket: nuevoTA,
+            expiresAt: nuevoTA.expirationTime.getTime()
+        });
+
+        console.log('✅ [WSAA] Nuevo TA generado y cacheado exitosamente');
         return nuevoTA;
-    }
-
-    /**
-     * Obtiene TA vigente desde Firestore (cache)
-     */
-    private async obtenerDesdeCache(): Promise<TicketAcceso | null> {
-        try {
-            const db = admin.firestore();
-            const cuit = this.credentials.cuit.replace(/-/g, '');
-
-            const snapshot = await db
-                .collection(`arca-tickets-${this.service}`)
-                .where('cuit', '==', cuit)
-                .where('servicio', '==', this.service)
-                .orderBy('createdAt', 'desc')
-                .limit(1)
-                .get();
-
-            if (snapshot.empty) {
-                console.log('📭 [WSAA] No hay TA en caché');
-                return null;
-            }
-
-            const doc = snapshot.docs[0].data() as any;
-            const ahora = Date.now();
-
-            // Verificar vigencia (margen de 10 minutos)
-            if (doc.expirationTime && doc.expirationTime.toDate().getTime() - 600000 > ahora) {
-                return {
-                    token: doc.token,
-                    sign: doc.sign,
-                    expirationTime: doc.expirationTime.toDate()
-                };
-            } else {
-                console.log('⏰ [WSAA] TA expirado o por expirar');
-                await snapshot.docs[0].ref.delete();
-                return null;
-            }
-        } catch (error) {
-            console.error('❌ [WSAA] Error al obtener TA de caché:', error);
-            return null;
-        }
-    }
-
-    /**
-     * Guarda TA en Firestore (cache)
-     */
-    private async guardarEnCache(ta: TicketAcceso): Promise<void> {
-        try {
-            const db = admin.firestore();
-            const cuit = this.credentials.cuit.replace(/-/g, '');
-
-            await db.collection(`arca-tickets-${this.service}`).add({
-                cuit,
-                servicio: this.service,
-                token: ta.token,
-                sign: ta.sign,
-                expirationTime: ta.expirationTime,
-                createdAt: admin.firestore.FieldValue.serverTimestamp()
-            });
-
-            console.log('💾 [WSAA] TA guardado en caché');
-        } catch (error) {
-            console.error('❌ [WSAA] Error al guardar TA en caché:', error);
-        }
     }
 
     /**
@@ -142,7 +136,7 @@ export class WSAAService {
         ]);
 
         return new Promise<TicketAcceso>((resolve, reject) => {
-            const { createClient } = require('soap');
+            const { createClient } = require('soap'); // Requerido dinámicamente si no se usa globalmente
 
             createClient(
                 this.wsdlUrl,
@@ -159,7 +153,7 @@ export class WSAAService {
 
                     const uniqueId = Math.floor(Date.now() / (12 * 3600000));
                     const genTime = new Date(Date.now() - 60000).toISOString();
-                    const expTime = new Date(Date.now() + 12 * 3600000);
+                    const expTime = new Date(Date.now() + 12 * 3600000); // 12 horas
 
                     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <loginTicketRequest version="1.0">
@@ -211,13 +205,30 @@ export class WSAAService {
                     const der = forge.asn1.toDer(p7.toAsn1()).getBytes();
                     const cms = forge.util.encode64(der);
 
+                    console.log('🔐 [WSAA] Invocando loginCms...');
                     client.loginCms({ in0: cms }, (err: any, res: any) => {
                         if (err) {
                             const msg = err.message || String(err);
-                            if (msg.includes('401')) {
+                            if (msg.includes('401') || msg.includes('Unauthorized')) {
                                 return reject(new ArcaError(
                                     'Acceso denegado. Verifique certificado y clave.',
                                     'WSAA_AUTH_ERROR',
+                                    msg,
+                                    err
+                                ));
+                            }
+                            if (msg.includes('500') || msg.includes('Internal Server Error')) {
+                                return reject(new ArcaError(
+                                    'El servicio de WSAA está temporalmente indisponible.',
+                                    'WSAA_SERVICE_UNAVAILABLE',
+                                    msg,
+                                    err
+                                ));
+                            }
+                            if (msg.includes('ECONNABORTED') || msg.includes('ETIMEDOUT')) {
+                                return reject(new ArcaError(
+                                    'Tiempo de espera agotado al conectar con WSAA.',
+                                    'WSAA_CONNECTION_TIMEOUT',
                                     msg,
                                     err
                                 ));

@@ -36,7 +36,7 @@
 </div>
 
 <!-- Formulario General -->
-<form [formGroup]="datoGroup">
+<form [formGroup]="datoGroup" (keydown.enter)="onFormEnter($event)">
     <mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
         <mat-card-content>
             <div class="row">
@@ -46,22 +46,13 @@
                     </h5>
                     <div class="row">
 
-                        <!-- CUIT -->
+                        <!-- CUIT - REEMPLAZADO CON NUEVO COMPONENTE -->
                         <div class="col-sm-6">
                             <div class="mb-25">
-                                <label class="main-label d-block lh-1 text-black">
-                                    CUIT del Cliente
-                                </label>
-                                <mat-form-field>
-                                    <mat-label>
-                                        DNI / CUIT
-                                    </mat-label>
-                                    <input matInput placeholder="DNI / CUIT" formControlName="cuit" #cuitInput required
-                                        (keyup.enter)="dniCUIT()" (keydown.tab)="dniCUIT()" (blur)="dniCUIT()">
-                                    <mat-error>
-                                        <span>El DNI / CUIT es requerido.</span>
-                                    </mat-error>
-                                </mat-form-field>
+                                <app-cliente-busqueda label="CUIT / DNI del Cliente" placeholder="Ingrese CUIT o DNI..."
+                                    [required]="true" (clienteSeleccionado)="onClienteSeleccionado($event)"
+                                    (error)="onClienteError($event)">
+                                </app-cliente-busqueda>
                             </div>
                         </div>
 
@@ -85,7 +76,8 @@
                                     <mat-label>
                                         Nombres
                                     </mat-label>
-                                    <input matInput placeholder="Nombres" formControlName="nombres">
+                                    <input matInput placeholder="Nombres" formControlName="nombres"
+                                        (keydown.enter)="focusNextField('apellido')">
                                     <mat-error>
                                         <span *ngIf="datoGroup.get('nombres')?.hasError('required')">Los nombres son
                                             requeridos.</span>
@@ -104,7 +96,8 @@
                                     <mat-label>
                                         Apellido
                                     </mat-label>
-                                    <input matInput placeholder="Apellido" formControlName="apellido">
+                                    <input matInput placeholder="Apellido" formControlName="apellido" #apellidoInput
+                                        (keydown.enter)="focusNextField('email')">
                                     <mat-error>
                                         <span *ngIf="datoGroup.get('apellido')?.hasError('required')">El apellido es
                                             requerido.</span>
@@ -123,7 +116,8 @@
                                     <mat-label>
                                         Empresa
                                     </mat-label>
-                                    <input matInput placeholder="Nombre de la Empresa" formControlName="empresa">
+                                    <input matInput placeholder="Nombre de la Empresa" formControlName="empresa"
+                                        (keydown.enter)="focusNextField('email')">
                                     <mat-error>
                                         <span *ngIf="datoGroup.get('empresa')?.hasError('required')">El nombre de la
                                             empresa es requerido.</span>
@@ -142,7 +136,8 @@
                                     <mat-label>
                                         Email
                                     </mat-label>
-                                    <input matInput type="email" placeholder="Email" formControlName="email">
+                                    <input matInput type="email" placeholder="Email" formControlName="email" #emailInput
+                                        (keydown.enter)="focusNextField('tel')">
                                     <mat-error
                                         *ngIf="datoGroup.get('email')?.invalid && datoGroup.get('email')?.touched">
                                         <span>Email inválido.</span>
@@ -161,7 +156,8 @@
                                     <mat-label>
                                         Teléfono
                                     </mat-label>
-                                    <input matInput placeholder="Teléfono" formControlName="tel">
+                                    <input matInput placeholder="Teléfono" formControlName="tel" #telInput
+                                        (keydown.enter)="focusNextField('domicilio')">
                                 </mat-form-field>
                             </div>
                         </div>
@@ -176,7 +172,8 @@
                                     <mat-label>
                                         Domicilio
                                     </mat-label>
-                                    <input matInput placeholder="Domicilio" formControlName="domicilio">
+                                    <input matInput placeholder="Domicilio" formControlName="domicilio" #domicilioInput
+                                        (keydown.enter)="focusNextField('ciudad')">
                                 </mat-form-field>
                             </div>
                         </div>
@@ -191,7 +188,8 @@
                                     <mat-label>
                                         Ciudad
                                     </mat-label>
-                                    <input matInput placeholder="Ciudad" formControlName="ciudad">
+                                    <input matInput placeholder="Ciudad" formControlName="ciudad" #ciudadInput
+                                        (keydown.enter)="focusNextField('provincia')">
                                 </mat-form-field>
                             </div>
                         </div>
@@ -206,7 +204,8 @@
                                     <mat-label>
                                         Provincia
                                     </mat-label>
-                                    <input matInput placeholder="Provincia" formControlName="provincia">
+                                    <input matInput placeholder="Provincia" formControlName="provincia" #provinciaInput
+                                        (keydown.enter)="focusNextField('codPostal')">
                                 </mat-form-field>
                             </div>
                         </div>
@@ -221,7 +220,8 @@
                                     <mat-label>
                                         Código Postal
                                     </mat-label>
-                                    <input matInput placeholder="Código Postal" formControlName="codPostal">
+                                    <input matInput placeholder="Código Postal" formControlName="codPostal"
+                                        #codPostalInput (keydown.enter)="focusNextField('iva')">
                                 </mat-form-field>
                             </div>
                         </div>
@@ -243,7 +243,8 @@
                                         IVA
                                     </mat-label>
                                     <mat-select [(value)]="ivaSeleccionado" placeholder="Seleccionar"
-                                        formControlName="iva" required (selectionChange)="onIvaChange($event)">
+                                        formControlName="iva" required (selectionChange)="onIvaChange($event)" #ivaInput
+                                        (keydown.enter)="focusNextField('categoria')">
                                         <mat-option *ngFor="let responsable of responsables" [value]="responsable.cod">
                                             {{ responsable.nombre }}
                                         </mat-option>
@@ -265,7 +266,8 @@
                                     <mat-label>
                                         Categoria
                                     </mat-label>
-                                    <mat-select placeholder="Categoria" formControlName="categoria">
+                                    <mat-select placeholder="Categoria" formControlName="categoria" #categoriaInput
+                                        (keydown.enter)="focusNextField('etiquetas')">
                                         <mat-option value="">Selecciona una categoria</mat-option>
                                         <mat-option *ngFor="let categoria of categorias" [value]="categoria">{{
                                             categoria }}
@@ -281,16 +283,7 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Etiquetas
                                 </label>
-                                <!-- Asumiendo que el componente hijo maneja internamente el FormControl -->
-                                <app-cliente-chips-input></app-cliente-chips-input>
-                                <!-- Si necesitas pasar el FormControl desde aquí, sería así: -->
-                                <!-- <app-cliente-chips-input [etiquetasControl]="etiquetasFormControl"></app-cliente-chips-input> -->
-                                <!-- Pero eso requiere que el componente hijo esté preparado para recibirlo. -->
-                                <!-- Si no, el componente hijo debe manejar su propio FormControl y proveer un método -->
-                                <!-- para que el padre obtenga sus valores al guardar. -->
-                                <!-- Para este ejemplo, asumiremos que el componente hijo gestiona internamente -->
-                                <!-- y que el padre obtiene los valores de otra manera (por ejemplo, ViewChild o servicio). -->
-                                <!-- Por ahora, lo dejamos como está y el padre obtendrá las etiquetas al guardar. -->
+                                <app-cliente-chips-input #etiquetasInput></app-cliente-chips-input>
                             </div>
                         </div>
 
@@ -300,7 +293,8 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Estado
                                 </label>
-                                <mat-button-toggle-group formControlName="activo" aria-label="Estado">
+                                <mat-button-toggle-group formControlName="activo" aria-label="Estado" #activoInput
+                                    (keydown.enter)="onSave()">
                                     <mat-button-toggle [value]="true">Activo</mat-button-toggle>
                                     <mat-button-toggle [value]="false">Inactivo</mat-button-toggle>
                                 </mat-button-toggle-group>
