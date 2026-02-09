@@ -232,27 +232,23 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     // -----------------------------------------------------------------------------------------------------
 
     /**
-     * Maneja la selección de un cliente desde el componente de búsqueda
+     * Maneja el CUIT formateado emitido por el componente hijo
      */
-    onClienteSeleccionado(cliente: DatosFiscales): void {
-        this.errorBusqueda = null;
-        this.clienteDesdeAFIP = cliente;
+    onCuitFormateado(cuitFormateado: string): void {
+        console.log('CUIT formateado recibido del hijo:', cuitFormateado);
 
-        // Actualizar el campo CUIT del formulario
-        this.datoGroup.get('cuit')?.setValue(cliente.numeroDocumento);
-
-        // Verificar cuit duplicado
-        const cuitDuplicado = this._cuitDuplicado(cliente.numeroDocumento);
-        if (cuitDuplicado) {
-            return; // Detener la operación
-        }
+        // Actualizar el campo CUIT del formulario padre
+        this.datoGroup.get('cuit')?.setValue(cuitFormateado, { emitEvent: true });
 
         // Determinar si es empresa o persona física
-        this.esEmpresa = this.esPersonaJuridica(cliente);
+        this.esEmpresa = this.#cuitService.esCuitEmpresa(cuitFormateado);
         this._aplicarValidadoresCondicionales(this.esEmpresa);
 
+        // this.esEmpresa = this.#cuitService.esPersonaJuridica(cuitFormateado);
+        // this._aplicarValidadoresCondicionales(this.esEmpresa);
+
         // Actualizar campos del formulario con datos de AFIP
-        this.actualizarCamposDesdeAFIP(cliente);
+        //    this.actualizarCamposDesdeAFIP(cuitFormateado);
 
         // Enfocar el siguiente campo (nombres o empresa)
         setTimeout(() => {
@@ -273,6 +269,49 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     }
 
     /**
+     * Maneja la selección de un cliente desde el componente de búsqueda
+     */
+    // onClienteSeleccionado(cliente: DatosFiscales): void {
+    //     this.errorBusqueda = null;
+    //     this.clienteDesdeAFIP = cliente;
+
+    //     console.log('Cliente seleccionado desde AFIP:', cliente);
+
+    //     // Actualizar el campo CUIT del formulario
+    //     this.datoGroup.get('cuit')?.setValue(cliente.numeroDocumento);
+
+    //     // Verificar cuit duplicado
+    //     const cuitDuplicado = this._cuitDuplicado(cliente.numeroDocumento);
+    //     if (cuitDuplicado) {
+    //         return; // Detener la operación
+    //     }
+
+    //     // Determinar si es empresa o persona física
+    //     this.esEmpresa = this.esPersonaJuridica(cliente);
+    //     this._aplicarValidadoresCondicionales(this.esEmpresa);
+
+    //     // Actualizar campos del formulario con datos de AFIP
+    //     this.actualizarCamposDesdeAFIP(cliente);
+
+    //     // Enfocar el siguiente campo (nombres o empresa)
+    //     setTimeout(() => {
+    //         if (this.esEmpresa) {
+    //             // Enfocar empresa
+    //             const empresaControl = document.querySelector('[formcontrolname="empresa"]');
+    //             if (empresaControl) {
+    //                 (empresaControl as HTMLElement).focus();
+    //             }
+    //         } else {
+    //             // Enfocar nombres
+    //             const nombresControl = document.querySelector('[formcontrolname="nombres"]');
+    //             if (nombresControl) {
+    //                 (nombresControl as HTMLElement).focus();
+    //             }
+    //         }
+    //     }, 100);
+    // }
+
+    /**
      * Maneja errores en la búsqueda de cliente
      */
     onClienteError(error: string): void {
@@ -284,10 +323,10 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
     /**
      * Determina si el cliente es persona jurídica
      */
-    private esPersonaJuridica(cliente: DatosFiscales): boolean {
-        return cliente.tipoPersona?.toUpperCase() === 'JURIDICA' ||
-            cliente.tipoClave === 'CUIT';
-    }
+    // private esPersonaJuridica(cliente: DatosFiscales): boolean {
+    //     return cliente.tipoPersona?.toUpperCase() === 'JURIDICA' ||
+    //         cliente.tipoClave === 'CUIT';
+    // }
 
     /**
      * Actualiza los campos del formulario con datos de AFIP

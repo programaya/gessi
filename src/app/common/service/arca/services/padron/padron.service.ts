@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError, from, Subscription } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { environment } from '@envs/environment';
-import { ArcaError } from '@cf/core/errors/arca-error';
+import { ArcaError } from '@cf/factura/arca/errores';
 
 // Servicios
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';

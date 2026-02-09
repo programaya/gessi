@@ -49,9 +49,10 @@
                         <!-- CUIT - REEMPLAZADO CON NUEVO COMPONENTE -->
                         <div class="col-sm-6">
                             <div class="mb-25">
-                                <app-cliente-busqueda label="CUIT / DNI del Cliente" placeholder="Ingrese CUIT o DNI..."
-                                    [required]="true" (clienteSeleccionado)="onClienteSeleccionado($event)"
-                                    (error)="onClienteError($event)">
+                                <app-cliente-busqueda [label]="'CUIT / DNI del Cliente'"
+                                    [placeholder]="'Ingrese CUIT o DNI...'" [required]="true"
+                                    [clienteId]="dato?.id ?? null" [cuitInicial]="datoGroup.get('cuit')?.value ?? null"
+                                    (cuitFormateado)="onCuitFormateado($event)" (error)="onClienteError($event)">
                                 </app-cliente-busqueda>
                             </div>
                         </div>

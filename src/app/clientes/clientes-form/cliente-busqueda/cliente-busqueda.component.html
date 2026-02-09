@@ -4,23 +4,23 @@
         <mat-label>
             {{ label }}
         </mat-label>
-        <input matInput #searchInput [formControl]="searchControl" [placeholder]="placeholder" [disabled]="disabled"
-            (focus)="onFocus()" (blur)="onBlur()" (keypress)="onKeyPress($event)" autocomplete="off" />
+        <input matInput #cuitInput [formControl]="cuitControl" [placeholder]="placeholder" [disabled]="disabled"
+            (keydown.enter)="onEnter()" (blur)="onBlur()" (keypress)="onKeyPress($event)" autocomplete="off" />
 
         <!-- Spinner de búsqueda -->
         <mat-spinner matSuffix diameter="20" *ngIf="searching" class="search-spinner"></mat-spinner>
 
         <!-- Botón limpiar -->
-        <button mat-icon-button matSuffix *ngIf="!searching && searchControl.value" (click)="clearSearch()"
+        <button mat-icon-button matSuffix *ngIf="!searching && cuitControl.value" (click)="clearSearch()"
             [disabled]="disabled" class="clear-button">
             <mat-icon>close</mat-icon>
         </button>
 
         <!-- Mensaje de error -->
-        <mat-error *ngIf="searchControl.hasError('required')">
+        <mat-error *ngIf="cuitControl.hasError('required')">
             Este campo es requerido
         </mat-error>
-        <mat-error *ngIf="searchError && !searchControl.hasError('required')">
+        <mat-error *ngIf="searchError && !cuitControl.hasError('required')">
             {{ searchError }}
         </mat-error>
     </mat-form-field>
@@ -31,7 +31,7 @@
             <div class="header-icon">
                 <mat-icon class="icon-success">check_circle</mat-icon>
             </div>
-            <div class="header-info">
+            <!-- <div class="header-info">
                 <h5 class="cliente-nombre">
                     {{ getNombreCompleto() }}
                 </h5>
@@ -44,10 +44,10 @@
                         {{ getEstado() }}
                     </span>
                 </div>
-            </div>
+            </div> -->
         </div>
 
-        <div class="resultado-datos">
+        <!-- <div class="resultado-datos">
             <div class="dato-row">
                 <span class="dato-label">Condición IVA:</span>
                 <span class="dato-value">{{ getCondicionIVA() }}</span>
@@ -71,7 +71,7 @@
                     {{ clienteEncontrado!.impuestos!.length }} registrado(s)
                 </span>
             </div>
-        </div>
+        </div> -->
     </div>
 
     <!-- Mensaje de búsqueda en progreso -->
@@ -79,11 +79,11 @@
         <div class="spinner-container">
             <mat-spinner diameter="24"></mat-spinner>
         </div>
-        <span class="buscando-texto">Buscando en AFIP...</span>
+        <span class="buscando-texto">Buscando en ARCA...</span>
     </div>
 
     <!-- Mensaje sin resultados -->
-    <div *ngIf="!searching && !clienteEncontrado && searchControl.value && !searchError" class="sin-resultados">
+    <!-- <div *ngIf="!searching && !clienteEncontrado && searchControl.value && !searchError" class="sin-resultados">
         <div class="sin-resultados-icon">
             <mat-icon>warning</mat-icon>
         </div>
@@ -91,5 +91,5 @@
             <p>No se encontró ningún contribuyente con ese documento</p>
             <small>Verifique el número e intente nuevamente</small>
         </div>
-    </div>
+    </div> -->
 </div>

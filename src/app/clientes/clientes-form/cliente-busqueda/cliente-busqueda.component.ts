@@ -1,9 +1,8 @@
-import { Component, OnInit, Output, EventEmitter, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild, ElementRef, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { PadronService, DatosFiscales, TIPOS_DOCUMENTO } from '@serv/arca/services/padron/padron.service'
-import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
-import { ArcaError } from '@cf/core/errors/arca-error'
+import { PadronService, DatosFiscales } from '@serv/arca/services/padron/padron.service';
+import { takeUntil, take } from 'rxjs/operators';
+import { firstValueFrom, Subject } from 'rxjs';
 import { CommonModule } from '@angular/common';
 
 // Material
@@ -13,17 +12,20 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
+// Servicios
+import { CuitService } from '@serv/arca/cuit/cuit.service';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
+import { Cliente } from '@dbTabla/clientes.model';
+
 @Component({
     selector: 'app-cliente-busqueda',
     templateUrl: './cliente-busqueda.component.html',
     styleUrls: ['./cliente-busqueda.component.scss'],
-
-    standalone: true,  // ← Agregado
-    imports: [         // ← Nuevo array de imports
+    standalone: true,
+    imports: [
         CommonModule,
         ReactiveFormsModule,
-
-        // Material
         MatFormFieldModule,
         MatInputModule,
         MatProgressSpinnerModule,
@@ -36,23 +38,35 @@ export class ClienteBusquedaComponent implements OnInit {
     @Input() placeholder: string = 'Ingrese CUIT o DNI...';
     @Input() required: boolean = false;
     @Input() disabled: boolean = false;
+    @Input() clienteId: string | null = null;
+    @Input() cuitInicial: string | null = null; // ← Nuevo input para sincronizar valor inicial
 
     @Output() clienteSeleccionado = new EventEmitter<DatosFiscales>();
     @Output() error = new EventEmitter<string>();
+    @Output() cuitFormateado = new EventEmitter<string>(); // ← Nuevo output para emitir CUIT formateado
 
     @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
 
-    searchControl = new FormControl<string | null>('', this.required ? [Validators.required] : []);
+    cuitControl = new FormControl<string | null>('', this.required ? [Validators.required] : []);
     searching = false;
     searchError: string | undefined = undefined;
     clienteEncontrado: DatosFiscales | undefined = undefined;
-    showSuggestions = false;
     private destroy$ = new Subject<void>();
+    private isProcessing = false;
 
-    constructor(private padronService: PadronService) { }
+    #dbService = inject(NgxIndexedDBService);
+    #alertaService = inject(DipsAlertaService);
+
+    constructor(
+        private padronService: PadronService,
+        private _cuitService: CuitService,
+    ) { }
 
     ngOnInit(): void {
-        this.setupSearch();
+        // Sincronizar valor inicial desde el padre
+        if (this.cuitInicial) {
+            this.cuitControl.setValue(this.cuitInicial, { emitEvent: false });
+        }
     }
 
     ngOnDestroy(): void {
@@ -60,20 +74,7 @@ export class ClienteBusquedaComponent implements OnInit {
         this.destroy$.complete();
     }
 
-    private setupSearch(): void {
-        this.searchControl.valueChanges
-            .pipe(
-                takeUntil(this.destroy$),
-                debounceTime(500),
-                distinctUntilChanged()
-            )
-            .subscribe(value => {
-                this.performSearch(value);
-            });
-    }
-
     private performSearch(value: string | null): void {
-        // Verificar si el valor es null o vacío
         if (!value || value.trim().length < 7) {
             this.clienteEncontrado = undefined;
             this.searchError = undefined;
@@ -84,11 +85,9 @@ export class ClienteBusquedaComponent implements OnInit {
         this.searching = true;
         this.searchError = undefined;
 
-        // Determinar si es CUIT o DNI
         const valorLimpio = value.replace(/[-.]/g, '');
 
         if (valorLimpio.length === 11 && /^\d{11}$/.test(valorLimpio)) {
-            // Es CUIT
             this.padronService.consultarPorCUIT(valorLimpio).pipe(
                 takeUntil(this.destroy$)
             ).subscribe({
@@ -100,7 +99,6 @@ export class ClienteBusquedaComponent implements OnInit {
                 }
             });
         } else if (valorLimpio.length >= 7 && valorLimpio.length <= 8 && /^\d+$/.test(valorLimpio)) {
-            // Es DNI
             this.padronService.consultarPorDNI(valorLimpio).pipe(
                 takeUntil(this.destroy$)
             ).subscribe({
@@ -144,86 +142,143 @@ export class ClienteBusquedaComponent implements OnInit {
     }
 
     clearSearch(): void {
-        this.searchControl.setValue('');
+        this.cuitControl.setValue('');
         this.clienteEncontrado = undefined;
         this.searchError = undefined;
         this.emitSelection();
 
-        // Enfocar el input después de limpiar
         setTimeout(() => {
             this.searchInput?.nativeElement.focus();
         }, 50);
     }
 
-    onFocus(): void {
-        this.showSuggestions = true;
-    }
-
     onBlur(): void {
-        // Pequeño delay para permitir clics en botones
-        setTimeout(() => {
-            this.showSuggestions = false;
-        }, 200);
+        if (!this.isProcessing && this.cuitControl.value && this.cuitControl.value.trim().length >= 7) {
+            this.onEnter();
+        }
     }
 
     onKeyPress(event: KeyboardEvent): void {
-        // Permitir solo números y guiones
         const charCode = event.key;
         if (!/[\d-]/.test(charCode) && charCode !== 'Backspace' && charCode !== 'Delete' && charCode !== 'ArrowLeft' && charCode !== 'ArrowRight') {
             event.preventDefault();
         }
     }
 
-    getTipoDocumento(): string {
-        if (!this.clienteEncontrado) return '';
-        return this.padronService.getDescripcionTipoDocumento(
-            this.clienteEncontrado.tipoClave === 'CUIT' || this.clienteEncontrado.tipoClave === 'CUIL'
-                ? TIPOS_DOCUMENTO.CUIT
-                : TIPOS_DOCUMENTO.DNI
-        );
+    async onEnter(): Promise<void> {
+        if (this.isProcessing) {
+            return;
+        }
+
+        const cuit = this.cuitControl.value;
+        if (!cuit || cuit.trim().length < 7) {
+            return;
+        }
+
+        this.isProcessing = true;
+
+        try {
+            // Formatear CUIT
+            const cuitArmado = await this._cuitFormat(cuit);
+
+            if (!cuitArmado) {
+                return;
+            }
+
+            // Emitir CUIT formateado al padre ANTES de la búsqueda
+            this.cuitFormateado.emit(cuitArmado);
+
+            // Verificar cuit duplicado
+            const cuitDuplicado = await this._cuitDuplicado(cuitArmado);
+            if (cuitDuplicado) {
+                return;
+            }
+
+            // Realizar búsqueda en AFIP (si se desea)
+            // this.performSearch(cuitArmado);
+        } catch (error) {
+            console.error('Error en onEnter:', error);
+        } finally {
+            this.isProcessing = false;
+        }
     }
 
-    getNombreCompleto(): string {
-        if (!this.clienteEncontrado) return '';
-        return this.padronService.getNombreCompleto(this.clienteEncontrado);
+    private async _cuitFormat(cuit: string): Promise<string | null> {
+        try {
+            const cuitPromise = firstValueFrom(
+                this._cuitService.getCuitArmado().pipe(take(1))
+            );
+
+            await this._cuitService.armaCUIT(cuit);
+            const cuitArmado = await cuitPromise;
+
+            if (cuitArmado) {
+                this.cuitControl.setValue(cuitArmado, { emitEvent: false });
+                return cuitArmado;
+            }
+
+            return null;
+        } catch (error) {
+            console.error('Error al procesar CUIT:', error);
+            return null;
+        }
     }
 
-    getEstado(): string {
-        if (!this.clienteEncontrado) return '';
-        const estado = this.clienteEncontrado.estadoClave || 'DESCONOCIDO';
-        return estado.charAt(0).toUpperCase() + estado.slice(1).toLowerCase();
+    private async _cuitDuplicado(cuit: string): Promise<boolean> {
+        if (!cuit) {
+            return false;
+        }
+
+        try {
+            const idActual = this.clienteId ?? undefined;
+            const cuitDuplicado = await this._verificarCampoDuplicado('clientes', 'cuitIndex', cuit, idActual);
+
+            if (cuitDuplicado) {
+                this.#alertaService.warning('CUIT ya existe.', '', 3000, true);
+                return true;
+            }
+
+            return false;
+        } catch (error) {
+            console.error('Error verificando duplicado:', error);
+            return false;
+        }
     }
 
-    getCondicionIVA(): string {
-        return this.clienteEncontrado?.condicionIVA || 'No especificada';
-    }
+    private async _verificarCampoDuplicado(
+        storeName: string,
+        indexName: string,
+        valor: string,
+        idActual?: string
+    ): Promise<boolean> {
+        if (!valor) {
+            return false;
+        }
 
-    getDomicilio(): string {
-        const dom = this.clienteEncontrado?.domicilioFiscal;
-        if (!dom) return 'Sin domicilio';
-        const partes: string[] = [];
-        if (dom.direccion) partes.push(dom.direccion);
-        if (dom.localidad) partes.push(dom.localidad);
-        if (dom.provincia) partes.push(dom.provincia);
-        return partes.join(', ');
-    }
+        return new Promise<boolean>((resolve, reject) => {
+            this.#dbService.getAllByIndex(storeName, indexName, IDBKeyRange.only(valor))
+                .subscribe({
+                    next: (resultados: unknown[]) => {
+                        const clientes: Cliente[] = resultados.filter((item): item is Cliente => {
+                            return typeof item === 'object' && item !== null && 'id' in item && 'cuit' in item;
+                        }) as Cliente[];
 
-    esActivo(): boolean {
-        if (!this.clienteEncontrado) return false;
-        return this.padronService.estaActivo(this.clienteEncontrado);
-    }
-
-    esPersonaFisica(): boolean {
-        if (!this.clienteEncontrado) return false;
-        return this.padronService.esPersonaFisica(this.clienteEncontrado);
-    }
-
-    // Métodos para formateo
-    formatearCUIT(cuit: string): string {
-        return this.padronService.formatearCUIT(cuit);
-    }
-
-    formatearDNI(dni: string): string {
-        return this.padronService.formatearDNI(dni);
+                        if (clientes && clientes.length > 0) {
+                            if (idActual) {
+                                const existeOtroConMismoValor = clientes.some(item => item.id !== idActual);
+                                resolve(existeOtroConMismoValor);
+                            } else {
+                                resolve(true);
+                            }
+                        } else {
+                            resolve(false);
+                        }
+                    },
+                    error: (error) => {
+                        console.error('Error verificando duplicado:', error);
+                        reject(error);
+                    }
+                });
+        });
     }
 }

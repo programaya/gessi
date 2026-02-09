@@ -7,7 +7,7 @@ import {
   FacturaElectronica,
   // SolicitudConsultaPadronA13,
   // DatosFiscales
-} from '@cf/factura/models/factura.model';
+} from '@cf/factura/arca/modelos';
 
 import { Observable } from 'rxjs';
 import { environment } from '@base/src/environments/environment';

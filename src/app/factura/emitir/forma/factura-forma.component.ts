@@ -33,7 +33,7 @@ import { ArcaService } from '@fe/services/arca.service'
 //     SolicitudConsultaPadronA13,
 //     DatosFiscales
 //   } from '@cf/factura/models/factura.model' 
-import { ArcaCredentials } from '@cf/factura/models/factura.model';
+import { ArcaCredentials } from '@cf/factura/arca/modelos'
 import { CuitService } from '@fe/cuit/cuit.service';
 
 // Importamos el nuevo componente
