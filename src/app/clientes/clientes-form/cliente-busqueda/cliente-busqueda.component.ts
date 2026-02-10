@@ -39,7 +39,9 @@ export class ClienteBusquedaComponent implements OnInit {
     @Input() required: boolean = false;
     @Input() disabled: boolean = false;
     @Input() clienteId: string | null = null;
-    @Input() cuitInicial: string | null = null; // ← Nuevo input para sincronizar valor inicial
+    @Input() cuitInicial: string | null = null;
+
+    @Input() flagFactura: boolean = false;
 
     @Output() clienteSeleccionado = new EventEmitter<DatosFiscales>();
     @Output() error = new EventEmitter<string>();
@@ -233,7 +235,7 @@ export class ClienteBusquedaComponent implements OnInit {
             const idActual = this.clienteId ?? undefined;
             const cuitDuplicado = await this._verificarCampoDuplicado('clientes', 'cuitIndex', cuit, idActual);
 
-            if (cuitDuplicado) {
+            if (cuitDuplicado && !this.flagFactura) {
                 this.#alertaService.warning('CUIT ya existe.', '', 3000, true);
                 return true;
             }

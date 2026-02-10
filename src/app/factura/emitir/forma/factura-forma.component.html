@@ -23,8 +23,15 @@
         </button>
 
         <!-- Botón Cliente -->
-        <button mat-icon-button aria-label="Cliente" class="text-daxa">
+        <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" class="text-daxa"
+          matTooltip="Datos del Cliente">
           <mat-icon>person</mat-icon>
+        </button>
+
+        <!-- Botón Cliente -->
+        <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" class="text-daxa"
+          matTooltip="Datos del Cliente">
+          <mat-icon>person_off</mat-icon>
         </button>
 
         <!-- Botón Descuento -->

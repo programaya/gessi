@@ -24,6 +24,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
         CommonModule,
         FormsModule,
         CurrencyPipe,
+
         // Material
         MatButtonModule,
         MatMenuModule,
