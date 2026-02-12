@@ -39,11 +39,14 @@ export class ClienteBusquedaComponent implements OnInit {
     @Input() required: boolean = false;
     @Input() disabled: boolean = false;
     @Input() clienteId: string | null = null;
-    @Input() cuitInicial: string | null = null; // ← Nuevo input para sincronizar valor inicial
+    @Input() cuitInicial: string | null = null;
+
+    @Input() flagFactura: boolean = false;
 
     @Output() clienteSeleccionado = new EventEmitter<DatosFiscales>();
     @Output() error = new EventEmitter<string>();
-    @Output() cuitFormateado = new EventEmitter<string>(); // ← Nuevo output para emitir CUIT formateado
+    @Output() cuitFormateado = new EventEmitter<string>(); // ← CUIT formateado
+    @Output() clienteDuplicadoId = new EventEmitter<string | null>(); // ← ID del cliente duplicado o null
 
     @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
 
@@ -138,6 +141,9 @@ export class ClienteBusquedaComponent implements OnInit {
     emitSelection(): void {
         if (this.clienteEncontrado) {
             this.clienteSeleccionado.emit(this.clienteEncontrado);
+        } else {
+            this.clienteSeleccionado.emit(undefined);
+            this.clienteDuplicadoId.emit(null); // Emitir null para indicar que no hay duplicado (ya que no se encontró en AFIP)
         }
     }
 
@@ -185,17 +191,13 @@ export class ClienteBusquedaComponent implements OnInit {
                 return;
             }
 
-            // Emitir CUIT formateado al padre ANTES de la búsqueda
+            // Emitir CUIT formateado al padre
             this.cuitFormateado.emit(cuitArmado);
 
-            // Verificar cuit duplicado
-            const cuitDuplicado = await this._cuitDuplicado(cuitArmado);
-            if (cuitDuplicado) {
-                return;
-            }
+            // Verificar si es duplicado y emitir el ID del cliente duplicado (o null)
+            const idDuplicado = await this._verificarCuitDuplicado(cuitArmado);
+            this.clienteDuplicadoId.emit(idDuplicado);
 
-            // Realizar búsqueda en AFIP (si se desea)
-            // this.performSearch(cuitArmado);
         } catch (error) {
             console.error('Error en onEnter:', error);
         } finally {
@@ -224,38 +226,38 @@ export class ClienteBusquedaComponent implements OnInit {
         }
     }
 
-    private async _cuitDuplicado(cuit: string): Promise<boolean> {
+    private async _verificarCuitDuplicado(cuit: string): Promise<string | null> {
         if (!cuit) {
-            return false;
+            return null;
         }
 
         try {
             const idActual = this.clienteId ?? undefined;
-            const cuitDuplicado = await this._verificarCampoDuplicado('clientes', 'cuitIndex', cuit, idActual);
+            const resultado = await this._verificarCampoDuplicadoConId('clientes', 'cuitIndex', cuit, idActual);
 
-            if (cuitDuplicado) {
+            // Si es duplicado y no estamos en modo factura, mostrar mensaje
+            if (resultado && !this.flagFactura) {
                 this.#alertaService.warning('CUIT ya existe.', '', 3000, true);
-                return true;
             }
 
-            return false;
+            return resultado; // Retorna el ID del duplicado o null
         } catch (error) {
             console.error('Error verificando duplicado:', error);
-            return false;
+            return null;
         }
     }
 
-    private async _verificarCampoDuplicado(
+    private async _verificarCampoDuplicadoConId(
         storeName: string,
         indexName: string,
         valor: string,
         idActual?: string
-    ): Promise<boolean> {
+    ): Promise<string | null> {
         if (!valor) {
-            return false;
+            return null;
         }
 
-        return new Promise<boolean>((resolve, reject) => {
+        return new Promise<string | null>((resolve, reject) => {
             this.#dbService.getAllByIndex(storeName, indexName, IDBKeyRange.only(valor))
                 .subscribe({
                     next: (resultados: unknown[]) => {
@@ -265,13 +267,15 @@ export class ClienteBusquedaComponent implements OnInit {
 
                         if (clientes && clientes.length > 0) {
                             if (idActual) {
-                                const existeOtroConMismoValor = clientes.some(item => item.id !== idActual);
-                                resolve(existeOtroConMismoValor);
+                                // Buscar un cliente con ID diferente al actual
+                                const otroCliente = clientes.find(item => item.id !== idActual);
+                                resolve(otroCliente ? otroCliente.id : null);
                             } else {
-                                resolve(true);
+                                // Retornar el ID del primer cliente encontrado
+                                resolve(clientes[0].id);
                             }
                         } else {
-                            resolve(false);
+                            resolve(null);
                         }
                     },
                     error: (error) => {

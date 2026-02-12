@@ -26,7 +26,7 @@ export interface Factura extends SyncItem {
     email: string
     telefono: string
     direccion: {
-      calle: string
+      domicilio: string
       ciudad: string
       provincia: string
       pais: string
@@ -116,3 +116,29 @@ export let facturaEsquema = {
 
   ]
 }
+
+
+// Cliente en Factura
+export interface ClienteFactura {
+
+  id: string      // ID del cliente (ej: "CLI-001")
+  cuit: string
+  nombres: string
+  apellido: string
+  empresa: string
+  nombre: string
+  email: string
+  telefono: string
+
+  // Direccion
+  domicilio: string
+  ciudad: string
+  provincia: string
+  pais: string
+  codPostal: string
+
+  noIngBruto: string
+}
+
+
+

@@ -24,7 +24,7 @@ import { ItemFactura, FactItemsService } from '../../services/items.service' // 
 import { CamposValidacionService } from '../../services/campos-validacion.service';
 
 // Importar MatDialog y el componente del modal
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ProductosBusquedaModalComponent } from '../modal/productos/producto-modal.component'
 
 // Servicios y modelos para Arca
@@ -36,8 +36,14 @@ import { ArcaService } from '@fe/services/arca.service'
 import { ArcaCredentials } from '@cf/factura/arca/modelos'
 import { CuitService } from '@fe/cuit/cuit.service';
 
+// Modal
+import { ClienteModalComponent } from '../modal/cliente/cliente-modal.component';
+
 // Importamos el nuevo componente
 import { CuitBusquedaComponent } from './cliente/busca-cuit.component'
+
+// Datos
+import { ClienteFactura } from '@dbTabla/factura.model'
 
 @Component({
   selector: 'app-factura-forma',
@@ -55,9 +61,11 @@ import { CuitBusquedaComponent } from './cliente/busca-cuit.component'
     MatFormFieldModule,
     MatInputModule,
     MatTooltipModule,
+    MatDialogModule,
 
     // Añadimos el nuevo componente a los imports
-    CuitBusquedaComponent
+    CuitBusquedaComponent,
+    ClienteModalComponent
   ],
 })
 export class FacturaFormaComponent implements OnInit, OnDestroy {
@@ -80,6 +88,9 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
 
   private subscription: Subscription | null = null; // Cambiamos el tipo aquí
 
+  // Datos del cliente en la factura
+  clienteFactura: any = null;
+
   constructor(
     private fb: FormBuilder,
     private productoBusquedaService: ProductoBusquedaService,
@@ -88,7 +99,7 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     private camposValidacionService: CamposValidacionService,
     private alertService: DipsAlertaService,
     private dialogoService: DipsDialogoService,
-    private dialog: MatDialog,
+    private _dialog: MatDialog,
     private _arcaService: ArcaService,
     private _cuitService: CuitService
   ) {
@@ -147,9 +158,9 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     }, 100); // Pequeño delay para asegurar que el DOM esté listo
   }
 
-  // ... resto de tus métodos actuales ...
+
   abrirBusquedaProductos(): void {
-    const dialogRef = this.dialog.open(ProductosBusquedaModalComponent, {
+    const dialogRef = this._dialog.open(ProductosBusquedaModalComponent, {
       width: '800px',
       maxHeight: '80vh',
       data: { titulo: 'Seleccionar Producto' }
@@ -534,5 +545,46 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     //         console.error('Error al llamar a la función:', error);
     //     }
     //});
+  }
+
+  /**
+   * Abre el modal para cargar/editar datos del cliente
+   */
+  abrirModalCliente(): void {
+    const dialogRef = this._dialog.open(ClienteModalComponent, {
+      width: '800px',
+      maxWidth: '95vw',
+      data: {
+        clienteActual: this.clienteFactura
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((cliente: any) => {
+
+      console.log('Modal de cliente cerrado. Datos recibidos:', cliente);
+
+      if (cliente) {
+        // Guardar los datos del cliente en la factura
+        this.clienteFactura = cliente;
+
+        console.log('Datos del cliente recibidos del modal:', cliente);
+
+        // Actualizar el servicio de facturación con los datos del cliente
+        //        this.actualizarDatosClienteEnFactura(cliente);
+
+      } else {
+        console.log('El modal de cliente se cerró sin seleccionar un cliente.');
+        this.clienteFactura = null; // O mantener el cliente anterior, según tu lógica de negocio
+      }
+    });
+  }
+
+  /**
+   * Actualiza los datos del cliente en la factura
+   * @param cliente Los datos del cliente a actualizar
+   */
+  private actualizarDatosClienteEnFactura(cliente: any): void {
+    // Actualizar los datos del cliente en la factura
+    //  this.facturacionService.setCliente(cliente);
   }
 }

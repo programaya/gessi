@@ -5,7 +5,7 @@ import { FileUploadModule } from '@iplab/ngx-file-upload';
 import { NgxEditorModule } from 'ngx-editor';
 import { NgIf } from '@angular/common';
 
-// Material
+// Material - AGREGA MatDialogModule aquí
 import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,6 +20,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
+import { MatDialogModule } from '@angular/material/dialog';
 
 // Componentes propios
 import { FacturaFormaComponent } from "./forma/factura-forma.component";
@@ -52,6 +53,7 @@ import { FacturaDetalleComponent } from "./detalle/factura-detalle.component";
     MatSelectModule,
     MatDatepickerModule,
     MatNativeDateModule,
+    MatDialogModule,
 
     // Componentes propios
     FacturaFormaComponent,
