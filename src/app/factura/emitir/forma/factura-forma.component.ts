@@ -42,6 +42,9 @@ import { ClienteModalComponent } from '../modal/cliente/cliente-modal.component'
 // Importamos el nuevo componente
 import { CuitBusquedaComponent } from './cliente/busca-cuit.component'
 
+// Datos
+import { ClienteFactura } from '@dbTabla/factura.model'
+
 @Component({
   selector: 'app-factura-forma',
   templateUrl: './factura-forma.component.html',
@@ -557,15 +560,21 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     });
 
     dialogRef.afterClosed().subscribe((cliente: any) => {
+
+      console.log('Modal de cliente cerrado. Datos recibidos:', cliente);
+
       if (cliente) {
         // Guardar los datos del cliente en la factura
         this.clienteFactura = cliente;
 
-        // Actualizar el servicio de facturación con los datos del cliente
-        this.actualizarDatosClienteEnFactura(cliente);
+        console.log('Datos del cliente recibidos del modal:', cliente);
 
-        // Mostrar mensaje de éxito
-        this.alertService.success('Datos del cliente guardados correctamente', undefined, 2000);
+        // Actualizar el servicio de facturación con los datos del cliente
+        //        this.actualizarDatosClienteEnFactura(cliente);
+
+      } else {
+        console.log('El modal de cliente se cerró sin seleccionar un cliente.');
+        this.clienteFactura = null; // O mantener el cliente anterior, según tu lógica de negocio
       }
     });
   }

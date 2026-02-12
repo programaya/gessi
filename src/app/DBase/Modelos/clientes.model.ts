@@ -17,6 +17,7 @@ export interface Cliente extends SyncItem {
   ciudad: string;       // Ciudad
   provincia: string;    // Provincia
   codPostal: string;    // Código postal
+  pais: string;         // País
   tel: string;          // Teléfono
   noIngBruto: string;   // Número de inscripción en ingresos brutos
   datos: number;        // Campo para flags de configuración
@@ -89,6 +90,7 @@ export class Clientes implements Cliente {
   domicilio: string;
   ciudad: string;
   provincia: string;
+  pais: string;
   codPostal: string;
   tel: string;
   noIngBruto: string;
@@ -133,6 +135,7 @@ export class Clientes implements Cliente {
     this.domicilio = dato.domicilio || '';
     this.ciudad = dato.ciudad || '';
     this.provincia = dato.provincia || '';
+    this.pais = dato.pais || 'Argentina';
     this.codPostal = dato.codPostal || '';
     this.tel = dato.tel || '';
     this.noIngBruto = dato.noIngBruto || '';

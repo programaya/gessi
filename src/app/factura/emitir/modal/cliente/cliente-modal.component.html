@@ -16,7 +16,8 @@
                     </label>
                     <app-cliente-busqueda [label]="'CUIT / DNI del Cliente'" [placeholder]="'Ingrese CUIT o DNI...'"
                         [required]="true" [cuitInicial]="clienteForm.get('cuit')?.value ?? null" [flagFactura]="true"
-                        (cuitFormateado)="onCuitFormateado($event)" (error)="onClienteError($event)">
+                        (cuitFormateado)="onCuitFormateado($event)" (error)="onClienteError($event)"
+                        (clienteDuplicadoId)="onClienteDuplicadoId($event)">
                     </app-cliente-busqueda>
                 </div>
             </div>
@@ -101,13 +102,13 @@
                     </mat-form-field>
                 </div>
 
-                <!-- Calle -->
+                <!-- domicilio -->
                 <div class="mb-20">
                     <label class="main-label d-block lh-1 text-black mb-1">
-                        Calle
+                        domicilio
                     </label>
                     <mat-form-field class="w-100">
-                        <input matInput placeholder="Calle y número" formControlName="calle">
+                        <input matInput placeholder="domicilio y número" formControlName="domicilio">
                     </mat-form-field>
                 </div>
 
@@ -163,7 +164,7 @@
 <mat-dialog-actions class="d-flex justify-content-between">
     <button mat-button (click)="cancelar()" class="text-muted">
         <mat-icon>cancel</mat-icon>
-        Cancelar
+        'Cancelar'
     </button>
 
     <button mat-raised-button color="primary" (click)="guardar()" [disabled]="clienteForm.invalid" class="daxa">

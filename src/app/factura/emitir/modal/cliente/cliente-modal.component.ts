@@ -12,6 +12,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatDividerModule } from '@angular/material/divider';
 
 // Componentes
 import { ClienteBusquedaComponent } from '@base/src/app/clientes/clientes-form/cliente-busqueda/cliente-busqueda.component'
@@ -23,6 +24,8 @@ import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 
 // Modelos
 import { Cliente } from '@dbTabla/clientes.model';
+import { responsables } from '@serv/arca/afip.interfase';
+import { ClienteFactura } from '@base/src/app/DBase/Modelos/factura.model';
 
 export interface ClienteModalData {
     clienteActual?: any; // Datos del cliente ya cargado (si existe)
@@ -47,6 +50,7 @@ export interface ClienteModalData {
         MatProgressSpinnerModule,
         MatIconModule,
         MatSlideToggleModule,
+        MatDividerModule,
 
         // Componentes
         ClienteBusquedaComponent
@@ -58,15 +62,11 @@ export class ClienteModalComponent implements OnInit {
     esEmpresa: boolean = false;
     loading: boolean = false;
     clienteDesdeAFIP: any = null;
+    cargandoClienteDuplicado: boolean = false; // ← Flag para mostrar spinner
 
     // Responsables de IVA (para el select)
-    responsables = [
-        { cod: 'CF', nombre: 'Consumidor Final' },
-        { cod: 'RI', nombre: 'Responsable Inscripto' },
-        { cod: 'RS', nombre: 'Responsable Monotributo' },
-        { cod: 'EX', nombre: 'Exento' },
-        { cod: 'NC', nombre: 'No Categorizado' }
-    ];
+    responsables: any = responsables;
+
 
     constructor(
         private fb: FormBuilder,
@@ -77,29 +77,29 @@ export class ClienteModalComponent implements OnInit {
         private alertaService: DipsAlertaService
     ) {
         this.clienteForm = this.fb.group({
+            id: [''],
             // CUIT será manejado por el componente hijo
             cuit: ['', Validators.required],
 
             // Datos personales
-            nombres: [{ value: '', disabled: false }, []],
-            apellido: [{ value: '', disabled: false }, []],
-            empresa: [{ value: '', disabled: false }, []],
+            nombres: [''],
+            apellido: [''],
+            empresa: [''],
 
             // Contacto
             email: ['', [Validators.email]],
             telefono: [''],
 
             // Domicilio
-            calle: [''],
+            domicilio: [''],
             ciudad: [''],
             provincia: [''],
             pais: ['Argentina'],
             codPostal: [''],
 
             // Fiscal
-            tipo: [''],
-            iva: ['CF', Validators.required],
-            noIngBruto: ['']
+            iva: ['', Validators.required],
+
         });
     }
 
@@ -114,7 +114,7 @@ export class ClienteModalComponent implements OnInit {
      * Carga los datos de un cliente existente en el formulario
      */
     private cargarDatosCliente(cliente: any): void {
-        const esEmpresa = cliente.empresa && cliente.empresa.trim() !== '';
+        const esEmpresa = this.cuitService.esCuitEmpresa(cliente.cuit);
         this.esEmpresa = esEmpresa;
 
         this.clienteForm.patchValue({
@@ -124,14 +124,13 @@ export class ClienteModalComponent implements OnInit {
             empresa: cliente.empresa || '',
             email: cliente.email || '',
             telefono: cliente.telefono || cliente.tel || '',
-            calle: cliente.direccion?.calle || cliente.domicilio || '',
+            domicilio: cliente.direccion?.domicilio || cliente.domicilio || '',
             ciudad: cliente.direccion?.ciudad || cliente.ciudad || '',
             provincia: cliente.direccion?.provincia || cliente.provincia || '',
             pais: cliente.direccion?.pais || 'Argentina',
             codPostal: cliente.direccion?.codPostal || cliente.codPostal || '',
-            tipo: cliente.tipo || '',
-            iva: cliente.iva || 'CF',
-            noIngBruto: cliente.noIngBruto || ''
+            iva: cliente.iva || '',
+
         });
 
         // Aplicar estado de campos según tipo de cliente
@@ -168,6 +167,66 @@ export class ClienteModalComponent implements OnInit {
     }
 
     /**
+     * Maneja el ID del cliente duplicado recibido del hijo
+     */
+    async onClienteDuplicadoId(idCliente: string | null): Promise<void> {
+
+        if (!idCliente) {
+            // No hay duplicado, continuar normalmente
+            return;
+        }
+
+        // Hay un cliente duplicado, buscar sus datos
+        this.cargandoClienteDuplicado = true;
+
+        try {
+            const cliente = await this.clienteService.getClienteById(idCliente).toPromise();
+
+            if (cliente) {
+                this.usarDatosClienteDuplicado(cliente);
+            }
+
+        } catch (error) {
+            console.error('Error al obtener datos del cliente duplicado:', error);
+            this.alertaService.danger('Error al cargar datos del cliente existente', '', 3000, true);
+        } finally {
+            this.cargandoClienteDuplicado = false;
+        }
+    }
+
+    /**
+     * Carga los datos del cliente duplicado en el formulario
+     */
+    usarDatosClienteDuplicado(clienteDuplicado: Cliente): void {
+        if (!clienteDuplicado) {
+            return;
+        }
+
+        // Determinar si es empresa o persona física
+        const esEmpresa = this.cuitService.esCuitEmpresa(clienteDuplicado.cuit)
+
+        // Cargar datos en el formulario
+        this.clienteForm.patchValue({
+            id: clienteDuplicado.id || '',
+            cuit: clienteDuplicado.cuit || '',
+            nombres: clienteDuplicado.nombres || '',
+            apellido: clienteDuplicado.apellido || '',
+            empresa: clienteDuplicado.empresa || '',
+            email: clienteDuplicado.email || '',
+            telefono: clienteDuplicado.tel || '',
+            domicilio: clienteDuplicado.domicilio || '',
+            ciudad: clienteDuplicado.ciudad || '',
+            provincia: clienteDuplicado.provincia || '',
+            pais: clienteDuplicado.pais || 'Argentina',
+            codPostal: clienteDuplicado.codPostal || '',
+            iva: clienteDuplicado.iva || '',
+        });
+
+        // Actualizar estado de campos
+        this.actualizarEstadoCampos(esEmpresa);
+    }
+
+    /**
      * Actualiza el estado de los campos según si es empresa o persona física
      */
     private actualizarEstadoCampos(esEmpresa: boolean): void {
@@ -175,17 +234,6 @@ export class ClienteModalComponent implements OnInit {
         const apellidoCtrl = this.clienteForm.get('apellido');
         const empresaCtrl = this.clienteForm.get('empresa');
 
-        if (nombresCtrl && apellidoCtrl && empresaCtrl) {
-            if (esEmpresa) {
-                nombresCtrl.disable();
-                apellidoCtrl.disable();
-                empresaCtrl.enable();
-            } else {
-                nombresCtrl.enable();
-                apellidoCtrl.enable();
-                empresaCtrl.disable();
-            }
-        }
     }
 
     /**
@@ -207,23 +255,35 @@ export class ClienteModalComponent implements OnInit {
         // Obtener valores del formulario
         const formValue = this.clienteForm.getRawValue();
 
+        console.log('++++++Datos del formulario antes de guardar:', formValue);
+
+        // Nombre Empresa o Persona
+        const esEmpresa = this.cuitService.esCuitEmpresa(formValue.cuit);
+        let nombreCompleto = '';
+        if (esEmpresa) {
+            nombreCompleto = formValue.empresa;
+            formValue.apellido = '';
+            formValue.nombres = '';
+        } else {
+            nombreCompleto = `${formValue.apellido}, ${formValue.nombres}`;
+            formValue.empresa = '';
+        }
+
         // Construir objeto cliente según el modelo de factura
         const cliente = {
-            id: '', // Se generará al guardar
+            id: formValue.id || '',
+            cuit: formValue.cuit || '',
             nombres: formValue.nombres || '',
             apellido: formValue.apellido || '',
             empresa: formValue.empresa || '',
-            tipo: formValue.tipo || (this.esEmpresa ? 'JURIDICA' : 'FISICA'),
-            doc: formValue.cuit,
+            nombre: nombreCompleto,
             email: formValue.email || '',
             telefono: formValue.telefono || '',
-            direccion: {
-                calle: formValue.calle || '',
-                ciudad: formValue.ciudad || '',
-                provincia: formValue.provincia || '',
-                pais: formValue.pais || 'Argentina',
-                codPostal: formValue.codPostal || ''
-            },
+            domicilio: formValue.domicilio || '',
+            ciudad: formValue.ciudad || '',
+            provincia: formValue.provincia || '',
+            pais: formValue.pais || 'Argentina',
+            codPostal: formValue.codPostal || '',
             noIngBruto: formValue.noIngBruto || ''
         };
 

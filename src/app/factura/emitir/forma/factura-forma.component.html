@@ -23,21 +23,17 @@
         </button>
 
         <!-- Botón Cliente -->
-        <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" class="text-daxa"
-          matTooltip="Datos del Cliente">
-          <mat-icon>person</mat-icon>
+        <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" matTooltip="Datos del Cliente">
+          <mat-icon [class.text-daxa]="clienteFactura?.cuit" [class.text-muted]="!clienteFactura?.cuit">
+            {{ clienteFactura?.cuit ? 'person' : 'person_off' }}
+          </mat-icon>
         </button>
 
-        <!-- Botón Cliente -->
-        <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" class="text-daxa"
-          matTooltip="Datos del Cliente">
-          <mat-icon>person_off</mat-icon>
-        </button>
 
         <!-- Botón Descuento -->
-        <button mat-icon-button aria-label="Descuento" class="text-info" disabled="true">
+        <!-- <button mat-icon-button aria-label="Descuento" class="text-info" disabled="true">
           <mat-icon>percent_discount</mat-icon>
-        </button>
+        </button> -->
 
         <!-- Botón Scanner -->
         <button mat-icon-button *ngIf="flagScanner && !edicion" (click)="toggleBarra($event)" aria-label="Scanner"
