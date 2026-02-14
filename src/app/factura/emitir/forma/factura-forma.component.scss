@@ -13,16 +13,16 @@
       font-weight: 600;
     }
 
-    .cliente-domicilio {
-      font-size: 1rem;
-      color: var(--bodyColor);
-      margin-top: 8px;
-      line-height: 1.4;
+    // .cliente-domicilio {
+    //   font-size: 1rem;
+    //   color: var(--bodyColor);
+    //   margin-top: 8px;
+    //   line-height: 1.4;
 
-      div {
-        display: block;
-      }
-    }
+    //   div {
+    //     display: block;
+    //   }
+    // }
 
     // Clase específica para el total más grande
     .total-grande {
@@ -33,7 +33,7 @@
 
     // Contenido del formulario
     .mat-mdc-card-content {
-      padding-top: 20px;
+      padding-top: 5px;
 
       // Estilo general de los campos
       mat-form-field {

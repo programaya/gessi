@@ -587,4 +587,12 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     // Actualizar los datos del cliente en la factura
     //  this.facturacionService.setCliente(cliente);
   }
+
+  emitirFactura(): void {
+    // Aquí puedes agregar validaciones antes de emitir la factura
+    if (!this.clienteFactura) {
+      this.alertService.info('Debe seleccionar un cliente antes de emitir la factura.', undefined, 3000);
+      return;
+    }
+  }
 }

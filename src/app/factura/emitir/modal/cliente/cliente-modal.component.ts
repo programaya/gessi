@@ -25,7 +25,8 @@ import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 // Modelos
 import { Cliente } from '@dbTabla/clientes.model';
 import { responsables } from '@serv/arca/afip.interfase';
-import { ClienteFactura } from '@base/src/app/DBase/Modelos/factura.model';
+import { ClienteFactura } from '@dbTabla/factura.model';
+import { Factura } from '@base/src/app/DBase/Modelos/factura.model';
 
 export interface ClienteModalData {
     clienteActual?: any; // Datos del cliente ya cargado (si existe)

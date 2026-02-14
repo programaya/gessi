@@ -25,6 +25,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 // Componentes propios
 import { FacturaFormaComponent } from "./forma/factura-forma.component";
 import { FacturaDetalleComponent } from "./detalle/factura-detalle.component";
+import { FacturarBotonComponent } from './facturar/facturar-boton.component';
 
 @Component({
   selector: 'app-factura',
@@ -57,7 +58,8 @@ import { FacturaDetalleComponent } from "./detalle/factura-detalle.component";
 
     // Componentes propios
     FacturaFormaComponent,
-    FacturaDetalleComponent
+    FacturaDetalleComponent,
+    FacturarBotonComponent
   ],
 })
 export class FacturacionComponent implements OnInit {

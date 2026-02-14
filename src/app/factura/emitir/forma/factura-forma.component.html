@@ -4,10 +4,10 @@
     <mat-card-title class="mat-mdc-card-title text-daxa-hover">
       <h1 class="text-primary total-grande">$ {{ total.toFixed(2) }}</h1>
     </mat-card-title>
-    <div class="cliente-domicilio text-center">
-      <!-- <div>cliente</div>
+    <!-- <div class="cliente-domicilio text-center"> -->
+    <!-- <div>cliente</div>
       <div>Domicilio</div> -->
-    </div>
+    <!-- </div> -->
     <mat-card-subtitle class="d-flex flex-column gap-10">
 
       <!-- Componente de búsqueda de cliente -->
@@ -96,11 +96,11 @@
       </form>
 
       <!-- Botón Send alineado a la derecha -->
-      <div class="d-flex justify-content-end"> <!-- Contenedor para alinear el botón a la derecha -->
-        <button mat-icon-button aria-label="Facturar" matTooltip="Facturar" class="text-daxa">
+      <!-- <div class="d-flex justify-content-end"> 
+        <button mat-icon-button aria-label="Facturar" matTooltip="Facturar" class="text-daxa" (click)="emitirFactura()">
           <mat-icon>send</mat-icon>
         </button>
-      </div>
+      </div> -->
     </div>
   </mat-card-content>
 </mat-card>
