@@ -85,7 +85,7 @@ export class ClienteModalComponent implements OnInit {
             // Datos personales
             nombres: [''],
             apellido: [''],
-            empresa: [''],
+            empresa: [{ value: '', disabled: true }], // Deshabilitado por defecto
 
             // Contacto
             email: ['', [Validators.email]],
@@ -115,11 +115,19 @@ export class ClienteModalComponent implements OnInit {
      * Carga los datos de un cliente existente en el formulario
      */
     private cargarDatosCliente(cliente: any): void {
-        const esEmpresa = this.cuitService.esCuitEmpresa(cliente.cuit);
-        this.esEmpresa = esEmpresa;
+        // ✅ Validar que el CUIT exista antes de usarlo
+        const cuit = cliente.doc || cliente.cuit || '';
+
+        if (cuit) {
+            const esEmpresa = this.cuitService.esCuitEmpresa(cuit);
+            this.esEmpresa = esEmpresa;
+        } else {
+            this.esEmpresa = false;
+            console.warn('Cliente sin CUIT/CUIL definido');
+        }
 
         this.clienteForm.patchValue({
-            cuit: cliente.doc || cliente.cuit || '',
+            cuit: cuit,
             nombres: cliente.nombres || '',
             apellido: cliente.apellido || '',
             empresa: cliente.empresa || '',
@@ -131,11 +139,10 @@ export class ClienteModalComponent implements OnInit {
             pais: cliente.direccion?.pais || 'Argentina',
             codPostal: cliente.direccion?.codPostal || cliente.codPostal || '',
             iva: cliente.iva || '',
-
         });
 
         // Aplicar estado de campos según tipo de cliente
-        this.actualizarEstadoCampos(esEmpresa);
+        this.actualizarEstadoCampos(this.esEmpresa);
     }
 
     /**
@@ -235,6 +242,17 @@ export class ClienteModalComponent implements OnInit {
         const apellidoCtrl = this.clienteForm.get('apellido');
         const empresaCtrl = this.clienteForm.get('empresa');
 
+        if (esEmpresa) {
+            // Es empresa: deshabilitar nombres y apellido, habilitar empresa
+            nombresCtrl?.disable();
+            apellidoCtrl?.disable();
+            empresaCtrl?.enable();
+        } else {
+            // Es persona física: habilitar nombres y apellido, deshabilitar empresa
+            nombresCtrl?.enable();
+            apellidoCtrl?.enable();
+            empresaCtrl?.disable();
+        }
     }
 
     /**

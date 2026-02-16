@@ -4,30 +4,32 @@ import { Suscripcion } from '@plan/planes.service';
 // Usuarios
 // --------------------------------------------------------------------------------------
 export class Usuarios {
-        nombre?: string;
-        email?: string;
-        busqueda?: string[];
-        foto?: string;
-        tipoAdmin?: boolean;
-        rol?: string;            // Titulo del Cargo en la empresa
+    nombre?: string;
+    email?: string;
+    busqueda?: string[];
+    foto?: string;
+    tipoAdmin?: boolean;
+    rol?: string;            // Titulo del Cargo en la empresa
 
-        // Cuenta asociada
-        idCuenta?: string;
-        emailCuenta?: string;
-        estado?: string;
+    // Cuenta asociada
+    idCuenta?: string;
+    emailCuenta?: string;
+    estado?: string;
 
-        // Generales
-        uid?: string;
-        token?: string;   // id de Equipo
-        fechaCreacion?: Date;
-        fechaUltimoIngreso?: Date;
-        fechaVencimiento?: Date;
-        sesion?: string;
-        sucursal?: string;
-        onLine?: boolean;               // ESTA PENDINTE DE HACER
+    // Generales
+    uid?: string;
+    token?: string;   // id de Equipo
+    fechaCreacion?: Date;
+    fechaUltimoIngreso?: Date;
+    fechaVencimiento?: Date;
+    sesion?: string;
+    sucursal?: string;
+    onLine?: boolean;               // ESTA PENDINTE DE HACER
+    datos: number
+
 
     constructor(dato?: any) {
-    
+
         dato = dato || {};
 
         // Usuario
@@ -51,9 +53,10 @@ export class Usuarios {
         this.sesion = dato.sesion || '';
         this.sucursal = dato.sucursal || 'central';
         this.onLine = dato.onLine || true;
+        this.datos = dato.datos || 0;
 
     }
-    
+
 }
 
 /**  CLAVES USUARIOS
@@ -87,47 +90,48 @@ export interface Sucursal {
 
 export class Cuentas {
 
-        email?: string;
-        nombre?: string;        //razon social
-        fantasia?: string;       //nombre fantasia
-        busqueda?: string[];
-        eslogan?: string;
-        foto?: string;
-        comparteCuenta?: boolean;
-        
-        direccion?: {
-            calle: string;
-            ciudad: string;
-            provincia: string;
-            pais: string;
-            codPostal: string;
-            telefono: string;
-            web: string;
-        }
+    email?: string;
+    nombre?: string;        //razon social
+    fantasia?: string;       //nombre fantasia
+    busqueda?: string[];
+    eslogan?: string;
+    foto?: string;
+    comparteCuenta?: boolean;
 
-        sucursales: Sucursal[] 
+    direccion?: {
+        calle: string;
+        ciudad: string;
+        provincia: string;
+        pais: string;
+        codPostal: string;
+        telefono: string;
+        web: string;
+    }
 
-        fiscal?: {
-            iva?: number
-            cuit?: number
-            ingBruto?: string
-            establecimiento?: string
-            sede?: string
-            inicioActividad?: Date
-            percepcion?: string
-            retencion?: string    
-            vencimientoFE?: string       
-        } 
+    sucursales: Sucursal[]
 
-        plan: Suscripcion
+    fiscal?: {
+        iva?: number
+        cuit?: number
+        ingBruto?: string
+        establecimiento?: string
+        sede?: string
+        inicioActividad?: Date
+        percepcion?: string
+        retencion?: string
+        vencimientoFE?: string
+    }
 
-        // Generales
-        uid?: string;
-        fechaCreacion?: Date;
-        fechaUltimoIngreso?: Date;
+    plan: Suscripcion
+
+    // Generales
+    uid?: string;
+    fechaCreacion?: Date;
+    fechaUltimoIngreso?: Date;
+    datos: number
 
     constructor(dato?: any) {
-    
+
         dato = dato || {};
 
         this.email = dato.email || '';
@@ -142,12 +146,13 @@ export class Cuentas {
         this.fechaCreacion = dato.fechaCreacion || Date;
         this.fechaUltimoIngreso = dato.fechaUltimoIngreso || Date;
 
-        this.sucursales = dato.sucursales || [{nombre: 'central', puntoVenta: 1}];
+        this.sucursales = dato.sucursales || [{ nombre: 'central', puntoVenta: 1 }];
         this.fiscal = dato.fiscal || {};
         this.plan = dato.plan || {};
         this.direccion = dato.direccion || {};
-       
-    }    
+        this.datos = dato.datos || 0;
+
+    }
 }
 
 // --------------------------------------------------------------------------------------
@@ -172,7 +177,7 @@ export class Equipo {
     rol: string;            // Titulo del Cargo en la empresa
     tipoAdmin?: boolean;
 
-  
+
     direccion?: {
         calle: string;
         ciudad: string;
@@ -181,16 +186,16 @@ export class Equipo {
         codPostal: string;
         telefono: string;
     }
-  
+
     estado?: string;
-  
+
     // Generales
     idUsuario?: string;
     sucursal?: string;
     onLine?: boolean;               // ESTA PENDINTE DE HACER
 
     constructor(dato?: any) {
-    
+
         dato = dato || {};
 
         this.id = dato.id || '';
@@ -201,11 +206,11 @@ export class Equipo {
         this.tipoAdmin = dato.tipoAdmin || false;
 
         this.direccion = dato.direccion || {};
- 
+
         this.estado = dato.estado || '';
         this.idUsuario = dato.idUsuario || '';
         this.sucursal = dato.sucursal || ''
         this.onLine = dato.onLine || true;
- 
-    }    
-  }
+
+    }
+}

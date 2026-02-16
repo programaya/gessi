@@ -1,4 +1,4 @@
-import { Component, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Component, inject, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { Location, NgFor, NgIf } from '@angular/common';
 
 import {
@@ -43,6 +43,8 @@ import { CuitFormatDirective } from '@serv/arca/cuit/cuit-format.directive';
 import { CuitFormatPipe } from '@serv/arca/cuit/cuit-format.pipe';
 import { cuitValidator } from '@serv/arca/cuit/cuit.validator';
 import { PerfilSucursalesComponent } from "./sucursales/sucursales.component";
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { CuentaDatosService } from '../../share/cuenta-dato.service';
 
 @Component({
     selector: 'app-negocio-datos',
@@ -57,6 +59,7 @@ import { PerfilSucursalesComponent } from "./sucursales/sucursales.component";
         MatSelectModule,
         MatDatepickerModule,
         MatNativeDateModule,
+        MatSlideToggleModule,
         FileUploadModule,
         NgxEditorModule,
         NgFor,
@@ -79,8 +82,14 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
     // IVA
     ivaSeleccionado: any
     responsables: any = responsables
+    responsablesConCuit: any = []
+
+    facturaM: boolean = false
 
     private _unsubscribeAll = new Subject<void>();
+
+    // injectar servicio
+    #cuentaDatoService = inject(CuentaDatosService)
 
     constructor(
         //public themeService: CustomizerSettingsService,
@@ -106,12 +115,14 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
         this._usuarioService.cuenta$
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe((cuenta) => {
-                console.log("cambio cuenta+++++++++++++++", cuenta)
                 this.cuentaDatos = cuenta
 
                 this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
                 this.cuentaDatos.email = this.cuentaDatos.email.trim()
                 this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
+
+                this.facturaM = this.#cuentaDatoService.tieneDatoPorNombre(cuenta.datos, 'facturaM')
+
             })
 
         // //Traer datos
@@ -128,8 +139,13 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
             )
             .subscribe(formData => {
                 console.log('Formulario cambió:', formData);
-                this._usuarioService.setCuenta(formData);
+                //this._usuarioService.setCuenta(formData);
+                // Actualizar cuentaDatos con los valores del formulario
+                this._actualizarCuentaDesdeForm(formData);
             });
+
+        this.filtrarResponsablesConCuit();
+
 
     }
 
@@ -177,6 +193,12 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
         this._location.back();
     }
 
+    filtrarResponsablesConCuit() {
+        this.responsablesConCuit = this.responsables.filter(
+            (responsable: any) => responsable.cuit === true
+        );
+    }
+
     // -----------------------------------------------------------------------------------------------------
     //* Metodos
     // -----------------------------------------------------------------------------------------------------
@@ -212,7 +234,9 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
                 inicioActividad: new FormControl(),
                 percepcion: new FormControl(),
                 retencion: new FormControl(),
-            })
+            }),
+
+            facturaM: new FormControl(),
 
         });
 
@@ -259,9 +283,54 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
                 inicioActividad: [DipsUtils.formatoFecha(this.cuentaDatos.fiscal?.inicioActividad ? this.cuentaDatos.fiscal.inicioActividad : null)],
                 percepcion: [this.cuentaDatos.fiscal?.percepcion ? this.cuentaDatos.fiscal.percepcion : null],
                 retencion: [this.cuentaDatos.fiscal?.retencion ? this.cuentaDatos.fiscal.retencion : null],
-            })
+            }),
+
+            facturaM: [this.cuentaDatos.facturaM],
         })
 
+    }
+
+    // Método para actualizar cuentaDatos desde el formulario
+    private _actualizarCuentaDesdeForm(formData: any): void {
+        if (!this.cuentaDatos) return;
+
+        // Actualizar campos básicos
+        this.cuentaDatos.uid = formData.id;
+        this.cuentaDatos.nombre = formData.nombre;
+        this.cuentaDatos.email = formData.email;
+        this.cuentaDatos.fantasia = formData.fantasia;
+        this.cuentaDatos.eslogan = formData.eslogan;
+        this.cuentaDatos.foto = formData.foto;
+
+        // Actualizar dirección
+        this.cuentaDatos.direccion = {
+            calle: formData.direccion?.calle || '',
+            ciudad: formData.direccion?.ciudad || '',
+            provincia: formData.direccion?.provincia || '',
+            pais: formData.direccion?.pais || '',
+            codPostal: formData.direccion?.codPostal || '',
+            telefono: formData.direccion?.telefono || '',
+            web: formData.direccion?.web || '',
+        };
+
+        // Actualizar fiscal
+        this.cuentaDatos.fiscal = {
+            iva: formData.fiscal?.iva || null,
+            cuit: formData.fiscal?.cuit || '',
+            ingBruto: formData.fiscal?.ingBruto || '',
+            establecimiento: formData.fiscal?.establecimiento || '',
+            sede: formData.fiscal?.sede || '',
+            inicioActividad: formData.fiscal?.inicioActividad || null,
+            percepcion: formData.fiscal?.percepcion || '',
+            retencion: formData.fiscal?.retencion || '',
+        };
+
+        // Actualizar el flag facturaM en el campo datos
+        const datosObj = this.#cuentaDatoService.getTipoObj(this.cuentaDatos.datos);
+        datosObj.facturaM = formData.facturaM || false;
+        this.cuentaDatos.datos = this.#cuentaDatoService.getDatosNumero(datosObj);
+
+        console.log('cuentaDatos actualizado:', this.cuentaDatos);
     }
 
     onIvaChange(event: any) {

@@ -125,6 +125,8 @@ export class SesionService {
         sesion: DipsUtils.generateGUID(),
         sucursal: 'central',
         onLine: true,
+        datos: 0
+
       }
 
       // Actualiza Equipo
@@ -260,6 +262,7 @@ export class SesionService {
 
           fechaCreacion: cuenta.metadata.creationTime,
           fechaUltimoIngreso: cuenta.metadata.creationTime,
+          datos: 0
         }
 
       } else {

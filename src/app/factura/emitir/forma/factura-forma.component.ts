@@ -44,6 +44,7 @@ import { CuitBusquedaComponent } from './cliente/busca-cuit.component'
 
 // Datos
 import { ClienteFactura } from '@dbTabla/factura.model'
+import { FacturaEstadoService } from '../../services/factura-estado.service';
 
 @Component({
   selector: 'app-factura-forma',
@@ -88,8 +89,10 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
 
   private subscription: Subscription | null = null; // Cambiamos el tipo aquí
 
+  facturaActural: any
+  clienteFactura: any;
   // Datos del cliente en la factura
-  clienteFactura: any = null;
+  //  clienteFactura: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -101,7 +104,8 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
     private dialogoService: DipsDialogoService,
     private _dialog: MatDialog,
     private _arcaService: ArcaService,
-    private _cuitService: CuitService
+    private _cuitService: CuitService,
+    private _facturaEstadoService: FacturaEstadoService
   ) {
 
     this.facturaForm = this.fb.group({
@@ -121,6 +125,16 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
       console.log('Notificación de edición recibida en Forma:', item, 'en índice:', index); // Log para verificar
       this.cargarItemParaEdicion(item, index);
     });
+
+    // Datos de Factura
+    this.subscription.add(
+      this._facturaEstadoService.getFacturaObservable().subscribe(factura => {
+        this.facturaActural = factura;
+        this.clienteFactura = factura.cliente;
+
+      })
+    );
+
   }
 
   ngOnDestroy(): void {
@@ -555,7 +569,7 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
       width: '800px',
       maxWidth: '95vw',
       data: {
-        clienteActual: this.clienteFactura
+        clienteActual: this.facturaActural.cliente,
       }
     });
 
@@ -565,7 +579,7 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
 
       if (cliente) {
         // Guardar los datos del cliente en la factura
-        this.clienteFactura = cliente;
+        this._facturaEstadoService.setCliente(cliente);
 
         console.log('Datos del cliente recibidos del modal:', cliente);
 
@@ -574,7 +588,8 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
 
       } else {
         console.log('El modal de cliente se cerró sin seleccionar un cliente.');
-        this.clienteFactura = null; // O mantener el cliente anterior, según tu lógica de negocio
+        //      this.clienteFactura = null; // O mantener el cliente anterior, según tu lógica de negocio
+        this._facturaEstadoService.resetCliente();
       }
     });
   }
@@ -590,9 +605,9 @@ export class FacturaFormaComponent implements OnInit, OnDestroy {
 
   emitirFactura(): void {
     // Aquí puedes agregar validaciones antes de emitir la factura
-    if (!this.clienteFactura) {
-      this.alertService.info('Debe seleccionar un cliente antes de emitir la factura.', undefined, 3000);
-      return;
-    }
+    // if (!this.clienteFactura) {
+    //   this.alertService.info('Debe seleccionar un cliente antes de emitir la factura.', undefined, 3000);
+    //   return;
+    // }
   }
 }

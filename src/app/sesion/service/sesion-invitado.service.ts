@@ -1,19 +1,25 @@
 import { inject, Injectable } from '@angular/core';
-import { Auth, 
-         user,
-         GoogleAuthProvider, 
-         signInWithPopup, 
-         signOut} from '@angular/fire/auth';
-import { Firestore, 
-         getDoc, 
-         doc, 
-         setDoc} from '@angular/fire/firestore';
+import {
+  Auth,
+  user,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut
+} from '@angular/fire/auth';
+import {
+  Firestore,
+  getDoc,
+  doc,
+  setDoc
+} from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 
 //Bases
-import { Usuarios, 
-         Cuentas, 
-         Equipo} from '@dbTabla/cuenta.model' 
+import {
+  Usuarios,
+  Cuentas,
+  Equipo
+} from '@dbTabla/cuenta.model'
 import { StorageService, Local } from '@serv/localStorage/localStorage.service'
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { SyncService } from '@dbSync/sync.service'
@@ -48,7 +54,7 @@ export class SesionInvitadoService {
     private _db: Firestore,
     private _local: StorageService,
     private router: Router
-  ) {  }
+  ) { }
 
   async loginConGoogle(idCuenta: string, token: string): Promise<AuthResult> {
 
@@ -61,7 +67,7 @@ export class SesionInvitadoService {
         // 1 - Analizamos Equipo
         const verificaEquipo = await this._analizaEquipo(result.user, idCuenta, token);
         if (!verificaEquipo) {
-          this.#alertasService.danger('Acceso denegado','', 3000, true);
+          this.#alertasService.danger('Acceso denegado', '', 3000, true);
 
           return {
             success: false,
@@ -72,13 +78,13 @@ export class SesionInvitadoService {
 
         // 2 - Analizamos Usuario
         const verificaUsuario = await this._analizaUsuario(result.user, idCuenta, token);
-        if (!verificaUsuario) { 
-          this.#alertasService.danger('Acceso denegado','', 3000, true);
+        if (!verificaUsuario) {
+          this.#alertasService.danger('Acceso denegado', '', 3000, true);
           return {
             success: false,
             error: 'Acceso denegado',
             errorCode: 'access-error'
-          };          
+          };
         } else {
           console.log('¡Inicio de sesión exitoso!')
 
@@ -89,26 +95,26 @@ export class SesionInvitadoService {
         }
 
       }
-      
-      this.#alertasService.danger('Acceso denegado','', 3000, true);
+
+      this.#alertasService.danger('Acceso denegado', '', 3000, true);
       return {
         success: false,
         error: 'Acceso denegado',
         errorCode: 'access-error'
-      };  
+      };
 
     } catch (error: any) {
       console.error('Error en autenticación:', error);
-      this.#alertasService.danger('Error en autenticación','', 3000, true);
+      this.#alertasService.danger('Error en autenticación', '', 3000, true);
 
       return {
         success: false,
         error: 'Error desconocido en el inicio de sesión',
         errorCode: 'unknown-error'
       };
-      
+
     }
-  }  
+  }
 
   private async _analizaEquipo(datos: any, idCuenta: string, token: string): Promise<boolean> {
 
@@ -158,10 +164,10 @@ export class SesionInvitadoService {
           );
           return false; // ❌ Acceso denegado
         }
-        
+
       } else {  // Es invitado
-          return true; // ✅ Acceso permitido        
-      }  
+        return true; // ✅ Acceso permitido        
+      }
     }
   }
 
@@ -191,31 +197,31 @@ export class SesionInvitadoService {
 
       } else { // Si ya existe el usuario y la cuenta es la misma evidentemente ha sido re-invitado
 
-        datos = {   
+        datos = {
           ...usuarioExistente,
-          foto: usuario.photoURL.trim(),  
+          foto: usuario.photoURL.trim(),
           fechaUltimoIngreso: new Date(),
-          sesion:  DipsUtils.generateGUID(),
+          sesion: DipsUtils.generateGUID(),
           onLine: true,
           estado: 'Activo'  //? seguramente el estado no es Activo pero como ha sido re-invitado hay que activarlo
-       
+
         }
 
         // Guarda Usuario
         await this._salvaUsuario(datos)
         return true; // ✅ Acceso permitido 
-      }  
+      }
 
     } else { // Usuario no existe es un ingreso normal - hay que crearlo
 
       // busca cuenta
       const cuentaRef = doc(this._db, this._usuarioService.coleccionCuentas, idCuenta)
       const verificaCuenta = await getDoc(cuentaRef)
-      
+
       if (!verificaCuenta.exists()) {    // Si no existe la cuenta
-        this.#alertasService.danger('La cuenta asociada a este usuario no existe','', 3000, true);
+        this.#alertasService.danger('La cuenta asociada a este usuario no existe', '', 3000, true);
         return false; // ❌ Acceso denegado
-      }    
+      }
       const datosCuenta = verificaCuenta.data() as Cuentas;
       datos = {
         uid: usuario.uid,
@@ -236,15 +242,17 @@ export class SesionInvitadoService {
         fechaCreacion: new Date(),
         fechaUltimoIngreso: new Date(),
         // fechaVencimiento: this.sumarDias(new Date(usuario.metadata.creationTime), 30),
-        sesion:  DipsUtils.generateGUID(),
+        sesion: DipsUtils.generateGUID(),
         sucursal: 'central',
         onLine: true,
-      }      
+        datos: 0
+
+      }
 
       // Guarda Usuario
       await this._salvaUsuario(datos)
       return true; // ✅ Acceso permitido 
-    }  
+    }
 
   }
 
@@ -262,18 +270,18 @@ export class SesionInvitadoService {
       foto: usuario.foto,
       estado: usuario.estado,
       sucursal: usuario.sucursal,
-      onLine: usuario.onLine  
-  
+      onLine: usuario.onLine
+
     }
 
-    await setDoc(this._equipoRef, actualizaEquipo); 
+    await setDoc(this._equipoRef, actualizaEquipo);
 
     // Actualiza datos en servicio y local  
     this._usuarioService.setUsuario(usuario) // salva usuario nuevo
     this._actualizaLocal(usuario)
-  }  
+  }
 
-  private _actualizaLocal(datos: any){
+  private _actualizaLocal(datos: any) {
 
     //* 1 se verifica que si ha usado antes en este dipositivo    
     const item = this._local.getItem<Local>('gessi')
@@ -284,7 +292,7 @@ export class SesionInvitadoService {
         device: DipsUtils.generateGUID(),
         sucursal: datos.sucursal,
         sesion: datos.sesion,
-      }          
+      }
 
       this._local.setItem('gessi', local) // salva nuevo
 
@@ -300,12 +308,12 @@ export class SesionInvitadoService {
 
     }
 
-  }  
+  }
 
   /**
    * userFinSesion
    */
-  async userFinSesion(){
+  async userFinSesion() {
 
     await signOut(this._auth); // Cierra Sesion firebase
 
