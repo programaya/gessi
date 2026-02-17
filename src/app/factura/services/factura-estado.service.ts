@@ -16,12 +16,12 @@ export class FacturaEstadoService implements OnDestroy {
   // Usar el tipo exacto del modelo
   private facturaInicial: Partial<Factura> = {
     id: '',
-    puntoVen: 0,
+    puntoVenta: 0,
     numero: 0,
     fecha: new Date(),
     tipo: 'FB',
-    cuit: '',
-    nombre: '',
+    cuit: '1',
+    nombre: 'Cons. Final',
     observaciones: '',
     cliente: {
       id: '',
@@ -113,7 +113,7 @@ export class FacturaEstadoService implements OnDestroy {
   }
 
   setDatosGenerales(datos: {
-    puntoVen?: number;
+    puntoVenta?: number;
     numero?: number;
     fecha?: Date;
     tipo?: string;
@@ -125,6 +125,17 @@ export class FacturaEstadoService implements OnDestroy {
     this.facturaSource.next({ ...actual, ...datos });
   }
 
+  setPuntoVenta(puntoVenta: number): void {
+    const actual = this.facturaSource.getValue();
+
+    this.facturaSource.next({
+      ...actual,
+      puntoVenta: puntoVenta
+    });
+  }
+
+
+
   // === CLIENTE ===
   setCliente(cliente: ClienteFactura | DatosFiscales): void {
     const actual = this.facturaSource.getValue();
@@ -133,10 +144,10 @@ export class FacturaEstadoService implements OnDestroy {
     this.facturaSource.next({
       ...actual,
       cliente: clienteFormateado,
-      cuit: clienteFormateado.cuit || clienteFormateado.doc || '',
+      cuit: clienteFormateado.cuit || '1',
       nombre: clienteFormateado.nombre ||
         `${clienteFormateado.apellido || ''}, ${clienteFormateado.nombres || ''}`.trim() ||
-        clienteFormateado.empresa || ''
+        clienteFormateado.empresa || 'Cons. Final'
     });
   }
 

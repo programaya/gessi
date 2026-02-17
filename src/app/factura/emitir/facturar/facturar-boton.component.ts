@@ -77,14 +77,18 @@ export class FacturarBotonComponent implements OnInit {
 
     async emiteFactura() {
 
+        this._facturaEstadoService.setPuntoVenta(this.puntoVenta);   // Punto de Venta
+
         this.facturaActual = this._facturaEstadoService.getFacturaActual();
+
+        /////////////////////////////////
+
 
         const credenciales = await this._credencial();
         const tipoComprobante = await this._tipoComprobante("F");
 
 
         console.log("ITEMS", this.items)
-        console.log("concepto", this._determinarTipoConcepto(this.items))
         console.log("factura Actual", this.facturaActual)
 
         const tipoDocumento = this._tipoDocuento() ? 80 : 96  // 80 CUIT y 96 DNI
