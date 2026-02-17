@@ -1,23 +1,25 @@
 // app/DBase/Services/factura-estado.service.ts
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { Factura, ClienteFactura } from '@dbTabla/factura.model'
-
+import { Injectable, OnDestroy } from '@angular/core';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
+import { Factura, ClienteFactura } from '@dbTabla/factura.model';
 import { DatosFiscales } from '@serv/arca/services/padron/padron.service';
-
+import { FactItemsService, ItemFactura } from './items.service'
 
 @Injectable({
   providedIn: 'root'
 })
-export class FacturaEstadoService {
+export class FacturaEstadoService implements OnDestroy {
 
-  // Estado inicial de la factura
+  private itemsSubscription: Subscription;
+  private totalSubscription: Subscription;
+
+  // Usar el tipo exacto del modelo
   private facturaInicial: Partial<Factura> = {
     id: '',
     puntoVen: 0,
     numero: 0,
     fecha: new Date(),
-    tipo: 'Factura B',
+    tipo: 'FB',
     cuit: '',
     nombre: '',
     observaciones: '',
@@ -26,8 +28,6 @@ export class FacturaEstadoService {
       nombres: '',
       apellido: '',
       empresa: '',
-      tipo: '',
-      doc: '',
       email: '',
       telefono: '',
       direccion: {
@@ -58,49 +58,60 @@ export class FacturaEstadoService {
     usuarioId: ''
   };
 
-  // BehaviorSubject para mantener el estado y notificar cambios
   private facturaSource = new BehaviorSubject<Partial<Factura>>(this.facturaInicial);
   public factura$ = this.facturaSource.asObservable();
 
-  constructor() { }
+  constructor(private itemsService: FactItemsService) {
+    this.itemsSubscription = this.itemsService.items$.subscribe(items => {
+      const actual = this.facturaSource.getValue();
+      this.facturaSource.next({
+        ...actual,
+        items: items
+      });
+      this.recalcularTotales();
+    });
+
+    this.totalSubscription = this.itemsService.total$.subscribe(total => {
+      console.log('Total actualizado:', total);
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.itemsSubscription) {
+      this.itemsSubscription.unsubscribe();
+    }
+    if (this.totalSubscription) {
+      this.totalSubscription.unsubscribe();
+    }
+  }
 
   // === GETTERS ===
-
-  /**
-   * Obtiene el estado actual de la factura
-   */
   getFacturaActual(): Partial<Factura> {
     return this.facturaSource.getValue();
   }
 
-  /**
-   * Obtiene observable del estado actual
-   */
   getFacturaObservable(): Observable<Partial<Factura>> {
     return this.factura$;
   }
 
-  // === SETTERS GENERALES ===
+  getItems(): ItemFactura[] {
+    return this.itemsService.getItemsArray();
+  }
 
-  /**
-   * Establece todos los datos de la factura
-   */
+  getItemsObservable(): Observable<ItemFactura[]> {
+    return this.itemsService.items$;
+  }
+
+  // === SETTERS GENERALES ===
   setFacturaCompleta(factura: Partial<Factura>): void {
     this.facturaSource.next({ ...this.facturaInicial, ...factura });
   }
 
-  /**
-   * Resetea la factura a su estado inicial
-   */
   resetFactura(): void {
-    this.facturaSource.next(this.facturaInicial);
+    this.itemsService.resetItems();
+    this.facturaSource.next(JSON.parse(JSON.stringify(this.facturaInicial)));
   }
 
-  // === DATOS GENERALES ===
-
-  /**
-   * Establece datos generales de la factura
-   */
   setDatosGenerales(datos: {
     puntoVen?: number;
     numero?: number;
@@ -110,51 +121,17 @@ export class FacturaEstadoService {
     nombre?: string;
     observaciones?: string;
   }): void {
-    const facturaActual = this.facturaSource.getValue();
-    this.facturaSource.next({
-      ...facturaActual,
-      ...datos
-    });
-  }
-
-  /**
-   * Establece el punto de venta
-   */
-  setPuntoVenta(puntoVen: number): void {
-    const facturaActual = this.facturaSource.getValue();
-    this.facturaSource.next({
-      ...facturaActual,
-      puntoVen
-    });
-  }
-
-  /**
-   * Establece el tipo de factura
-   */
-  setTipoFactura(tipo: string): void {
-    const facturaActual = this.facturaSource.getValue();
-    this.facturaSource.next({
-      ...facturaActual,
-      tipo
-    });
+    const actual = this.facturaSource.getValue();
+    this.facturaSource.next({ ...actual, ...datos });
   }
 
   // === CLIENTE ===
-
-  /**
-   * Establece los datos del cliente completo
-   */
   setCliente(cliente: ClienteFactura | DatosFiscales): void {
-    const facturaActual = this.facturaSource.getValue();
-
-    // Convertir DatosFiscales a ClienteFactura si es necesario
+    const actual = this.facturaSource.getValue();
     const clienteFormateado: any = this.convertirDatosFiscales(cliente);
 
-    console.log("cliente formateado", clienteFormateado)
-
-
     this.facturaSource.next({
-      ...facturaActual,
+      ...actual,
       cliente: clienteFormateado,
       cuit: clienteFormateado.cuit || clienteFormateado.doc || '',
       nombre: clienteFormateado.nombre ||
@@ -163,241 +140,160 @@ export class FacturaEstadoService {
     });
   }
 
-  /**
-   * Restablece los datos del cliente completo
-   */
   resetCliente(): void {
-    const facturaActual = this.facturaSource.getValue();
-
-    // Elimina Cliente
-    const clienteFormateado: any = null
-
+    const actual = this.facturaSource.getValue();
     this.facturaSource.next({
-      ...facturaActual,
-      cliente: clienteFormateado,
+      ...actual,
+      cliente: null as any,
       cuit: '',
       nombre: ''
     });
   }
 
-  /**
-   * Convierte DatosFiscales a ClienteFactura
-   */
-  private convertirDatosFiscales(cliente: ClienteFactura | DatosFiscales): ClienteFactura {
-    // if ('tipoClave' in cliente) {
-    //   // Es DatosFiscales
-    //   return {
-    //     id: cliente.id || '',
-    //     cuit: cliente.numeroDocumento || '',
-    //     nombres: cliente.nombre || '',
-    //     apellido: cliente.apellido || '',
-    //     empresa: cliente.razonSocial || '',
-    //     nombre: cliente.nombre || cliente.razonSocial || '',
-    //     email: cliente.email || '',
-    //     telefono: cliente.telefono || '',
-    //     domicilio: cliente.direccion?.domicilio || '',
-    //     ciudad: cliente.direccion?.ciudad || '',
-    //     provincia: cliente.direccion?.provincia || '',
-    //     pais: cliente.direccion?.pais || 'Argentina',
-    //     codPostal: cliente.direccion?.codPostal || '',
-    //     noIngBruto: cliente.numeroIngresosBrutos || '',
-    //     doc: cliente.numeroDocumento || '',
-    //     tipo: cliente.tipoClave || ''
-    //   };
-    // }
+  private convertirDatosFiscales(cliente: any): any {
     return cliente as ClienteFactura;
   }
 
-  /**
-   * Actualiza un campo específico del cliente
-   */
-  actualizarCampoCliente(campo: keyof ClienteFactura, valor: any): void {
-    // const facturaActual = this.facturaSource.getValue();
-    // this.facturaSource.next({
-    //   ...facturaActual,
-    //   cliente: {
-    //     ...facturaActual.cliente,
-    //     [campo]: valor
-    //   }
-    // });
-  }
-
   // === ITEMS ===
-
-  /**
-   * Agrega un nuevo item a la factura
-   */
-  agregarItem(item: any): void {
-    const facturaActual = this.facturaSource.getValue();
-    const nuevosItems = [...(facturaActual.items || []), item];
-
-    this.facturaSource.next({
-      ...facturaActual,
-      items: nuevosItems
-    });
-
-    // Recalcular totales después de agregar item
-    this.recalcularTotales();
+  agregarItem(item: ItemFactura, cantidad: number, unitario: number): void {
+    this.itemsService.agregaItem(item, cantidad, unitario);
   }
 
-  /**
-   * Actualiza un item existente
-   */
-  actualizarItem(index: number, itemActualizado: any): void {
-    const facturaActual = this.facturaSource.getValue();
-    const items = [...(facturaActual.items || [])];
-
-    if (index >= 0 && index < items.length) {
-      items[index] = { ...items[index], ...itemActualizado };
-
-      this.facturaSource.next({
-        ...facturaActual,
-        items
-      });
-
-      this.recalcularTotales();
-    }
+  actualizarItem(id: string, item: ItemFactura, cantidad: number, unitario: number): void {
+    this.itemsService.actualizarItem(id, item, cantidad, unitario);
   }
 
-  /**
-   * Elimina un item de la factura
-   */
   eliminarItem(index: number): void {
-    const facturaActual = this.facturaSource.getValue();
-    const items = [...(facturaActual.items || [])];
+    this.itemsService.borraItem(index);
+  }
 
-    if (index >= 0 && index < items.length) {
-      items.splice(index, 1);
-
-      this.facturaSource.next({
-        ...facturaActual,
-        items
-      });
-
-      this.recalcularTotales();
+  eliminarItemPorId(id: string): void {
+    const items = this.itemsService.getItemsArray();
+    const index = items.findIndex(i => i.id === id);
+    if (index !== -1) {
+      this.itemsService.borraItem(index);
     }
   }
 
-  /**
-   * Limpia todos los items
-   */
   limpiarItems(): void {
-    const facturaActual = this.facturaSource.getValue();
-    this.facturaSource.next({
-      ...facturaActual,
-      items: []
-    });
-
-    this.recalcularTotales();
+    this.itemsService.resetItems();
   }
 
-  // === TOTALES ===
+  modificarItem(index: number, cantidad?: number, unitario?: number): void {
+    this.itemsService.modificaItem(index, cantidad, unitario);
+  }
 
-  /**
-   * Recalcula los totales automáticamente
-   */
+  // === TOTALES (CORREGIDO) ===
   recalcularTotales(): void {
-    const facturaActual = this.facturaSource.getValue();
-    const items = facturaActual.items || [];
+    const items = this.itemsService.getItemsArray();
+    const actual = this.facturaSource.getValue();
 
-    // Calcular totales
-    const subtotal = items.reduce((sum: any, item: any) => sum + (item.total || 0), 0);
-    const descuentoTotal = items.reduce((sum: any, item: any) => sum + (item.descuento || 0), 0);
-    const impIntTotal = items.reduce((sum: any, item: any) => sum + (item.impInt || 0), 0);
+    // Obtener totales actuales o usar los iniciales
+    const totalesActuales = actual.totales || this.facturaInicial.totales!;
 
-    // Calcular IVA por alícuotas
+    if (items.length === 0) {
+      this.facturaSource.next({
+        ...actual,
+        totales: { ...this.facturaInicial.totales! }
+      });
+      return;
+    }
+
+    let subtotalNeto = 0;
+    let totalDescuentos = 0;
+    let totalImpuestosInternos = 0;
     const ivaPorAlicuota: { [key: number]: { base: number; importe: number } } = {};
 
-    items.forEach((item: any) => {
-      const alicuota = item.iva || 21; // Default 21%
+    items.forEach((item: ItemFactura) => {
+      const alicuota = item.iva || 21;
+      const descuentoItem = item.descuento || 0;
+      const impIntItem = item.impInt || 0;
+
+      const baseItem = (item.cantidad * item.unitario) - descuentoItem;
+
+      subtotalNeto += baseItem;
+      totalDescuentos += descuentoItem;
+      totalImpuestosInternos += impIntItem;
+
+      const ivaItem = baseItem * (alicuota / 100);
+
       if (!ivaPorAlicuota[alicuota]) {
         ivaPorAlicuota[alicuota] = { base: 0, importe: 0 };
       }
-      const baseItem = (item.unitario * item.cantidad) - (item.descuento || 0);
       ivaPorAlicuota[alicuota].base += baseItem;
-      ivaPorAlicuota[alicuota].importe += baseItem * (alicuota / 100);
+      ivaPorAlicuota[alicuota].importe += ivaItem;
     });
 
-    // Convertir a arrays
-    const netoIVA = Object.values(ivaPorAlicuota).map(v => v.base);
-    const iva = Object.values(ivaPorAlicuota).map(v => v.importe);
+    const netoIVA = Object.values(ivaPorAlicuota).map(v => this.redondear(v.base));
+    const iva = Object.values(ivaPorAlicuota).map(v => this.redondear(v.importe));
+    const totalIVA = Object.values(ivaPorAlicuota).reduce((acc, v) => acc + v.importe, 0);
+    const totalFinal = subtotalNeto + totalImpuestosInternos + totalIVA;
 
-    const totalesActualizados = {
-      total: subtotal + impIntTotal,
+    // Construir objeto de totales con todos los campos requeridos
+    const totalesActualizados: Factura['totales'] = {
+      total: this.redondear(totalFinal),
       netoIVA,
-      netoIBr: [],
+      netoIBr: totalesActuales.netoIBr || [],
       iva,
-      impInt: impIntTotal,
-      percNac: 0,
-      percIVA: 0,
-      percIBr: 0,
-      percMuni: 0,
-      descuento: descuentoTotal,
-      textDescuento: facturaActual.totales?.textDescuento || ''
+      impInt: this.redondear(totalImpuestosInternos),
+      percNac: totalesActuales.percNac || 0,
+      percIVA: totalesActuales.percIVA || 0,
+      percIBr: totalesActuales.percIBr || 0,
+      percMuni: totalesActuales.percMuni || 0,
+      descuento: this.redondear(totalDescuentos),
+      textDescuento: totalesActuales.textDescuento || ''
     };
 
     this.facturaSource.next({
-      ...facturaActual,
+      ...actual,
       totales: totalesActualizados
     });
   }
 
-  /**
-   * Establece totales manualmente (útil para casos especiales)
-   */
   setTotales(totales: Partial<Factura['totales']>): void {
-    // const facturaActual = this.facturaSource.getValue();
-    // this.facturaSource.next({
-    //   ...facturaActual,
-    //   totales: {
-    //     ...facturaActual.totales,
-    //     ...totales
-    //   }
-    // });
+    const actual = this.facturaSource.getValue();
+    const totalesActuales = actual.totales || this.facturaInicial.totales!;
+
+    this.facturaSource.next({
+      ...actual,
+      totales: {
+        ...totalesActuales,
+        ...totales
+      } as Factura['totales']
+    });
   }
 
   // === ESTADO Y METADATOS ===
-
-  /**
-   * Establece el estado de la factura
-   */
   setEstado(estado: string): void {
-    const facturaActual = this.facturaSource.getValue();
-    this.facturaSource.next({
-      ...facturaActual,
-      estado
-    });
+    const actual = this.facturaSource.getValue();
+    this.facturaSource.next({ ...actual, estado });
   }
 
-  /**
-   * Establece el usuario que creó la factura
-   */
   setUsuarioId(usuarioId: string): void {
-    const facturaActual = this.facturaSource.getValue();
-    this.facturaSource.next({
-      ...facturaActual,
-      usuarioId
-    });
+    const actual = this.facturaSource.getValue();
+    this.facturaSource.next({ ...actual, usuarioId });
+  }
+
+  // === UTILIDADES ===
+  private redondear(valor: number): number {
+    return Math.round((valor + Number.EPSILON) * 100) / 100;
+  }
+
+  getFacturaClone(): Partial<Factura> {
+    return JSON.parse(JSON.stringify(this.facturaSource.getValue()));
   }
 
   // === CONVERSIÓN PARA FACTURACIÓN ELECTRÓNICA ===
-
-  /**
-   * Convierte la factura actual a formato FacturaElectronica
-   */
   toFacturaElectronica(tipoComprobante: number, puntoVenta: number, concepto: number): any {
     const factura = this.facturaSource.getValue();
+    const items = this.itemsService.getItemsArray();
 
-    // Calcular totales para AFIP
-    const impNeto = factura.totales?.netoIVA?.reduce((a: any, b: any) => a + b, 0) || 0;
-    const impIVA = factura.totales?.iva?.reduce((a: any, b: any) => a + b, 0) || 0;
+    const impNeto = factura.totales?.netoIVA?.reduce((a: number, b: number) => a + b, 0) || 0;
+    const impIVA = factura.totales?.iva?.reduce((a: number, b: number) => a + b, 0) || 0;
     const impTotal = factura.totales?.total || 0;
 
-    // Determinar tipo de documento
     const tipoDocCliente = this.getTipoDocumentoCliente(factura.cliente);
-
-    // Preparar items para IVA
-    const ivaItems = this.prepararItemsIVA(factura.items || []);
+    const ivaItems = this.prepararItemsIVA(items);
 
     return {
       tipoComprobante,
@@ -420,44 +316,27 @@ export class FacturaEstadoService {
     };
   }
 
-  /**
-   * Obtiene el tipo de documento del cliente
-   */
   private getTipoDocumentoCliente(cliente: any): { tipo: number; numero: string } {
     if (!cliente) return { tipo: 96, numero: '' };
-
     const doc = cliente.cuit || cliente.doc || '';
-
     if (doc.length === 11 && this.isValidCUIT(doc)) {
       return { tipo: 80, numero: doc };
-    } else if (doc.length === 8 || doc.length === 7) {
-      return { tipo: 96, numero: doc };
-    } else {
-      return { tipo: 96, numero: doc };
     }
+    return { tipo: 96, numero: doc };
   }
 
-  /**
-   * Valida si un CUIT es válido
-   */
   private isValidCUIT(cuit: string): boolean {
     if (cuit.length !== 11) return false;
-
     const base = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
     const cuitArray = cuit.split('').map(Number);
     const digito = cuitArray.pop() || 0;
-
     const suma = cuitArray.reduce((acc, val, idx) => acc + (val * base[idx]), 0);
     const resto = suma % 11;
     const digitoCalculado = resto === 0 ? 0 : resto === 1 ? 9 : 11 - resto;
-
     return digito === digitoCalculado;
   }
 
-  /**
-   * Prepara items para IVA según AFIP
-   */
-  private prepararItemsIVA(items: any[]): any[] {
+  private prepararItemsIVA(items: ItemFactura[]): any[] {
     const ivaMap: { [key: number]: { baseImp: number; importe: number } } = {};
 
     items.forEach(item => {
@@ -468,19 +347,12 @@ export class FacturaEstadoService {
       if (!ivaMap[alicuota]) {
         ivaMap[alicuota] = { baseImp: 0, importe: 0 };
       }
-
       ivaMap[alicuota].baseImp += baseItem;
       ivaMap[alicuota].importe += importeIVA;
     });
 
-    // Mapear alícuotas AFIP
     const idAlicuota: { [key: number]: number } = {
-      0: 3,   // 0%
-      10.5: 4, // 10.5%
-      21: 5,  // 21%
-      27: 6,  // 27%
-      5: 8,   // 5%
-      2.5: 9  // 2.5%
+      0: 3, 10.5: 4, 21: 5, 27: 6, 5: 8, 2.5: 9
     };
 
     return Object.entries(ivaMap).map(([alicuota, valores]) => ({
@@ -490,31 +362,11 @@ export class FacturaEstadoService {
     }));
   }
 
-  /**
-   * Obtiene fecha en formato AFIP
-   */
   private getFechaAFIP(): string {
     const hoy = new Date();
     const año = hoy.getFullYear();
     const mes = String(hoy.getMonth() + 1).padStart(2, '0');
     const dia = String(hoy.getDate()).padStart(2, '0');
     return `${año}${mes}${dia}`;
-  }
-
-  // === UTILIDADES ===
-
-  /**
-   * Verifica si la factura tiene datos
-   */
-  // tieneDatos(): boolean {
-  //   const factura = this.facturaSource.getValue();
-  //   return !!(factura.cliente?.id || factura.items?.length > 0);
-  // }
-
-  /**
-   * Obtiene una copia profunda de la factura actual
-   */
-  getFacturaClone(): Partial<Factura> {
-    return JSON.parse(JSON.stringify(this.facturaSource.getValue()));
   }
 }

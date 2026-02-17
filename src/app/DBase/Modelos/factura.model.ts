@@ -5,15 +5,16 @@ import { SyncItem, EsquemaSyncVersion, EsquemaSyncPendiente, EsquemaSyncConflict
 export interface Factura extends SyncItem {
 
   // === Datos generales ===
-  id: string        // Identificador único (ej: "FAC-1001")
-  puntoVen: number        // Punto de venta
-  numero: number        // Número de factura
-  fecha: Date          // Fecha de emisión
-  tipo: string        // Fac A, B, Nota de credito A B, etc.
-  cuit: string        // cuit del cliente   
-  nombre: string
-
-  observaciones: string        // Texto opcional
+  id: string              // Identificador único (ej: "FAC-1001")
+  puntoVenta: number      // Punto de venta
+  numero: number          // Número de factura
+  fecha: Date             // Fecha de emisión
+  docTipo: string         // Fac A, B, Nota de credito A B, etc.
+  //  docCod: number      // Codigo documento ARCA
+  cuit: string          // cuit del cliente   
+  //  codCuit: number       // Codigo CUIT o DNI de ARCA   
+  nombre: string          // Nombre del cliente
+  observaciones: string   // Texto opcional
 
   // === Cliente ===
   cliente: {
@@ -21,8 +22,6 @@ export interface Factura extends SyncItem {
     nombres: string
     apellido: string
     empresa: string
-    tipo: string
-    doc: string
     email: string
     telefono: string
     direccion: {
