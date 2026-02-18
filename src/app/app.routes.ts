@@ -89,7 +89,7 @@ export const routes: Routes = [
         component: FacturaPageComponent,
         canActivate: [SesionGuard],
         children: [
-            { path: 'emitir', component: FacturacionComponent },
+            { path: 'emitir/:tipo', component: FacturacionComponent },
         ]
     },
 

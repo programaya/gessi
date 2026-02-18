@@ -61,6 +61,10 @@ export class FacturaEstadoService implements OnDestroy {
   private facturaSource = new BehaviorSubject<Partial<Factura>>(this.facturaInicial);
   public factura$ = this.facturaSource.asObservable();
 
+  private tipoSubject = new BehaviorSubject<string | null>(null);
+  public tipo$: Observable<string | null> = this.tipoSubject.asObservable();
+
+
   constructor(private itemsService: FactItemsService) {
     this.itemsSubscription = this.itemsService.items$.subscribe(items => {
       const actual = this.facturaSource.getValue();
@@ -102,6 +106,10 @@ export class FacturaEstadoService implements OnDestroy {
     return this.itemsService.items$;
   }
 
+  getTipo(): string | null {
+    return this.tipoSubject.getValue();
+  }
+
   // === SETTERS GENERALES ===
   setFacturaCompleta(factura: Partial<Factura>): void {
     this.facturaSource.next({ ...this.facturaInicial, ...factura });
@@ -110,6 +118,10 @@ export class FacturaEstadoService implements OnDestroy {
   resetFactura(): void {
     this.itemsService.resetItems();
     this.facturaSource.next(JSON.parse(JSON.stringify(this.facturaInicial)));
+  }
+
+  setTipo(value: string): void {
+    this.tipoSubject.next(value);
   }
 
   setDatosGenerales(datos: {

@@ -7,10 +7,11 @@ import { NgClass } from '@angular/common';
 import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 
 import { version } from '@base/package.json'
+import { MatDividerModule } from '@angular/material/divider';
 
 @Component({
     selector: 'app-sidebar',
-    imports: [NgScrollbarModule, MatExpansionModule, RouterLinkActive, RouterModule, RouterLink, NgClass],
+    imports: [NgScrollbarModule, MatExpansionModule, MatDividerModule, RouterLinkActive, RouterModule, RouterLink, NgClass],
     templateUrl: './sidebar.component.html',
     styleUrl: './sidebar.component.scss'
 })

@@ -34,16 +34,41 @@
                                     shopping_cart
                                 </i>
                                 <span class="title">
-                                    Factura
+                                    Ventas
                                 </span>
                             </mat-panel-title>
                         </mat-expansion-panel-header>
                         <ul class="sidebar-sub-menu">
 
                             <li class="sidemenu-item">
-                                <a routerLink="/factura/emitir" routerLinkActive="active"
-                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                <a routerLink="/factura/emitir/F" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link  link-destacado">
                                     Emitir Facturas
+                                </a>
+                            </li>
+                            <li class="sidemenu-item">
+                                <a routerLink="/factura/emitir/C" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    Nota de Crédito
+                                </a>
+                            </li>
+                            <li class="sidemenu-item">
+                                <a routerLink="/factura/emitir/D" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    Nota de Débito
+                                </a>
+                            </li>
+                            <mat-divider></mat-divider>
+                            <li class="sidemenu-item">
+                                <a routerLink="/factura/emitir/O" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    Ordenes
+                                </a>
+                            </li>
+                            <li class="sidemenu-item">
+                                <a routerLink="/factura/emitir/P" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    Presupuestos
                                 </a>
                             </li>
                         </ul>

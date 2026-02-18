@@ -39,7 +39,7 @@ export interface Factura extends SyncItem {
     {
       id: string    // ID del producto
       codSKU: string    // código interno o SKU
-      barra: string
+      //      barra: string
       descripcion: string
       cantidad: number
       unitario: number

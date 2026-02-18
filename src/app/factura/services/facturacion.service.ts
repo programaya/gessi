@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { FactItemsService, ItemFactura } from './items.service';
 import { Producto } from '@dbTabla/producto.model';
 import { v4 as uuidv4 } from 'uuid';
+import { alicuotas } from '@serv/arca/afip.interfase'
 
 @Injectable({
     providedIn: 'root'
@@ -17,11 +18,12 @@ export class FacturacionService {
         return {
             id: uuidv4(),
             codSKU: producto.sku,
-            barra: producto.ean || '',
+            //            barra: producto.ean || '',
             descripcion: producto.nombre,
             cantidad: cantidad,
             unitario: precioUnitario,
             iva: producto.iva || 0,
+            alicuota: this.prepararIvaParaGuardar(producto.iva),
             descuento: 0,
             impInt: producto.impIntI || 0,
             total: precioUnitario * cantidad,
@@ -38,11 +40,12 @@ export class FacturacionService {
         return {
             id: uuidv4(),
             codSKU: `DESC_${descripcion}`, // Prefijo único para evitar combinación
-            barra: '',
+            //            barra: '',
             descripcion: descripcion,
             cantidad: cantidad,
             unitario: unitario,
-            iva: 0,
+            iva: 5, // Asumiendo IVA 21%
+            alicuota: this.prepararIvaParaGuardar(5), // 21% valor standar
             descuento: 0,
             impInt: 0,
             total: cantidad * unitario,
@@ -51,6 +54,17 @@ export class FacturacionService {
             servicio: true, // Marcamos como servicio para que no se combine
         };
     }
+
+    prepararIvaParaGuardar(codSeleccionado: number) {
+        const alícuota = alicuotas.find(a => a.cod === codSeleccionado);
+
+        if (!alícuota) {
+            throw new Error('Código de IVA inválido');
+        }
+
+        // Retornas solo lo necesario para persistencia
+        return alícuota.nombre
+    };
 
     agregarItem(item: ItemFactura, cantidad: number, unitario: number): void {
         console.log('Item:', item);

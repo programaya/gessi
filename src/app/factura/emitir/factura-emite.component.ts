@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FileUploadModule } from '@iplab/ngx-file-upload';
 import { NgxEditorModule } from 'ngx-editor';
@@ -26,6 +26,11 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { FacturaFormaComponent } from "./forma/factura-forma.component";
 import { FacturaDetalleComponent } from "./detalle/factura-detalle.component";
 import { FacturarBotonComponent } from './facturar/facturar-boton.component';
+import { FacturaEstadoService } from '../services/factura-estado.service';
+import { Subscription } from 'rxjs';
+
+// Constante de mapeo
+import { TIPOS_COMPROBANTE, TipoComprobanteKey } from '../services/tipo-comprobante'
 
 @Component({
   selector: 'app-factura',
@@ -62,9 +67,43 @@ import { FacturarBotonComponent } from './facturar/facturar-boton.component';
     FacturarBotonComponent
   ],
 })
-export class FacturacionComponent implements OnInit {
+export class FacturacionComponent implements OnInit, OnDestroy {
+
+  #route = inject(ActivatedRoute);
+  #facturaEstado = inject(FacturaEstadoService);
+  #subscriptions = new Subscription();
+
+  comprobante: string = '';
+
 
   constructor() { }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    // ✅ Escucha cambios reactivos en el parámetro 
+    const routeSub = this.#route.paramMap.subscribe((params: any) => {
+
+      const tipo = params.get('tipo') || '';
+      this.#facturaEstado.setTipo(tipo);
+
+      // ✅ Asigna nombre legible a variable local para la vista
+      this.comprobante = this._getNombreComprobante(tipo);
+
+    });
+
+    this.#subscriptions.add(routeSub);
+  }
+
+  ngOnDestroy(): void {
+    // ✅ Limpieza de suscripciones para evitar memory leaks
+    this.#subscriptions.unsubscribe();
+  }
+
+  /**
+   * Mapea código de comprobante a nombre legible
+   * @param codigo - Código de una letra (F, C, D, O, P)
+   * @returns Nombre descriptivo o el mismo código si no está mapeado
+   */
+  private _getNombreComprobante(codigo: string): string {
+    return TIPOS_COMPROBANTE[codigo as TipoComprobanteKey] || codigo;
+  }
 }

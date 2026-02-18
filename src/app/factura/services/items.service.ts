@@ -6,11 +6,12 @@ import { v4 as uuidv4 } from 'uuid';
 export interface ItemFactura {
   id: string;
   codSKU: string;
-  barra: string;
+  //  barra: string;
   descripcion: string;
   cantidad: number;
   unitario: number;
   iva: number;
+  alicuota: string
   descuento: number;
   impInt: number;
   total: number;
@@ -43,10 +44,11 @@ export class FactItemsService {
     const itemFormateado: ItemFactura = {
       id: item.id || uuidv4(),
       codSKU: item.codSKU || '',
-      barra: item.barra || '',
+      //      barra: item.barra || '',
       descripcion: item.descripcion || '',
       cantidad: cantidad || 1,
       unitario: unitario || 0,
+      alicuota: item.alicuota || '',
       iva: item.iva || 0,
       descuento: item.descuento || 0,
       impInt: item.impInt || 0,
