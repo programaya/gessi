@@ -133,6 +133,21 @@ export class FacturacionService {
         return 0; // Valor por defecto si no se encuentra
     }
 
+    // private obtenerPrecioUnitarioPorProductoYSku(sku: string, cantidadTotal: number): number {
+    //     // 1. Intentar obtener el producto completo desde el catálogo por SKU
+    //     const producto = this._productoService.getProductoBySku(sku);
+
+    //     if (producto) {
+    //         // 2. Reutilizar la lógica ya probada de precios condicionales
+    //         return this.obtenerPrecioUnitario(producto, cantidadTotal);
+    //     }
+
+    //     // 3. Fallback: buscar en items actuales si no está en catálogo
+    //     // (útil para productos temporales o no registrados)
+    //     const item = this.itemsService.getItemsArray().find(i => i.codSKU === sku);
+    //     return item?.unitario || 0;
+    // }
+
     private calcularNeto(precioUnitario: number, iva: number): number {
         // Calcula el neto basado en la alicuota de IVA
         // Ej: Si IVA es 21%, el neto = precioUnitario / 1.21
