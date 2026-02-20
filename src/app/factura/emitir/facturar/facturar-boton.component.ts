@@ -85,7 +85,7 @@ export class FacturarBotonComponent implements OnInit {
 
 
         const credenciales = await this._credencial();
-        const tipoComprobante = await this._tipoComprobante("F");
+        const tipoComprobante = await this._tipoComprobante();
 
 
         console.log("ITEMS", this.items)
@@ -128,18 +128,20 @@ export class FacturarBotonComponent implements OnInit {
         return hayProductos ? TIPOS_CONCEPTO.PRODUCTOS : TIPOS_CONCEPTO.SERVICIOS;
     }
 
-    private async _tipoComprobante(tipo: string = 'F'): Promise<number> {
+    private async _tipoComprobante(): Promise<number> {
 
         // Obtener datos de la factura actual
         const cuitCliente = this.facturaActual.cuit || null;
         const facturaM = this.facturaActual.datos || null  // todo: Factura M
+        const tipo = this._facturaEstadoService.getTipo() || 'FA';  // 'F' por defecto, puede ser 'C' o 'D'
+        const letra = tipo[0]
 
         // Validar tipo de responsable según IVA
         if (this.cuentaDatos.fiscal.iva === 1) {  // Responsable Inscripto
             // Para Responsable Inscripto: si cliente es tipo 1 o 4 → Factura A, sino → Factura B
             if (cuitCliente === 1 || cuitCliente === 4) {
                 // Cliente tipo 1 o 4 con Responsable Inscripto
-                switch (tipo) {
+                switch (letra) {
                     case 'F':
                         if (facturaM) {
                             return TIPOS_COMPROBANTE.FACTURA_M;

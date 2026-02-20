@@ -51,12 +51,12 @@ export class FactItemsService {
       unitario: unitario || 0,
       ivaCod: item.ivaCod || 0,
       ivaPor: item.ivaPor || 0,
-      ivaImp: item.ivaImp || 0,
-      descuento: item.descuento || 0,
-      impInt: item.impInt || 0,
+      ivaImp: (cantidad || 1) * (item.ivaImp || 0),
+      descuento: (cantidad || 1) * (item.descuento || 0),
+      impInt: (cantidad || 1) * (item.impInt || 0),
       total: (cantidad || 1) * (unitario || 0),
       unidad: item.unidad || '',
-      neto: item.neto || 0,
+      neto: (cantidad || 1) * (item.neto || 0),
       servicio: item.servicio || false,
       esBalanza: item.esBalanza || false
     };
@@ -82,6 +82,11 @@ export class FactItemsService {
       const item = { ...currentItems[index] };
       if (cantidad !== undefined) item.cantidad = cantidad;
       if (unitario !== undefined) item.unitario = unitario;
+
+      item.ivaImp = item.cantidad * item.ivaImp
+      item.descuento = item.cantidad * item.descuento;
+      item.impInt = item.cantidad * item.impInt;
+      item.neto = item.cantidad * item.neto;
       item.total = item.cantidad * item.unitario;
 
       const newItems = [...currentItems];
@@ -102,6 +107,11 @@ export class FactItemsService {
         id: id,
         cantidad: cantidad,
         unitario: unitario,
+
+        ivaImp: cantidad * item.ivaImp,
+        descuento: cantidad * item.descuento,
+        impInt: cantidad * item.impInt,
+        neto: cantidad * item.neto,
         total: cantidad * unitario
       };
 

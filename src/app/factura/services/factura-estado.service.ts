@@ -19,7 +19,8 @@ export class FacturaEstadoService implements OnDestroy {
     puntoVenta: 0,
     numero: 0,
     fecha: new Date(),
-    tipo: 'FB',
+    codTipo: 'FB',
+    docCod: 6,
     cuit: '1',
     nombre: 'Cons. Final',
     observaciones: '',
@@ -302,7 +303,7 @@ export class FacturaEstadoService implements OnDestroy {
 
   // === UTILIDADES ===
   private redondear(valor: number): number {
-    return Math.round((valor + Number.EPSILON) * 100) / 100;
+    return Math.round(valor * 100) / 100;
   }
 
   getFacturaClone(): Partial<Factura> {
