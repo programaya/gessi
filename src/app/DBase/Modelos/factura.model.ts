@@ -43,7 +43,9 @@ export interface Factura extends SyncItem {
       descripcion: string
       cantidad: number
       unitario: number
-      iva: number
+      ivaCod: number   // código de IVA según ARCA (ej: 5, 21, 10.5, 0)
+      ivaPor: number   // alícuota de IVA aplicada al ítem (ej: 21, 10.5, 0)
+      ivaImp: number   // monto de IVA aplicado al ítem
       descuento: number    // descuento por ítem
       impInt: number    // impuesto Interno aplicado al ítem
       total: number     // subtotal del ítem (cantidad * precio - descuento + impuesto)

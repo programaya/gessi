@@ -208,6 +208,9 @@ export class FacturaEstadoService implements OnDestroy {
 
   // === TOTALES (CORREGIDO) ===
   recalcularTotales(): void {
+
+    console.log("Recalculando totales...");
+
     const items = this.itemsService.getItemsArray();
     const actual = this.facturaSource.getValue();
 
@@ -228,7 +231,7 @@ export class FacturaEstadoService implements OnDestroy {
     const ivaPorAlicuota: { [key: number]: { base: number; importe: number } } = {};
 
     items.forEach((item: ItemFactura) => {
-      const alicuota = item.iva || 21;
+      const alicuota = item.ivaPor || 21;
       const descuentoItem = item.descuento || 0;
       const impIntItem = item.impInt || 0;
 
@@ -363,7 +366,7 @@ export class FacturaEstadoService implements OnDestroy {
     const ivaMap: { [key: number]: { baseImp: number; importe: number } } = {};
 
     items.forEach(item => {
-      const alicuota = item.iva || 21;
+      const alicuota = item.ivaCod || 21;
       const baseItem = (item.unitario * item.cantidad) - (item.descuento || 0);
       const importeIVA = baseItem * (alicuota / 100);
 

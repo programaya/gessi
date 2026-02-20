@@ -10,8 +10,9 @@ export interface ItemFactura {
   descripcion: string;
   cantidad: number;
   unitario: number;
-  iva: number;
-  alicuota: string
+  ivaCod: number;       // código de IVA según ARCA (ej: 5, 21, 10.5, 0)
+  ivaPor: number;       // alícuota de IVA aplicada al ítem (ej: 21, 10.5, 0)
+  ivaImp: number;       // monto de IVA aplicado al ítem
   descuento: number;
   impInt: number;
   total: number;
@@ -48,8 +49,9 @@ export class FactItemsService {
       descripcion: item.descripcion || '',
       cantidad: cantidad || 1,
       unitario: unitario || 0,
-      alicuota: item.alicuota || '',
-      iva: item.iva || 0,
+      ivaCod: item.ivaCod || 0,
+      ivaPor: item.ivaPor || 0,
+      ivaImp: item.ivaImp || 0,
       descuento: item.descuento || 0,
       impInt: item.impInt || 0,
       total: (cantidad || 1) * (unitario || 0),

@@ -220,7 +220,7 @@ export class FacturaItemsHelper {
 
         // Calcular nuevos valores
         // Nota: acceder a método privado del servicio (mismo comportamiento que antes)
-        const nuevoNeto = (this.facturacionService as any)['calcularNeto'](unitario, itemOriginal.iva);
+        const nuevoNeto = (this.facturacionService as any)['calcularNeto'](unitario, itemOriginal.ivaPor);
         const nuevoTotal = cantidad * unitario;
 
         // Crear item actualizado manteniendo propiedades originales
