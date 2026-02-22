@@ -302,7 +302,7 @@ export class FacturaEstadoService implements OnDestroy {
   }
 
   // === UTILIDADES ===
-  private redondear(valor: number): number {
+  redondear(valor: number): number {
     return Math.round(valor * 100) / 100;
   }
 

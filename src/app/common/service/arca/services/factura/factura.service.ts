@@ -129,7 +129,7 @@ export interface RespuestaFactura {
 @Injectable({
     providedIn: 'root'
 })
-export class FacturacionService {
+export class ArcaFacturacionService {
     private readonly API_URL = '/api/facturacion/emitir'; // Ajustar según tu configuración
 
     constructor(private http: HttpClient) { }
@@ -141,7 +141,7 @@ export class FacturacionService {
      */
     emitirFactura(factura: FacturaElectronica): Observable<RespuestaFactura> {
         const body = {
-            credenciales: this.obtenerCredenciales(),
+            credenciales: this._obtenerCredenciales(),
             factura,
             demo: this.esAmbienteDemo()
         };
@@ -240,7 +240,7 @@ export class FacturacionService {
     /**
      * Obtiene credenciales desde el almacenamiento local
      */
-    private obtenerCredenciales(): any {
+    private _obtenerCredenciales(): any {
         const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
         const cuenta = JSON.parse(localStorage.getItem('cuentaActiva') || '{}');
 

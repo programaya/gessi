@@ -19,8 +19,15 @@ export class FacturacionService {
     crearItemDesdeProducto(producto: Producto, cantidad: number = 1, esBalanza: boolean = false): ItemFactura {
         // ✅ Pasar 'esBalanza' a la lógica de precios
         const precioUnitario = this.obtenerPrecioUnitario(producto, cantidad, esBalanza);
-        const neto = this.calcularNeto(precioUnitario * cantidad, producto.iva || 0);
         const alicuota = this.prepararIvaParaGuardar(producto.iva || 0);
+        const neto = this.calcularNeto(precioUnitario * cantidad, alicuota.porcentaje || 21);
+
+        console.log('Creando item desde producto:', producto);
+        console.log('Cantidad:', cantidad);
+        console.log('Precio unitario calculado:', precioUnitario);
+        console.log('Alícuota seleccionada:', alicuota);
+        console.log('Neto calculado:', neto);
+
 
         return {
             id: uuidv4(),
@@ -31,7 +38,7 @@ export class FacturacionService {
 
             ivaCod: alicuota.codigo,       // código de IVA según ARCA (ej: 5, 21, 10.5, 0)
             ivaPor: alicuota.porcentaje,   // alícuota de IVA aplicada al ítem (ej: 21, 10.5, 0)
-            ivaImp: this.redondear((precioUnitario * cantidad * alicuota.porcentaje) / 100), // monto de IVA aplicado al ítem
+            ivaImp: this.redondear((precioUnitario - neto) * cantidad), // monto de IVA aplicado al ítem
 
             descuento: 0,
             impInt: this.redondear(producto.impIntI * cantidad) || 0,
@@ -55,7 +62,7 @@ export class FacturacionService {
             unitario: unitario,
             ivaCod: alicuota.codigo,       // código de IVA según ARCA (ej: 5, 21, 10.5, 0)
             ivaPor: alicuota.porcentaje,   // alícuota de IVA aplicada al ítem (ej: 21, 10.5, 0)
-            ivaImp: this.redondear((neto * cantidad * alicuota.porcentaje) / 100), // monto de IVA aplicado al ítem
+            ivaImp: this.redondear((unitario - neto) * cantidad), // monto de IVA aplicado al ítem
             descuento: 0,
             impInt: 0,
             total: this.redondear(cantidad * unitario),
@@ -152,7 +159,8 @@ export class FacturacionService {
 
     private calcularNeto(precioUnitario: number, alicuota: number): number {
         const iva = alicuota / 100;
-        return this.redondear(precioUnitario / (1 + iva));
+        const neto = this.redondear(precioUnitario / (1 + iva));
+        return neto;
     }
 
     private redondear(valor: number): number {
