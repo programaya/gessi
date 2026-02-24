@@ -2,8 +2,8 @@
 
 import { Injectable } from '@angular/core';
 import { ComprobanteEmitter } from './comprobante-emitter.interface';
-import { ArcaEmitter } from './arca.emitter';
-import { ReciboInternoEmitter } from './recibo-interno.emitter';
+import { ArcaEmitter } from './arca-emitter';
+import { NoFiscalEmitter } from './nofiscal-emitter';
 
 @Injectable({ providedIn: 'root' })
 export class EmitterFactory {
@@ -11,9 +11,9 @@ export class EmitterFactory {
 
     constructor(
         arcaEmitter: ArcaEmitter,
-        reciboInternoEmitter: ReciboInternoEmitter
+        noFiscalEmitter: NoFiscalEmitter
     ) {
-        this.emitters = [arcaEmitter, reciboInternoEmitter];
+        this.emitters = [arcaEmitter, noFiscalEmitter];
     }
 
     getEmitter(tipo: string): ComprobanteEmitter {
