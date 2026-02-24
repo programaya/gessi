@@ -145,10 +145,10 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const emitter = this.emitterFactory.getEmitter(tipo);
 
       // ✅ 8. Emitir usando el emitter correcto
-      emitter.emitir(facturaARCA).subscribe({
-        next: (response) => this.manejarRespuestaARCA(response, facturaARCA),
-        error: (err) => this.manejarError(err)
-      });
+      // emitter.emitir(facturaARCA).subscribe({
+      //   next: (response) => this.manejarRespuestaARCA(response, facturaARCA),
+      //   error: (err) => this.manejarError(err)
+      // });
 
     } catch (error) {
       this.manejarError(error);

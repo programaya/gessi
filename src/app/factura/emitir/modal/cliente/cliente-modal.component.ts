@@ -68,7 +68,7 @@ export class ClienteModalComponent implements OnInit {
     cargandoClienteDuplicado: boolean = false; // ← Flag para mostrar spinner
 
     // Responsables de IVA (para el select)
-    // responsables: any = responsables;
+    responsables: any = responsables;
 
 
     constructor(

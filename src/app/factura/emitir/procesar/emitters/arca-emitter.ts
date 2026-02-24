@@ -9,12 +9,13 @@ import { ComprobanteEmitter } from './comprobante-emitter.interface';
 export class ArcaEmitter implements ComprobanteEmitter {
     constructor(private arcaService: ArcaService) { }
 
-    emitir(comprobante: FacturaElectronica) {
-        return this.arcaService.enviarFactura(comprobante);
-    }
+    // emitir(comprobante: FacturaElectronica) {
+    //     return  this.arcaService.enviarFactura(comprobante);
+    // }
 
     soportaTipo(tipo: string): boolean {
         // Tipos que requieren AFIP: F, C, D (Factura, NC, ND)
         return ['F', 'C', 'D'].includes(tipo);
     }
 }
+

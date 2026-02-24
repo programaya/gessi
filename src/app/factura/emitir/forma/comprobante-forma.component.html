@@ -24,8 +24,8 @@
 
         <!-- Botón Cliente -->
         <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" matTooltip="Datos del Cliente">
-          <mat-icon [class.text-daxa]="clienteFactura?.cuit" [class.text-muted]="!clienteFactura?.cuit">
-            {{ clienteFactura?.cuit ? 'person' : 'person_off' }}
+          <mat-icon [class.text-daxa]="comprobanteForm?.cuit" [class.text-muted]="!clienteComprobante?.cuit">
+            {{ comprobanteForm?.cuit ? 'person' : 'person_off' }}
           </mat-icon>
         </button>
 
@@ -62,7 +62,8 @@
   <mat-card-content>
     <!-- Agrupamos el formulario y el botón send en un contenedor flex -->
     <div class="d-flex flex-column"> <!-- O flex-row si quieres que estén en la misma línea -->
-      <form [formGroup]="facturaForm" #formDirective="ngForm" (ngSubmit)="edicion ? actualizarItem() : agregarItem()">
+      <form [formGroup]="comprobanteForm" #formDirective="ngForm"
+        (ngSubmit)="edicion ? actualizarItem() : agregarItem()">
         <div class="d-flex flex-nowrap gap-15 mb-25" style="flex-wrap: wrap;">
 
           <div class="flex-grow-1 min-width-200">
