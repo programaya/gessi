@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs'; // Importamos Subject
 import { v4 as uuidv4 } from 'uuid';
 
-export interface ItemFactura {
+export interface ItemComprobante {
   id: string;
   codSKU: string;
   //  barra: string;
@@ -25,10 +25,10 @@ export interface ItemFactura {
 @Injectable({
   providedIn: 'root'
 })
-export class FactItemsService {
+export class CompItemsService {
 
   // BehaviorSubject para almacenar y emitir los items
-  private itemsSubject = new BehaviorSubject<ItemFactura[]>([]);
+  private itemsSubject = new BehaviorSubject<ItemComprobante[]>([]);
   public items$ = this.itemsSubject.asObservable();
 
   // Para almacenar los totales
@@ -36,13 +36,13 @@ export class FactItemsService {
   public total$ = this.totalSubject.asObservable();
 
   // Nuevo Subject para notificar la edición de un item
-  editarItemSubject = new Subject<{ item: ItemFactura, index: number }>();
+  editarItemSubject = new Subject<{ item: ItemComprobante, index: number }>();
 
   constructor() { }
 
   // Agregar un item
-  agregaItem(item: ItemFactura, cantidad: number, unitario: number) {
-    const itemFormateado: ItemFactura = {
+  agregaItem(item: ItemComprobante, cantidad: number, unitario: number) {
+    const itemFormateado: ItemComprobante = {
       id: item.id || uuidv4(),
       codSKU: item.codSKU || '',
       //      barra: item.barra || '',
@@ -97,12 +97,12 @@ export class FactItemsService {
   }
 
   // Actualizar un item existente
-  actualizarItem(id: string, item: ItemFactura, cantidad: number, unitario: number) {
+  actualizarItem(id: string, item: ItemComprobante, cantidad: number, unitario: number) {
     const currentItems = this.itemsSubject.value;
     const index = currentItems.findIndex(i => i.id === id);
 
     if (index !== -1) {
-      const itemActualizado: ItemFactura = {
+      const itemActualizado: ItemComprobante = {
         ...item,
         id: id,
         cantidad: cantidad,
@@ -123,7 +123,7 @@ export class FactItemsService {
   }
 
   // Buscar items por SKU que puedan ser combinados (no de balanza y cantidad entera)
-  getItemsCombinablesBySku(sku: string): ItemFactura[] {
+  getItemsCombinablesBySku(sku: string): ItemComprobante[] {
     return this.itemsSubject.value.filter(item =>
       item.codSKU === sku &&
       !item.esBalanza &&
@@ -132,7 +132,7 @@ export class FactItemsService {
   }
 
   // Buscar item por SKU (excluyendo items de balanza y con cantidad fraccionaria)
-  getItemCombinableBySku(sku: string): ItemFactura | undefined {
+  getItemCombinableBySku(sku: string): ItemComprobante | undefined {
     return this.itemsSubject.value.find(item =>
       item.codSKU === sku &&
       !item.esBalanza &&
@@ -150,12 +150,12 @@ export class FactItemsService {
   }
 
   // Obtener items
-  getItems(): Observable<ItemFactura[]> {
+  getItems(): Observable<ItemComprobante[]> {
     return this.items$;
   }
 
   // Obtener items como array
-  getItemsArray(): ItemFactura[] {
+  getItemsArray(): ItemComprobante[] {
     return this.itemsSubject.value;
   }
 
@@ -165,7 +165,7 @@ export class FactItemsService {
   }
 
   // Actualizar total
-  private actualizarTotal(items: ItemFactura[]) {
+  private actualizarTotal(items: ItemComprobante[]) {
     const total = items.reduce((sum, item) => sum + item.total, 0);
     this.totalSubject.next(total);
   }

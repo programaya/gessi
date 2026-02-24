@@ -2,7 +2,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import {
-  ArcaCredentials,
+  ArcaCredenciales,
   ArcaResponse,
   FacturaElectronica,
   // SolicitudConsultaPadronA13,
@@ -15,7 +15,7 @@ import { isPlatformBrowser } from '@angular/common';
 
 // Interfaz local
 interface ArcaRequest {
-  credentials: ArcaCredentials;
+  credentials: ArcaCredenciales;
   demo?: boolean;
   factura: FacturaElectronica;
 }
@@ -43,7 +43,7 @@ export class ArcaService {
   }
 
   enviarFactura(
-    credenciales: ArcaCredentials,
+    credenciales: ArcaCredenciales,
     factura: FacturaElectronica
   ): Observable<ArcaResponse> {
     const functionUrl = this._demo

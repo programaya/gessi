@@ -26,7 +26,7 @@ import { FacElecPageComponent } from './facturaElectronica/fe-page.component';
 import { CertUploadComponent } from './facturaElectronica/certUpload/certUpload.component';
 import { FEComponent } from './facturaElectronica/fe/fe.component';
 import { FacturaPageComponent } from './factura/factura-page.component';
-import { FacturacionComponent } from './factura/emitir/factura-emite.component';
+import { FacturacionComponent } from './factura/emitir/comprobante-emite.component';
 import { PricingPageComponent } from './pricing-page/pricing-page.component';
 
 // Perfil

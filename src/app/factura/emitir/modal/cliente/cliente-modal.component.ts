@@ -1,3 +1,5 @@
+// factura/emitir/modal/cliente/cliente-modal.component.ts
+
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
@@ -25,8 +27,8 @@ import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 // Modelos
 import { Cliente } from '@dbTabla/clientes.model';
 import { responsables } from '@serv/arca/afip.interfase';
-import { ClienteFactura } from '@dbTabla/factura.model';
-import { Factura } from '@base/src/app/DBase/Modelos/factura.model';
+// import { ClienteFactura } from '@dbTabla/factura.model';
+// import { Factura } from '@base/src/app/DBase/Modelos/factura.model';
 
 export interface ClienteModalData {
     clienteActual?: any; // Datos del cliente ya cargado (si existe)
@@ -66,7 +68,7 @@ export class ClienteModalComponent implements OnInit {
     cargandoClienteDuplicado: boolean = false; // ← Flag para mostrar spinner
 
     // Responsables de IVA (para el select)
-    responsables: any = responsables;
+    // responsables: any = responsables;
 
 
     constructor(

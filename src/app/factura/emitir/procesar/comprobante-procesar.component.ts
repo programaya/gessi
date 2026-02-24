@@ -1,14 +1,22 @@
+// src/app/facturas/emitir/procesar/comprobante-procesar.component.ts
+
 import { NgClass } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service';
-import { FacturaEstadoService } from '../../services/factura-estado.service';
+import { FacturaEstadoService } from '../../services/comprobante-estado.service';
 import { TIPOS_COMPROBANTE, TIPOS_CONCEPTO } from '@serv/arca/services/factura/factura.service';
 import { Subscription } from 'rxjs';
-import { FactItemsService, ItemFactura } from '../../services/items.service';
-import { ArcaFacturacionService, FacturaElectronica, RespuestaFactura } from '@serv/arca/services/factura/factura.service';
+
+import { FactItemsService, ItemFactura } from '../../services/comprobante-items.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import {
+    FacturaElectronica,
+    RespuestaFactura
+} from '@cf/factura/arca/modelos';
+import { EmitterFactory } from './emitters/emitter.factory';
+import { ComprobanteEmitter } from './emitters/comprobante-emitter.interface';
 
 @Component({
     selector: 'app-factura-boton',
@@ -36,7 +44,7 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
         private _usuarioService: DipsUsuarioService,
         private _facturaEstadoService: FacturaEstadoService,
         private _itemService: FactItemsService,
-        private _arcaService: ArcaFacturacionService, // Inyección del servicio ARCA
+        private emitterFactory: EmitterFactory, // ✅ Inyección de la fábrica
         private snackBar: MatSnackBar
     ) { }
 
@@ -78,14 +86,13 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
 
         try {
             // Validaciones iniciales
-            // lectura de factura actual
             this._facturaEstadoService.setPuntoVenta(this.puntoVenta);   // Punto de Venta
             this.facturaActual = this._facturaEstadoService.getFacturaActual();
 
             this._validarFactura();
 
             // 1. Determinar tipo de comprobante
-            const tipoComprobante = await this._tipoComprobante();
+            const tipo = this._facturaEstadoService.getTipo() || 'F';
 
             // 2. Determinar concepto (productos/servicios)
             const concepto = this._determinarTipoConcepto(this.items);
@@ -100,15 +107,6 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
                 ivaAgrupado
             } = this._calcularTotales(this.items);
 
-            console.log('Totales calculados:', {
-                impNeto,
-                impIVA,
-                impTotal,
-                impTotConc,
-                impOpEx,
-                ivaAgrupado
-            });
-
             // 4. Procesar datos del cliente
             const { tipoDocumento, nroDocumento } = this._procesarDatosCliente();
 
@@ -118,12 +116,12 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
 
             // 6. Construir objeto FacturaElectronica
             const facturaARCA: FacturaElectronica = {
-                tipoComprobante,
+                tipoComprobante: await this._tipoComprobante(),
                 puntoVenta: this.puntoVenta,
                 concepto,
                 tipoDocumento,
                 nroDocumento,
-                cbteDesde: this.facturaActual.numero, // Número de comprobante
+                cbteDesde: this.facturaActual.numero,
                 cbteHasta: this.facturaActual.numero,
                 cbteFecha,
                 impTotal,
@@ -131,9 +129,6 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
                 impIVA,
                 impTotConc,
                 impOpEx,
-                impTrib: 0, // En este ejemplo no hay otros tributos
-                monId: 'PES',
-                monCotiz: 1,
                 iva: ivaAgrupado,
                 // Campos opcionales según el caso
                 ...(concepto === TIPOS_CONCEPTO.SERVICIOS && {
@@ -147,13 +142,14 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
                 })
             };
 
-            console.log('Factura ARCA a emitir:', facturaARCA);
+            // ✅ 7. Obtener el emitter adecuado según el tipo
+            const emitter = this.emitterFactory.getEmitter(tipo);
 
-            // 7. Emitir factura a través del servicio
-            const respuesta = await this._arcaService.emitirFactura(facturaARCA).toPromise();
-
-            // 8. Manejar respuesta
-            this.manejarRespuestaARCA(respuesta, facturaARCA);
+            // ✅ 8. Emitir usando el emitter correcto
+            emitter.emitir(facturaARCA).subscribe({
+                next: (response) => this.manejarRespuestaARCA(response, facturaARCA),
+                error: (err) => this.manejarError(err)
+            });
 
         } catch (error) {
             this.manejarError(error);
@@ -181,19 +177,8 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
     }
 
     private _procesarDatosCliente(): { tipoDocumento: number; nroDocumento: string } {
-
-        const cuitOriginal = (this.facturaActual.cuit === null ||
-            this.facturaActual.cuit === "" ||
-            this.facturaActual.cuit === undefined) ? 1 : this.facturaActual.cuit;
-
+        const cuitOriginal = this.facturaActual.cuit || '1';
         const cuitLimpio = cuitOriginal.replace(/\D/g, '');
-
-        console.log('CUIT original:', this.facturaActual.cuit, ' - CUIT limpio:', cuitLimpio, ' - original:', cuitOriginal);
-
-        // Validar formato
-        // if (!/^\d{11}$/.test(cuitLimpio) && !/^\d{8}$/.test(cuitLimpio)) {
-        //     throw new Error('CUIT/DNI del cliente inválido');
-        // }
 
         // Determinar tipo de documento
         const tipoDocumento = cuitLimpio.length === 11 ? 80 : 96; // 80=CUIT, 96=DNI
@@ -222,8 +207,6 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
             impNeto = this._facturaEstadoService.redondear(impNeto + baseImp);
             impIVA = this._facturaEstadoService.redondear(impIVA + importeIVA);
             impTotal = this._facturaEstadoService.redondear(impTotal + totalItem);
-
-            console.log(`Totales acumulados hasta ahora - Neto: ${impNeto}, IVA: ${impIVA}, Total: ${impTotal}`);
 
             // Agrupar IVA por alícuota
             if (!ivaMap[item.ivaCod]) {
@@ -278,12 +261,11 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
     }
 
     private async _tipoComprobante(): Promise<number> {
-
         // Obtener datos de la factura actual
         const cuitCliente = this.facturaActual.cuit || null;
-        const facturaM = this.cuentaDatos.datos || null  // todo: Factura M
-        const tipo = this._facturaEstadoService.getTipo() || 'FA';  // 'F' por defecto, puede ser 'C' o 'D'
-        const letra = tipo[0]
+        const facturaM = this.cuentaDatos.datos || null;
+        const tipo = this._facturaEstadoService.getTipo() || 'F';
+        const letra = tipo[0];
 
         // Validar tipo de responsable según IVA
         if (this.cuentaDatos.fiscal.iva === 1) {  // Responsable Inscripto
@@ -317,7 +299,7 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
             }
         } else if (this.cuentaDatos.fiscal.iva === 6) {  // Monotributista
             // Para Monotributista siempre emite tipo B
-            switch (tipo) {
+            switch (letra) {
                 case 'F':
                     return TIPOS_COMPROBANTE.FACTURA_B;
                 case 'C':
@@ -335,47 +317,31 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
     }
 
     private manejarRespuestaARCA(
-        respuesta: RespuestaFactura | undefined,
+        respuesta: RespuestaFactura,
         facturaARCA: FacturaElectronica
-
     ): void {
-        if (!respuesta) {
-            this.snackBar.open(
-                'No se recibió respuesta del servicio de facturación. Verifica tu conexión.',
-                'Cerrar',
-                {
-                    duration: 5000,
-                    panelClass: ['snack-error'],
-                    verticalPosition: 'top'
-                }
-            );
-            console.error('Respuesta ARCA indefinida - posible error de conexión');
-            return;
-        }
-
         if (respuesta.success) {
             // Éxito: mostrar CAE y actualizar estado
-            const mensaje = `Factura emitida con éxito. CAE: ${this._arcaService.formatearCAE(respuesta.cae)}`;
+            const mensaje = `Comprobante emitido con éxito. Número: ${respuesta.numero}`;
             this.snackBar.open(mensaje, 'Cerrar', {
                 duration: 5000,
                 panelClass: ['snack-success']
             });
 
-            // Aquí actualizarías tu factura en la base de datos con el CAE
-            console.log('Factura emitida:', {
-                cae: respuesta.cae,
-                vencimiento: respuesta.caeFechaVencimiento,
+            console.log('Comprobante emitido:', {
                 numero: respuesta.numero,
-                tipo: this._arcaService.getDescripcionTipoComprobante(facturaARCA.tipoComprobante)
+                tipo: facturaARCA.tipoComprobante
             });
 
         } else {
             // Errores de AFIP: mostrar detalles específicos
-            let mensajeError = 'Error al emitir factura';
+            let mensajeError = 'Error al emitir comprobante';
 
             if (respuesta.observaciones?.length) {
-                const observaciones = this._arcaService.getObservacionesFormateadas(respuesta);
-                mensajeError = `⚠️ Errores de AFIP:\n${observaciones.join('\n')}`;
+                const observaciones = respuesta.observaciones.map(obs =>
+                    `Código ${obs.code}: ${obs.msg}`
+                ).join('\n');
+                mensajeError = `⚠️ Errores:\n${observaciones}`;
             } else if (respuesta.error) {
                 mensajeError = `Error: ${respuesta.error}`;
                 if (respuesta.details) mensajeError += `\nDetalles: ${respuesta.details}`;
@@ -387,12 +353,12 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
                 verticalPosition: 'top'
             });
 
-            console.error('Error de AFIP:', respuesta);
+            console.error('Error:', respuesta);
         }
     }
 
     private manejarError(error: any): void {
-        let mensaje = 'Error inesperado al emitir factura';
+        let mensaje = 'Error inesperado al emitir comprobante';
 
         if (error instanceof Error) {
             mensaje = error.message;
@@ -402,11 +368,11 @@ export class FacturarBotonComponent implements OnInit, OnDestroy {
 
         // Errores específicos de validación
         if (mensaje.includes('CUIT')) {
-            mensaje = 'El CUIT/DNI del cliente es inválido. Debe tener 11 dígitos para CUIT o 8 para DNI.';
+            mensaje = 'El CUIT/DNI del cliente es inválido.';
         } else if (mensaje.includes('Punto de venta')) {
             mensaje = 'El punto de venta debe ser un número entre 1 y 9999.';
         } else if (mensaje.includes('ítem')) {
-            mensaje = 'La factura debe tener al menos un producto o servicio.';
+            mensaje = 'El comprobante debe tener al menos un producto o servicio.';
         }
 
         this.snackBar.open(mensaje, 'Cerrar', {

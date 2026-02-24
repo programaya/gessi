@@ -3,7 +3,7 @@
 /** 
  * Credenciales necesarias para autenticarse con los servicios web de ARCA.
  */
-export interface ArcaCredentials {
+export interface ArcaCredenciales {
 
   certUrl: string;// URL del certificado público (.crt) 
   keyUrl: string; // URL de la clave privada (.key)

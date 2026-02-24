@@ -1,3 +1,4 @@
+// facturas/factura-page.component.ts
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
@@ -7,4 +8,4 @@ import { RouterOutlet } from '@angular/router';
     templateUrl: './factura-page.component.html',
     styleUrl: './factura-page.component.scss'
 })
-export class FacturaPageComponent {}
+export class FacturaPageComponent { }

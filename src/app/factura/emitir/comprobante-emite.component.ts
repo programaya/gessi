@@ -1,3 +1,4 @@
+// facturas/emitir/comprobante-emite.component.ts
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -23,19 +24,19 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatDialogModule } from '@angular/material/dialog';
 
 // Componentes propios
-import { FacturaFormaComponent } from "./forma/factura-forma.component";
-import { FacturaDetalleComponent } from "./detalle/factura-detalle.component";
-import { FacturarBotonComponent } from './facturar/facturar-boton.component';
-import { FacturaEstadoService } from '../services/factura-estado.service';
+import { ComprobanteFormaComponent } from "./forma/comprobante-forma.component";
+import { ComprobanteDetalleComponent } from "./detalle/comprobante-detalle.component";
+import { ComprobanteProcesarComponent } from './procesar/comprobante-procesar.component';
+import { ComprobanteEstadoService } from '../services/comprobante-estado.service';
 import { Subscription } from 'rxjs';
 
 // Constante de mapeo
 import { TIPOS_COMPROBANTE, TipoComprobanteKey } from '../services/tipo-comprobante'
 
 @Component({
-  selector: 'app-factura',
-  templateUrl: './factura-emite.component.html',
-  styleUrls: ['./factura-emite.component.scss'],
+  selector: 'app-comprobante-emite',
+  templateUrl: './comprobante-emite.component.html',
+  styleUrls: ['./comprobante-emite.component.scss'],
   imports: [
     RouterLink,
     ReactiveFormsModule,
@@ -53,7 +54,6 @@ import { TIPOS_COMPROBANTE, TipoComprobanteKey } from '../services/tipo-comproba
     MatTooltipModule,
     MatProgressSpinnerModule,
     MatIconModule,
-    ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -62,15 +62,15 @@ import { TIPOS_COMPROBANTE, TipoComprobanteKey } from '../services/tipo-comproba
     MatDialogModule,
 
     // Componentes propios
-    FacturaFormaComponent,
-    FacturaDetalleComponent,
-    FacturarBotonComponent
+    ComprobanteFormaComponent,
+    ComprobanteDetalleComponent,
+    ComprobanteProcesarComponent
   ],
 })
-export class FacturacionComponent implements OnInit, OnDestroy {
+export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
 
   #route = inject(ActivatedRoute);
-  #facturaEstado = inject(FacturaEstadoService);
+  #comprobanteEstado = inject(ComprobanteEstadoService);
   #subscriptions = new Subscription();
 
   comprobante: string = '';
@@ -83,7 +83,7 @@ export class FacturacionComponent implements OnInit, OnDestroy {
     const routeSub = this.#route.paramMap.subscribe((params: any) => {
 
       const tipo = params.get('tipo') || '';
-      this.#facturaEstado.setTipo(tipo);
+      this.#comprobanteEstado.setTipo(tipo);
 
       // ✅ Asigna nombre legible a variable local para la vista
       this.comprobante = this._getNombreComprobante(tipo);

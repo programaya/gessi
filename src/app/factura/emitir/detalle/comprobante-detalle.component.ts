@@ -1,4 +1,4 @@
-// app/emitir/detalle/factura-detalle.component.ts
+// app/factura/emitir/detalle/comprobante-detalle.component.ts
 import { Component, OnInit } from '@angular/core';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { NgIf, NgFor, CurrencyPipe, CommonModule } from '@angular/common';
@@ -7,12 +7,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FactItemsService } from '../../services/items.service';
+import { CompItemsService } from '../../services/comprobante-items.service';
 
 @Component({
-  selector: 'app-factura-detalle',
-  templateUrl: './factura-detalle.component.html',
-  styleUrls: ['./factura-detalle.component.scss'],
+  selector: 'app-comprobante-detalle',
+  templateUrl: './comprobante-detalle.component.html',
+  styleUrls: ['./comprobante-detalle.component.scss'],
   imports: [
     CommonModule,
     NgIf,
@@ -26,11 +26,11 @@ import { FactItemsService } from '../../services/items.service';
     MatInputModule
   ],
 })
-export class FacturaDetalleComponent implements OnInit {
+export class ComprobanteDetalleComponent implements OnInit {
   displayedColumns: string[] = ['cantidad', 'descripcion', 'importeUnitario', 'importeTotal', 'acciones'];
   dataSource = new MatTableDataSource<any>([]);
 
-  constructor(private itemsService: FactItemsService) { } // Asegúrate de inyectar FactItemsService
+  constructor(private itemsService: CompItemsService) { } // Asegúrate de inyectar FactItemsService
 
   ngOnInit(): void {
     console.log('FacturaDetalleComponent iniciado');

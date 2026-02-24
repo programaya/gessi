@@ -1,3 +1,5 @@
+// facturas/emitir/modal/productos/producto-modal.component.ts
+
 import { Component, OnInit, ViewChild, Inject } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +18,7 @@ import { ProductoService } from '@dbIx/producto.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { MatCardModule } from '@angular/material/card';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { ProductoCacheService } from '../../../services/producto-cache.service';
 
 @Component({
     selector: 'app-productos-busqueda-modal',
@@ -47,7 +50,6 @@ export class ProductosBusquedaModalComponent implements OnInit {
 
     dataSource = new MatTableDataSource<Producto>();
     filtroBusqueda: string = '';
-    tipoProductoSeleccionado: string = 'Todos';
 
     @ViewChild(MatPaginator) paginator!: MatPaginator;
     @ViewChild(MatSort) sort!: MatSort;
@@ -55,6 +57,7 @@ export class ProductosBusquedaModalComponent implements OnInit {
     constructor(
         private dbService: ProductoService,
         private indexedDbService: NgxIndexedDBService,
+        private _productoCache: ProductoCacheService,
         public dialogRef: MatDialogRef<ProductosBusquedaModalComponent>,
         @Inject(MAT_DIALOG_DATA) public data: { titulo?: string }
     ) { }
@@ -69,8 +72,8 @@ export class ProductosBusquedaModalComponent implements OnInit {
     }
 
     cargarProductos(): void {
-        this.indexedDbService.getAll<Producto>('productos').subscribe(
-            (productos) => {
+        this._productoCache.getAll().subscribe(
+            (productos: any) => {
                 this.dataSource.data = productos;
 
                 // Configurar el predicado de filtro personalizado
@@ -101,10 +104,6 @@ export class ProductosBusquedaModalComponent implements OnInit {
         if (this.dataSource.paginator) {
             this.dataSource.paginator.firstPage();
         }
-    }
-
-    filtrarPorTipo(tipo: string): void {
-        this.tipoProductoSeleccionado = tipo;
     }
 
     seleccionarProducto(producto: Producto): void {

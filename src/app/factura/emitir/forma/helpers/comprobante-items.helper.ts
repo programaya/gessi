@@ -21,8 +21,8 @@
 
 import { Injectable, inject } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { FacturacionService } from '../../../services/facturacion.service';
-import { FactItemsService, ItemFactura } from '../../../services/items.service';
+import { ComprobanteService } from '../../../services/comprobante.service';
+import { CompItemsService, ItemComprobante } from '../../../services/comprobante-items.service';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
 
@@ -46,7 +46,7 @@ export interface FormItemValues {
 }
 
 @Injectable({ providedIn: 'root' })
-export class FacturaItemsHelper {
+export class ComprobanteItemsHelper {
 
     // ==========================================================================
     // INYECCIÓN DE SERVICIOS
@@ -54,10 +54,10 @@ export class FacturaItemsHelper {
     // Documentación: Los servicios se inyectan aquí para que el helper pueda
     //                acceder a la lógica de negocio y mostrar alertas
     // ==========================================================================
-    private facturacionService = inject(FacturacionService);
-    private itemsService = inject(FactItemsService);
-    private alertService = inject(DipsAlertaService);
-    private dialogoService = inject(DipsDialogoService);
+    private _comprobanteService = inject(ComprobanteService);
+    private _itemsService = inject(CompItemsService);
+    private _alertService = inject(DipsAlertaService);
+    private _dialogoService = inject(DipsDialogoService);
 
     // ==========================================================================
     // ESTADO DE EDICIÓN
@@ -116,14 +116,14 @@ export class FacturaItemsHelper {
     validarFormulario(form: FormGroup): boolean {
         // Validación 1: Formulario inválido según Angular Validators
         if (form.invalid) {
-            this.alertService.info('Formulario inválido', undefined, 3000);
+            this._alertService.info('Formulario inválido', undefined, 3000);
             return false;
         }
 
         // Validación 2: Cantidad y precio deben ser mayores a cero
         const { cantidad, unitario } = form.value;
         if (cantidad <= 0 || unitario <= 0) {
-            this.alertService.info('Cantidad y precio deben ser mayores a cero', undefined, 3000);
+            this._alertService.info('Cantidad y precio deben ser mayores a cero', undefined, 3000);
             return false;
         }
 
@@ -153,7 +153,7 @@ export class FacturaItemsHelper {
 
         // No permitir agregar si estamos en modo edición
         if (this.estado.isEditing) {
-            this.alertService.info('Primero termine de editar el item actual', undefined, 3000);
+            this._alertService.info('Primero termine de editar el item actual', undefined, 3000);
             return false;
         }
 
@@ -162,11 +162,11 @@ export class FacturaItemsHelper {
         const unitario = Number(formValue.unitario);
 
         // Crear el item según si viene de producto buscado o es descripción libre
-        let nuevoItem: ItemFactura;
+        let nuevoItem: ItemComprobante;
         if (productoActual) {
-            nuevoItem = this.facturacionService.crearItemDesdeProducto(productoActual, cantidad, false);
+            nuevoItem = this._comprobanteService.crearItemDesdeProducto(productoActual, cantidad, false);
         } else {
-            nuevoItem = this.facturacionService.crearItemDesdeDescripcion(
+            nuevoItem = this._comprobanteService.crearItemDesdeDescripcion(
                 formValue.codigo,
                 cantidad,
                 unitario
@@ -174,7 +174,7 @@ export class FacturaItemsHelper {
         }
 
         // Agregar al servicio de facturación
-        this.facturacionService.agregarItem(nuevoItem, cantidad, unitario);
+        this._comprobanteService.agregarItem(nuevoItem, cantidad, unitario);
 
         return true;
     }
@@ -196,7 +196,7 @@ export class FacturaItemsHelper {
     actualizarItem(form: FormGroup): boolean {
         // Validar que estemos en modo edición
         if (!this.estado.isEditing || this.estado.editingIndex === null) {
-            this.alertService.info('No hay ningún item en edición', undefined, 3000);
+            this._alertService.info('No hay ningún item en edición', undefined, 3000);
             return false;
         }
 
@@ -210,9 +210,9 @@ export class FacturaItemsHelper {
         const unitario = Number(formValue.unitario);
 
         // Obtener el item original para preservar sus propiedades
-        const itemsOriginales = this.itemsService.getItemsArray();
+        const itemsOriginales = this._itemsService.getItemsArray();
         if (this.estado.editingIndex >= itemsOriginales.length) {
-            this.alertService.info('Error: índice de item inválido', undefined, 3000);
+            this._alertService.info('Error: índice de item inválido', undefined, 3000);
             return false;
         }
 
@@ -220,11 +220,11 @@ export class FacturaItemsHelper {
 
         // Calcular nuevos valores
         // Nota: acceder a método privado del servicio (mismo comportamiento que antes)
-        const nuevoNeto = (this.facturacionService as any)['calcularNeto'](unitario, itemOriginal.ivaPor) * cantidad
+        const nuevoNeto = (this._comprobanteService as any)['calcularNeto'](unitario, itemOriginal.ivaPor) * cantidad
         const nuevoTotal = cantidad * unitario;
 
         // Crear item actualizado manteniendo propiedades originales
-        const itemActualizado: ItemFactura = {
+        const itemActualizado: ItemComprobante = {
             ...itemOriginal,                    // Copia todas las propiedades originales
             descripcion: formValue.codigo,      // Actualiza descripción
             cantidad: cantidad,                 // Actualiza cantidad
@@ -235,7 +235,7 @@ export class FacturaItemsHelper {
         };
 
         // Actualizar en el servicio
-        this.itemsService.actualizarItem(itemOriginal.id, itemActualizado, cantidad, unitario);
+        this._itemsService.actualizarItem(itemOriginal.id, itemActualizado, cantidad, unitario);
 
         return true;
     }
@@ -255,7 +255,7 @@ export class FacturaItemsHelper {
      * - El componente decide qué hacer después de borrar (reset, focus, etc.)
      */
     confirmarYBorrarItem(descripcion: string, onConfirm: () => void): void {
-        this.dialogoService.confirm(
+        this._dialogoService.confirm(
             `¿Está seguro de que desea eliminar el item "${descripcion}"?`,
             { titulo: 'Confirmar Eliminación' }
         ).subscribe(result => {
@@ -272,7 +272,7 @@ export class FacturaItemsHelper {
      * Uso: Cuando ya se confirmó la eliminación o no se requiere confirmación
      */
     borrarItemDirecto(index: number): void {
-        this.itemsService.borraItem(index);
+        this._itemsService.borraItem(index);
     }
 
     // ==========================================================================
@@ -290,7 +290,7 @@ export class FacturaItemsHelper {
      * - Ahora: centralizado en el helper con misma funcionalidad
      * - El componente solo necesita llamar este método y manejar el focus
      */
-    cargarItemParaEdicion(item: ItemFactura, index: number, form: FormGroup): void {
+    cargarItemParaEdicion(item: ItemComprobante, index: number, form: FormGroup): void {
         // Actualizar estado
         this.estado.isEditing = true;
         this.estado.editingIndex = index;
@@ -339,8 +339,8 @@ export class FacturaItemsHelper {
      * 
      * Cambios: Proxy al servicio para mantener encapsulamiento
      */
-    getItems(): ItemFactura[] {
-        return this.itemsService.getItemsArray();
+    getItems(): ItemComprobante[] {
+        return this._itemsService.getItemsArray();
     }
 
     /**

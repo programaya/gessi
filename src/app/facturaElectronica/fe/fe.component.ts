@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import {
   FacturaElectronica,
-  ArcaCredentials
+  ArcaCredenciales
 } from '@cf/factura/arca/modelos'
 
 import { ArcaService } from '@fe/services/arca.service'
@@ -50,7 +50,7 @@ export class FEComponent {
     const certUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.crt');
     const keyUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.key');
 
-    const credenciales: ArcaCredentials = {
+    const credenciales: ArcaCredenciales = {
       certUrl: certUrl,
       keyUrl: keyUrl,
       cuit: 20164480896,    // cuit del emisor

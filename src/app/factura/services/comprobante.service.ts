@@ -1,6 +1,6 @@
 // app/services/facturacion.service.ts
 import { Injectable } from '@angular/core';
-import { FactItemsService, ItemFactura } from './items.service';
+import { CompItemsService, ItemComprobante } from './comprobante-items.service';
 import { Producto } from '@dbTabla/producto.model';
 import { v4 as uuidv4 } from 'uuid';
 import { alicuotas } from '@serv/arca/afip.interfase';
@@ -10,13 +10,13 @@ import { map, Observable } from 'rxjs';
 @Injectable({
     providedIn: 'root'
 })
-export class FacturacionService {
+export class ComprobanteService {
     constructor(
-        public itemsService: FactItemsService,
+        public itemsService: CompItemsService,
         private _productoService: ProductoService
     ) { }
 
-    crearItemDesdeProducto(producto: Producto, cantidad: number = 1, esBalanza: boolean = false): ItemFactura {
+    crearItemDesdeProducto(producto: Producto, cantidad: number = 1, esBalanza: boolean = false): ItemComprobante {
         // ✅ Pasar 'esBalanza' a la lógica de precios
         const precioUnitario = this.obtenerPrecioUnitario(producto, cantidad, esBalanza);
         const alicuota = this.prepararIvaParaGuardar(producto.iva || 0);
@@ -50,7 +50,7 @@ export class FacturacionService {
         };
     }
 
-    crearItemDesdeDescripcion(descripcion: string, cantidad: number, unitario: number): ItemFactura {
+    crearItemDesdeDescripcion(descripcion: string, cantidad: number, unitario: number): ItemComprobante {
         const neto = this.calcularNeto(unitario * cantidad, 21);
         const alicuota = this.prepararIvaParaGuardar(5);
 
@@ -81,7 +81,7 @@ export class FacturacionService {
         };
     }
 
-    agregarItem(item: ItemFactura, cantidad: number, unitario: number): void {
+    agregarItem(item: ItemComprobante, cantidad: number, unitario: number): void {
         if (item.esBalanza || !Number.isInteger(item.cantidad) || item.servicio) {
             this.itemsService.agregaItem(item, cantidad, unitario);
         } else {

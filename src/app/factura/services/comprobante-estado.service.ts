@@ -3,12 +3,12 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { Factura, ClienteFactura } from '@dbTabla/factura.model';
 import { DatosFiscales } from '@serv/arca/services/padron/padron.service';
-import { FactItemsService, ItemFactura } from './items.service'
+import { CompItemsService, ItemComprobante } from './comprobante-items.service'
 
 @Injectable({
   providedIn: 'root'
 })
-export class FacturaEstadoService implements OnDestroy {
+export class ComprobanteEstadoService implements OnDestroy {
 
   private itemsSubscription: Subscription;
   private totalSubscription: Subscription;
@@ -66,8 +66,8 @@ export class FacturaEstadoService implements OnDestroy {
   public tipo$: Observable<string | null> = this.tipoSubject.asObservable();
 
 
-  constructor(private itemsService: FactItemsService) {
-    this.itemsSubscription = this.itemsService.items$.subscribe(items => {
+  constructor(private _itemsService: CompItemsService) {
+    this.itemsSubscription = this._itemsService.items$.subscribe(items => {
       const actual = this.facturaSource.getValue();
       this.facturaSource.next({
         ...actual,
@@ -76,7 +76,7 @@ export class FacturaEstadoService implements OnDestroy {
       this.recalcularTotales();
     });
 
-    this.totalSubscription = this.itemsService.total$.subscribe(total => {
+    this.totalSubscription = this._itemsService.total$.subscribe(total => {
       console.log('Total actualizado:', total);
     });
   }
@@ -91,20 +91,20 @@ export class FacturaEstadoService implements OnDestroy {
   }
 
   // === GETTERS ===
-  getFacturaActual(): Partial<Factura> {
+  getComprobanteActual(): Partial<Factura> {
     return this.facturaSource.getValue();
   }
 
-  getFacturaObservable(): Observable<Partial<Factura>> {
+  getComprobanteObservable(): Observable<Partial<Factura>> {
     return this.factura$;
   }
 
-  getItems(): ItemFactura[] {
-    return this.itemsService.getItemsArray();
+  getItems(): ItemComprobante[] {
+    return this._itemsService.getItemsArray();
   }
 
-  getItemsObservable(): Observable<ItemFactura[]> {
-    return this.itemsService.items$;
+  getItemsObservable(): Observable<ItemComprobante[]> {
+    return this._itemsService.items$;
   }
 
   getTipo(): string | null {
@@ -117,7 +117,7 @@ export class FacturaEstadoService implements OnDestroy {
   }
 
   resetFactura(): void {
-    this.itemsService.resetItems();
+    this._itemsService.resetItems();
     this.facturaSource.next(JSON.parse(JSON.stringify(this.facturaInicial)));
   }
 
@@ -179,32 +179,32 @@ export class FacturaEstadoService implements OnDestroy {
   }
 
   // === ITEMS ===
-  agregarItem(item: ItemFactura, cantidad: number, unitario: number): void {
-    this.itemsService.agregaItem(item, cantidad, unitario);
+  agregarItem(item: ItemComprobante, cantidad: number, unitario: number): void {
+    this._itemsService.agregaItem(item, cantidad, unitario);
   }
 
-  actualizarItem(id: string, item: ItemFactura, cantidad: number, unitario: number): void {
-    this.itemsService.actualizarItem(id, item, cantidad, unitario);
+  actualizarItem(id: string, item: ItemComprobante, cantidad: number, unitario: number): void {
+    this._itemsService.actualizarItem(id, item, cantidad, unitario);
   }
 
   eliminarItem(index: number): void {
-    this.itemsService.borraItem(index);
+    this._itemsService.borraItem(index);
   }
 
   eliminarItemPorId(id: string): void {
-    const items = this.itemsService.getItemsArray();
+    const items = this._itemsService.getItemsArray();
     const index = items.findIndex(i => i.id === id);
     if (index !== -1) {
-      this.itemsService.borraItem(index);
+      this._itemsService.borraItem(index);
     }
   }
 
   limpiarItems(): void {
-    this.itemsService.resetItems();
+    this._itemsService.resetItems();
   }
 
   modificarItem(index: number, cantidad?: number, unitario?: number): void {
-    this.itemsService.modificaItem(index, cantidad, unitario);
+    this._itemsService.modificaItem(index, cantidad, unitario);
   }
 
   // === TOTALES (CORREGIDO) ===
@@ -212,7 +212,7 @@ export class FacturaEstadoService implements OnDestroy {
 
     console.log("Recalculando totales...");
 
-    const items = this.itemsService.getItemsArray();
+    const items = this._itemsService.getItemsArray();
     const actual = this.facturaSource.getValue();
 
     // Obtener totales actuales o usar los iniciales
@@ -231,7 +231,7 @@ export class FacturaEstadoService implements OnDestroy {
     let totalImpuestosInternos = 0;
     const ivaPorAlicuota: { [key: number]: { base: number; importe: number } } = {};
 
-    items.forEach((item: ItemFactura) => {
+    items.forEach((item: ItemComprobante) => {
       const alicuota = item.ivaPor || 21;
       const descuentoItem = item.descuento || 0;
       const impIntItem = item.impInt || 0;
@@ -306,14 +306,14 @@ export class FacturaEstadoService implements OnDestroy {
     return Math.round(valor * 100) / 100;
   }
 
-  getFacturaClone(): Partial<Factura> {
+  getComprobanteClone(): Partial<Factura> {
     return JSON.parse(JSON.stringify(this.facturaSource.getValue()));
   }
 
   // === CONVERSIÓN PARA FACTURACIÓN ELECTRÓNICA ===
   toFacturaElectronica(tipoComprobante: number, puntoVenta: number, concepto: number): any {
     const factura = this.facturaSource.getValue();
-    const items = this.itemsService.getItemsArray();
+    const items = this._itemsService.getItemsArray();
 
     const impNeto = factura.totales?.netoIVA?.reduce((a: number, b: number) => a + b, 0) || 0;
     const impIVA = factura.totales?.iva?.reduce((a: number, b: number) => a + b, 0) || 0;
@@ -363,7 +363,7 @@ export class FacturaEstadoService implements OnDestroy {
     return digito === digitoCalculado;
   }
 
-  private prepararItemsIVA(items: ItemFactura[]): any[] {
+  private prepararItemsIVA(items: ItemComprobante[]): any[] {
     const ivaMap: { [key: number]: { baseImp: number; importe: number } } = {};
 
     items.forEach(item => {
