@@ -24,8 +24,8 @@
 
         <!-- Botón Cliente -->
         <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" matTooltip="Datos del Cliente">
-          <mat-icon [class.text-daxa]="comprobanteForm?.cuit" [class.text-muted]="!clienteComprobante?.cuit">
-            {{ comprobanteForm?.cuit ? 'person' : 'person_off' }}
+          <mat-icon [class.text-daxa]="clienteComprobante?.cuit" [class.text-muted]="!clienteComprobante?.cuit">
+            {{ clienteComprobante?.cuit ? 'person' : 'person_off' }}
           </mat-icon>
         </button>
 

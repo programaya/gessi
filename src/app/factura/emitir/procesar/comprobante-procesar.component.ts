@@ -12,10 +12,16 @@ import { CompItemsService, ItemComprobante } from '../../services/comprobante-it
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   FacturaElectronica,
-  ArcaResponse
+  ArcaResponse,
+  ArcaCredenciales
 } from '@cf/factura/arca/modelos';
-import { EmitterFactory } from './emitters/emitter-factory';
-import { ComprobanteEmitter } from './emitters/comprobante-emitter.interface';
+import { ArcaService } from '@fe/services/arca.service';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
+
+// Dialogo
+import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+
 
 @Component({
   selector: 'app-comprobante-procesar',
@@ -35,16 +41,28 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   comprobanteActual: any;
   items: ItemComprobante[] = [];
 
+  credenciales: ArcaCredenciales = {
+    certUrl: '',
+    keyUrl: '',
+    cuit: 0,
+    puntoVenta: 0,
+    pathCuenta: ''
+  };
+
   private subscription: Subscription = new Subscription();
-  private isEmitiendo: boolean = false;
+  private estaProcesando: boolean = false;
+  private tipoProceso: string = '';
 
   constructor(
     public themeService: CustomizerSettingsService,
     private _usuarioService: DipsUsuarioService,
     private _comprobanteEstadoService: ComprobanteEstadoService,
     private _itemService: CompItemsService,
-    private emitterFactory: EmitterFactory, // ✅ Inyección de la fábrica
-    private snackBar: MatSnackBar
+    //    private snackBar: MatSnackBar,
+    private _matDialog: MatDialog,
+    private _atencionDialogoRef: MatDialogRef<DipsDialogo>,
+    private _arcaService: ArcaService,
+
   ) { }
 
   ngOnInit(): void {
@@ -78,25 +96,41 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
   }
 
-  async emiteFactura(): Promise<void> {
+  async procesar(): Promise<void> {
+    // Lógica para procesar el comprobante
     // Prevenir múltiples emisiones
-    if (this.isEmitiendo) return;
-    this.isEmitiendo = true;
+    if (this.estaProcesando) return;
+    this.estaProcesando = true;
+
+    // ✅ Procesar el comprobante adecuado según el tipo
+    this.tipoProceso = this._comprobanteEstadoService.getTipo() || 'F';
+
+    if (this.tipoProceso === 'F' || this.tipoProceso === 'C' || this.tipoProceso === 'D') {
+      this.credenciales = await this.credencialesArca();
+      await this.emiteFactura();
+
+    } else {
+      await this.emiteNoFiscal();
+    }
+
+    this.estaProcesando = false;
+
+  }
+
+  async emiteFactura(): Promise<void> {
 
     try {
+
       // Validaciones iniciales
       this._comprobanteEstadoService.setPuntoVenta(this.puntoVenta);   // Punto de Venta
-      this.comprobanteActual = this._comprobanteEstadoService.getComprobanteActual();
+      this.comprobanteActual = this._comprobanteEstadoService.getComprobanteActual(); // Datos actuales de la factura
 
       this._validarFactura();
 
-      // 1. Determinar tipo de comprobante
-      const tipo = this._comprobanteEstadoService.getTipo() || 'F';
-
-      // 2. Determinar concepto (productos/servicios)
+      // 1. Determinar concepto (productos/servicios)
       const concepto = this._determinarTipoConcepto(this.items);
 
-      // 3. Calcular totales y agrupar IVA
+      // 2. Calcular totales y agrupar IVA
       const {
         impNeto,
         impIVA,
@@ -106,23 +140,24 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         ivaAgrupado
       } = this._calcularTotales(this.items);
 
-      // 4. Procesar datos del cliente
+      // 3. Procesar datos del cliente
       const { tipoDocumento, nroDocumento } = this._procesarDatosCliente();
 
-      // 5. Formatear fechas
+      // 4. Formatear fechas
       const fechaActual = new Date();
-      const cbteFecha = this.formatoFechaAAAAMMDD(fechaActual);
+      // const cbteFecha = this.formatoFechaAAAAMMDD(fechaActual);
+      const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
-      // 6. Construir objeto FacturaElectronica
+      // 5. Construir objeto FacturaElectronica
       const facturaARCA: FacturaElectronica = {
         tipoComprobante: await this._tipoComprobante(),
         puntoVenta: this.puntoVenta,
         concepto,
         tipoDocumento,
         nroDocumento,
-        cbteDesde: this.comprobanteActual.numero,
-        cbteHasta: this.comprobanteActual.numero,
-        cbteFecha,
+        cbteDesde: this.comprobanteActual.numero || 1,
+        cbteHasta: this.comprobanteActual.numero || 1,
+        fechaStr,
         impTotal,
         impNeto,
         impIVA,
@@ -131,8 +166,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         iva: ivaAgrupado,
         // Campos opcionales según el caso
         ...(concepto === TIPOS_CONCEPTO.SERVICIOS && {
-          fchServDesde: this.formatoFechaAAAAMMDD(this.comprobanteActual.fechaServicioDesde),
-          fchServHasta: this.formatoFechaAAAAMMDD(this.comprobanteActual.fechaServicioHasta)
+          fchServDesde: this.comprobanteActual.fechaServicioDesde.toISOString().split('T')[0].replace(/-/g, ''),
+          fchServHasta: this.comprobanteActual.fechaServicioHasta.toISOString().split('T')[0].replace(/-/g, ''),
         }),
         // Condición de IVA del receptor (si está disponible)
         ...(this.comprobanteActual.condicionIVAReceptor && {
@@ -141,8 +176,54 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         })
       };
 
-      // ✅ 7. Obtener el emitter adecuado según el tipo
-      const emitter = this.emitterFactory.getEmitter(tipo);
+      console.log('Factura ARCA construida:', facturaARCA);
+
+      this._arcaService.enviarFactura(this.credenciales, facturaARCA).subscribe({
+        next: (response) => console.log('Factura emitida:', response),
+        error: (err) => {
+
+          // this._alertaService.cerrar()
+
+          const msg = err.error?.message || 'Error desconocido';
+          const msg2 = err.error?.details.split(':') || err.error?.details;
+
+          console.log("array ", msg2, msg2.length)
+
+          // arma mensaje
+          this._atencionDialogoRef = this._matDialog.open(DipsDialogo, {
+            width: '250px',
+            enterAnimationDuration: '3000ms',
+            exitAnimationDuration: '1500ms',
+
+            data: {
+              titulo: 'ARCA Informa',
+              linea1: msg,
+              linea2: msg2.length == 1 ? msg2[0] : msg2[2],
+              linea3: msg2.length == 1 ? '' : msg2[1],
+              btnAceptar: 'Entendido',
+              btnCancela: '',
+              unBoton: true
+            }
+
+          });
+
+          // cuando cierra mensaje
+          this._atencionDialogoRef.afterClosed().subscribe(respuesta => {
+
+            if (!respuesta) {
+              console.log("respuesta NO", respuesta)
+
+            } else {
+              console.log("respuesta OK", respuesta)
+            }
+          });
+
+          // O actuar según el tipo
+          // if (err.error?.errorCode === 'CERTIFICATE_EXPIRED') {
+          //   this.router.navigate(['/admin/certificados']);
+          // }
+        }
+      });
 
       // ✅ 8. Emitir usando el emitter correcto
       // emitter.emitir(facturaARCA).subscribe({
@@ -151,10 +232,14 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       // });
 
     } catch (error) {
-      this.manejarError(error);
+      //      this.manejarError(error);
     } finally {
-      this.isEmitiendo = false;
+      this.estaProcesando = false;
     }
+  }
+
+  async emiteNoFiscal(): Promise<void> {
+    // Lógica para emitir comprobante no fiscal (similar a factura pero con diferencias específicas)
   }
 
   private _validarFactura(): void {
@@ -175,7 +260,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     }
   }
 
-  private _procesarDatosCliente(): { tipoDocumento: number; nroDocumento: string } {
+  private _procesarDatosCliente(): { tipoDocumento: number; nroDocumento: number } {
     const cuitOriginal = this.comprobanteActual.cuit || '1';
     const cuitLimpio = cuitOriginal.replace(/\D/g, '');
 
@@ -183,7 +268,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     const tipoDocumento = cuitLimpio.length === 11 ? 80 : 96; // 80=CUIT, 96=DNI
     return {
       tipoDocumento,
-      nroDocumento: cuitLimpio
+      nroDocumento: Number(cuitLimpio)
     };
   }
 
@@ -315,71 +400,112 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     }
   }
 
-  private manejarRespuestaARCA(
-    respuesta: ArcaResponse,
-    facturaARCA: FacturaElectronica
-  ): void {
-    if (respuesta.success) {
-      // Éxito: mostrar CAE y actualizar estado
-      const mensaje = `Comprobante emitido con éxito. Número: ${respuesta.numero}`;
-      this.snackBar.open(mensaje, 'Cerrar', {
-        duration: 5000,
-        panelClass: ['snack-success']
-      });
+  // ==========================================================================
+  //  ARCA - Credenciales y Emisión 
+  // ==========================================================================
+  private async credencialesArca(): Promise<ArcaCredenciales> {
 
-      console.log('Comprobante emitido:', {
-        numero: respuesta.numero,
-        tipo: facturaARCA.tipoComprobante
-      });
+    const certUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.crt');
+    const keyUrl = await this._obtenerUrlDescarga(this.pathCertificado + 'arca.key');
 
-    } else {
-      // Errores de AFIP: mostrar detalles específicos
-      let mensajeError = 'Error al emitir comprobante';
+    const credenciales: ArcaCredenciales = {
+      certUrl: certUrl,
+      keyUrl: keyUrl,
+      cuit: this.cuentaDatos.fiscal.cuit,    // cuit del emisor
+      puntoVenta: this.puntoVenta,
+      pathCuenta: `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/`
+    }
 
-      //! if (respuesta.observaciones?.length) {
-      //   const observaciones = respuesta.observaciones.map(obs => 
-      //     `Código ${obs.code}: ${obs.msg}`
-      //   ).join('\n');
-      //   mensajeError = `⚠️ Errores:\n${observaciones}`;
-      // } else if (respuesta.error) {
-      //   mensajeError = `Error: ${respuesta.error}`;
-      //   if (respuesta.data) mensajeError += `\nDetalles: ${respuesta.data}`;
-      // }
+    return credenciales;
 
-      this.snackBar.open(mensajeError, 'Cerrar', {
-        duration: 8000,
-        panelClass: ['snack-error'],
-        verticalPosition: 'top'
-      });
+  }
 
-      console.error('Error:', respuesta);
+  private async _obtenerUrlDescarga(ruta: string): Promise<string> {
+    try {
+      const storage = getStorage();
+      const fileRef = ref(storage, ruta);
+      const url = await getDownloadURL(fileRef);
+      return url; // Incluye token si el archivo es privado
+    } catch (error: any) {
+      console.error('Error al obtener URL de descarga para la ruta:', ruta, error);
+
+      if (error.code === 'storage/object-not-found') {
+        throw new Error(`El archivo no existe en la ruta: ${ruta}`);
+      } else if (error.code === 'storage/unauthorized') {
+        throw new Error(`No tienes permisos para acceder al archivo: ${ruta}`);
+      } else if (error.code === 'storage/unknown') {
+        throw new Error(`Error desconocido al acceder al archivo: ${ruta}`);
+      } else {
+        throw new Error(`Error al obtener URL de descarga: ${error.message}`);
+      }
     }
   }
 
-  private manejarError(error: any): void {
-    let mensaje = 'Error inesperado al emitir comprobante';
+  // private manejarRespuestaARCA(
+  //   respuesta: ArcaResponse,
+  //   facturaARCA: FacturaElectronica
+  // ): void {
+  //   if (respuesta.success) {
+  //     // Éxito: mostrar CAE y actualizar estado
+  //     const mensaje = `Comprobante emitido con éxito. Número: ${respuesta.numero}`;
+  //     this.snackBar.open(mensaje, 'Cerrar', {
+  //       duration: 5000,
+  //       panelClass: ['snack-success']
+  //     });
 
-    if (error instanceof Error) {
-      mensaje = error.message;
-    } else if (typeof error === 'string') {
-      mensaje = error;
-    }
+  //     console.log('Comprobante emitido:', {
+  //       numero: respuesta.numero,
+  //       tipo: facturaARCA.tipoComprobante
+  //     });
 
-    // Errores específicos de validación
-    if (mensaje.includes('CUIT')) {
-      mensaje = 'El CUIT/DNI del cliente es inválido.';
-    } else if (mensaje.includes('Punto de venta')) {
-      mensaje = 'El punto de venta debe ser un número entre 1 y 9999.';
-    } else if (mensaje.includes('ítem')) {
-      mensaje = 'El comprobante debe tener al menos un producto o servicio.';
-    }
+  //   } else {
+  //     // Errores de AFIP: mostrar detalles específicos
+  //     let mensajeError = 'Error al emitir comprobante';
 
-    this.snackBar.open(mensaje, 'Cerrar', {
-      duration: 6000,
-      panelClass: ['snack-error'],
-      verticalPosition: 'top'
-    });
+  //     //! if (respuesta.observaciones?.length) {
+  //     //   const observaciones = respuesta.observaciones.map(obs => 
+  //     //     `Código ${obs.code}: ${obs.msg}`
+  //     //   ).join('\n');
+  //     //   mensajeError = `⚠️ Errores:\n${observaciones}`;
+  //     // } else if (respuesta.error) {
+  //     //   mensajeError = `Error: ${respuesta.error}`;
+  //     //   if (respuesta.data) mensajeError += `\nDetalles: ${respuesta.data}`;
+  //     // }
 
-    console.error('Error en emisión:', error);
-  }
+  //     this.snackBar.open(mensajeError, 'Cerrar', {
+  //       duration: 8000,
+  //       panelClass: ['snack-error'],
+  //       verticalPosition: 'top'
+  //     });
+
+  //     console.error('Error:', respuesta);
+  //   }
+  // }
+
+  // private manejarError(error: any): void {
+  //   let mensaje = 'Error inesperado al emitir comprobante';
+
+  //   if (error instanceof Error) {
+  //     mensaje = error.message;
+  //   } else if (typeof error === 'string') {
+  //     mensaje = error;
+  //   }
+
+  //   // Errores específicos de validación
+  //   if (mensaje.includes('CUIT')) {
+  //     mensaje = 'El CUIT/DNI del cliente es inválido.';
+  //   } else if (mensaje.includes('Punto de venta')) {
+  //     mensaje = 'El punto de venta debe ser un número entre 1 y 9999.';
+  //   } else if (mensaje.includes('ítem')) {
+  //     mensaje = 'El comprobante debe tener al menos un producto o servicio.';
+  //   }
+
+  //   this.snackBar.open(mensaje, 'Cerrar', {
+  //     duration: 6000,
+  //     panelClass: ['snack-error'],
+  //     verticalPosition: 'top'
+  //   });
+
+  //   console.error('Error en emisión:', error);
+  // }
 }

@@ -7,6 +7,6 @@ export const COMPROBANTE_EMITTERS = new InjectionToken<ComprobanteEmitter[]>(
     'COMPROBANTE_EMITTERS',
     {
         factory: () => [],
-        providedIn: 'root'
+        //providedIn: 'root'
     }
 );

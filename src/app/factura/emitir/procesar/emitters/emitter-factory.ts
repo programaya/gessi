@@ -16,11 +16,24 @@ export class EmitterFactory {
         @Inject(COMPROBANTE_EMITTERS) private emitters: ComprobanteEmitter[]
     ) {
         // this.emitters = [arcaEmitter, noFiscalEmitter];
+        console.log('[FACTORY] Emisores recibidos en constructor:', emitters?.length);
     }
 
     getEmitter(tipo: string): ComprobanteEmitter {
+        console.log('[FACTORY] Buscando emisor para TIPO:', tipo);
+        console.log('[FACTORY] Total emisores registrados:', this.emitters.length);
+
+        const emitter = this.emitters.find(e => {
+            const soporta = e.soportaTipo(tipo);
+            console.log(
+                `[FACTORY] ${e.constructor.name} soporta '${tipo}'?`,
+                soporta
+            );
+            return soporta;
+        });
+
         // Busca un emitter que soporte el tipo
-        const emitter = this.emitters.find(e => e.soportaTipo(tipo));
+        //       const emitter = this.emitters.find(e => e.soportaTipo(tipo));
 
         if (!emitter) {
             throw new Error(

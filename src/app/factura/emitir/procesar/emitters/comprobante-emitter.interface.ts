@@ -4,6 +4,6 @@ import { Observable } from 'rxjs';
 import { FacturaElectronica, ArcaResponse } from '@cf/factura/arca/modelos';
 
 export interface ComprobanteEmitter {
-    //    emitir(comprobante: FacturaElectronica): Observable<ArcaResponse>;
+    emitir(comprobante: FacturaElectronica): Observable<ArcaResponse>;
     soportaTipo(tipo: string): boolean;
 }
