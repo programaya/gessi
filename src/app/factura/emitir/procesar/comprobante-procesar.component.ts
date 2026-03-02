@@ -49,6 +49,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     pathCuenta: ''
   };
 
+  private _atencionDialogoRef: MatDialogRef<DipsDialogo> | undefined
   private subscription: Subscription = new Subscription();
   private estaProcesando: boolean = false;
   private tipoProceso: string = '';
@@ -60,9 +61,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     private _itemService: CompItemsService,
     //    private snackBar: MatSnackBar,
     private _matDialog: MatDialog,
-    private _atencionDialogoRef: MatDialogRef<DipsDialogo>,
     private _arcaService: ArcaService,
-
   ) { }
 
   ngOnInit(): void {
