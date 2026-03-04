@@ -4,7 +4,7 @@ import { createClient } from 'soap';
 import * as admin from 'firebase-admin';
 import * as forge from 'node-forge';
 
-import { ArcaCredentials, TicketAcceso } from './modelos';
+import { ArcaCredenciales, TicketAcceso } from './modelos';
 import { ArcaError } from './errores';
 
 // Asumimos que firebase admin ya está inicializado en otro lugar de tu proyecto de Cloud Functions
@@ -23,11 +23,11 @@ export class TicketPadronService {
     private readonly WSDL_LOGIN_HOMO = 'https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl'; // Quitado espacio
     private readonly WSDL_LOGIN_PROD = 'https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl'; // Quitado espacio
 
-    private readonly credenciales: ArcaCredentials;
+    private readonly credenciales: ArcaCredenciales;
     private readonly _demo: boolean;
 
     constructor(
-        private credentials: ArcaCredentials,
+        private credentials: ArcaCredenciales,
         private esDemo: boolean = false
     ) {
         this.credenciales = this.credentials;

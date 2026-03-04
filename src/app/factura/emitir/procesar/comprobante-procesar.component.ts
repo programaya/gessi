@@ -49,6 +49,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     pathCuenta: ''
   };
 
+  private _atencionDialogoRef: MatDialogRef<DipsDialogo> | undefined
   private subscription: Subscription = new Subscription();
   private estaProcesando: boolean = false;
   private tipoProceso: string = '';
@@ -60,9 +61,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     private _itemService: CompItemsService,
     //    private snackBar: MatSnackBar,
     private _matDialog: MatDialog,
-    private _atencionDialogoRef: MatDialogRef<DipsDialogo>,
     private _arcaService: ArcaService,
-
   ) { }
 
   ngOnInit(): void {
@@ -137,7 +136,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         impTotal,
         impTotConc,
         impOpEx,
-        ivaAgrupado
+        ivaAgrupado,
+        impTrib
       } = this._calcularTotales(this.items);
 
       // 3. Procesar datos del cliente
@@ -152,23 +152,27 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const facturaARCA: FacturaElectronica = {
         tipoComprobante: await this._tipoComprobante(),
         puntoVenta: this.puntoVenta,
-        concepto,
-        tipoDocumento,
-        nroDocumento,
+        concepto: concepto,
+        tipoDocumento: tipoDocumento,
+        nroDocumento: nroDocumento,
         cbteDesde: this.comprobanteActual.numero || 1,
         cbteHasta: this.comprobanteActual.numero || 1,
-        fechaStr,
-        impTotal,
-        impNeto,
-        impIVA,
-        impTotConc,
-        impOpEx,
+        cbteFecha: fechaStr,
+        impTotal: impTotal,
+        impNeto: impNeto,
+        impIVA: impIVA,
+        impTotConc: impTotConc,
+        impOpEx: impOpEx,
+        impTrib: impTrib,
+        monId: 'PES',  // Moneda local
+        monCotiz: 1,    // Cotización de la moneda
         iva: ivaAgrupado,
         // Campos opcionales según el caso
         ...(concepto === TIPOS_CONCEPTO.SERVICIOS && {
           fchServDesde: this.comprobanteActual.fechaServicioDesde.toISOString().split('T')[0].replace(/-/g, ''),
           fchServHasta: this.comprobanteActual.fechaServicioHasta.toISOString().split('T')[0].replace(/-/g, ''),
         }),
+
         // Condición de IVA del receptor (si está disponible)
         ...(this.comprobanteActual.condicionIVAReceptor && {
           CondIVAReceptorId: this.comprobanteActual.condicionIVAReceptor.id,
@@ -311,26 +315,29 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     const impTotConc = 0;
     const impOpEx = 0;
 
+    const impTrib = 0; //? Si hay otros tributos, se deberían calcular aquí
+
     return {
       impNeto,
       impIVA,
       impTotal,
       impTotConc,
       impOpEx,
-      ivaAgrupado
+      ivaAgrupado,
+      impTrib
     };
   }
 
-  private formatoFechaAAAAMMDD(date: Date | string | null | undefined): string {
-    if (!date) return '';
+  // private formatoFechaAAAAMMDD(date: Date | string | null | undefined): string {
+  //   if (!date) return '';
 
-    const fecha = typeof date === 'string' ? new Date(date) : date;
-    const año = fecha.getFullYear();
-    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-    const dia = String(fecha.getDate()).padStart(2, '0');
+  //   const fecha = typeof date === 'string' ? new Date(date) : date;
+  //   const año = fecha.getFullYear();
+  //   const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  //   const dia = String(fecha.getDate()).padStart(2, '0');
 
-    return `${año}${mes}${dia}`;
-  }
+  //   return `${año}${mes}${dia}`;
+  // }
 
   private _determinarTipoConcepto(items: ItemComprobante[]): number {
     if (!items?.length) return TIPOS_CONCEPTO.PRODUCTOS;

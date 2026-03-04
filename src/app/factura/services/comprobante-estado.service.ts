@@ -175,6 +175,7 @@ export class ComprobanteEstadoService implements OnDestroy {
   }
 
   private convertirDatosFiscales(cliente: any): any {
+    console.log('Convirtiendo datos fiscales:', cliente);
     return cliente as ClienteFactura;
   }
 

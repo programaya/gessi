@@ -4,7 +4,7 @@ import { createClient } from 'soap';
 import * as admin from 'firebase-admin';
 import * as forge from 'node-forge';
 
-import { ArcaCredentials, TicketAcceso } from './modelos';
+import { ArcaCredenciales, TicketAcceso } from './modelos';
 import { ArcaError } from './errores';
 
 // Uso de firestore y storage
@@ -31,11 +31,11 @@ export class TicketService {
   private readonly WSDL_LOGIN_HOMO = 'https://wsaahomo.afip.gov.ar/ws/services/LoginCms?wsdl';
   private readonly WSDL_LOGIN_PROD = 'https://wsaa.afip.gov.ar/ws/services/LoginCms?wsdl';
 
-  private readonly credenciales: ArcaCredentials;
+  private readonly credenciales: ArcaCredenciales;
   private readonly _demo: boolean;
 
   constructor(
-    private credentials: ArcaCredentials,
+    private credentials: ArcaCredenciales,
     private esDemo: boolean = false
   ) {
     this.credenciales = this.credentials;
