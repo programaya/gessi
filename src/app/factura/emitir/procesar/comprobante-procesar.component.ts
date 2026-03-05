@@ -181,10 +181,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         }),
 
         // Condición de IVA del receptor (si está disponible)
-        ...(this.comprobanteActual.condicionIVAReceptor && {
-          CondIVAReceptorId: this.comprobanteActual.condicionIVAReceptor.id,
-          CondIVAReceptorDesc: this.comprobanteActual.condicionIVAReceptor.descripcion
-        })
+        CondIVAReceptorId: CondIVAReceptorId,
+        CondIVAReceptorDesc: CondIVAReceptorDesc
       };
 
       console.log('Factura ARCA construida:', facturaARCA);
