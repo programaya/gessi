@@ -305,7 +305,8 @@ export class ClienteModalComponent implements OnInit {
             provincia: formValue.provincia || '',
             pais: formValue.pais || 'Argentina',
             codPostal: formValue.codPostal || '',
-            noIngBruto: formValue.noIngBruto || ''
+            noIngBruto: formValue.noIngBruto || '',
+            iva: formValue.iva || ''
         };
 
         // Cerrar el modal y devolver los datos

@@ -124,6 +124,7 @@ export interface ClienteFactura {
 
   id: string      // ID del cliente (ej: "CLI-001")
   cuit: string
+  iva: number
   nombres: string
   apellido: string
   empresa: string

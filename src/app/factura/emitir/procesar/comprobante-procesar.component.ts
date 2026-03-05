@@ -17,6 +17,7 @@ import {
 } from '@cf/factura/arca/modelos';
 import { ArcaService } from '@fe/services/arca.service';
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
+import { responsables } from '@serv/arca/afip.interfase';
 
 // Dialogo
 import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
@@ -145,10 +146,16 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
       // 4. Formatear fechas
       const fechaActual = new Date();
-      // const cbteFecha = this.formatoFechaAAAAMMDD(fechaActual);
       const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
-      // 5. Construir objeto FacturaElectronica
+      // 5. tipo de responsable IVA del receptor
+      const {
+        CondIVAReceptorId,
+        CondIVAReceptorDesc } = this._determinarTipoResponsable();
+
+      //const iva = this._calcularIVA(impNeto);
+
+      // 6. Construir objeto FacturaElectronica
       const facturaARCA: FacturaElectronica = {
         tipoComprobante: await this._tipoComprobante(),
         puntoVenta: this.puntoVenta,
@@ -273,6 +280,15 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     return {
       tipoDocumento,
       nroDocumento: Number(cuitLimpio)
+    };
+  }
+
+  private _determinarTipoResponsable() {
+
+    const responsable = responsables.find((r: any) => r.cod === this.datosComprobante.iva);
+    return {
+      CondIVAReceptorId: this.datosComprobante.iva,
+      CondIVAReceptorDesc: responsable ? responsable.nombre : undefined
     };
   }
 
