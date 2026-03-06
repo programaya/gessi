@@ -10,10 +10,7 @@ export interface Factura extends SyncItem {
   numero: number          // Número de factura
   fecha: Date             // Fecha de emisión
   docTipo: string         // Fac A, B, Nota de credito A B, etc.
-  //  docCod: number      // Codigo documento ARCA
-  cuit: string          // cuit del cliente   
-  //  codCuit: number       // Codigo CUIT o DNI de ARCA   
-  nombre: string          // Nombre del cliente
+  docCod: number      // Codigo documento ARCA
   observaciones: string   // Texto opcional
 
   // === Cliente ===
@@ -22,6 +19,10 @@ export interface Factura extends SyncItem {
     nombres: string
     apellido: string
     empresa: string
+    nombre: string          // Nombre del cliente
+    cuit: string          // cuit del cliente   
+    ivaCod: number       // Codigo CUIT o DNI de ARCA   
+    ivaDesc: string
     email: string
     telefono: string
     direccion: {
@@ -123,12 +124,13 @@ export let facturaEsquema = {
 export interface ClienteFactura {
 
   id: string      // ID del cliente (ej: "CLI-001")
-  cuit: string
-  iva: number
   nombres: string
   apellido: string
   empresa: string
   nombre: string
+  cuit: string
+  iva: number
+  ivaDesc: string
   email: string
   telefono: string
 

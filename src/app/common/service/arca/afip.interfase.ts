@@ -5,42 +5,42 @@ export const alicuotas = [
     {
         cod: 1,
         nombre: 'No Gravado',
-        porciento:  0.00
+        porciento: 0.00
     },
     {
-        cod: 2, 
+        cod: 2,
         nombre: 'Exento',
-        porciento:  0.00
-    },   
+        porciento: 0.00
+    },
     {
         cod: 3,
         nombre: '0%',
-        porciento:  0.00
+        porciento: 0.00
     },
     {
         cod: 4,
         nombre: '10.5%',
-        porciento:  10.50
+        porciento: 10.50
     },
     {
         cod: 5,
         nombre: '21%',
-        porciento:  21.00
+        porciento: 21.00
     },
     {
         cod: 6,
         nombre: '27%',
-        porciento:  27.00
+        porciento: 27.00
     },
     {
         cod: 8,
         nombre: '5%',
-        porciento:  5.00
+        porciento: 5.00
     },
     {
         cod: 9,
         nombre: '2.5%',
-        porciento:  2.5
+        porciento: 2.5
     },
 ]
 
@@ -129,7 +129,7 @@ export const tipoComprobante = [
     {
         cod: 55,
         nombre: 'Nota de Venta al Contado M'
-    }    
+    }
 ]
 
 
@@ -166,12 +166,26 @@ export const responsables = [
         'nombre': 'Sujeto no Categorizado',
         'cuit': false
     },
-    
+
     // 8	Proveedor del Exterior
     // 9	Cliente del Exterior
     // 10	IVA Liberado - Ley 19.640
     // 13	Monotributista Social
     // 15	IVA No Alcanzado
-] 
+]
 
+/**
+ * Resuelve el código y descripción de IVA compatibles con ARCA/AFIP
+ * @param ivaCodigo - Código de IVA (puede venir como number o string)
+ * @returns Objeto con ivaCod y ivaDesc normalizados
+ */
+export function resolverIVA(ivaCodigo: number | string | undefined): { ivaCod: number; ivaDesc: string } {
+    const codigoNum = typeof ivaCodigo === 'string' ? parseInt(ivaCodigo, 10) : (ivaCodigo ?? 5);
 
+    const responsable = responsables.find(r => r.cod === codigoNum);
+
+    return {
+        ivaCod: responsable?.cod ?? 5, // Default: Consumidor Final
+        ivaDesc: responsable?.nombre ?? 'Consumidor Final'
+    };
+}

@@ -4,6 +4,9 @@ import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { Factura, ClienteFactura } from '@dbTabla/factura.model';
 import { DatosFiscales } from '@serv/arca/services/padron/padron.service';
 import { CompItemsService, ItemComprobante } from './comprobante-items.service'
+import { resolverIVA } from '@serv/arca/afip.interfase';
+
+
 
 @Injectable({
   providedIn: 'root'
@@ -13,6 +16,27 @@ export class ComprobanteEstadoService implements OnDestroy {
   private itemsSubscription: Subscription;
   private totalSubscription: Subscription;
 
+  private clienteInicial = {
+    id: '',
+    nombres: '',
+    apellido: '',
+    empresa: '',
+    nombre: 'Cons. Final',
+    cuit: '',
+    ivaCod: 5,
+    ivaDesc: 'Consumidor Final',
+    email: '',
+    telefono: '',
+    direccion: {
+      domicilio: 'c/d',
+      ciudad: '',
+      provincia: '',
+      pais: 'Argentina',
+      codPostal: ''
+    },
+    noIngBruto: ''
+  }
+
   // Usar el tipo exacto del modelo
   private facturaInicial: Partial<Factura> = {
     id: '',
@@ -21,25 +45,8 @@ export class ComprobanteEstadoService implements OnDestroy {
     fecha: new Date(),
     codTipo: 'FB',
     docCod: 6,
-    cuit: '1',
-    nombre: 'Cons. Final',
     observaciones: '',
-    cliente: {
-      id: '',
-      nombres: '',
-      apellido: '',
-      empresa: '',
-      email: '',
-      telefono: '',
-      direccion: {
-        domicilio: '',
-        ciudad: '',
-        provincia: '',
-        pais: 'Argentina',
-        codPostal: ''
-      },
-      noIngBruto: ''
-    },
+    cliente: this.clienteInicial,
     items: [],
     totales: {
       total: 0,
@@ -129,9 +136,8 @@ export class ComprobanteEstadoService implements OnDestroy {
     puntoVenta?: number;
     numero?: number;
     fecha?: Date;
-    tipo?: string;
-    cuit?: string;
-    nombre?: string;
+    docTipo?: string;
+    docCod?: number;
     observaciones?: string;
   }): void {
     const actual = this.facturaSource.getValue();
@@ -152,30 +158,47 @@ export class ComprobanteEstadoService implements OnDestroy {
   // === CLIENTE ===
   setCliente(cliente: ClienteFactura | DatosFiscales): void {
     const actual = this.facturaSource.getValue();
+
+    // 1. Convertir datos fiscales base
     const clienteFormateado: any = this.convertirDatosFiscales(cliente);
 
+    // 2. Resolver IVA compatible: mapea iva → ivaCod + ivaDesc sincronizado
+    const { ivaCod, ivaDesc } = resolverIVA(clienteFormateado.iva);
+
+    // 3. Construir nombre con fallbacks
+    const nombreCalculado =
+      clienteFormateado.nombre ||
+      `${clienteFormateado.apellido || ''}, ${clienteFormateado.nombres || ''}`.trim() ||
+      clienteFormateado.empresa ||
+      'Cons. Final';
+
+    // 4. Actualizar el estado de la factura
     this.facturaSource.next({
       ...actual,
-      cliente: clienteFormateado,
-      cuit: clienteFormateado.cuit || '1',
-      nombre: clienteFormateado.nombre ||
-        `${clienteFormateado.apellido || ''}, ${clienteFormateado.nombres || ''}`.trim() ||
-        clienteFormateado.empresa || 'Cons. Final'
+      cliente: {
+        ...actual.cliente, // Mantener datos previos si existen
+        ...clienteFormateado,
+        // Sobrescribir con valores normalizados de IVA
+        ivaCod,
+        ivaDesc,
+        nombre: nombreCalculado
+      }
     });
   }
+
+
 
   resetCliente(): void {
     const actual = this.facturaSource.getValue();
     this.facturaSource.next({
       ...actual,
-      cliente: null as any,
-      cuit: '',
-      nombre: ''
+      cliente: this.clienteInicial,
     });
   }
 
   private convertirDatosFiscales(cliente: any): any {
     console.log('Convirtiendo datos fiscales:', cliente);
+
     return cliente as ClienteFactura;
   }
 

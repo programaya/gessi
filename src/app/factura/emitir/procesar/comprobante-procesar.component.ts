@@ -17,7 +17,6 @@ import {
 } from '@cf/factura/arca/modelos';
 import { ArcaService } from '@fe/services/arca.service';
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
-import { responsables } from '@serv/arca/afip.interfase';
 
 // Dialogo
 import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
@@ -70,6 +69,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     this.subscription.add(
       this._comprobanteEstadoService.getComprobanteObservable().subscribe(comprobante => {
         this.datosComprobante = comprobante;
+        console.log("datosComprobante", this.datosComprobante)
+
       })
     );
 
@@ -120,7 +121,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   async emiteFactura(): Promise<void> {
 
     try {
-
       // Validaciones iniciales
       this._comprobanteEstadoService.setPuntoVenta(this.puntoVenta);   // Punto de Venta
       this.comprobanteActual = this._comprobanteEstadoService.getComprobanteActual(); // Datos actuales de la factura
@@ -148,14 +148,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const fechaActual = new Date();
       const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
-      // 5. tipo de responsable IVA del receptor
-      const {
-        CondIVAReceptorId,
-        CondIVAReceptorDesc } = this._determinarTipoResponsable();
-
-      //const iva = this._calcularIVA(impNeto);
-
-      // 6. Construir objeto FacturaElectronica
+      // 5. Construir objeto FacturaElectronica
       const facturaARCA: FacturaElectronica = {
         tipoComprobante: await this._tipoComprobante(),
         puntoVenta: this.puntoVenta,
@@ -166,11 +159,11 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         cbteHasta: this.comprobanteActual.numero || 1,
         cbteFecha: fechaStr,
         impTotal: impTotal,
-        impNeto: impNeto,
-        impIVA: impIVA,
         impTotConc: impTotConc,
+        impNeto: impNeto,
         impOpEx: impOpEx,
         impTrib: impTrib,
+        impIVA: impIVA,
         monId: 'PES',  // Moneda local
         monCotiz: 1,    // Cotización de la moneda
         iva: ivaAgrupado,
@@ -181,8 +174,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         }),
 
         // Condición de IVA del receptor (si está disponible)
-        CondIVAReceptorId: CondIVAReceptorId,
-        CondIVAReceptorDesc: CondIVAReceptorDesc
+        CondIVAReceptorId: this.datosComprobante.cliente.ivaCod,
+        CondIVAReceptorDesc: this.datosComprobante.cliente.ivaDesc
       };
 
       console.log('Factura ARCA construida:', facturaARCA);
@@ -256,10 +249,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       throw new Error('No hay datos de factura disponibles');
     }
 
-    if (!this.comprobanteActual.cuit) {
-      throw new Error('El CUIT del cliente es obligatorio');
-    }
-
     if (this.items.length === 0) {
       throw new Error('La factura debe tener al menos un ítem');
     }
@@ -278,15 +267,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     return {
       tipoDocumento,
       nroDocumento: Number(cuitLimpio)
-    };
-  }
-
-  private _determinarTipoResponsable() {
-
-    const responsable = responsables.find((r: any) => r.cod === this.datosComprobante.iva);
-    return {
-      CondIVAReceptorId: this.datosComprobante.iva,
-      CondIVAReceptorDesc: responsable ? responsable.nombre : undefined
     };
   }
 
