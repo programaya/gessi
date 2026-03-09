@@ -155,8 +155,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         concepto: concepto,
         tipoDocumento: tipoDocumento,
         nroDocumento: nroDocumento,
-        cbteDesde: this.comprobanteActual.numero || 1,
-        cbteHasta: this.comprobanteActual.numero || 1,
+        cbteDesde: this.comprobanteActual.numero || 0,
+        cbteHasta: this.comprobanteActual.numero || 0,
         cbteFecha: fechaStr,
         impTotal: impTotal,
         impTotConc: impTotConc,
@@ -174,14 +174,13 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         }),
 
         // Condición de IVA del receptor (si está disponible)
-        CondIVAReceptorId: this.datosComprobante.cliente.ivaCod,
-        CondIVAReceptorDesc: this.datosComprobante.cliente.ivaDesc
+        CondIVAReceptorId: this.datosComprobante.cliente.ivaCod
       };
 
-      console.log('Factura ARCA construida:', facturaARCA);
-
       this._arcaService.enviarFactura(this.credenciales, facturaARCA).subscribe({
-        next: (response) => console.log('Factura emitida:', response),
+        next: (response) => {
+          console.log('Factura emitida:', response);
+        },
         error: (err) => {
 
           // this._alertaService.cerrar()
@@ -219,19 +218,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
               console.log("respuesta OK", respuesta)
             }
           });
-
-          // O actuar según el tipo
-          // if (err.error?.errorCode === 'CERTIFICATE_EXPIRED') {
-          //   this.router.navigate(['/admin/certificados']);
-          // }
         }
       });
-
-      // ✅ 8. Emitir usando el emitter correcto
-      // emitter.emitir(facturaARCA).subscribe({
-      //   next: (response) => this.manejarRespuestaARCA(response, facturaARCA),
-      //   error: (err) => this.manejarError(err)
-      // });
 
     } catch (error) {
       //      this.manejarError(error);
@@ -321,17 +309,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       impTrib
     };
   }
-
-  // private formatoFechaAAAAMMDD(date: Date | string | null | undefined): string {
-  //   if (!date) return '';
-
-  //   const fecha = typeof date === 'string' ? new Date(date) : date;
-  //   const año = fecha.getFullYear();
-  //   const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  //   const dia = String(fecha.getDate()).padStart(2, '0');
-
-  //   return `${año}${mes}${dia}`;
-  // }
 
   private _determinarTipoConcepto(items: ItemComprobante[]): number {
     if (!items?.length) return TIPOS_CONCEPTO.PRODUCTOS;

@@ -46,8 +46,7 @@ export interface FacturaElectronica {
   monId: string;            //Código de moneda (ver ARCA_MONEDAS)
   monCotiz: number;         // Cotización en pesos argentinos de la moneda usada
   CanMisMonExt?: string;    // S o N. Se cancela en misma moneda del comprobante (moneda extranjera).
-  CondIVAReceptorId?: number; //!Condición Frente al IVA del receptor. método “FEParamGetCondicionIvaReceptor”
-  CondIVAReceptorDesc?: string;
+  CondIVAReceptorId?: number; //Condición Frente al IVA del receptor. método “FEParamGetCondicionIvaReceptor”
 
   /** Comprobantes asociados (notas de débito/crédito) */
   cbtesAsoc?: Array<{   // Array para informar los comprobantes asociados

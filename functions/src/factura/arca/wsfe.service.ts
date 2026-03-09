@@ -4,6 +4,11 @@ import { createClient } from 'soap';
 import { FacturaElectronica, ArcaResponse } from './modelos';
 import { ArcaError } from './errores';
 import { TicketService } from './ticket.Service'
+
+//import * as admin from 'firebase-admin'; // Asumiendo que ya estás usando admin SDK
+
+
+
 /**
  * Crea un cliente SOAP de forma asíncrona.
  * @param url - URL del WSDL del servicio.
@@ -103,14 +108,22 @@ export class WsfeService {
             FchVtoPago: factura.fchVtoPago || '',
             MonId: factura.monId || 'PES',                // 'PES' = Pesos Argentinos
             MonCotiz: Number(factura.monCotiz) || 1.0,    // Cotización (1 para PES)
-            CanMisMonExt: factura.CanMisMonExt || 'S',    // 'S' o 'N'
+            CanMisMonExt: factura.CanMisMonExt || 'N',    // 'S' o 'N'
             CondicionIVAReceptorId: Number(factura.CondIVAReceptorId),
-            CondicionIVAReceptorDesc: factura.CondIVAReceptorDesc,
+
+            // Estructura del campo IVA
+            Iva: factura.iva && Array.isArray(factura.iva) && factura.iva.length > 0 ? {
+              AlicIva: factura.iva.map(alicuota => ({
+                Id: Number(alicuota.id), // Por ejemplo, 5 para 21%, 4 para 10.5%
+                BaseImp: Number(alicuota.baseImp),
+                Importe: Number(alicuota.importe)
+              }))
+            } : undefined, // Si no hay IVA, debería ser undefined o {} si AFIP lo requiere explícitamente, pero generalmente se omite si está vacío.
+
 
             // Campos opcionales (solo si tienen valor)
             CbtesAsoc: factura.cbtesAsoc?.length ? factura.cbtesAsoc : [],
             Tributos: factura.tributos?.length ? factura.tributos : [],
-            Iva: factura.iva?.length ? factura.iva : [],
             Opcionales: factura.opcionales?.length ? factura.opcionales : [],
             Compradores: factura.compradores?.length ? factura.compradores : [],
             PeriodoAsoc: factura.PeriodoAsoc?.length ? factura.PeriodoAsoc : [],
@@ -362,27 +375,103 @@ export class WsfeService {
     const day = parseInt(str.substring(6, 8), 10);
     return new Date(year, month, day);
   }
+
+  /**
+   * Consulta el último número de comprobante autorizado para un punto de venta y tipo específico.
+   * @param ptoVta - Punto de Venta.
+   * @param cbteTipo - Tipo de Comprobante (e.g., 1 para Factura A).
+   * @returns Promesa con el número del último comprobante autorizado (0 si es el primero).
+   */
+  async consultarUltimoComprobante(ptoVta: number, cbteTipo: number): Promise<number> {
+    try {
+      const ta = await this.ticketService.obtener();
+      const client = await createClientAsync(this.wsdlUrl, {
+        wsdl_options: { rejectUnauthorized: false },
+        forceSoap12Headers: false,
+        debug: true,
+        soapDebug: true
+      });
+
+      const auth = {
+        Token: ta.token,
+        Sign: ta.sign,
+        Cuit: Number(this.ticketService['cuit'])
+      };
+
+      const request = {
+        Auth: auth,
+        PtoVta: ptoVta,
+        CbteTipo: cbteTipo
+      };
+
+      console.log('🔧 [WSFE] Consultando último autorizado - Auth:', JSON.stringify(auth));
+      console.log('🔧 [WSFE] Consultando último autorizado - Request:', JSON.stringify(request));
+
+      const result = await new Promise<any>((resolve, reject) => {
+        client.FECompUltimoAutorizado(request, (err: any, res: any) => {
+          if (err) {
+            console.error('❌ [WSFE] Error consultando último autorizado:', err);
+            return reject(new ArcaError(
+              'Error de conexión consultando último comprobante',
+              'WSFE_CONSULTA_ERROR',
+              err.message || 'Error desconocido',
+              err
+            ));
+          }
+
+          if (res && res.Fault) {
+            const fault = res.Fault;
+            return reject(new ArcaError(
+              'Error SOAP en FECompUltimoAutorizado',
+              'WSFE_SOAP_FAULT',
+              `${fault.faultcode} - ${fault.faultstring}`
+            ));
+          }
+
+          if (!res || !res.FECompUltimoAutorizadoResult) {
+            return reject(new ArcaError(
+              'Respuesta inválida de FECompUltimoAutorizado',
+              'WSFE_INVALID_RESPONSE',
+              `${JSON.stringify(res)}`
+            ));
+          }
+
+          resolve(res.FECompUltimoAutorizadoResult);
+        });
+      });
+
+      console.log("📩 Respuesta de FECompUltimoAutorizado de AFIP:", JSON.stringify(result, null, 2));
+
+      // Manejo de errores globales en la respuesta
+      if (result.Errors && result.Errors.Err) {
+        const errs = Array.isArray(result.Errors.Err) ? result.Errors.Err : [result.Errors.Err];
+        const first = errs[0];
+        throw new ArcaError(
+          `Error de AFIP consultando último comprobante: ${first.Msg}`,
+          `AFIP_ERROR_${first.Code}`,
+          `${first.Code} - ${first.Msg}`
+        );
+      }
+
+      // El número del último comprobante autorizado
+      // El campo CbteNro puede no existir si no hay comprobantes registrados aún -> devuelve 0
+      const ultimoNro = result.CbteNro || 0;
+      console.log(`✅ Último comprobante autorizado para PtoVta ${ptoVta}, Tipo ${cbteTipo}: ${ultimoNro}`);
+      return ultimoNro;
+
+    } catch (error) {
+      if (error instanceof ArcaError) throw error;
+      console.error('🚨 [WSFE] Error inesperado en consultarUltimoComprobante():', error);
+      throw new ArcaError(
+        'Error interno consultando último comprobante',
+        'INTERNAL_ERROR',
+        error instanceof Error ? error.message : String(error),
+        error
+      );
+    }
+  }
+
 }
 
-
-
-
-
-// import { createClient } from 'soap';
-// import { FacturaElectronica, ArcaResponse, ArcaErrorResponse } from './modelos';
-// import { ArcaError } from './errores';
-// import { TicketService } from './ticket.Service';
-
-// const createClientAsync = (url: string, options: any = {}): Promise<any> => {
-//   return new Promise((resolve, reject) => {
-//     createClient(url, options, (err: Error | null, client: any) => {
-//       if (err) {
-//         reject(err);
-//       } else {
-//         resolve(client);
-//       }
-//     });
-//   });
-// };
 
 
