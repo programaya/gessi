@@ -22,9 +22,6 @@ import { ClientesListComponent } from './clientes/clientes-list/clientes-list.co
 import { ClientesFormComponent } from './clientes/clientes-form/clientes-form.component';
 
 // Factura Electronica
-import { FacElecPageComponent } from './facturaElectronica/fe-page.component';
-import { CertUploadComponent } from './facturaElectronica/certUpload/certUpload.component';
-import { FEComponent } from './facturaElectronica/fe/fe.component';
 import { FacturaPageComponent } from './factura/factura-page.component';
 import { ComprobanteEmiteComponent } from './factura/emitir/comprobante-emite.component';
 import { PricingPageComponent } from './pricing-page/pricing-page.component';
@@ -102,17 +99,6 @@ export const routes: Routes = [
             { path: 'listado', component: ClientesListComponent },
             { path: 'edita-cliente/:id', component: ClientesFormComponent },
 
-        ]
-    },
-
-    // Factura Electronica
-    {
-        path: 'fe',
-        component: FacElecPageComponent,
-        canActivate: [SesionGuard],
-        children: [
-            { path: 'upload', component: CertUploadComponent },
-            { path: 'accion', component: FEComponent }
         ]
     },
 

@@ -9,9 +9,6 @@ import * as admin from 'firebase-admin';
 
 const db = admin.firestore(); // Inicializamos la instancia de Firestore
 
-// Extraemos FieldValue al ámbito superior para evitar posibles problemas de acceso dentro de la transacción.
-const FieldValue = admin.firestore.FieldValue;
-
 let numero_comprobante = 0; // Variable global para almacenar el número de comprobante reservado
 
 interface FacturaSinNumero {

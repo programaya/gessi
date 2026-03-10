@@ -153,7 +153,14 @@ export class ComprobanteEstadoService implements OnDestroy {
     });
   }
 
+  setCbteNumero(numero: number): void {
+    const actual = this.facturaSource.getValue();
 
+    this.facturaSource.next({
+      ...actual,
+      numero: numero
+    });
+  }
 
   // === CLIENTE ===
   setCliente(cliente: ClienteFactura | DatosFiscales): void {
