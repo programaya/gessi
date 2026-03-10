@@ -5,7 +5,7 @@ import {
   TicketAcceso, // Puedes mantenerlo si lo necesitas para tipado interno, pero no se pasa externamente ahora
   SolicitudConsultaPadronA13,
   RespuestaConsultaPadronA13,
-  DatosFiscales
+  DatosFiscales,
 } from "./modelos";
 import { ArcaError } from "./errores";
 // Importar el nuevo servicio
@@ -50,7 +50,7 @@ export class ConsultaPadronA13Service {
         wsdl_options: { rejectUnauthorized: false },
         forceSoap12Headers: false,
         debug: false,
-        soapDebug: false
+        soapDebug: false,
       });
 
       // 3. Preparar parámetros para la llamada SOAP
@@ -60,7 +60,7 @@ export class ConsultaPadronA13Service {
         sign: ta.sign,
         // Corregido: Usar el CUIT del ticketPadronService
         cuitRepresentada: Number(this.ticketPadronService["cuit"]), // Accedemos al cuit del servicio inyectado
-        idPersona: Number(solicitud.nroDocumento)
+        idPersona: Number(solicitud.nroDocumento),
       };
 
       console.log("🔧 [Padrón A13] Parámetros de consulta:", JSON.stringify(params, null, 2));
@@ -141,18 +141,17 @@ export class ConsultaPadronA13Service {
           direccion: domicilioFiscal.direccion || "",
           localidad: domicilioFiscal.localidad || "",
           provincia: domicilioFiscal.provincia || "",
-          codPostal: domicilioFiscal.codPostal || domicilioFiscal.cp || ""
+          codPostal: domicilioFiscal.codPostal || domicilioFiscal.cp || "",
         } : undefined,
         fechaInicioActividades: persona.fechaInicioActividades ?
-          new Date(persona.fechaInicioActividades) : undefined
+          new Date(persona.fechaInicioActividades) : undefined,
       };
 
       console.log(`✅ Datos fiscales obtenidos para CUIT ${datosFiscales.cuit}`);
       return {
         success: true,
-        data: datosFiscales
+        data: datosFiscales,
       };
-
     } catch (error) {
       if (error instanceof ArcaError) {
         throw error;

@@ -268,7 +268,7 @@
 //     try {
 //       // Construir SOAP request para WSAA
 //       const soapRequest = `
-//         <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" 
+//         <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
 //                           xmlns:wsaa="http://wsaa.service.wsaa.view.dvadac.dvadac.v1.0/">
 //           <soapenv:Header/>
 //           <soapenv:Body>

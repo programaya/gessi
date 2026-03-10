@@ -179,7 +179,10 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
       this._arcaService.enviarFactura(this.credenciales, facturaARCA).subscribe({
         next: (response) => {
-          console.log('Factura emitida:', response);
+          console.log('Factura emitida:', response, response.numero);
+          this._comprobanteEstadoService.setCbteNumero(response.numero!);
+
+
         },
         error: (err) => {
 

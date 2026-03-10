@@ -5,10 +5,7 @@ import { Request, Response } from "express";
 // Importar nuevos elementos, incluyendo el nuevo servicio
 import { ConsultaPadronA13Service } from "../factura/arca/padron.service";
 import { TicketPadronService } from "../factura/arca/ticketPadron.service"; // Importar el nuevo servicio
-import {
-  SolicitudConsultaPadronA13,
-  RespuestaConsultaPadronA13,
-} from "../factura/arca/modelos";
+import { SolicitudConsultaPadronA13, RespuestaConsultaPadronA13 } from "../factura/arca/modelos";
 import { ArcaError } from "../factura/arca/errores";
 
 export const obtieneDatosFiscales = onRequest({ cors: true },

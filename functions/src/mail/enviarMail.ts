@@ -1,27 +1,27 @@
 // functions/src/mail/enviarMail.ts
 
-import { onRequest } from 'firebase-functions/v2/https';
-import { Request, Response } from 'express';
-import { sendEmail } from './mailer';
+import { onRequest } from "firebase-functions/v2/https";
+import { Request, Response } from "express";
+import { sendEmail } from "./mailer";
 
 export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: Response) => {
-  console.log('📧 Llamada recibida a enviarEmail');
+  console.log("📧 Llamada recibida a enviarEmail");
 
   // Solo permitimos POST
-  if (req.method !== 'POST') {
-    res.status(405).json({ error: 'Método no permitido. Solo POST.' });
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "Método no permitido. Solo POST." });
     return; // ✅ Esto es suficiente para salir
   }
 
   const { destinatario, nombreUsuario, nombreEmpresa, enlace } = req.body;
 
-  console.log('📧 Datos recibidos:', { destinatario, nombreUsuario, nombreEmpresa, enlace });
+  console.log("📧 Datos recibidos:", { destinatario, nombreUsuario, nombreEmpresa, enlace });
 
   if (!destinatario || !nombreUsuario || !nombreEmpresa || !enlace) {
-    console.warn('❌ Datos incompletos:', { destinatario, nombreUsuario, nombreEmpresa, enlace });
+    console.warn("❌ Datos incompletos:", { destinatario, nombreUsuario, nombreEmpresa, enlace });
     res.status(400).json({
       success: false,
-      error: 'Faltan campos requeridos: destinatario, nombreUsuario, nombreEmpresa, enlace'
+      error: "Faltan campos requeridos: destinatario, nombreUsuario, nombreEmpresa, enlace",
     });
     return; // ✅ Salir después de enviar la respuesta
   }
@@ -67,20 +67,23 @@ export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: R
 </html>
     `;
 
-    console.log('📧 Enviando correo a:', destinatario);
+    console.log("📧 Enviando correo a:", destinatario);
 
     // Envía el correo
     await sendEmail(destinatario, `Invitación de ${nombreEmpresa}`, html);
 
-    console.log('✅ Correo enviado con éxito a:', destinatario);
+    console.log("✅ Correo enviado con éxito a:", destinatario);
     res.status(200).json({ success: true }); // ✅ Sin `return`
+  } catch (error: unknown) {
+    console.error("🔥 Error al enviar correo:", error);
 
-  } catch (error: any) {
-    console.error('🔥 Error al enviar correo:', error);
+    // Validamos que sea un objeto Error antes de acceder a .message
+    const message = error instanceof Error ? error.message : "Error desconocido";
+
     res.status(500).json({
       success: false,
-      error: 'Error interno al enviar el correo',
-      message: error.message
+      error: "Error interno al enviar el correo",
+      message: message,
     });
     // No necesitas `return` aquí porque es el final de la función
   }

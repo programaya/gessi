@@ -8,7 +8,7 @@ export class ArcaError extends Error {
   constructor(message: string, code: string, details?: string, cause?: unknown) {
     // ✅ Usa el parámetro 'options' estándar de Error (ES2022+)
     super(message, { cause });
-    this.name = 'ArcaError';
+    this.name = "ArcaError";
     this.code = code;
     this.details = details;
 
@@ -24,9 +24,9 @@ export class ArcaError extends Error {
       code: this.code,
       details: this.details,
       // ✅ Manejo seguro: causa podría no tener .message
-      cause: this.cause instanceof Error
-        ? this.cause.message
-        : (this.cause as any)?.message || null
+      cause: this.cause instanceof Error ?
+        this.cause.message :
+        (this.cause as any)?.message || null,
     };
   }
 }
