@@ -69,9 +69,9 @@
           <div class="flex-grow-1 min-width-200">
             <label class="main-label d-block lh-1 text-black mb-1">Código / Descripción</label>
             <mat-form-field class="w-100">
-              <input matInput name="codigo" formControlName="codigo" placeholder="Ingrese el Código / Descripción"
-                autocomplete="off" #cmpCodigo (keyup.enter)="onEnter('codigo',$event)"
-                (keydown.tab)="onEnter('codigo',$event)" (blur)="onCodigoBlur($event)" />
+              <input matInput name="codigo" formControlName="codigo" autocomplete="off" #cmpCodigo
+                (keyup.enter)="onEnter('codigo',$event)" (keydown.tab)="onEnter('codigo',$event)"
+                (blur)="onCodigoBlur($event)" />
               <!-- Opcionalmente deshabilitar si solo se edita cantidad/precio -->
             </mat-form-field>
           </div>
@@ -88,9 +88,9 @@
           <div class="w-25 min-width-120">
             <label class="main-label d-block lh-1 text-black mb-1">Precio Unitario</label>
             <mat-form-field class="w-100">
-              <input matInput type="text" formControlName="unitario" placeholder="Precio Unitario"
-                aria-label="Importe unitario" autocomplete="off" #cmpUnitario (keyup.enter)="onEnter('unitario',$event)"
-                (keydown.tab)="onEnter('unitario',$event)" (keypress)="onKeyPressDecimal($event)" />
+              <input matInput type="text" formControlName="unitario" aria-label="Importe unitario" autocomplete="off"
+                #cmpUnitario (keyup.enter)="onEnter('unitario',$event)" (keydown.tab)="onEnter('unitario',$event)"
+                (keypress)="onKeyPressDecimal($event)" />
             </mat-form-field>
           </div>
         </div>

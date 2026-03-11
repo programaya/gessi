@@ -7,12 +7,13 @@
 
     <!-- Icono o Spinner -->
     <ng-container *ngIf="iconAlerta === 'spinner' || esCargando">
-        <svg class="dips-spinner me-2" viewBox="0 0 50 50">
-            <circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="100"
+        <span class="loader"></span>
+        <!-- <svg class="dips-spinner me-2" viewBox="0 0 50 50">
+            <circle cx="5" cy="5" r="5" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="100"
                 stroke-dashoffset="100" class="dips-spinner-track" />
-            <circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="100"
+            <circle cx="5" cy="5" r="5" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="100"
                 stroke-dashoffset="25" class="dips-spinner-indicator" />
-        </svg>
+        </svg> -->
     </ng-container>
 
     <ng-container *ngIf="iconAlerta && iconAlerta !== 'spinner' && !esCargando">

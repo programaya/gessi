@@ -4,6 +4,10 @@
     min-height: 100%;
 }
 
+.high-z-tooltip {
+    z-index: 9999 !important;
+}
+
 // Contenedor del botón flotante - más a la izquierda
 .floating-btn-container {
     position: absolute;
@@ -37,7 +41,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    overflow: visible;
 
     &:hover {
         transform: scale(1.15);
