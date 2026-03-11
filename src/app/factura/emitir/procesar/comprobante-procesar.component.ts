@@ -21,7 +21,7 @@ import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 // Dialogo
 import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-
+import { DipsAlertaService } from '@serv/alerta/dips-alerta.service'
 
 @Component({
   selector: 'app-comprobante-procesar',
@@ -62,6 +62,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     //    private snackBar: MatSnackBar,
     private _matDialog: MatDialog,
     private _arcaService: ArcaService,
+    private _alertService: DipsAlertaService
   ) { }
 
   ngOnInit(): void {
@@ -119,6 +120,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   }
 
   async emiteFactura(): Promise<void> {
+
+    this._alertService.loading('Emitiendo comprobante...', 'spinner');
 
     try {
       // Validaciones iniciales
@@ -182,11 +185,10 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
           console.log('Factura emitida:', response, response.numero);
           this._comprobanteEstadoService.setCbteNumero(response.numero!);
 
+          this._alertService.success('Comprobante emitido correctamente', 'check', 3000);
 
         },
         error: (err) => {
-
-          // this._alertaService.cerrar()
 
           const msg = err.error?.message || 'Error desconocido';
           const msg2 = err.error?.details.split(':') || err.error?.details;
@@ -221,14 +223,38 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
               console.log("respuesta OK", respuesta)
             }
           });
+        },
+        complete: () => {
+          this.estaProcesando = false;
+          this._alertService.cerrar();
         }
       });
-
     } catch (error) {
-      //      this.manejarError(error);
-    } finally {
       this.estaProcesando = false;
+      this._alertService.cerrar();
+
+      let mensaje = 'Error inesperado al emitir comprobante';
+
+      if (error instanceof Error) {
+        mensaje = error.message;
+      } else if (typeof error === 'string') {
+        mensaje = error;
+      }
+
+      // Errores específicos de validación
+      if (mensaje.includes('CUIT')) {
+        mensaje = 'El CUIT/DNI del cliente es inválido.';
+      } else if (mensaje.includes('Punto de venta')) {
+        mensaje = 'El punto de venta debe ser un número entre 1 y 9999.';
+      } else if (mensaje.includes('ítem')) {
+        mensaje = 'El comprobante debe tener al menos un producto o servicio.';
+      }
+
+      this._alertService.danger(mensaje, 'error', 6000);
+
+      console.error('Error en emisión:', error);
     }
+
   }
 
   async emiteNoFiscal(): Promise<void> {

@@ -14,11 +14,11 @@ export class DipsAlertaService {
   private isBrowser: boolean;
 
   constructor(
-    @Inject(PLATFORM_ID) private platformId: Object,  
+    @Inject(PLATFORM_ID) private platformId: Object,
     private dialog: MatDialog) {
 
-      this.isBrowser = isPlatformBrowser(this.platformId);
-    }
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   open(data: DipsAlertaDato): void {
     this.dialog.open(DipsAlertaComponent, {
@@ -80,6 +80,38 @@ export class DipsAlertaService {
       autoTiempo,
       sonido
     });
+  }
+
+  /**
+   * Muestra una alerta de procesamiento que permanece abierta hasta cerrar() explícito
+   */
+  loading(mensaje: string, icon?: string, progreso?: number): void {
+    this.open({
+      mensaje,
+      icon,
+      tipo: 'loading',
+      cargando: true,
+      cerrable: false,        // No permitir cierre manual durante proceso
+      progreso,
+      autoTiempo: undefined,  // Ignorar auto-close en modo loading
+      sonido: false
+    });
+  }
+
+  /**
+   * Versión utilitaria para ejecutar un proceso y manejar apertura/cierre automáticamente
+   */
+  async withLoading<T>(
+    proceso: () => Promise<T>,
+    mensaje: string = 'Procesando...',
+    icon: string = 'spinner'
+  ): Promise<T> {
+    this.loading(mensaje, icon);
+    try {
+      return await proceso();
+    } finally {
+      this.cerrar();
+    }
   }
 
   cerrar(): void {

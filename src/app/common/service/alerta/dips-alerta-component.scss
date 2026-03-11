@@ -1,0 +1,50 @@
+/* Spinner SVG animado */
+.dips-spinner {
+  width: 24px;
+  height: 24px;
+  animation: dips-spin 1s linear infinite;
+  color: #0d6efd;
+  /* Ajustar según tema */
+}
+
+.dips-spinner-track {
+  opacity: 0.25;
+}
+
+.dips-spinner-indicator {
+  stroke-linecap: round;
+  animation: dips-dash 1.5s ease-in-out infinite;
+}
+
+@keyframes dips-spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dips-dash {
+  0% {
+    stroke-dashoffset: 100;
+  }
+
+  50% {
+    stroke-dashoffset: 25;
+    transform: rotate(135deg);
+  }
+
+  100% {
+    stroke-dashoffset: 100;
+    transform: rotate(450deg);
+  }
+}
+
+/* Fallback con icono de font-awesome si prefieres */
+.icon-spinner {
+  animation: fa-spin 2s infinite linear;
+}
+
+/* Asegurar que no se seleccione texto durante carga */
+.dips-loading {
+  user-select: none;
+  cursor: wait;
+}
