@@ -121,7 +121,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
   async emiteFactura(): Promise<void> {
 
-    this._alertService.loading('Emitiendo comprobante...', 'spinner');
+    this._alertService.loading('Emitiendo comprobante...', 'file');
 
     try {
       // Validaciones iniciales

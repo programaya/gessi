@@ -1,40 +1,37 @@
-/* Spinner SVG animado */
-.dips-spinner {
-  width: 24px;
-  height: 24px;
-  animation: dips-spin 1s linear infinite;
-  color: #0d6efd;
-  /* Ajustar según tema */
+.loader {
+  width: 48px;
+  height: 48px;
+  display: inline-block;
+  position: relative;
 }
 
-.dips-spinner-track {
-  opacity: 0.25;
+.loader::after,
+.loader::before {
+  content: '';
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #FFF;
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: animloader 2s linear infinite;
 }
 
-.dips-spinner-indicator {
-  stroke-linecap: round;
-  animation: dips-dash 1.5s ease-in-out infinite;
+.loader::after {
+  animation-delay: 1s;
 }
 
-@keyframes dips-spin {
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes dips-dash {
+@keyframes animloader {
   0% {
-    stroke-dashoffset: 100;
-  }
-
-  50% {
-    stroke-dashoffset: 25;
-    transform: rotate(135deg);
+    transform: scale(0);
+    opacity: 1;
   }
 
   100% {
-    stroke-dashoffset: 100;
-    transform: rotate(450deg);
+    transform: scale(1);
+    opacity: 0;
   }
 }
 
