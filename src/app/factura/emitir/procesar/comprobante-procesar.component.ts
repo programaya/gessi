@@ -51,7 +51,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
   private _atencionDialogoRef: MatDialogRef<DipsDialogo> | undefined
   private subscription: Subscription = new Subscription();
-  private estaProcesando: boolean = false;
+  estaProcesando: boolean = false;
   private tipoProceso: string = '';
 
   constructor(
