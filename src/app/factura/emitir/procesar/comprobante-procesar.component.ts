@@ -222,6 +222,10 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
             } else {
               console.log("respuesta OK", respuesta)
             }
+
+            // ante el error cierra sin resetear
+            this.estaProcesando = false;
+            this._alertService.cerrar();
           });
         },
         complete: () => {

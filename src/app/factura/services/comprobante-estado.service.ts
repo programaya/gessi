@@ -198,8 +198,6 @@ export class ComprobanteEstadoService implements OnDestroy {
     });
   }
 
-
-
   resetCliente(): void {
     const actual = this.facturaSource.getValue();
     this.facturaSource.next({
@@ -243,7 +241,7 @@ export class ComprobanteEstadoService implements OnDestroy {
     this._itemsService.modificaItem(index, cantidad, unitario);
   }
 
-  // === TOTALES (CORREGIDO) ===
+  // === TOTALES  ===
   recalcularTotales(): void {
 
     console.log("Recalculando totales...");
@@ -432,4 +430,52 @@ export class ComprobanteEstadoService implements OnDestroy {
     const dia = String(hoy.getDate()).padStart(2, '0');
     return `${año}${mes}${dia}`;
   }
+
+  // === Analizar si hay datos previos === 
+
+  /**
+   * Evalúa si hay un comprobante con datos no emitidos que podrían perderse
+   * @returns true si hay items, cliente personalizado o número asignado
+   */
+  tieneDatosPendientes(): boolean {
+    const actual = this.facturaSource.getValue();
+
+    const hayItems = this._itemsService.getItemsArray().length > 0;
+
+    // ✅ validar que cuit exista antes de comparar
+    const clienteEsPersonalizado = !!(actual.cliente?.cuit &&
+      actual.cliente.cuit !== this.clienteInicial.cuit);
+
+    // ✅ validar que numero sea un número válido antes de comparar
+    const tieneNumeroAsignado = typeof actual.numero === 'number' && actual.numero > 0;
+
+    const noEstaEmitida = actual.estado !== 'emitida' && actual.estado !== 'anulada';
+
+    return noEstaEmitida && (hayItems || clienteEsPersonalizado || tieneNumeroAsignado);
+  }
+
+  /**
+   * Obtiene información resumida del comprobante actual para mostrar en diálogos
+   */
+  getResumenComprobante(): {
+    tipo: string | null;
+    items: number;
+    cliente: string;
+    numero?: number
+  } {
+    const actual = this.facturaSource.getValue();
+
+    return {
+      tipo: this.tipoSubject.getValue(),
+      items: this._itemsService.getItemsArray().length,
+      // ✅  fallback a string vacío si nombre es undefined
+      cliente: actual.cliente?.nombre || 'Sin cliente',
+      // ✅ solo incluir numero si es un número válido
+      numero: typeof actual.numero === 'number' && actual.numero > 0
+        ? actual.numero
+        : undefined
+    };
+  }
+
+
 }
