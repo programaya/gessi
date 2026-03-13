@@ -183,9 +183,9 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       this._arcaService.enviarFactura(this.credenciales, facturaARCA).subscribe({
         next: (response) => {
           console.log('Factura emitida:', response, response.numero);
-          this._comprobanteEstadoService.setCbteNumero(response.numero!);
+          this._comprobanteEstadoService.setFacturaEmitida(response);
 
-          this._alertService.success('Comprobante emitido correctamente', 'check', 3000);
+          //this._alertService.success('Comprobante emitido correctamente', 'check', 3000);
 
         },
         error: (err) => {
@@ -227,6 +227,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         complete: () => {
           this.estaProcesando = false;
           this._alertService.cerrar();
+
+          this._cierreComprobante()
         }
       });
     } catch (error) {
@@ -253,6 +255,24 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       this._alertService.danger(mensaje, 'error', 6000);
 
       console.error('Error en emisión:', error);
+    }
+
+  }
+
+  private _cierreComprobante() {
+
+    // post-emision
+    const tipoActual = this._comprobanteEstadoService.getTipo()
+    const esFactura = tipoActual == 'F' ? true : false
+
+    if (esFactura) {
+      // Factura: resetear todo e reiniciar
+      this._comprobanteEstadoService.resetFactura()
+
+
+    } else {
+      // otros Comprobantes: salir del flujo de emision
+      this._alertService.success('Salir', 'check', 3000)
     }
 
   }

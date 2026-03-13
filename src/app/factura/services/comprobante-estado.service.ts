@@ -153,12 +153,17 @@ export class ComprobanteEstadoService implements OnDestroy {
     });
   }
 
-  setCbteNumero(numero: number): void {
+  setFacturaEmitida(respuesta: any): void {
     const actual = this.facturaSource.getValue();
 
     this.facturaSource.next({
       ...actual,
-      numero: numero
+      numero: respuesta.numero,
+      cae: respuesta.cae,
+      caeFechaVencimiento: respuesta.caeFechaVencimiento,
+      estado: 'emitida',
+      creadoEn: new Date(),
+      usuarioId: ''
     });
   }
 

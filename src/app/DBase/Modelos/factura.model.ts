@@ -71,6 +71,10 @@ export interface Factura extends SyncItem {
     textDescuento: string
   },
 
+  // CAE
+  cae: string,
+  caeFechaVencimiento: string
+
   // === Metadatos ===
   estado: String,      // "borrador", "emitida", "anulada", "pagada"
   creadoEn: Date,        // fecha de creación en el sistema
