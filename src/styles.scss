@@ -14,7 +14,27 @@
     --transition: .5s;
     --fontSize: 16px;
     --borderBoxShadow: rgba(0, 0, 0, .05) 0px 6px 24px 0px, rgba(0, 0, 0, .08) 0px 0px 0px 1px;
+
+
+    // ===== NUEVAS VARIABLES PARA PALETA DINÁMICA (con fallback) =====
+    // Texto
+    --text-hint: #64748b;
+    --text-disabled: #94a3b8;
+
+    // Fondos
+    --bg-app: #f1f5f9;
+    --bg-surface-alt: #f8fafc;
+
+    // Bordes
+    --border-subtle: #e2e8f0;
+    --border-normal: #cbd5e1;
+    --border-focus: #94a3b8;
+
+    // Estados
+    --hover-layer: rgba(15, 23, 42, 0.06);
+    --focus-layer: rgba(15, 23, 42, 0.10);
 }
+
 
 *,
 ::after,
@@ -25,8 +45,9 @@
 body {
     margin: 0;
     padding: 0;
+    // Usar variable con fallback
+    background-color: var(--bg-app, #d3e3fc);
     color: var(--blackColor);
-    background-color: #a5c3f2;
 
     font: {
         weight: 400;
