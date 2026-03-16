@@ -11,6 +11,7 @@ export interface Factura extends SyncItem {
   fecha: Date             // Fecha de emisión
   docTipo: string         // Fac A, B, Nota de credito A B, etc.
   docCod: number      // Codigo documento ARCA
+  docLetra: string        // Letra del documento
   observaciones: string   // Texto opcional
 
   // === Cliente ===

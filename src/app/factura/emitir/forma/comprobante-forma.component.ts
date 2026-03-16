@@ -152,8 +152,11 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     // Datos de Comprobante
     this.subscription.add(
       this._comprobanteEstadoService.getComprobanteObservable().subscribe(comprobante => {
+        console.log("C O M P R O B A N T E ACTUALIZADO", comprobante)
         this.comprobanteActual = comprobante;
         this.clienteComprobante = comprobante.cliente;
+
+
       })
     );
   }
@@ -448,29 +451,29 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   // MÉTODOS DE CLIENTE (SE MANTIENEN EN COMPONENTE)
   // ===========================================================================
 
-  ingresoCUIT(valor: string): void {
-    console.log('Ingreso CUIT/DNI desde componente hijo:', valor);
-    const soloDigitos = String(valor).replace(/\D/g, '');
-    const len = soloDigitos.length;
+  // ingresoCUIT(valor: string): void {
+  //   console.log('Ingreso CUIT/DNI desde componente hijo:', valor);
+  //   const soloDigitos = String(valor).replace(/\D/g, '');
+  //   const len = soloDigitos.length;
 
-    console.log('Ingreso CUIT/DNI (solo dígitos):', soloDigitos);
-    let tipoDoc: number;
-    if (len === 8 || len === 10) {
-      tipoDoc = 96;
-    } else if (len === 11 || len === 13) {
-      tipoDoc = 80;
-    } else {
-      this._alertService.info('El DNI o CUIT ingresado no es válido.', undefined, 3000);
-      return;
-    }
+  //   console.log('Ingreso CUIT/DNI (solo dígitos):', soloDigitos);
+  //   let tipoDoc: number;
+  //   if (len === 8 || len === 10) {
+  //     tipoDoc = 96;
+  //   } else if (len === 11 || len === 13) {
+  //     tipoDoc = 80;
+  //   } else {
+  //     this._alertService.info('El DNI o CUIT ingresado no es válido.', undefined, 3000);
+  //     return;
+  //   }
 
-    this.buscarDatosFiscales(tipoDoc, soloDigitos);
-  }
+  //   this.buscarDatosFiscales(tipoDoc, soloDigitos);
+  // }
 
-  async buscarDatosFiscales(tipoDoc: number, nroDoc: string | number) {
-    // Implementación de búsqueda en ARCA/AFIP
-    console.log('Buscando datos fiscales:', { tipoDoc, nroDoc });
-  }
+  // async buscarDatosFiscales(tipoDoc: number, nroDoc: string | number) {
+  //   // Implementación de búsqueda en ARCA/AFIP
+  //   console.log('Buscando datos fiscales:', { tipoDoc, nroDoc });
+  // }
 
   abrirModalCliente(): void {
     const dialogRef = this._dialog.open(ClienteModalComponent, {

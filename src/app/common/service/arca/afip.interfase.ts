@@ -48,88 +48,102 @@ export const alicuotas = [
 export const tipoComprobante = [
     {
         cod: 1,
+        letra: 'FA',
         nombre: 'Factura A'
     },
     {
         cod: 2,
+        letra: 'DB',
         nombre: 'Nota de Débito A'
     },
     {
         cod: 3,
+        letra: 'CA',
         nombre: 'Nota de Crédito A'
     },
-    {
-        cod: 4,
-        nombre: 'Recibo A'
-    },
-    {
-        cod: 5,
-        nombre: 'Nota de Venta al Contado A'
-    },
+    // {
+    //     cod: 4,
+    //     letra: 'RA',
+    //     nombre: 'Recibo A'
+    // },
+    // {
+    //     cod: 5,
+    //     letra: 'RC',
+    //     nombre: 'Nota de Venta al Contado A'
+    // },
     {
         cod: 6,
+        letra: 'FB',
         nombre: 'Factura B'
     },
     {
         cod: 7,
+        letra: 'DB',
         nombre: 'Nota de Débito B'
     },
     {
         cod: 8,
+        letra: 'CB',
         nombre: 'Nota de Crédito B  '
     },
-    {
-        cod: 9,
-        nombre: 'Recibo B'
-    },
-    {
-        cod: 10,
-        nombre: 'Nota de Venta al Contado B'
-    },
+    // {
+    //     cod: 9,
+    //     nombre: 'Recibo B'
+    // },
+    // {
+    //     cod: 10,
+    //     nombre: 'Nota de Venta al Contado B'
+    // },
     {
         cod: 11,
+        letra: 'FC',
         nombre: 'Factura C'
     },
     {
         cod: 12,
+        letra: 'DC',
         nombre: 'Nota de Débito C'
     },
     {
         cod: 13,
+        letra: 'CC',
         nombre: 'Nota de Crédito C'
     },
-    {
-        cod: 14,
-        nombre: 'Recibo C'
-    },
-    {
-        cod: 15,
-        nombre: 'Nota de Venta al Contado C'
-    },
-    {
-        cod: 50,
-        nombre: 'Recibo Factura A Regimen de Factura de Crédito'
-    },
+    // {
+    //     cod: 14,
+    //     nombre: 'Recibo C'
+    // },
+    // {
+    //     cod: 15,
+    //     nombre: 'Nota de Venta al Contado C'
+    // },
+    // {
+    //     cod: 50,
+    //     nombre: 'Recibo Factura A Regimen de Factura de Crédito'
+    // },
     {
         cod: 51,
+        letra: 'FM',
         nombre: 'Factura M'
     },
     {
         cod: 52,
+        letra: 'DM',
         nombre: 'Nota de Débito M'
     },
     {
         cod: 53,
+        letra: 'CM',
         nombre: 'Nota de Crédito M'
     },
-    {
-        cod: 54,
-        nombre: 'Recibo M'
-    },
-    {
-        cod: 55,
-        nombre: 'Nota de Venta al Contado M'
-    }
+    // {
+    //     cod: 54,
+    //     nombre: 'Recibo M'
+    // },
+    // {
+    //     cod: 55,
+    //     nombre: 'Nota de Venta al Contado M'
+    // }
 ]
 
 
@@ -188,4 +202,11 @@ export function resolverIVA(ivaCodigo: number | string | undefined): { ivaCod: n
         ivaCod: responsable?.cod ?? 5, // Default: Consumidor Final
         ivaDesc: responsable?.nombre ?? 'Consumidor Final'
     };
+}
+
+export function codigoTipo(cod: number): { codTipo: string, codLetra: string } {
+
+    const tipo = tipoComprobante.find(t => t.cod === cod);
+
+
 }

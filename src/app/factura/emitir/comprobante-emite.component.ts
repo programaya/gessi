@@ -129,9 +129,14 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
       // ─────────────────────────────────────────────────────────────
       if (tipoEnServicio !== tipoNuevo && !hayDatosPendientes) {
         this.#comprobanteEstado.setTipo(tipoNuevo);
+
         this.comprobante = this._getNombreComprobante(tipoNuevo);
         this._tipoAnterior = tipoNuevo;
         this._yaPregunto = false;
+
+        // Ajuste de comprobante
+        this._codigoComprobante(tipoNuevo, tipoEnServicio)
+
         return;
       }
 
@@ -148,6 +153,10 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
         this.comprobante = this._getNombreComprobante(tipoNuevo);
         this._tipoAnterior = tipoNuevo;
         this._yaPregunto = false;
+
+        // Ajuste de comprobante
+        this._codigoComprobante(tipoNuevo, tipoEnServicio)
+
         return;
       }
 
@@ -167,6 +176,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
             // ❌ Resetear: limpiar y mantener el mismo tipo
             this.#comprobanteEstado.resetFactura();
             this.#comprobanteEstado.setTipo(tipoNuevo);
+            this.comprobante = this._getNombreComprobante(tipoNuevo);
             this._yaPregunto = false;
           }
         );
@@ -189,10 +199,14 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
             this.comprobante = this._getNombreComprobante(tipoNuevo);
             this._tipoAnterior = tipoNuevo;
             this._yaPregunto = false;
+
+            // Ajuste de comprobante
+            this._codigoComprobante(tipoNuevo, tipoEnServicio)
           },
           () => {
             // ❌ Mantener: no cambiar nada, quedarse en el tipo anterior
             this._yaPregunto = false;
+            this.comprobante = this._getNombreComprobante(tipoNuevo);
             // Opcional: redirigir explícitamente si el router lo permite
             // this._router.navigate(['/facturas/emitir', tipoEnServicio]);
           }
@@ -273,43 +287,14 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
     });
   }
 
-  // === Cuando hay datos existentes al ingresar ===
-  // private _preguntarContinuarOResetear(
-  //   tipoActual: string,
-  //   tipoNuevo: string,
-  //   onContinuar: () => void,
-  //   onResetear: () => void
-  // ): void {
+  private _codigoComprobante(tipo: string, comprobante: any) {
 
-  //   const resumen = this.#comprobanteEstado.getResumenComprobante();
-  //   const esMismoTipo = tipoActual === tipoNuevo;
-  //   const tipoActualNombre = this._getNombreComprobante(tipoActual);
+    if (comprobante !== tipo) {
 
-  //   const titulo = esMismoTipo
-  //     ? 'Comprobante en progreso'
-  //     : 'Cambiar tipo de comprobante';
+      this.#comprobanteEstado.setTipoDocumento(tipo, docCod: number, docLetra: string)
 
-  //   const mensaje = esMismoTipo
-  //     ? `Hay una ${tipoActualNombre} en progreso con #${resumen.numero || 'Nueva'} con ${resumen.items} items para "${resumen.cliente}".\n\n¿Deseás continuar con esta o empezar una nueva?`
-  //     : `Hay un comprobante tipo "${tipoActualNombre}" en progreso.\n\n¿Cancelar ese y empezar uno nuevo tipo "${tipoNuevo}", o volver al anterior?`;
+      console.log("TIPOS", comprobante, tipo)
 
-  //   const btnContinuar = esMismoTipo ? 'Continuar' : `Cambiar a ${tipoNuevo}`;
-  //   const btnResetear = esMismoTipo ? 'Empezar nueva' : 'Volver al anterior';
-
-  //   // ✅ Usar el método 'confirm' existente en DipsDialogoService
-  //   this._dialogoService.confirm(mensaje, {
-  //     titulo,
-  //     btnAceptar: btnContinuar,
-  //     btnCancela: btnResetear,
-  //     tipo: 'warning'
-  //   }).subscribe((respuesta: boolean | undefined) => {
-  //     // ✅ Manejar undefined como "cancelar" (por seguridad)
-  //     if (respuesta === true) {
-  //       onContinuar();
-  //     } else {
-  //       // respuesta === false || undefined → resetear
-  //       onResetear();
-  //     }
-  //   });
-  // }
-}
+    }
+  }
+}  

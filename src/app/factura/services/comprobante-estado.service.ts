@@ -43,8 +43,9 @@ export class ComprobanteEstadoService implements OnDestroy {
     puntoVenta: 0,
     numero: 0,
     fecha: new Date(),
-    codTipo: 'FB',
+    codTipo: 'F',
     docCod: 6,
+    codLetra: 'B',
     observaciones: '',
     cliente: this.clienteInicial,
     items: [],
@@ -138,6 +139,7 @@ export class ComprobanteEstadoService implements OnDestroy {
     fecha?: Date;
     docTipo?: string;
     docCod?: number;
+    docLetra?: string;
     observaciones?: string;
   }): void {
     const actual = this.facturaSource.getValue();
@@ -152,6 +154,18 @@ export class ComprobanteEstadoService implements OnDestroy {
       puntoVenta: puntoVenta
     });
   }
+
+  setTipoDocumento(docTipo: string, docCod: number, docLetra: string): void {
+    const actual = this.facturaSource.getValue();
+
+    this.facturaSource.next({
+      ...actual,
+      docTipo: docTipo,
+      docCod: docCod,
+      docLetra: docLetra
+    });
+  }
+
 
   setFacturaEmitida(respuesta: any): void {
     const actual = this.facturaSource.getValue();

@@ -16,6 +16,25 @@ export class ImprimirComprobanteService {
 
   async imprimirComprobante(comprobante: any) {
     console.log('Comprobante a imprimir:', comprobante);
+
+    let jsonFile = ''
+
+    switch (comprobante.codTipo) {
+      case 'FA':
+        jsonFile = 'pdf/factura.json';
+        break;
+      case 'CA':
+        jsonFile = 'pdf/nota-credito.json';
+        break;
+      case 'DA':
+        jsonFile = 'pdf/nota-debito.json';
+        break;
+      default:
+        console.error('Tipo de comprobante no válido:', comprobante.codTipo);
+        return;
+    }
+
+
     const pdfBlob = await this._pdfService.imprimirPDF('pdf/precios.json', comprobante)
 
     //? Mostrar el PDF en el visor
