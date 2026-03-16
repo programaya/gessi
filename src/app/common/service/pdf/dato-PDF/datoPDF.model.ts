@@ -1,4 +1,4 @@
-
+// common/pdf/dato-PDF/datoPDF.model.ts
 export interface DataPDF {
     [key: string]: any;
 }

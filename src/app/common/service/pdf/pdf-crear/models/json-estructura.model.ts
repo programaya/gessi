@@ -1,3 +1,4 @@
+// common/pdf/pdf-crear/models/json-estructura.model.ts
 import { StandardFonts } from 'pdf-lib';
 
 // --- INTERFACES Y ESTRUCTURA ---

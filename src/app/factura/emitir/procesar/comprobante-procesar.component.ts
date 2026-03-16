@@ -22,6 +22,7 @@ import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service'
+import { ImprimirComprobanteService } from '../../services/imprimir.service';
 
 @Component({
   selector: 'app-comprobante-procesar',
@@ -62,7 +63,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     //    private snackBar: MatSnackBar,
     private _matDialog: MatDialog,
     private _arcaService: ArcaService,
-    private _alertService: DipsAlertaService
+    private _alertService: DipsAlertaService,
+    private _imprimirService: ImprimirComprobanteService
   ) { }
 
   ngOnInit(): void {
@@ -180,7 +182,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         CondIVAReceptorId: this.datosComprobante.cliente.ivaCod
       };
 
-      this._arcaService.enviarFactura(this.credenciales, facturaARCA).subscribe({
+      await this._arcaService.enviarFactura(this.credenciales, facturaARCA).subscribe({
         next: (response) => {
           console.log('Factura emitida:', response, response.numero);
           this._comprobanteEstadoService.setFacturaEmitida(response);
@@ -231,6 +233,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         complete: () => {
           this.estaProcesando = false;
           this._alertService.cerrar();
+
+          this._imprimirService.imprimirComprobante(this.datosComprobante);
 
           this._cierreComprobante()
         }
