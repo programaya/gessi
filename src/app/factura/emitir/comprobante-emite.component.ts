@@ -34,6 +34,7 @@ import { Subscription } from 'rxjs';
 import { TIPOS_COMPROBANTE, TipoComprobanteKey } from '../services/tipo-comprobante'
 import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service'
+import { getTipoComprobante } from '@serv/arca/afip.interfase';
 
 @Component({
   selector: 'app-comprobante-emite',
@@ -130,7 +131,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
       if (tipoEnServicio !== tipoNuevo && !hayDatosPendientes) {
         this.#comprobanteEstado.setTipo(tipoNuevo);
 
-        this.comprobante = this._getNombreComprobante(tipoNuevo);
+        this.comprobante = this._getNombreComprobante(tipoNuevo[0]);
         this._tipoAnterior = tipoNuevo;
         this._yaPregunto = false;
 
@@ -150,7 +151,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
           this.#comprobanteEstado.resetFactura();
         }
         this.#comprobanteEstado.setTipo(tipoNuevo);
-        this.comprobante = this._getNombreComprobante(tipoNuevo);
+        this.comprobante = this._getNombreComprobante(tipoNuevo[0]);
         this._tipoAnterior = tipoNuevo;
         this._yaPregunto = false;
 
@@ -176,7 +177,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
             // ❌ Resetear: limpiar y mantener el mismo tipo
             this.#comprobanteEstado.resetFactura();
             this.#comprobanteEstado.setTipo(tipoNuevo);
-            this.comprobante = this._getNombreComprobante(tipoNuevo);
+            this.comprobante = this._getNombreComprobante(tipoNuevo[0]);
             this._yaPregunto = false;
           }
         );
@@ -196,7 +197,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
             // ✅ Cambiar: resetear y aplicar nuevo tipo
             this.#comprobanteEstado.resetFactura();
             this.#comprobanteEstado.setTipo(tipoNuevo);
-            this.comprobante = this._getNombreComprobante(tipoNuevo);
+            this.comprobante = this._getNombreComprobante(tipoNuevo[0]);
             this._tipoAnterior = tipoNuevo;
             this._yaPregunto = false;
 
@@ -206,7 +207,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
           () => {
             // ❌ Mantener: no cambiar nada, quedarse en el tipo anterior
             this._yaPregunto = false;
-            this.comprobante = this._getNombreComprobante(tipoNuevo);
+            this.comprobante = this._getNombreComprobante(tipoNuevo[0]);
             // Opcional: redirigir explícitamente si el router lo permite
             // this._router.navigate(['/facturas/emitir', tipoEnServicio]);
           }
@@ -218,7 +219,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
       // FALLBACK: Ya se preguntó o no aplica ningún caso → proceder
       // ─────────────────────────────────────────────────────────────
       this.#comprobanteEstado.setTipo(tipoNuevo);
-      this.comprobante = this._getNombreComprobante(tipoNuevo);
+      this.comprobante = this._getNombreComprobante(tipoNuevo[0]);
       this._tipoAnterior = tipoNuevo;
       this._yaPregunto = false;
     });
@@ -271,8 +272,8 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
   ): void {
 
     const resumen = this.#comprobanteEstado.getResumenComprobante();
-    const tipoActualNombre = this._getNombreComprobante(tipoActual);
-    const tipoNuevoNombre = this._getNombreComprobante(tipoNuevo);
+    const tipoActualNombre = this._getNombreComprobante(tipoActual[0]);
+    const tipoNuevoNombre = this._getNombreComprobante(tipoNuevo[0]);
 
     this._dialogoService.confirm(
       `Hay un comprobante "${tipoActualNombre}" en progreso con ${resumen.items} items.\n\n¿Deseás terminar este primero o anularlo y empezar el nuevo tipo "${tipoNuevoNombre}"?`,
@@ -287,13 +288,18 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
     });
   }
 
-  private _codigoComprobante(tipo: string, comprobante: any) {
+  private _codigoComprobante(nuevoTipo: string, enServicio: string) {
 
-    if (comprobante !== tipo) {
+    // Si el tipo de comprobante cambio
+    if (nuevoTipo !== enServicio) {
 
-      this.#comprobanteEstado.setTipoDocumento(tipo, docCod: number, docLetra: string)
+      const comprobanteActual = this.#comprobanteEstado.getComprobanteActual();
+      const letraActual = comprobanteActual["docTipo"]?.charAt(1).toUpperCase() || 'F'; // Default a 'F' si no hay docTipo
+      const tipoLetra = nuevoTipo.charAt(0).toUpperCase() + letraActual
 
-      console.log("TIPOS", comprobante, tipo)
+      const documento = getTipoComprobante(tipoLetra);
+
+      this.#comprobanteEstado.setTipoDocumento(documento!.letra, documento!.cod)
 
     }
   }

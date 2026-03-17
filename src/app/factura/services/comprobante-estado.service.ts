@@ -6,8 +6,6 @@ import { DatosFiscales } from '@serv/arca/services/padron/padron.service';
 import { CompItemsService, ItemComprobante } from './comprobante-items.service'
 import { resolverIVA } from '@serv/arca/afip.interfase';
 
-
-
 @Injectable({
   providedIn: 'root'
 })
@@ -43,9 +41,8 @@ export class ComprobanteEstadoService implements OnDestroy {
     puntoVenta: 0,
     numero: 0,
     fecha: new Date(),
-    codTipo: 'F',
+    docTipo: 'FB',
     docCod: 6,
-    codLetra: 'B',
     observaciones: '',
     cliente: this.clienteInicial,
     items: [],
@@ -139,7 +136,6 @@ export class ComprobanteEstadoService implements OnDestroy {
     fecha?: Date;
     docTipo?: string;
     docCod?: number;
-    docLetra?: string;
     observaciones?: string;
   }): void {
     const actual = this.facturaSource.getValue();
@@ -155,14 +151,13 @@ export class ComprobanteEstadoService implements OnDestroy {
     });
   }
 
-  setTipoDocumento(docTipo: string, docCod: number, docLetra: string): void {
+  setTipoDocumento(docLetra: string, docCod: number): void {
     const actual = this.facturaSource.getValue();
 
     this.facturaSource.next({
       ...actual,
-      docTipo: docTipo,
-      docCod: docCod,
-      docLetra: docLetra
+      docTipo: docLetra,
+      docCod: docCod
     });
   }
 

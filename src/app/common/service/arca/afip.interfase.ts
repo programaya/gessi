@@ -204,9 +204,20 @@ export function resolverIVA(ivaCodigo: number | string | undefined): { ivaCod: n
     };
 }
 
-export function codigoTipo(cod: number): { codTipo: string, codLetra: string } {
+// Respuesta
+interface TipoComprobante {
+    cod: number;
+    letra: string;
+    nombre: string;
+}
 
-    const tipo = tipoComprobante.find(t => t.cod === cod);
-
-
+export function getTipoComprobante(codigo: number): TipoComprobante | undefined;
+export function getTipoComprobante(letra: string): TipoComprobante | undefined;
+export function getTipoComprobante(valor: number | string): TipoComprobante | undefined {
+    if (typeof valor === 'number') {
+        return tipoComprobante.find(item => item.cod === valor);
+    } else if (typeof valor === 'string') {
+        return tipoComprobante.find(item => item.letra === valor);
+    }
+    return undefined;
 }

@@ -46,6 +46,7 @@ import { ComprobanteEstadoService } from '../../services/comprobante-estado.serv
 // NUEVO: Helper de items (refactorización)
 // ===========================================================================
 import { ComprobanteItemsHelper } from './helpers/comprobante-items.helper';
+import { getTipoComprobante } from '@serv/arca/afip.interfase';
 
 @Component({
   selector: 'app-comprobante-forma',
@@ -485,14 +486,20 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     });
 
     dialogRef.afterClosed().subscribe((cliente: any) => {
-      console.log('Modal de cliente cerrado. Datos recibidos:', cliente);
 
       if (cliente) {
+
+        const tipoComprobante = getTipoComprobante(cliente.iva);
+
         this._comprobanteEstadoService.setCliente(cliente);
-        console.log('Datos del cliente recibidos del modal:', cliente);
+        this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
+
       } else {
-        console.log('El modal de cliente se cerró sin seleccionar un cliente.');
         this._comprobanteEstadoService.resetCliente();
+
+        const tipoComprobante = getTipoComprobante(6); // Consumidor Final
+        this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
+
       }
     });
   }

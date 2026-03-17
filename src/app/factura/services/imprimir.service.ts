@@ -19,7 +19,7 @@ export class ImprimirComprobanteService {
 
     let jsonFile = ''
 
-    switch (comprobante.codTipo) {
+    switch (comprobante.docTipo) {
       case 'FA':
         jsonFile = 'pdf/factura.json';
         break;
@@ -30,7 +30,7 @@ export class ImprimirComprobanteService {
         jsonFile = 'pdf/nota-debito.json';
         break;
       default:
-        console.error('Tipo de comprobante no válido:', comprobante.codTipo);
+        console.error('Tipo de comprobante no válido:', comprobante.docTipo);
         return;
     }
 
