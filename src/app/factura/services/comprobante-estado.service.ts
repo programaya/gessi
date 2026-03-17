@@ -5,6 +5,8 @@ import { Factura, ClienteFactura } from '@dbTabla/factura.model';
 import { DatosFiscales } from '@serv/arca/services/padron/padron.service';
 import { CompItemsService, ItemComprobante } from './comprobante-items.service'
 import { resolverIVA } from '@serv/arca/afip.interfase';
+import { Cuentas } from '@dbTabla/cuenta.model';
+
 
 @Injectable({
   providedIn: 'root'
@@ -70,6 +72,8 @@ export class ComprobanteEstadoService implements OnDestroy {
   private tipoSubject = new BehaviorSubject<string | null>(null);
   public tipo$: Observable<string | null> = this.tipoSubject.asObservable();
 
+  private cuentaSubject = new BehaviorSubject<Cuentas | null>(null);
+  public cuenta$ = this.cuentaSubject.asObservable()
 
   constructor(private _itemsService: CompItemsService) {
     this.itemsSubscription = this._itemsService.items$.subscribe(items => {
@@ -84,6 +88,7 @@ export class ComprobanteEstadoService implements OnDestroy {
     this.totalSubscription = this._itemsService.total$.subscribe(total => {
       console.log('Total actualizado:', total);
     });
+
   }
 
   ngOnDestroy(): void {
@@ -161,7 +166,6 @@ export class ComprobanteEstadoService implements OnDestroy {
     });
   }
 
-
   setFacturaEmitida(respuesta: any): void {
     const actual = this.facturaSource.getValue();
 
@@ -174,6 +178,10 @@ export class ComprobanteEstadoService implements OnDestroy {
       creadoEn: new Date(),
       usuarioId: ''
     });
+  }
+
+  setCuenta(cuenta: Cuentas): void {
+    this.cuentaSubject.next(cuenta);
   }
 
   // === CLIENTE ===

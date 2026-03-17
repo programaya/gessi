@@ -46,7 +46,7 @@ import { ComprobanteEstadoService } from '../../services/comprobante-estado.serv
 // NUEVO: Helper de items (refactorización)
 // ===========================================================================
 import { ComprobanteItemsHelper } from './helpers/comprobante-items.helper';
-import { getTipoComprobante } from '@serv/arca/afip.interfase';
+import { getTipoComprobante, } from '@serv/arca/afip.interfase';
 
 @Component({
   selector: 'app-comprobante-forma',
@@ -91,6 +91,9 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
   comprobanteActual: any;
   clienteComprobante: any;
+
+  cuentaDato: any;
+
 
   // ===========================================================================
   // NUEVO: Inyección del helper de items
@@ -146,17 +149,23 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
     // Suscribirnos al Subject del servicio para recibir la notificación de edición
     this.subscription = this._itemsService.editarItemSubject.subscribe(({ item, index }) => {
-      console.log('Notificación de edición recibida en Forma:', item, 'en índice:', index);
       this.cargarItemParaEdicion(item, index);
     });
 
     // Datos de Comprobante
     this.subscription.add(
       this._comprobanteEstadoService.getComprobanteObservable().subscribe(comprobante => {
-        console.log("C O M P R O B A N T E ACTUALIZADO", comprobante)
         this.comprobanteActual = comprobante;
         this.clienteComprobante = comprobante.cliente;
 
+      })
+    );
+
+    this.subscription.add(
+      this._comprobanteEstadoService.cuenta$.subscribe(cuenta => {
+
+        console.log("************", cuenta)
+        this.cuentaDato = cuenta;
 
       })
     );
@@ -448,33 +457,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     this.cmpCodigo.nativeElement.focus();
   }
 
-  // ===========================================================================
-  // MÉTODOS DE CLIENTE (SE MANTIENEN EN COMPONENTE)
-  // ===========================================================================
-
-  // ingresoCUIT(valor: string): void {
-  //   console.log('Ingreso CUIT/DNI desde componente hijo:', valor);
-  //   const soloDigitos = String(valor).replace(/\D/g, '');
-  //   const len = soloDigitos.length;
-
-  //   console.log('Ingreso CUIT/DNI (solo dígitos):', soloDigitos);
-  //   let tipoDoc: number;
-  //   if (len === 8 || len === 10) {
-  //     tipoDoc = 96;
-  //   } else if (len === 11 || len === 13) {
-  //     tipoDoc = 80;
-  //   } else {
-  //     this._alertService.info('El DNI o CUIT ingresado no es válido.', undefined, 3000);
-  //     return;
-  //   }
-
-  //   this.buscarDatosFiscales(tipoDoc, soloDigitos);
-  // }
-
-  // async buscarDatosFiscales(tipoDoc: number, nroDoc: string | number) {
-  //   // Implementación de búsqueda en ARCA/AFIP
-  //   console.log('Buscando datos fiscales:', { tipoDoc, nroDoc });
-  // }
 
   abrirModalCliente(): void {
     const dialogRef = this._dialog.open(ClienteModalComponent, {
@@ -489,15 +471,24 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
       if (cliente) {
 
-        const tipoComprobante = getTipoComprobante(cliente.iva);
-
         this._comprobanteEstadoService.setCliente(cliente);
+
+        const letra = this._letraComprobante(cliente);
+
+        console.log("letra", this.comprobanteActual.docTipo[0] + letra);
+
+        const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
+        console.log("tipoComprobantecliente.iva", tipoComprobante);
+
         this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
 
       } else {
+
         this._comprobanteEstadoService.resetCliente();
 
         const tipoComprobante = getTipoComprobante(6); // Consumidor Final
+        console.log("tipoComprobante", tipoComprobante)
+
         this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
 
       }
@@ -515,4 +506,23 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   calcularTotal(): void {
     // Ya se actualiza automáticamente a través del servicio
   }
+
+  private _letraComprobante(cliente: any): string {
+    console.log("letra comprobante", this.cuentaDato)
+    //const ivaEmisor = this.cuentaDato.iva;
+    const ivaCliente = cliente.iva;
+
+    console.log("ivaCliente", ivaCliente)
+
+    // if (ivaEmisor === 1 && ivaCliente === 1) {
+    //   return 'A';
+    // } else if (ivaEmisor === 1 && ivaCliente !== 1) {
+    //   return 'B';
+    // } // todo FALTA M else if (ivaEmisor === 1 && ivaCliente === 3) {
+
+    return 'B';
+
+  }
+
+
 }
