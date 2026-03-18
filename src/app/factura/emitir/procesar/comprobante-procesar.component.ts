@@ -234,7 +234,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
           this.estaProcesando = false;
           this._alertService.cerrar();
 
-          this._imprimirService.imprimirComprobante(this.datosComprobante);
+          this._imprimirService.imprimirComprobante(this.datosComprobante, this.cuentaDatos);
 
           this._cierreComprobante()
         }

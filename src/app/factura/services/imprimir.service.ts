@@ -1,12 +1,20 @@
-import { Injectable } from '@angular/core';
-import { PdfGeneratorService } from '@serv/pdf/pdf-crear//pdf-editor.service'
-import { ComprobanteEstadoService } from './comprobante-estado.service';
+import { Injectable, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
+
+// PDF
 import { PdfModalService } from '@serv/pdf/pdf-viewer/pdf-modal.service';
+import { PdfGeneratorService } from '@serv/pdf/pdf-crear//pdf-editor.service'
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class ImprimirComprobanteService {
+
+  private _subscription: Subscription | null = null;
+  private _cuentaDato: any;
+  private _datosPDF: any;
+
 
   constructor(
     private _pdfService: PdfGeneratorService,
@@ -14,8 +22,11 @@ export class ImprimirComprobanteService {
 
   ) { }
 
-  async imprimirComprobante(comprobante: any) {
-    console.log('Comprobante a imprimir:', comprobante);
+
+
+  async imprimirComprobante(comprobante: any, cuenta: any) {
+
+    await this.datosParaPDF(comprobante, cuenta)
 
     let jsonFile = ''
 
@@ -53,13 +64,52 @@ export class ImprimirComprobanteService {
         return;
     }
 
+    console.log("datos PDF", this._datosPDF)
+    console.log("jsonFile", jsonFile)
 
-    const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, comprobante)
+
+    const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)
 
     //? Mostrar el PDF en el visor
     this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Precios', 'lista-precios.pdf');
 
 
   }
+
+  async datosParaPDF(comprobante: any, cuenta: any) {
+
+    this._datosPDF = {
+      // Datos de la cuenta (empresa/sucursal)
+      cuenta: cuenta || {},
+
+      // Datos del comprobante (factura/nota)
+      comprobante: comprobante,
+    }
+
+  }
+
+  // Helper para mapear docTipo → plantilla
+  private _obtenerPlantilla(docTipo: string): string | null {
+    const plantillas: Record<string, string> = {
+      // Tipo A
+      'FA': 'pdf/factura/facturaA.json',
+      'CA': 'pdf/factura/notacreditoA.json',
+      'DA': 'pdf/factura/notadebitoA.json',
+      // Tipo B
+      'FB': 'pdf/factura/facturaB.json',
+      'CB': 'pdf/factura/notacreditoB.json',
+      'DB': 'pdf/factura/notadebitoB.json',
+      // Otros
+      'O': 'pdf/factura/orden.json',
+      'P': 'pdf/factura/presupuesto.json'
+    };
+
+    const plantilla = plantillas[docTipo];
+    if (!plantilla) {
+      console.error('Tipo de comprobante no válido:', docTipo);
+    }
+    return plantilla || null;
+  }
+
 
 }

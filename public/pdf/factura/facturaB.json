@@ -6,7 +6,7 @@
     "tamanoPapel": "A4",
     "orientacion": "normal",
     "fuente": "Courier",
-    "tamanoFuente": 12,
+    "tamanoFuente": 10,
     "color": "#000000",
     "alturaEncabezado": 50,
     "alturaPie": 30,
@@ -24,24 +24,18 @@
         "color": "#3b6ea5"
       },
       {
-        "id": "numero_603168",
-        "nombre": "Numero comprobante",
-        "tipo": "numero",
+        "id": "imagen_145636",
+        "nombre": "imagen",
+        "tipo": "imagen",
         "x": 0,
         "y": 10,
-        "dato": "{{numero}}",
-        "fuente": "Courier",
-        "tamanoFuente": 12,
-        "color": "#000000",
-        "margenDerecho": 50,
-        "decimales": 2,
-        "simbolo": "",
-        "atras": false,
-        "colorNegativo": "#FF0000",
-        "orden": 0,
-        "cerosIzquierda": 0
+        "ruta": "{{cuenta.foto}}",
+        "ancho": 50,
+        "alto": 50,
+        "orden": 0
       }
-    ]
+    ],
+    "archivo": ""
   },
   "tabla": {
     "id": "tabla",

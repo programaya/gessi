@@ -282,31 +282,98 @@ export class ElementosPDFService {
     });
   }
 
-  async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla): Promise<void> {
-    // 1. Cargar imagen como bytes
-    const imageBytes = await this.loadImageAsBytes(elemento.ruta);
+  // async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla): Promise<void> {
+  //   // 1. Cargar imagen como bytes
+  //   const imageBytes = await this.loadImageAsBytes(elemento.ruta);
 
-    // 2. Incrustar imagen en el documento (detecta formato automáticamente)
-    const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+  //   // 2. Incrustar imagen en el documento (detecta formato automáticamente)
+  //   const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
 
-    // 3. Obtener tamaño de la página para coordenadas
-    const height = page.getHeight();
-    const width = page.getWidth();
+  //   // 3. Obtener tamaño de la página para coordenadas
+  //   const height = page.getHeight();
+  //   const width = page.getWidth();
 
-    const x = mm2pt(elemento.x);
-    const y = height - mm2pt(elemento.y);
+  //   const x = mm2pt(elemento.x);
+  //   const y = height - mm2pt(elemento.y);
 
-    // const ancho = mm2pt(elemento.ancho);
-    // const alto = mm2pt(elemento.alto);
+  //   // const ancho = mm2pt(elemento.ancho);
+  //   // const alto = mm2pt(elemento.alto);
 
-    // 3. Dibujar la imagen
-    page.drawImage(embeddedImage, {
-      x: x,
-      y: y,
-      width: elemento.ancho,
-      height: elemento.alto,
-    });
+  //   // 3. Dibujar la imagen
+  //   page.drawImage(embeddedImage, {
+  //     x: x,
+  //     y: y,
+  //     width: elemento.ancho,
+  //     height: elemento.alto,
+  //   });
 
+  // }
+
+  async renderizarImagen(
+    page: PDFPage,
+    elemento: any,
+    pdfDoc: PDFDocument,
+    tabla?: TroncoTabla,
+    dataPDF?: any  // ← Agregar este parámetro
+  ): Promise<void> {
+
+    // 🔹 1. Resolver ruta de imagen (soporta {{placeholder}} o URL fija)
+    let rutaImagen = elemento.ruta;
+
+    if (dataPDF && this._tieneMarcador(rutaImagen)) {
+      rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF);
+      console.log('🖼️ Ruta resuelta:', rutaImagen);
+    }
+
+    // 🔹 2. Validar que la ruta no esté vacía después de resolver
+    if (!rutaImagen || rutaImagen.trim() === '') {
+      console.warn('⚠️ Ruta de imagen vacía o inválida. Se omite la imagen.');
+      return;
+    }
+
+    try {
+      // 🔹 3. Cargar imagen como bytes
+      const imageBytes = await this.loadImageAsBytes(rutaImagen);
+
+      // 🔹 4. Incrustar imagen en el documento (detecta formato automáticamente)
+      const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+
+      // 🔹 5. Obtener tamaño de la página para coordenadas
+      const height = page.getHeight();
+      const x = mm2pt(elemento.x);
+      const y = height - mm2pt(elemento.y);
+
+      // 🔹 6. Calcular dimensiones (soporta auto-escalado)
+      const widthPt = elemento.ancho ? mm2pt(elemento.ancho) : embeddedImage.width;
+      const heightPt = elemento.alto ? mm2pt(elemento.alto) : embeddedImage.height;
+
+      // 🔹 7. Dibujar la imagen
+      page.drawImage(embeddedImage, {
+        x: x,
+        y: y,
+        width: widthPt,
+        height: heightPt,
+        opacity: elemento.opacidad ?? 1,
+      });
+
+      console.log('✅ Imagen renderizada:', rutaImagen);
+
+    } catch (error) {
+      console.error('❌ Error al renderizar imagen:', {
+        ruta: rutaImagen,
+        error: error instanceof Error ? error.message : error
+      });
+
+      // 🔹 Opcional: Dibujar placeholder de error en modo depuración
+      // if (this.modoDepuracion) {
+      //   page.drawText(`[IMG: ${rutaImagen}]`, {
+      //     x: mm2pt(elemento.x),
+      //     y: height - mm2pt(elemento.y),
+      //     size: 8,
+      //     color: rgb(1, 0, 0), // Rojo
+      //   });
+      // }
+    }
   }
 
   // ———————————————————————————————————————————————————————
@@ -415,11 +482,70 @@ export class ElementosPDFService {
   }
 
   // Función auxiliar para cargar imagen como Uint8Array (ej. desde URL)
+  // async loadImageAsBytes(url: string): Promise<Uint8Array> {
+  //   const res = await fetch(url);
+  //   if (!res.ok) throw new Error(`Failed to fetch image: ${res.statusText}`);
+  //   const arrayBuffer = await res.arrayBuffer();
+  //   return new Uint8Array(arrayBuffer);
+  // }
+
+  // ElementosPDFService.ts - Método mejorado
+
   async loadImageAsBytes(url: string): Promise<Uint8Array> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Failed to fetch image: ${res.statusText}`);
-    const arrayBuffer = await res.arrayBuffer();
-    return new Uint8Array(arrayBuffer);
+    // 🔹 Caso 1: Data URL (Base64) - ej: "data:image/png;base64,iVBORw0KG..."
+    if (url.startsWith('data:image')) {
+      const base64Data = url.split(',')[1];
+      if (!base64Data) {
+        throw new Error('Data URL inválida: no se encontraron datos base64');
+      }
+      // Decodificar base64 a Uint8Array
+      const binaryString = atob(base64Data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    // 🔹 Caso 2: Blob URL - ej: "blob:https://..."
+    if (url.startsWith('blob:')) {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch blob URL: ${response.statusText}`);
+      }
+      const arrayBuffer = await response.arrayBuffer();
+      return new Uint8Array(arrayBuffer);
+    }
+
+    // 🔹 Caso 3: URL HTTP/HTTPS normal
+    try {
+      const response = await fetch(url, {
+        mode: 'cors', // ← Importante para recursos externos
+        credentials: 'omit'
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      return new Uint8Array(arrayBuffer);
+
+    } catch (error) {
+      // 🔹 Fallback: Intentar cargar como imagen local (para desarrollo)
+      if (url.startsWith('/assets/') || url.startsWith('assets/')) {
+        // En Angular, los assets se sirven desde la raíz
+        const normalizedUrl = url.startsWith('assets/') ? `/${url}` : url;
+        const response = await fetch(normalizedUrl);
+        if (!response.ok) {
+          throw new Error(`No se pudo cargar la imagen local: ${url}`);
+        }
+        return new Uint8Array(await response.arrayBuffer());
+      }
+
+      // Re-lanzar el error original si no hay fallback
+      throw error;
+    }
   }
 
   async embedImageFromBytes(pdfDoc: PDFDocument, imageBytes: Uint8Array) {
