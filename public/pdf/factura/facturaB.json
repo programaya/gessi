@@ -1,0 +1,64 @@
+{
+  "general": {
+    "id": "general",
+    "nombre": "General",
+    "tipo": "general",
+    "tamanoPapel": "A4",
+    "orientacion": "normal",
+    "fuente": "Courier",
+    "tamanoFuente": 12,
+    "color": "#000000",
+    "alturaEncabezado": 50,
+    "alturaPie": 30,
+    "elementos": [
+      {
+        "id": "linea_101673",
+        "nombre": "linea superior",
+        "tipo": "linea",
+        "orden": 0,
+        "x": 1,
+        "y": 1,
+        "x2": 219,
+        "y2": 1,
+        "grosor": 10,
+        "color": "#3b6ea5"
+      },
+      {
+        "id": "numero_603168",
+        "nombre": "Numero comprobante",
+        "tipo": "numero",
+        "x": 0,
+        "y": 10,
+        "dato": "{{numero}}",
+        "fuente": "Courier",
+        "tamanoFuente": 12,
+        "color": "#000000",
+        "margenDerecho": 50,
+        "decimales": 2,
+        "simbolo": "",
+        "atras": false,
+        "colorNegativo": "#FF0000",
+        "orden": 0,
+        "cerosIzquierda": 0
+      }
+    ]
+  },
+  "tabla": {
+    "id": "tabla",
+    "nombre": "Tabla",
+    "tipo": "tabla",
+    "x": 10,
+    "y": 60,
+    "ancho": 190,
+    "alto": 150,
+    "alturaFila": 10,
+    "alturaCabecera": 10,
+    "headerColor": "#58586bb8",
+    "headerTextColor": "#ffffff",
+    "bordeGrosor": 1,
+    "bordeColor": "#000000",
+    "cellPadding": 5,
+    "maxRowsPerPage": 20,
+    "columnas": []
+  }
+}

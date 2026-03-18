@@ -3,14 +3,11 @@
 // Solo aplica al breadcrumb y contenedor
 
 :host {
+
   // Espaciado vertical (usado: mb-25)
   .mb-25 {
     margin-bottom: 25px !important;
   }
-
-  // .mt-30 {
-  //   margin-top: 30px !important;
-  // }
 
   // Alineación flexible en pantallas medianas+
   .d-md-flex {
@@ -55,10 +52,13 @@
           display: inline-flex;
           align-items: center;
           gap: 6px;
+
           padding: {
             left: 20px;
             right: 20px;
-          };
+          }
+
+          ;
 
           i {
             font-size: 16px;
@@ -76,7 +76,7 @@
 
         // Separador visual (flecha implícita con ::before)
         &::before {
-          content: "/";
+          // content: "/";
           position: absolute;
           left: -14px;
           top: 50%;
@@ -88,6 +88,7 @@
         // Primer elemento: sin separador
         &:first-child {
           margin-left: 0;
+
           &::before {
             display: none;
           }

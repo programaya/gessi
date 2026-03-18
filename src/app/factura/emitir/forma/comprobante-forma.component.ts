@@ -474,11 +474,7 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
         this._comprobanteEstadoService.setCliente(cliente);
 
         const letra = this._letraComprobante(cliente);
-
-        console.log("letra", this.comprobanteActual.docTipo[0] + letra);
-
         const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
-        console.log("tipoComprobantecliente.iva", tipoComprobante);
 
         this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
 
@@ -486,8 +482,8 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
         this._comprobanteEstadoService.resetCliente();
 
-        const tipoComprobante = getTipoComprobante(6); // Consumidor Final
-        console.log("tipoComprobante", tipoComprobante)
+        const letra = 'B';  // Por defecto para consumidor final
+        const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
 
         this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
 

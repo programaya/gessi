@@ -37,16 +37,30 @@ export class ClienteBusquedaComponent implements OnInit {
     @Input() label: string = 'CUIT / DNI del Cliente';
     @Input() placeholder: string = 'Ingrese CUIT o DNI...';
     @Input() required: boolean = false;
-    @Input() disabled: boolean = false;
+
+    // ✅ MODIFICACIÓN: setter/getter para disabled
+    private _disabled = false;
+    @Input()
+    set disabled(value: boolean) {
+        this._disabled = value;
+        if (value) {
+            this.cuitControl.disable({ emitEvent: false });
+        } else {
+            this.cuitControl.enable({ emitEvent: false });
+        }
+    }
+    get disabled(): boolean {
+        return this._disabled;
+    }
+
     @Input() clienteId: string | null = null;
     @Input() cuitInicial: string | null = null;
-
     @Input() flagFactura: boolean = false;
 
     @Output() clienteSeleccionado = new EventEmitter<DatosFiscales>();
     @Output() error = new EventEmitter<string>();
-    @Output() cuitFormateado = new EventEmitter<string>(); // ← CUIT formateado
-    @Output() clienteDuplicadoId = new EventEmitter<string | null>(); // ← ID del cliente duplicado o null
+    @Output() cuitFormateado = new EventEmitter<string>();
+    @Output() clienteDuplicadoId = new EventEmitter<string | null>();
 
     @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
 
@@ -69,6 +83,11 @@ export class ClienteBusquedaComponent implements OnInit {
         // Sincronizar valor inicial desde el padre
         if (this.cuitInicial) {
             this.cuitControl.setValue(this.cuitInicial, { emitEvent: false });
+        }
+
+        // ✅ Aplicar estado disabled inicial si corresponde
+        if (this._disabled) {
+            this.cuitControl.disable({ emitEvent: false });
         }
     }
 
@@ -143,7 +162,7 @@ export class ClienteBusquedaComponent implements OnInit {
             this.clienteSeleccionado.emit(this.clienteEncontrado);
         } else {
             this.clienteSeleccionado.emit(undefined);
-            this.clienteDuplicadoId.emit(null); // Emitir null para indicar que no hay duplicado (ya que no se encontró en AFIP)
+            this.clienteDuplicadoId.emit(null);
         }
     }
 
@@ -184,17 +203,13 @@ export class ClienteBusquedaComponent implements OnInit {
         this.isProcessing = true;
 
         try {
-            // Formatear CUIT
             const cuitArmado = await this._cuitFormat(cuit);
 
             if (!cuitArmado) {
                 return;
             }
 
-            // Emitir CUIT formateado al padre
             this.cuitFormateado.emit(cuitArmado);
-
-            // Verificar si es duplicado y emitir el ID del cliente duplicado (o null)
             const idDuplicado = await this._verificarCuitDuplicado(cuitArmado);
             this.clienteDuplicadoId.emit(idDuplicado);
 
@@ -235,12 +250,11 @@ export class ClienteBusquedaComponent implements OnInit {
             const idActual = this.clienteId ?? undefined;
             const resultado = await this._verificarCampoDuplicadoConId('clientes', 'cuitIndex', cuit, idActual);
 
-            // Si es duplicado y no estamos en modo factura, mostrar mensaje
             if (resultado && !this.flagFactura) {
                 this.#alertaService.warning('CUIT ya existe.', '', 3000, true);
             }
 
-            return resultado; // Retorna el ID del duplicado o null
+            return resultado;
         } catch (error) {
             console.error('Error verificando duplicado:', error);
             return null;
@@ -267,11 +281,9 @@ export class ClienteBusquedaComponent implements OnInit {
 
                         if (clientes && clientes.length > 0) {
                             if (idActual) {
-                                // Buscar un cliente con ID diferente al actual
                                 const otroCliente = clientes.find(item => item.id !== idActual);
                                 resolve(otroCliente ? otroCliente.id : null);
                             } else {
-                                // Retornar el ID del primer cliente encontrado
                                 resolve(clientes[0].id);
                             }
                         } else {

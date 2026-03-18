@@ -4,15 +4,15 @@
         <mat-label>
             {{ label }}
         </mat-label>
-        <input matInput #cuitInput [formControl]="cuitControl" [placeholder]="placeholder" [disabled]="disabled"
-            (keydown.enter)="onEnter()" (blur)="onBlur()" (keypress)="onKeyPress($event)" autocomplete="off" />
+        <input matInput #cuitInput [formControl]="cuitControl" [placeholder]="placeholder" (keydown.enter)="onEnter()"
+            (blur)="onBlur()" (keypress)="onKeyPress($event)" autocomplete="off" />
 
         <!-- Spinner de búsqueda -->
         <mat-spinner matSuffix diameter="20" *ngIf="searching" class="search-spinner"></mat-spinner>
 
         <!-- Botón limpiar -->
         <button mat-icon-button matSuffix *ngIf="!searching && cuitControl.value" (click)="clearSearch()"
-            [disabled]="disabled" class="clear-button">
+            class="clear-button">
             <mat-icon>close</mat-icon>
         </button>
 
