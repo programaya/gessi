@@ -66,6 +66,10 @@ export class ImprimirComprobanteService {
 
     console.log("datos PDF", this._datosPDF)
     console.log("jsonFile", jsonFile)
+    console.log("comprobante", this._datosPDF.comprobante.numero)
+    console.log("cuenta", this._datosPDF.cuenta.foto)
+
+
 
 
     const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)

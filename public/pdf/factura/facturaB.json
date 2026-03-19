@@ -24,15 +24,33 @@
         "color": "#3b6ea5"
       },
       {
-        "id": "imagen_145636",
-        "nombre": "imagen",
+        "id": "imagen_58893",
+        "nombre": "dips",
         "tipo": "imagen",
+        "x": 5,
+        "y": 290,
+        "ruta": "icons/icon-72x72.png",
+        "ancho": 30,
+        "alto": 30,
+        "orden": 0
+      },
+      {
+        "id": "numero_793222",
+        "nombre": "numero",
+        "tipo": "numero",
         "x": 0,
         "y": 10,
-        "ruta": "{{cuenta.foto}}",
-        "ancho": 50,
-        "alto": 50,
-        "orden": 0
+        "dato": "{{comprobante.numero}}",
+        "fuente": "Courier",
+        "tamanoFuente": 10,
+        "color": "#000000",
+        "margenDerecho": 50,
+        "decimales": 0,
+        "simbolo": "",
+        "atras": false,
+        "colorNegativo": "#FF0000",
+        "orden": 0,
+        "cerosIzquierda": 0
       }
     ],
     "archivo": ""
@@ -53,6 +71,32 @@
     "bordeColor": "#000000",
     "cellPadding": 5,
     "maxRowsPerPage": 20,
-    "columnas": []
+    "columnas": [
+      {
+        "id": "nodo_10551",
+        "nombre": "Columna",
+        "titulo": "Columna",
+        "orden": 0,
+        "xInicio": 10,
+        "xFin": 110,
+        "ancho": 100,
+        "elementos": [
+          {
+            "id": "texto_865420",
+            "nombre": "texto",
+            "tipo": "texto",
+            "x": 10,
+            "y": 10,
+            "dato": "Texto por defecto",
+            "fuente": "Courier",
+            "tamanoFuente": 12,
+            "color": "#000000",
+            "longitud": 100,
+            "orden": 0
+          }
+        ]
+      }
+    ],
+    "colorRelleno": "#ffffff"
   }
 }

@@ -53,7 +53,7 @@ export class ElementosPDFService {
             await this.renderizarRectangulo(page, elemento);
             break;
           case 'imagen':
-            await this.renderizarImagen(page, elemento, pdfDoc, tabla);
+            await this.renderizarImagen(page, elemento, pdfDoc, tabla, fila, dataPDF);
             break;
         }
 
@@ -282,99 +282,107 @@ export class ElementosPDFService {
     });
   }
 
-  // async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla): Promise<void> {
-  //   // 1. Cargar imagen como bytes
-  //   const imageBytes = await this.loadImageAsBytes(elemento.ruta);
+  async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla, fila: number = 0, dataPDF?: any): Promise<void> {
 
-  //   // 2. Incrustar imagen en el documento (detecta formato automáticamente)
-  //   const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
-
-  //   // 3. Obtener tamaño de la página para coordenadas
-  //   const height = page.getHeight();
-  //   const width = page.getWidth();
-
-  //   const x = mm2pt(elemento.x);
-  //   const y = height - mm2pt(elemento.y);
-
-  //   // const ancho = mm2pt(elemento.ancho);
-  //   // const alto = mm2pt(elemento.alto);
-
-  //   // 3. Dibujar la imagen
-  //   page.drawImage(embeddedImage, {
-  //     x: x,
-  //     y: y,
-  //     width: elemento.ancho,
-  //     height: elemento.alto,
-  //   });
-
-  // }
-
-  async renderizarImagen(
-    page: PDFPage,
-    elemento: any,
-    pdfDoc: PDFDocument,
-    tabla?: TroncoTabla,
-    dataPDF?: any  // ← Agregar este parámetro
-  ): Promise<void> {
-
-    // 🔹 1. Resolver ruta de imagen (soporta {{placeholder}} o URL fija)
-    let rutaImagen = elemento.ruta;
-
-    if (dataPDF && this._tieneMarcador(rutaImagen)) {
-      rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF);
-      console.log('🖼️ Ruta resuelta:', rutaImagen);
+    // 1. Validar dato
+    let rutaImagen = elemento.ruta
+    if (!dataPDF) { // Llamado desde diseño
+      if (this._tieneMarcador(rutaImagen)) {
+        rutaImagen = 'images/coming-soon/coming-soon.png' // forzar imagen vacia
+      }
+    } else {
+      rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF, fila);
     }
 
-    // 🔹 2. Validar que la ruta no esté vacía después de resolver
-    if (!rutaImagen || rutaImagen.trim() === '') {
-      console.warn('⚠️ Ruta de imagen vacía o inválida. Se omite la imagen.');
-      return;
-    }
+    // 2. Cargar imagen como bytes
+    const imageBytes = await this.loadImageAsBytes(rutaImagen);
 
-    try {
-      // 🔹 3. Cargar imagen como bytes
-      const imageBytes = await this.loadImageAsBytes(rutaImagen);
+    // 3. Incrustar imagen en el documento (detecta formato automáticamente)
+    const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
 
-      // 🔹 4. Incrustar imagen en el documento (detecta formato automáticamente)
-      const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+    // 4. Obtener tamaño de la página para coordenadas
+    const height = page.getHeight();
+    const width = page.getWidth();
 
-      // 🔹 5. Obtener tamaño de la página para coordenadas
-      const height = page.getHeight();
-      const x = mm2pt(elemento.x);
-      const y = height - mm2pt(elemento.y);
+    const x = mm2pt(elemento.x);
+    const y = height - mm2pt(elemento.y);
 
-      // 🔹 6. Calcular dimensiones (soporta auto-escalado)
-      const widthPt = elemento.ancho ? mm2pt(elemento.ancho) : embeddedImage.width;
-      const heightPt = elemento.alto ? mm2pt(elemento.alto) : embeddedImage.height;
+    // 5. Dibujar la imagen
+    page.drawImage(embeddedImage, {
+      x: x,
+      y: y,
+      width: elemento.ancho,
+      height: elemento.alto,
+    });
 
-      // 🔹 7. Dibujar la imagen
-      page.drawImage(embeddedImage, {
-        x: x,
-        y: y,
-        width: widthPt,
-        height: heightPt,
-        opacity: elemento.opacidad ?? 1,
-      });
-
-      console.log('✅ Imagen renderizada:', rutaImagen);
-
-    } catch (error) {
-      console.error('❌ Error al renderizar imagen:', {
-        ruta: rutaImagen,
-        error: error instanceof Error ? error.message : error
-      });
-
-      // 🔹 Opcional: Dibujar placeholder de error en modo depuración
-      // if (this.modoDepuracion) {
-      //   page.drawText(`[IMG: ${rutaImagen}]`, {
-      //     x: mm2pt(elemento.x),
-      //     y: height - mm2pt(elemento.y),
-      //     size: 8,
-      //     color: rgb(1, 0, 0), // Rojo
-      //   });
-      // }
-    }
   }
+
+  // async renderizarImagen(
+  //   page: PDFPage,
+  //   elemento: any,
+  //   pdfDoc: PDFDocument,
+  //   tabla?: TroncoTabla,
+  //   dataPDF?: any  // ← Agregar este parámetro
+  // ): Promise<void> {
+
+  //   // 🔹 1. Resolver ruta de imagen (soporta {{placeholder}} o URL fija)
+  //   let rutaImagen = elemento.ruta;
+
+  //   if (dataPDF && this._tieneMarcador(rutaImagen)) {
+  //     rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF);
+  //     console.log('🖼️ Ruta resuelta:', rutaImagen);
+  //   }
+
+  //   // 🔹 2. Validar que la ruta no esté vacía después de resolver
+  //   if (!rutaImagen || rutaImagen.trim() === '') {
+  //     console.warn('⚠️ Ruta de imagen vacía o inválida. Se omite la imagen.');
+  //     return;
+  //   }
+
+  //   try {
+  //     // 🔹 3. Cargar imagen como bytes
+  //     const imageBytes = await this.loadImageAsBytes(rutaImagen);
+
+  //     // 🔹 4. Incrustar imagen en el documento (detecta formato automáticamente)
+  //     const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+
+  //     // 🔹 5. Obtener tamaño de la página para coordenadas
+  //     const height = page.getHeight();
+  //     const x = mm2pt(elemento.x);
+  //     const y = height - mm2pt(elemento.y);
+
+  //     // 🔹 6. Calcular dimensiones (soporta auto-escalado)
+  //     const widthPt = elemento.ancho ? mm2pt(elemento.ancho) : embeddedImage.width;
+  //     const heightPt = elemento.alto ? mm2pt(elemento.alto) : embeddedImage.height;
+
+  //     // 🔹 7. Dibujar la imagen
+  //     page.drawImage(embeddedImage, {
+  //       x: x,
+  //       y: y,
+  //       width: widthPt,
+  //       height: heightPt,
+  //       opacity: elemento.opacidad ?? 1,
+  //     });
+
+  //     console.log('✅ Imagen renderizada:', rutaImagen);
+
+  //   } catch (error) {
+  //     console.error('❌ Error al renderizar imagen:', {
+  //       ruta: rutaImagen,
+  //       error: error instanceof Error ? error.message : error
+  //     });
+
+  //     // 🔹 Opcional: Dibujar placeholder de error en modo depuración
+  //     // if (this.modoDepuracion) {
+  //     //   page.drawText(`[IMG: ${rutaImagen}]`, {
+  //     //     x: mm2pt(elemento.x),
+  //     //     y: height - mm2pt(elemento.y),
+  //     //     size: 8,
+  //     //     color: rgb(1, 0, 0), // Rojo
+  //     //   });
+  //     // }
+  //   }
+  // }
 
   // ———————————————————————————————————————————————————————
   // 🎨 Helper: 

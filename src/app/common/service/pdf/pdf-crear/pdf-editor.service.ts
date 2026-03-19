@@ -54,6 +54,7 @@ export class PdfGeneratorService {
 
   async imprimirPDF(urlPlantilla: string, dataParaPDF: any): Promise<Blob> {
 
+
     try {
       //? 1. Carga el JSON de la plantilla desde la URL (por ejemplo, 'pdf/precios.json')
       const estructuraJson = await this._loadJsonFromUrl(urlPlantilla);
