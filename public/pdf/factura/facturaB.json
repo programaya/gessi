@@ -51,6 +51,17 @@
         "colorNegativo": "#FF0000",
         "orden": 0,
         "cerosIzquierda": 0
+      },
+      {
+        "id": "imagen_995257",
+        "nombre": "Logo",
+        "tipo": "imagen",
+        "x": 140,
+        "y": 30,
+        "ruta": "{{cuenta.foto}}",
+        "ancho": 50,
+        "alto": 50,
+        "orden": 0
       }
     ],
     "archivo": ""
