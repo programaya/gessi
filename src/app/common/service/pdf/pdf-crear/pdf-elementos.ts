@@ -158,7 +158,25 @@ export class ElementosPDFService {
         dato = 0 // forzar 0 en diseño si hay marcador
       }
     } else {
-      dato = this.reemplazarMarcadores(dato, dataPDF, fila);
+      // Aplicar reemplazo de marcadores para obtener la cadena final
+      // Antes de intentar parsearla como número
+      let textoFinal = this.reemplazarMarcadores(dato, dataPDF, fila);
+
+      // Ahora extraer el valor numérico de la cadena resultante
+      // Usamos una expresión regular para encontrar números (incluyendo decimales y signos)
+      // Esta regex busca: opcionalmente un signo '-', seguido de dígitos, opcionalmente un punto y más dígitos
+      const numeroRegex = /(-?\d+\.?\d*)/;
+      const match = textoFinal.match(numeroRegex);
+
+      if (match) {
+        // Tomar el primer número encontrado en la cadena
+        dato = parseFloat(match[1]); // Usar parseFloat para manejar decimales
+        console.log("Valor numérico extraído:", dato, "de la cadena:", textoFinal);
+      } else {
+        // Si no se encuentra un número en la cadena, usar 0 como fallback
+        console.warn("No se pudo extraer un valor numérico de:", textoFinal, "Usando 0.");
+        dato = 0;
+      }
     }
 
     // 2. paso el string a número
@@ -621,17 +639,6 @@ export class ElementosPDFService {
     return esNegativo ? '-' + resultado : resultado;
   }
 
-  // reemplazarMarcadores(texto: string, dataPDF?: any): string {
-  //   if (!texto || typeof texto !== 'string') return texto;
-
-  //   return texto.replace(/\{\{([^}]+)\}\}/g, (match, expr) => {
-  //     const keyPath = expr.trim();
-  //     console.log("reemplazarMarcadores", keyPath)
-  //     const valor = this.getValorPorClave(dataPDF, keyPath);
-  //     return valor != null ? String(valor) : ''; // o `match` si quieres mostrar {{clave}} cuando falte
-  //   });
-  // }
-
   /**
    * Obtiene el valor de una variable anidada a partir de una ruta de propiedad en formato de puntos.
    * @param obj El objeto en el que buscar.
@@ -644,41 +651,98 @@ export class ElementosPDFService {
     }, obj);
   }
 
+  // /**
+  //  * Reemplaza marcadores en una cadena de texto con valores de un objeto de datos.
+  //  * Soporta marcadores simples ({{titulo}}), anidados ({{cliente.nombre}}) y de arrays ({{productos.nombre}}).
+  //  * @param template La cadena de texto con marcadores.
+  //  * @param dataPDF El objeto de datos que contiene los valores.
+  //  * @param arrayIndex El índice del array a leer (solo para marcadores de arrays).
+  //  * @returns La cadena de texto con los marcadores reemplazados por sus valores.
+  //  */
+  // reemplazarMarcadores(template: string, dataPDF: any, arrayIndex: number = 0): string {
+  //   if (!template || typeof template !== 'string') return template;
+  //   // Expresión regular para encontrar marcadores {{...}}
+  //   const markerRegex = /{{\s*([^{}]+)\s*}}/g;
+
+  //   console.log("arrayIndex en reemplazarMarcadores:", arrayIndex);
+
+  //   return template.replace(markerRegex, (match, marker) => {
+  //     const trimmedMarker = marker.trim();
+
+  //     // Dividir el marcador en partes para identificar posibles arrays
+  //     const partes = trimmedMarker.split('.');
+  //     const primeraParte = partes[0];
+
+  //     // Verificar si la primera parte es un array en dataPDF
+  //     if (dataPDF[primeraParte] && Array.isArray(dataPDF[primeraParte]) && dataPDF[primeraParte].length > 0) {
+  //       const arrayData = dataPDF[primeraParte];
+  //       const propertyPath = partes.slice(1).join('.'); // Obtener la ruta de propiedad después del nombre del array
+
+  //       if (arrayData.length > 0 && arrayIndex < arrayData.length) {
+  //         const item = arrayData[arrayIndex];
+  //         return this.getNestedValue(item, propertyPath) ?? match; // Devolver el valor o el marcador original si no se encuentra
+  //       }
+  //     }
+
+  //     // Para marcadores no de array o si no se encontró coincidencia de array
+  //     return this.getNestedValue(dataPDF, trimmedMarker) ?? match; // Devolver el valor o el marcador original si no se encuentra
+  //   });
+  // }
+
   /**
    * Reemplaza marcadores en una cadena de texto con valores de un objeto de datos.
    * Soporta marcadores simples ({{titulo}}), anidados ({{cliente.nombre}}) y de arrays ({{productos.nombre}}).
-   * @param template La cadena de texto con marcadores.
+   * IMPORTANTE: Ahora reemplaza SOLO los marcadores {{...}}, dejando el texto circundante intacto.
+   * @param template La cadena de texto con marcadores (ej: "Hola {{nombre}}, tienes {{cantidad}} mensajes.").
    * @param dataPDF El objeto de datos que contiene los valores.
    * @param arrayIndex El índice del array a leer (solo para marcadores de arrays).
-   * @returns La cadena de texto con los marcadores reemplazados por sus valores.
+   * @returns La cadena de texto con los marcadores reemplazados por sus valores, o el texto original si falta algún valor.
    */
   reemplazarMarcadores(template: string, dataPDF: any, arrayIndex: number = 0): string {
+    // Validación temprana
     if (!template || typeof template !== 'string') return template;
-    // Expresión regular para encontrar marcadores {{...}}
+
+    // Expresión regular global para encontrar TODOS los marcadores {{...}} en la cadena
+    // 'g' flag es crucial para encontrar todas las coincidencias, no solo la primera
     const markerRegex = /{{\s*([^{}]+)\s*}}/g;
 
     console.log("arrayIndex en reemplazarMarcadores:", arrayIndex);
 
+    // Usamos template.replace(regex, replacerFunction) para procesar cada coincidencia
+    // 'match' es la cadena completa encontrada (ej: "{{ numero }}")
+    // 'marker' es el grupo capturado, es decir, el contenido interno sin llaves (ej: "numero ")
     return template.replace(markerRegex, (match, marker) => {
-      const trimmedMarker = marker.trim();
+      const trimmedMarker = marker.trim(); // Limpiar espacios internos (ej: "numero")
 
-      // Dividir el marcador en partes para identificar posibles arrays
+      // Dividir el marcador en partes para identificar posibles estructuras anidadas o arrays
       const partes = trimmedMarker.split('.');
       const primeraParte = partes[0];
 
-      // Verificar si la primera parte es un array en dataPDF
-      if (dataPDF[primeraParte] && Array.isArray(dataPDF[primeraParte]) && dataPDF[primeraParte].length > 0) {
+      // --- Lógica para Arrays ---
+      // Verificar si la primera parte del marcador corresponde a un array en dataPDF
+      if (dataPDF && dataPDF[primeraParte] && Array.isArray(dataPDF[primeraParte]) && dataPDF[primeraParte].length > 0) {
         const arrayData = dataPDF[primeraParte];
-        const propertyPath = partes.slice(1).join('.'); // Obtener la ruta de propiedad después del nombre del array
+        const propertyPath = partes.slice(1).join('.'); // Ruta de la propiedad dentro del objeto del array (ej: "nombre" de "productos.nombre")
 
-        if (arrayData.length > 0 && arrayIndex < arrayData.length) {
-          const item = arrayData[arrayIndex];
-          return this.getNestedValue(item, propertyPath) ?? match; // Devolver el valor o el marcador original si no se encuentra
+        // Verificar que el índice del array sea válido
+        if (arrayIndex >= 0 && arrayIndex < arrayData.length) {
+          const item = arrayData[arrayIndex]; // Obtener el objeto en el índice específico del array
+          // Buscar el valor anidado dentro de ese objeto individual del array
+          const valorDelArray = this.getNestedValue(item, propertyPath);
+          // Devolver el valor encontrado o dejar el marcador original si no se encuentra
+          return valorDelArray != null ? String(valorDelArray) : match;
+        } else {
+          // Si el índice está fuera de rango, dejar el marcador original
+          console.warn(`Índice de array fuera de rango (${arrayIndex}) para '${primeraParte}'. Marcador mantenido: ${match}`);
+          return match;
         }
       }
 
-      // Para marcadores no de array o si no se encontró coincidencia de array
-      return this.getNestedValue(dataPDF, trimmedMarker) ?? match; // Devolver el valor o el marcador original si no se encuentra
+      // --- Lógica para Marcadores No-Array (Objetos normales) ---
+      // Si no es un array, buscar la propiedad directamente en el objeto dataPDF
+      const valorNormal = this.getNestedValue(dataPDF, trimmedMarker);
+      // Devolver el valor encontrado o dejar el marcador original si no se encuentra
+      return valorNormal != null ? String(valorNormal) : match;
     });
   }
 

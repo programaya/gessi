@@ -62,7 +62,7 @@ export class PdfGeneratorService {
       // Configurar paginación
       this.#elementos.totalItems = await this.#elementos.getArrayLength(dataParaPDF);
       this.#elementos.itemsPorPagina = estructuraJson.tabla?.maxRowsPerPage || 10;
-      this.#elementos.totalPaginas = Math.ceil(this.#elementos.totalItems / this.#elementos.itemsPorPagina);
+      this.#elementos.totalPaginas = Math.max(1, Math.ceil(this.#elementos.totalItems / this.#elementos.itemsPorPagina));
 
       //? 2. Genera el PDF usando la estructura y los datos proporcionados
       const pdfBytes = await this.generar(estructuraJson, false, dataParaPDF);
