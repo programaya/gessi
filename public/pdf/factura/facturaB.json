@@ -24,17 +24,6 @@
         "color": "#3b6ea5"
       },
       {
-        "id": "imagen_58893",
-        "nombre": "dips",
-        "tipo": "imagen",
-        "x": 5,
-        "y": 290,
-        "ruta": "icons/icon-72x72.png",
-        "ancho": 30,
-        "alto": 30,
-        "orden": 0
-      },
-      {
         "id": "numero_793222",
         "nombre": "numero",
         "tipo": "numero",
@@ -51,6 +40,17 @@
         "colorNegativo": "#FF0000",
         "orden": 0,
         "cerosIzquierda": 0
+      },
+      {
+        "id": "imagen_608804",
+        "nombre": "imagen",
+        "tipo": "imagen",
+        "x": 10,
+        "y": 290,
+        "ruta": "icons/icon-72x72.png",
+        "ancho": 30,
+        "alto": 30,
+        "orden": 0
       }
     ],
     "archivo": ""

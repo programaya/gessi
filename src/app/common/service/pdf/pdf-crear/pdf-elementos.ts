@@ -284,6 +284,7 @@ export class ElementosPDFService {
 
   async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla, fila: number = 0, dataPDF?: any): Promise<void> {
 
+    console.log("renderizarImagen", elemento)
     // 1. Validar dato
     let rutaImagen = elemento.ruta
     if (!dataPDF) { // Llamado desde diseño
@@ -294,11 +295,16 @@ export class ElementosPDFService {
       rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF, fila);
     }
 
+    console.log("rutaImagen", rutaImagen)
+
     // 2. Cargar imagen como bytes
     const imageBytes = await this.loadImageAsBytes(rutaImagen);
+    console.log("imageBytes", imageBytes)
+
 
     // 3. Incrustar imagen en el documento (detecta formato automáticamente)
     const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+    console.log("embeddedImage", embeddedImage)
 
     // 4. Obtener tamaño de la página para coordenadas
     const height = page.getHeight();
