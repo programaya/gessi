@@ -24,17 +24,6 @@
         "color": "#3b6ea5"
       },
       {
-        "id": "imagen_58893",
-        "nombre": "dips",
-        "tipo": "imagen",
-        "x": 5,
-        "y": 290,
-        "ruta": "icons/icon-72x72.png",
-        "ancho": 30,
-        "alto": 30,
-        "orden": 0
-      },
-      {
         "id": "numero_793222",
         "nombre": "numero",
         "tipo": "numero",
@@ -53,11 +42,30 @@
         "cerosIzquierda": 0
       },
       {
+<<<<<<< HEAD
         "id": "imagen_995257",
         "nombre": "Logo",
         "tipo": "imagen",
         "x": 140,
         "y": 30,
+=======
+        "id": "imagen_608804",
+        "nombre": "dips",
+        "tipo": "imagen",
+        "x": 10,
+        "y": 290,
+        "ruta": "icons/icon-72x72.png",
+        "ancho": 30,
+        "alto": 30,
+        "orden": 0
+      },
+      {
+        "id": "imagen_391427",
+        "nombre": "logo",
+        "tipo": "imagen",
+        "x": 0,
+        "y": 10,
+>>>>>>> 852cc5203ebdad6f646e07652d98f2f9772c28d0
         "ruta": "{{cuenta.foto}}",
         "ancho": 50,
         "alto": 50,

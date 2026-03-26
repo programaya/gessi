@@ -22,13 +22,6 @@ export class ComprobanteService {
         const alicuota = this.prepararIvaParaGuardar(producto.iva || 0);
         const neto = this.calcularNeto(precioUnitario * cantidad, alicuota.porcentaje || 21);
 
-        console.log('Creando item desde producto:', producto);
-        console.log('Cantidad:', cantidad);
-        console.log('Precio unitario calculado:', precioUnitario);
-        console.log('Alícuota seleccionada:', alicuota);
-        console.log('Neto calculado:', neto);
-
-
         return {
             id: uuidv4(),
             codSKU: producto.sku,

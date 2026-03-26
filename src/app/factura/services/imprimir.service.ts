@@ -21,9 +21,6 @@ export class ImprimirComprobanteService {
     private _pdfModalService: PdfModalService,
 
   ) { }
-
-
-
   async imprimirComprobante(comprobante: any, cuenta: any) {
 
     await this.datosParaPDF(comprobante, cuenta)
@@ -64,19 +61,10 @@ export class ImprimirComprobanteService {
         return;
     }
 
-    console.log("datos PDF", this._datosPDF)
-    console.log("jsonFile", jsonFile)
-    console.log("comprobante", this._datosPDF.comprobante.numero)
-    console.log("cuenta", this._datosPDF.cuenta.foto)
-
-
-
-
     const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)
 
     //? Mostrar el PDF en el visor
     this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Precios', 'lista-precios.pdf');
-
 
   }
 

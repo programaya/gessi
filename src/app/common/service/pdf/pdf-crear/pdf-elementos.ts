@@ -15,6 +15,7 @@ export class ElementosPDFService {
   paginaActual = 1;
   totalPaginas = 1;
   totalItems = 0;
+  pdfImageService: any;
 
   constructor() { }
 
@@ -302,6 +303,7 @@ export class ElementosPDFService {
 
   async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla, fila: number = 0, dataPDF?: any): Promise<void> {
 
+    console.log("renderizarImagen", elemento)
     // 1. Validar dato
     let rutaImagen = elemento.ruta
     if (!dataPDF) { // Llamado desde diseño
@@ -312,11 +314,22 @@ export class ElementosPDFService {
       rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF, fila);
     }
 
-    // 2. Cargar imagen como bytes
-    const imageBytes = await this.loadImageAsBytes(rutaImagen);
+    console.log("rutaImagen", rutaImagen)
+
+    // 2. Cargar imagen
+    if (this._isFirebaseStorageUrl(rutaImagen)) {
+      // Si es una URL de Firebase Storage, obtener la imagen procesada
+      const imagenBytes = await this.pdfImageService.getImageForPDF(rutaImagen, dataPDF);
+
+    } else {
+      // Si no es una URL de Firebase Storage, cargar la imagen local
+      const imageBytes = await this.loadImageAsBytes(rutaImagen);
+      const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+
+    }
 
     // 3. Incrustar imagen en el documento (detecta formato automáticamente)
-    const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+    //    console.log("embeddedImage", embeddedImage)
 
     // 4. Obtener tamaño de la página para coordenadas
     const height = page.getHeight();
@@ -334,73 +347,6 @@ export class ElementosPDFService {
     });
 
   }
-
-  // async renderizarImagen(
-  //   page: PDFPage,
-  //   elemento: any,
-  //   pdfDoc: PDFDocument,
-  //   tabla?: TroncoTabla,
-  //   dataPDF?: any  // ← Agregar este parámetro
-  // ): Promise<void> {
-
-  //   // 🔹 1. Resolver ruta de imagen (soporta {{placeholder}} o URL fija)
-  //   let rutaImagen = elemento.ruta;
-
-  //   if (dataPDF && this._tieneMarcador(rutaImagen)) {
-  //     rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF);
-  //     console.log('🖼️ Ruta resuelta:', rutaImagen);
-  //   }
-
-  //   // 🔹 2. Validar que la ruta no esté vacía después de resolver
-  //   if (!rutaImagen || rutaImagen.trim() === '') {
-  //     console.warn('⚠️ Ruta de imagen vacía o inválida. Se omite la imagen.');
-  //     return;
-  //   }
-
-  //   try {
-  //     // 🔹 3. Cargar imagen como bytes
-  //     const imageBytes = await this.loadImageAsBytes(rutaImagen);
-
-  //     // 🔹 4. Incrustar imagen en el documento (detecta formato automáticamente)
-  //     const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
-
-  //     // 🔹 5. Obtener tamaño de la página para coordenadas
-  //     const height = page.getHeight();
-  //     const x = mm2pt(elemento.x);
-  //     const y = height - mm2pt(elemento.y);
-
-  //     // 🔹 6. Calcular dimensiones (soporta auto-escalado)
-  //     const widthPt = elemento.ancho ? mm2pt(elemento.ancho) : embeddedImage.width;
-  //     const heightPt = elemento.alto ? mm2pt(elemento.alto) : embeddedImage.height;
-
-  //     // 🔹 7. Dibujar la imagen
-  //     page.drawImage(embeddedImage, {
-  //       x: x,
-  //       y: y,
-  //       width: widthPt,
-  //       height: heightPt,
-  //       opacity: elemento.opacidad ?? 1,
-  //     });
-
-  //     console.log('✅ Imagen renderizada:', rutaImagen);
-
-  //   } catch (error) {
-  //     console.error('❌ Error al renderizar imagen:', {
-  //       ruta: rutaImagen,
-  //       error: error instanceof Error ? error.message : error
-  //     });
-
-  //     // 🔹 Opcional: Dibujar placeholder de error en modo depuración
-  //     // if (this.modoDepuracion) {
-  //     //   page.drawText(`[IMG: ${rutaImagen}]`, {
-  //     //     x: mm2pt(elemento.x),
-  //     //     y: height - mm2pt(elemento.y),
-  //     //     size: 8,
-  //     //     color: rgb(1, 0, 0), // Rojo
-  //     //   });
-  //     // }
-  //   }
-  // }
 
   // ———————————————————————————————————————————————————————
   // 🎨 Helper: 
@@ -508,15 +454,6 @@ export class ElementosPDFService {
   }
 
   // Función auxiliar para cargar imagen como Uint8Array (ej. desde URL)
-  // async loadImageAsBytes(url: string): Promise<Uint8Array> {
-  //   const res = await fetch(url);
-  //   if (!res.ok) throw new Error(`Failed to fetch image: ${res.statusText}`);
-  //   const arrayBuffer = await res.arrayBuffer();
-  //   return new Uint8Array(arrayBuffer);
-  // }
-
-  // ElementosPDFService.ts - Método mejorado
-
   async loadImageAsBytes(url: string): Promise<Uint8Array> {
     // 🔹 Caso 1: Data URL (Base64) - ej: "data:image/png;base64,iVBORw0KG..."
     if (url.startsWith('data:image')) {
@@ -767,4 +704,12 @@ export class ElementosPDFService {
     if (typeof texto !== 'string') return false;
     return /\{\{[^}]*\}\}/.test(texto);
   }
+
+  private _isFirebaseStorageUrl(input: string): boolean {
+    // Verifica si es una URL completa de Firebase Storage
+    return input.startsWith('https://') &&
+      input.includes('firebasestorage.googleapis.com');
+  }
+
+
 }
