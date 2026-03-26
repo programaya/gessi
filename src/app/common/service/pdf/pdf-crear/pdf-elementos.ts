@@ -2,6 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { PDFPage, rgb, StandardFonts, Color, PDFDocument } from 'pdf-lib';
 import { mm2pt, pt2mm, NAMED_COLORS } from './utils/page-size';
 import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './models/json-estructura.model';
+import { PdfImageService } from '@serv/bajaImagen/pdfImage.service';
+import { firstValueFrom, Observable } from 'rxjs';
+
 //import { TablaPDFService } from './pdf-tabla';
 
 @Injectable({
@@ -15,9 +18,10 @@ export class ElementosPDFService {
   paginaActual = 1;
   totalPaginas = 1;
   totalItems = 0;
-  pdfImageService: any;
 
-  constructor() { }
+  constructor(
+    private _pdfImageService: PdfImageService
+  ) { }
 
   async armadoElementos(
     estructura: TroncoGeneral | RamaColumna,
@@ -316,19 +320,20 @@ export class ElementosPDFService {
 
     console.log("rutaImagen", rutaImagen)
 
+    let imagenBytes: Uint8Array;
     // 2. Cargar imagen
     if (this._isFirebaseStorageUrl(rutaImagen)) {
       // Si es una URL de Firebase Storage, obtener la imagen procesada
-      const imagenBytes = await this.pdfImageService.getImageForPDF(rutaImagen, dataPDF);
+      imagenBytes = await this._pdfImageService.getImageForPDF(rutaImagen);
 
     } else {
       // Si no es una URL de Firebase Storage, cargar la imagen local
-      const imageBytes = await this.loadImageAsBytes(rutaImagen);
-      const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+      imagenBytes = await this.loadImageAsBytes(rutaImagen);
 
     }
 
     // 3. Incrustar imagen en el documento (detecta formato automáticamente)
+    const embeddedImage = await this.embedImageFromBytes(pdfDoc, imagenBytes);
     //    console.log("embeddedImage", embeddedImage)
 
     // 4. Obtener tamaño de la página para coordenadas
@@ -337,6 +342,9 @@ export class ElementosPDFService {
 
     const x = mm2pt(elemento.x);
     const y = height - mm2pt(elemento.y);
+
+
+    console.log("imagen a incluir>>>>>>", embeddedImage)
 
     // 5. Dibujar la imagen
     page.drawImage(embeddedImage, {

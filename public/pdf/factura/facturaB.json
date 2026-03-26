@@ -42,13 +42,6 @@
         "cerosIzquierda": 0
       },
       {
-<<<<<<< HEAD
-        "id": "imagen_995257",
-        "nombre": "Logo",
-        "tipo": "imagen",
-        "x": 140,
-        "y": 30,
-=======
         "id": "imagen_608804",
         "nombre": "dips",
         "tipo": "imagen",
@@ -65,7 +58,6 @@
         "tipo": "imagen",
         "x": 0,
         "y": 10,
->>>>>>> 852cc5203ebdad6f646e07652d98f2f9772c28d0
         "ruta": "{{cuenta.foto}}",
         "ancho": 50,
         "alto": 50,
