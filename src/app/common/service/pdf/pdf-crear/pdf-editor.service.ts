@@ -146,15 +146,6 @@ export class PdfGeneratorService {
   private async _crearPagina(
     estructura: EstructuraJSON
   ): Promise<PDFPage> {
-    // const archivoRaw = estructura.general?.archivo;
-
-    // // 🔄 ¿Hay plantilla?
-    // let plantillaPdf: PDFDocument | null = null;
-    // if (archivoRaw && this._esPdfValido(archivoRaw)) {
-    //   const arrayBuffer = this._toArrayBuffer(archivoRaw);
-    //   plantillaPdf = await PDFDocument.load(arrayBuffer);
-    //   console.log('✅ Plantilla cargada');
-    // }
 
     // 🆕 Siempre creamos un PDF nuevo (para control total de tamaño/multipágina)
     this.pdfDoc = await PDFDocument.create();
@@ -162,12 +153,9 @@ export class PdfGeneratorService {
     // ⚙️ Configurar metadata
     await this._configurarDocumento(estructura);
 
-    // 📄 Crear primera página (con o sin plantilla)
-    // if (plantillaPdf) {
-    //   this.page = await this._agregarPaginaConPlantilla(this.pdfDoc, estructura, plantillaPdf);
-    // } else {
+    // 📄 Crear primera página 
     this.page = await this._agregarPagina(this.pdfDoc, estructura); // sin plantilla
-    // }
+
 
     // ⚙️ Configuracion General - CON MAPEO DE FUENTES
     const convertedFont = this.convertirFuente(estructura.general.fuente);
@@ -238,77 +226,6 @@ export class PdfGeneratorService {
     return page;
   }
 
-  // private async _agregarPaginaConPlantilla(
-  //   pdfDoc: PDFDocument,
-  //   estructura: EstructuraJSON,
-  //   plantillaPdf: PDFDocument
-  // ): Promise<PDFPage> {
-
-  //   // 1️⃣ Determinar tamaño objetivo según estructura
-  //   const targetSize = getPageSize(estructura.general.tamanoPapel as PageSizeName,
-  //     estructura.general.orientacion);
-
-  //   if (!targetSize) {
-  //     throw new Error(`Tamaño de papel desconocido: ${estructura.general.tamanoPapel}`);
-  //   }
-
-  //   const targetWidth = targetSize[0];
-  //   const targetHeight = targetSize[1];
-
-  //   // 2️⃣ Crear página nueva con el tamaño deseado
-  //   const page = pdfDoc.addPage([targetWidth, targetHeight]);
-
-  //   // 3️⃣ Tomar la primera página de la plantilla como fondo
-  //   const plantillaPage = plantillaPdf.getPage(0);
-  //   const { width, height } = plantillaPage.getSize()
-  //   const tplWidth = width;
-  //   const tplHeight = height
-
-  //   // 4️⃣ Dibujar la plantilla escalada y centrada en la nueva página
-
-  //   // Calcula el factor de escala
-  //   const scaleX = targetWidth / tplWidth;
-  //   const scaleY = targetHeight / tplHeight
-
-  //   // Aplica el nuevo tamaño a la plantilla
-  //   plantillaPage.setSize(targetWidth, targetHeight);
-
-  //   // Escala el contenido de la plantilla a la nueva dimensión de página
-  //   plantillaPage.scaleContent(scaleX, scaleY);
-
-  //   // Centrar el escalado contenido en la nueva pagina
-  //   const scaledDiff = {
-  //     width: Math.round(targetWidth - scaleX * tplWidth),
-  //     height: Math.round(targetHeight - scaleY * tplHeight)
-  //   };
-
-  //   page.translateContent(Math.round(scaledDiff.width / 2), Math.round(scaledDiff.height / 2));
-
-  //   return page;
-
-  // }
-
-  // ———————————————————————————————————————————————————————
-  // ⚙️ Inicializar Datos Generales
-  // ———————————————————————————————————————————————————————
-  // private async inicializarDatosGenerales(pdfDoc: PDFDocument, estructura: EstructuraJSON): Promise<void> {
-  //   const general = estructura.general || {};
-
-  //   // 🔍 ¿Hay un archivo existente para modificar?
-  //   const archivoRaw = general.archivo;
-
-  //   if (archivoRaw && this._esPdfValido(archivoRaw)) {
-  //     // 📄 Cargar y modificar PDF existente
-  //     const arrayBuffer = this._toArrayBuffer(archivoRaw);
-  //     pdfDoc = await PDFDocument.load(arrayBuffer);
-  //     console.log('Modificando PDF existente:', pdfDoc.getPageCount(), 'páginas');
-  //   } else {
-  //     // 🆕 Crear nuevo PDF
-  //     pdfDoc = await PDFDocument.create();
-  //   }
-
-  // }
-
   // ———————————————————————————————————————————————————————
   // ⚙️ Configurar metadata (igual que antes)
   // ———————————————————————————————————————————————————————
@@ -355,6 +272,7 @@ export class PdfGeneratorService {
     return new Blob([pdfBytes], { type: 'application/pdf' });
   }
 }
+
 // ———————————————————————————————————————————————————————
 // 🖼️ Renderizado (placeholders — reemplázalos con tu lógica real)
 // ———————————————————————————————————————————————————————

@@ -43,13 +43,24 @@
       },
       {
         "id": "imagen_608804",
-        "nombre": "imagen",
+        "nombre": "dips",
         "tipo": "imagen",
         "x": 10,
         "y": 290,
         "ruta": "icons/icon-72x72.png",
         "ancho": 30,
         "alto": 30,
+        "orden": 0
+      },
+      {
+        "id": "imagen_391427",
+        "nombre": "logo",
+        "tipo": "imagen",
+        "x": 0,
+        "y": 10,
+        "ruta": "{{cuenta.foto}}",
+        "ancho": 50,
+        "alto": 50,
         "orden": 0
       }
     ],
