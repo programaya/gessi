@@ -77,6 +77,7 @@ export interface Factura extends SyncItem {
   caeFechaVencimiento: string
 
   // === Metadatos ===
+  qr: Uint8Array,       // qr
   estado: String,      // "borrador", "emitida", "anulada", "pagada"
   creadoEn: Date,        // fecha de creación en el sistema
   usuarioId: String       // quién registró la factura

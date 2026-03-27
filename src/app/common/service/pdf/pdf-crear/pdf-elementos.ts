@@ -308,6 +308,7 @@ export class ElementosPDFService {
   async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla, fila: number = 0, dataPDF?: any): Promise<void> {
 
     console.log("renderizarImagen", elemento)
+    console.log("dataPDF", dataPDF)
     // 1. Validar dato
     let rutaImagen = elemento.ruta
     if (!dataPDF) { // Llamado desde diseño
@@ -318,13 +319,20 @@ export class ElementosPDFService {
       rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF, fila);
     }
 
-    console.log("rutaImagen", rutaImagen)
+    console.log("rutaImagen =", rutaImagen)
 
     let imagenBytes: Uint8Array;
     // 2. Cargar imagen
     if (this._isFirebaseStorageUrl(rutaImagen)) {
       // Si es una URL de Firebase Storage, obtener la imagen procesada
       imagenBytes = await this._pdfImageService.getImageForPDF(rutaImagen);
+
+    } else if (rutaImagen == 'comprobante.qr') {
+
+      console.log("QRRRRRRRRRRRRR", dataPDF)
+
+      imagenBytes = dataPDF.qr;
+
 
     } else {
       // Si no es una URL de Firebase Storage, cargar la imagen local

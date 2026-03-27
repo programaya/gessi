@@ -61,6 +61,9 @@ export class ComprobanteEstadoService implements OnDestroy {
       descuento: 0,
       textDescuento: ''
     },
+    qr: new Uint8Array(),
+    cae: '',
+    caeFechaVencimiento: '',
     estado: 'borrador',
     creadoEn: new Date(),
     usuarioId: ''
@@ -177,6 +180,15 @@ export class ComprobanteEstadoService implements OnDestroy {
       estado: 'emitida',
       creadoEn: new Date(),
       usuarioId: ''
+    });
+  }
+
+  setQR(respuesta: any): void {
+    const actual = this.facturaSource.getValue();
+
+    this.facturaSource.next({
+      ...actual,
+      qr: respuesta.qrImage
     });
   }
 

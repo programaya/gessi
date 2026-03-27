@@ -12,6 +12,7 @@ import {
 import { Observable } from 'rxjs';
 import { environment } from '@base/src/environments/environment';
 import { isPlatformBrowser } from '@angular/common';
+import { AnyKindOfDictionary } from 'lodash';
 
 // Interfaz local
 interface ArcaRequest {
@@ -50,37 +51,86 @@ export class ArcaService {
       ? 'http://localhost:5001/gessi-dips/us-central1/emiteFactura'
       : 'https://us-central1-gessi-dips.cloudfunctions.net/emiteFactura';
 
-    const demo = this._demo; //! este demo cambiara mas adelante
+    const demo = this._demo;
 
     const body = { credenciales, factura, demo };
 
     return this._http.post<ArcaResponse>(functionUrl, body);
   }
 
-  /**
- * Obtiene datos fiscales de un contribuyente desde AFIP usando WSCDCP13.
- * @param credenciales Credenciales de AFIP (certUrl, keyUrl, cuit, etc.).
- * @param solicitud Objeto con tipoDocumento y nroDocumento.
- * @returns Observable que emite un objeto con 'success' y 'datosFiscales' o 'error'.
- */
-  // obtenerDatosFiscales(
-  //   credenciales: ArcaCredentials,
-  //   solicitud: SolicitudConsultaPadronA13
-  // ): Observable<{ success: boolean, datosFiscales?: DatosFiscales, error?: string, details?: string }> {
+  async generarQRParaPDF(
+    credenciales: ArcaCredenciales,
+    factura: FacturaElectronica,
+    numero: number,
+    cae: string
+  ): Promise<{ qrBase64?: string; qrUrl?: string }> {
 
-  //   const functionUrl = this._demo
-  //     ? 'http://localhost:5001/gessi-dips/us-central1/obtieneDatosFiscales'
-  //     : 'https://us-central1-gessi-dips.cloudfunctions.net/obtieneDatosFiscales';
+    try {
+      // Preparar payload según formato esperado por Cloud Function
+      const qrPayload = {
+        credenciales: {
+          certUrl: credenciales.certUrl,
+          keyUrl: credenciales.keyUrl,
+          cuit: credenciales.cuit,
+          puntoVenta: credenciales.puntoVenta,
+          pathCuenta: credenciales.pathCuenta
+        },
+        factura: {
+          puntoVenta: factura.puntoVenta,
+          tipoComprobante: factura.tipoComprobante,
+          numeroComprobante: numero,
+          fecha: factura.cbteFecha,           // Formato AAAAMMDD
+          importeTotal: factura.impTotal,
+          cuilEmisor: credenciales.cuit,
+          tipoDocumentoReceptor: factura.tipoDocumento,
+          numeroDocumentoReceptor: factura.nroDocumento,
+          cae: cae,
+          guardarEnStorage: false
+        },
+        returnFormat: 'base64'  // Para incrustar directamente en PDF
+      };
 
-  //   const demo = this._demo; // Puedes cambiar la lógica de demo aquí si es necesario
+      // Construir URL de la Cloud Function
+      const functionName = 'generaQRFactura';
+      const functionUrl = this._demo
+        ? `http://localhost:5001/gessi-dips/us-central1/${functionName}`
+        : `https://us-central1-gessi-dips.cloudfunctions.net/${functionName}`;
 
-  //   const body = { credenciales, solicitud, demo };
 
-  //   return this._http.post<{
-  //     success: boolean,
-  //     datosFiscales?: DatosFiscales,
-  //     error?: string,
-  //     details?: string
-  //   }>(functionUrl, body);
-  // }
+      const response = await fetch(functionUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(qrPayload)
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Error HTTP ${response.status}`);
+      }
+
+      const qrResult = await response.json();
+
+      if (!qrResult.success) {
+        throw new Error(qrResult.message || 'Error al generar QR');
+      }
+
+      console.log('[QR] Generado exitosamente:', {
+        cae: qrResult.cae,
+        hasBase64: !!qrResult.qrBase64,
+        hasUrl: !!qrResult.qrUrl
+      });
+
+      return {
+        qrBase64: qrResult.qrBase64,
+        qrUrl: qrResult.qrUrl
+      };
+
+    } catch (error) {
+      console.error('[QR] Error generando código QR:', error);
+      // Retornamos vacío para no bloquear el flujo de impresión
+      return { qrBase64: undefined, qrUrl: undefined };
+    }
+  }
+
+
 }

@@ -59,32 +59,6 @@ export class DipsAlertaComponent implements OnDestroy {
       }, data.autoTiempo);
     }
 
-    // // Color
-    // switch (data.tipo?.toLowerCase()) {
-    //     case 'success':
-    //         this.classAlerta = 'alert alert-success d-flex align-items-center';
-    //         break;
-
-    //       case 'danger':
-    //         this.classAlerta = 'alert alert-danger d-flex align-items-center';
-    //         break;
-
-    //       case 'warning':
-    //         this.classAlerta = 'alert alert-warning d-flex align-items-center';
-    //         break;
-
-    //       case 'info':
-    //         this.classAlerta = 'alert alert-info d-flex align-items-center';
-    //         break;
-
-    //       case 'light':
-    //         this.classAlerta = 'alert alert-light d-flex align-items-center';
-    //         break;
-
-    //       default:
-    //         this.classAlerta = 'alert alert-secondary d-flex align-items-center';
-    // }
-
     // Configuración de estilos
     if (this.esCargando) {
       this.classAlerta = 'alert alert-info d-flex align-items-center dips-loading';
@@ -97,6 +71,7 @@ export class DipsAlertaComponent implements OnDestroy {
         case 'warning': this.classAlerta = 'alert alert-warning d-flex align-items-center'; break;
         case 'info': this.classAlerta = 'alert alert-info d-flex align-items-center'; break;
         case 'light': this.classAlerta = 'alert alert-light d-flex align-items-center'; break;
+        case 'loading': this.classAlerta = 'alert alert-light d-flex align-items-center'; break;
         default: this.classAlerta = 'alert alert-secondary d-flex align-items-center';
       }
       this.iconAlerta = data.icon || '';

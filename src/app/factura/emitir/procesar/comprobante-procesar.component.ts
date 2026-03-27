@@ -41,6 +41,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   datosComprobante: any;
   comprobanteActual: any;
   items: ItemComprobante[] = [];
+  facturaARCA: FacturaElectronica = {} as FacturaElectronica;
 
   credenciales: ArcaCredenciales = {
     certUrl: '',
@@ -154,7 +155,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
       // 5. Construir objeto FacturaElectronica
-      const facturaARCA: FacturaElectronica = {
+      this.facturaARCA = {
         tipoComprobante: await this._tipoComprobante(),
         puntoVenta: this.puntoVenta,
         concepto: concepto,
@@ -182,86 +183,17 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         CondIVAReceptorId: this.datosComprobante.cliente.ivaCod
       };
 
-      await this._arcaService.enviarFactura(this.credenciales, facturaARCA).subscribe({
+      await this._arcaService.enviarFactura(this.credenciales, this.facturaARCA).subscribe({
         next: (response) => {
           console.log('Factura emitida:', response, response.numero);
-          this._comprobanteEstadoService.setFacturaEmitida(response);
-          /////////////////////////////////////////////////////////////////
-          // En el método emiteFactura(), reemplazar el bloque next:
 
-          await this._arcaService.enviarFactura(this.credenciales, facturaARCA).subscribe({
-            next: async (response) => {  // ← Cambiar a async
-              console.log('Factura emitida:', response, response.numero);
+          if (response.success) {
+            this._comprobanteEstadoService.setFacturaEmitida(response);
 
-              // Guardar respuesta en el servicio de estado
-              this._comprobanteEstadoService.setFacturaEmitida(response);
+            // ✅ Pasamos response para que _terminarComprobante tenga acceso a cae/numero
+            this._terminarComprobante(response);
+          }
 
-              // ✅ NUEVO: Generar QR ANTES de imprimir
-              if (response.success && response.cae && response.numero) {
-                this._alertService.loading('Generando código QR...', 'qrcode');
-
-                try {
-                  const qrData = await this._generarQRParaPDF(
-                    facturaARCA,
-                    response.cae,
-                    response.numero
-                  );
-
-                  // Adjuntar QR al comprobante para que el servicio de impresión lo use
-                  this.datosComprobante.qrImage = qrData.qrBase64 || qrData.qrUrl;
-                  this.datosComprobante.cae = response.cae;
-                  this.datosComprobante.numeroComprobante = response.numero;
-
-                  console.log('[QR] Datos adjuntos para impresión:', {
-                    hasQR: !!this.datosComprobante.qrImage
-                  });
-
-                } catch (qrError) {
-                  console.warn('[QR] No se pudo generar el QR, continuando sin él:', qrError);
-                  // Continuamos sin QR para no bloquear el flujo
-                } finally {
-                  this._alertService.cerrar(); // Cerrar loading de QR
-                }
-              }
-
-            },
-            error: (err) => {
-              // ... (mantener tu lógica de error actual)
-              const msg = err.error?.message || 'Error desconocido';
-              const msg2 = err.error?.details?.split(':') || [err.error?.details];
-
-              this._atencionDialogoRef = this._matDialog.open(DipsDialogo, {
-                width: '250px',
-                enterAnimationDuration: '3000ms',
-                exitAnimationDuration: '1500ms',
-                data: {
-                  titulo: 'ARCA Informa',
-                  linea1: msg,
-                  linea2: msg2.length == 1 ? msg2[0] : msg2[2],
-                  linea3: msg2.length == 1 ? '' : msg2[1],
-                  btnAceptar: 'Entendido',
-                  btnCancela: '',
-                  unBoton: true
-                }
-              });
-
-              this._atencionDialogoRef.afterClosed().subscribe(respuesta => {
-                this.estaProcesando = false;
-                this._alertService.cerrar();
-              });
-            },
-            complete: () => {
-              this.estaProcesando = false;
-              this._alertService.cerrar();
-
-              // ✅ El QR ya está adjunto en datosComprobante.qrImage
-              // El servicio de impresión lo usará automáticamente
-              this._imprimirService.imprimirComprobante(this.datosComprobante, this.cuentaDatos);
-
-              this._cierreComprobante();
-            }
-          });
-          ////////////////////////////////////////////////////////////
         },
         error: (err) => {
 
@@ -307,13 +239,9 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
           this.estaProcesando = false;
           this._alertService.cerrar();
 
-
-
-          this._imprimirService.imprimirComprobante(this.datosComprobante, this.cuentaDatos);
-
-          this._cierreComprobante()
         }
       });
+
     } catch (error) {
       this.estaProcesando = false;
       this._alertService.cerrar();
@@ -340,6 +268,55 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       console.error('Error en emisión:', error);
     }
 
+  }
+
+  private async _terminarComprobante(response?: ArcaResponse): Promise<void> {
+
+    try {
+      // ✅ Generar QR ANTES de imprimir
+      this._alertService.loading('Generando código QR...', 'qrcode');
+
+      // Extraer datos necesarios para el QR
+      const numeroComprobante = response?.numero || this.datosComprobante.numero;
+      const cae = response?.cae || this.datosComprobante.cae;
+
+      const qrData = await this._arcaService.generarQRParaPDF(
+        this.credenciales,
+        this.facturaARCA,
+        numeroComprobante,
+        cae
+      );
+
+      // Adjuntar QR al comprobante para que el servicio de impresión lo use
+      if (qrData.qrBase64 || qrData.qrUrl) {
+        this.datosComprobante.qrImage = qrData.qrBase64 || qrData.qrUrl;
+        this.datosComprobante.cae = cae;
+        this.datosComprobante.numeroComprobante = numeroComprobante;
+
+        this._comprobanteEstadoService.setQR(this.datosComprobante);
+
+        console.log('[QR] Datos adjuntos para impresión:', {
+          hasQR: !!this.datosComprobante.qrImage,
+          cae: this.datosComprobante.cae,
+          numero: this.datosComprobante.numeroComprobante
+        });
+
+      } else {
+        console.warn('[QR] No se recibió imagen QR, continuando sin él');
+      }
+
+    } catch (qrError) {
+      console.warn('[QR] Excepción al generar QR, continuando sin él:', qrError);
+      // Continuamos sin QR para no bloquear el flujo de impresión
+    } finally {
+      this._alertService.cerrar(); // Cerrar loading de QR
+    }
+
+    // ✅ Imprimir comprobante (con o sin QR)
+    this._imprimirService.imprimirComprobante(this.datosComprobante, this.cuentaDatos);
+
+    // ✅ Cierre y limpieza
+    this._cierreComprobante();
   }
 
   private _cierreComprobante() {
@@ -552,86 +529,4 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   }
 
 
-  // ==========================================================================
-  //  ARCA - QR 
-  // ==========================================================================
-
-  /**
-   * Genera el código QR de ARCA llamando a la Cloud Function
-   * @param facturaData Datos de la factura ya emitida con CAE
-   * @returns Promise con la imagen QR en base64 o URL
-   */
-  private async _generarQRParaPDF(
-    facturaData: any,
-    cae: string,
-    numeroComprobante: number
-  ): Promise<{ qrBase64?: string; qrUrl?: string }> {
-
-    try {
-      // Preparar datos según formato esperado por la Cloud Function
-      const qrPayload = {
-        credenciales: this.credenciales,
-        factura: {
-          puntoVenta: this.puntoVenta,
-          tipoComprobante: facturaData.tipoComprobante,
-          numeroComprobante: numeroComprobante,
-          fecha: facturaData.cbteFecha, // AAAAMMDD
-          importeTotal: facturaData.impTotal,
-          cuilEmisor: this.credenciales.cuit,
-          tipoDocumentoReceptor: facturaData.tipoDocumento,
-          numeroDocumentoReceptor: facturaData.nroDocumento,
-          cae: cae,
-          // Opcional: solicitar guardar en Storage
-          guardarEnStorage: true
-        },
-        demo: false,
-        returnFormat: 'base64' // Para incrustar directamente en PDF
-      };
-
-      // Llamar a la Cloud Function (ajusta la URL según tu proyecto)
-      const functionName = 'generaQRFactura';
-      const region = 'us-central1';
-      const projectId = this.cuentaDatos?.projectId || 'tu-proyecto-id';
-
-      const functionUrl = `https://${region}-${projectId}.cloudfunctions.net/${functionName}`;
-
-      const response = await fetch(functionUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          // Si tu función requiere autenticación, agrega el token:
-          // 'Authorization': `Bearer ${await this._usuarioService.getIdToken()}`
-        },
-        body: JSON.stringify(qrPayload)
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Error HTTP ${response.status}`);
-      }
-
-      const qrResult = await response.json();
-
-      if (!qrResult.success) {
-        throw new Error(qrResult.message || 'Error al generar QR');
-      }
-
-      console.log('[QR] Generado exitosamente:', {
-        cae: qrResult.cae,
-        hasBase64: !!qrResult.qrBase64,
-        hasUrl: !!qrResult.qrUrl
-      });
-
-      return {
-        qrBase64: qrResult.qrBase64,
-        qrUrl: qrResult.qrUrl
-      };
-
-    } catch (error) {
-      console.error('[QR] Error generando código QR:', error);
-      // No lanzamos el error para no bloquear la impresión, 
-      // pero registramos el fallo para debugging
-      return { qrBase64: undefined, qrUrl: undefined };
-    }
-  }
 }

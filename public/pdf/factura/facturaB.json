@@ -62,6 +62,17 @@
         "ancho": 50,
         "alto": 50,
         "orden": 0
+      },
+      {
+        "id": "imagen_42406",
+        "nombre": "QR",
+        "tipo": "imagen",
+        "x": 100,
+        "y": 290,
+        "ruta": "{{comprobante.qr}}",
+        "ancho": 50,
+        "alto": 50,
+        "orden": 0
       }
     ],
     "archivo": ""
