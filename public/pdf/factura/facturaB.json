@@ -105,7 +105,7 @@
         "x": 130,
         "y": 10,
         "dato": "N°",
-        "fuente": "Courier",
+        "fuente": "Courier-Bold",
         "tamanoFuente": 15,
         "color": "#000000",
         "longitud": 5,
@@ -127,7 +127,8 @@
         "atras": false,
         "colorNegativo": "#FF0000",
         "orden": 0,
-        "cerosIzquierda": 4
+        "cerosIzquierda": 4,
+        "miles": false
       }
     ],
     "archivo": ""
