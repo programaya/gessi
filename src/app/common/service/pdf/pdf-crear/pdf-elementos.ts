@@ -196,7 +196,8 @@ export class ElementosPDFService {
     let textoValor = this.formatearNumero(
       valor,
       elemento.decimales,
-      elemento.cerosIzquierda || 0
+      elemento.cerosIzquierda || 0,
+      elemento.miles !== undefined ? elemento.miles : true
     );
 
     if (elemento.simbolo) {
@@ -548,7 +549,8 @@ export class ElementosPDFService {
   formatearNumero(
     valor: number | null | undefined,
     decimales: number = 2,
-    cerosIzquierda: number = 0
+    cerosIzquierda: number = 0,
+    miles: boolean = true
   ): string {
 
     // Manejar null/undefined/NaN
@@ -574,7 +576,12 @@ export class ElementosPDFService {
       : enteroStr;
 
     // Formatear miles SOLO en la parte entera
-    const enteroConPuntos = enteroConCeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    let enteroConPuntos = ''
+    if (miles) {
+      enteroConPuntos = enteroConCeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    } else {
+      enteroConPuntos = enteroConCeros;
+    }
 
     // Parte decimal
     let parteDecimal = '';

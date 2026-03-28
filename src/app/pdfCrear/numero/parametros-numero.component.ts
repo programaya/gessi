@@ -10,6 +10,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
 
 import { StandardFonts } from 'pdf-lib';
+import { MailService } from '../../common/service/arca/services/mail/mail.service';
 
 // Define una interfaz para las opciones de fuente
 interface FontOption {
@@ -68,6 +69,7 @@ export class ParametrosNumeroComponent implements OnChanges, OnInit {
             tamanoFuente: [12, [Validators.min(1)]],
             color: ['#000000', [Validators.pattern(/^#[0-9A-F]{6}$/i)]],
             margenDerecho: [0, [Validators.min(0)]],
+            miles: [true],
             simbolo: [""],
             atras: [false],
             colorNegativo: ['#FF0000', [Validators.pattern(/^#[0-9A-F]{6}$/i)]],
@@ -85,6 +87,7 @@ export class ParametrosNumeroComponent implements OnChanges, OnInit {
             tamanoFuente: this.parametros.tamanoFuente ?? 12,
             color: this.parametros.color,
             margenDerecho: this.parametros.margenDerecho ?? 0,
+            miles: this.parametros.miles ?? true,
             simbolo: this.parametros.simbolo ?? "",
             atras: this.parametros.atras ?? false,
             colorNegativo: this.parametros.colorNegativo,

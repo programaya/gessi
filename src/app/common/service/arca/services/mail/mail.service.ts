@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { ArcaError } from '@cf/core/errors/arca-error';
+import { ArcaError } from '@cf/factura/arca/errores';
 
 /**
  * Datos para enviar un email
