@@ -7,7 +7,7 @@ export interface EstructuraJSON {
   tabla: TroncoTabla
 }
 
-export type TipoElemento = 'texto' | 'numero' | 'linea' | 'rectangulo' | 'imagen';
+export type TipoElemento = 'texto' | 'numero' | 'fecha' | 'linea' | 'rectangulo' | 'imagen';
 export type TipoTronco = 'general' | 'tabla';
 
 export interface NodoBase {
@@ -77,10 +77,25 @@ export interface ElementoNumero extends ElementoBase {
   color: string;
   margenDerecho: number;
   simbolo?: string;
+  miles?: boolean;
   atras?: boolean;
   colorNegativo?: string
   cerosIzquierda?: number;
   decimales: number;
+}
+
+export interface ElementoFecha extends ElementoBase {
+  tipo: 'fecha';
+  dato: Date;
+  formato: string;
+  color: string;
+  fuente: keyof typeof StandardFonts;
+  tamanoFuente: number;
+  locale: string;
+  margenDerecho: number;
+  alinearDerecha: boolean;
+  // mostrarPlaceholder?: boolean;
+
 }
 
 export interface ElementoLinea extends ElementoBase {
@@ -116,6 +131,7 @@ export interface ElementoImagen extends ElementoBase {
 export type RamaElemento =
   | ElementoTexto
   | ElementoNumero
+  | ElementoFecha
   | ElementoLinea
   | ElementoRectangulo
   | ElementoImagen
@@ -131,7 +147,7 @@ export interface RamaColumna extends NodoBase { // Extiende de NodoBase
   tamanoFuente?: number;
   color?: string;
   fondoColumna?: string;
-  elementos: (ElementoTexto | ElementoNumero | ElementoImagen)[];
+  elementos: (ElementoTexto | ElementoNumero | ElementoFecha | ElementoImagen)[];
   multiline?: boolean;
 }
 

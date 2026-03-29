@@ -29,17 +29,18 @@
         "tipo": "numero",
         "x": 0,
         "y": 10,
-        "dato": "N° {{comprobante.numero}}",
-        "fuente": "Courier",
-        "tamanoFuente": 10,
+        "dato": "{{comprobante.numero}}",
+        "fuente": "Courier-Bold",
+        "tamanoFuente": 15,
         "color": "#000000",
-        "margenDerecho": 50,
+        "margenDerecho": 181,
         "decimales": 0,
         "simbolo": "",
         "atras": false,
         "colorNegativo": "#FF0000",
         "orden": 0,
-        "cerosIzquierda": 0
+        "cerosIzquierda": 8,
+        "miles": false
       },
       {
         "id": "imagen_608804",
@@ -118,7 +119,7 @@
         "x": 0,
         "y": 10,
         "dato": "{{comprobante.puntoventa}}",
-        "fuente": "Courier",
+        "fuente": "Courier-Bold",
         "tamanoFuente": 15,
         "color": "#000000",
         "margenDerecho": 150,
@@ -129,6 +130,19 @@
         "orden": 0,
         "cerosIzquierda": 4,
         "miles": false
+      },
+      {
+        "id": "texto_457703",
+        "nombre": "-",
+        "tipo": "texto",
+        "x": 152,
+        "y": 10,
+        "dato": "-",
+        "fuente": "Courier-Bold",
+        "tamanoFuente": 15,
+        "color": "#000000",
+        "longitud": 100,
+        "orden": 0
       }
     ],
     "archivo": ""

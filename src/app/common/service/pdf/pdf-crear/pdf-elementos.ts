@@ -5,7 +5,6 @@ import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './model
 import { PdfImageService } from '@serv/bajaImagen/pdfImage.service';
 import { firstValueFrom, Observable } from 'rxjs';
 
-//import { TablaPDFService } from './pdf-tabla';
 
 @Injectable({
   providedIn: 'root',
@@ -50,6 +49,9 @@ export class ElementosPDFService {
             break;
           case 'numero':
             await this.renderizarNumero(page, elemento, tabla, xPosicion, fila, renglon, dataPDF);
+            break;
+          case 'fecha':
+            await this.renderizarFecha(page, elemento, tabla, fila, renglon, dataPDF);
             break;
           case 'linea':
             await this.renderizarLinea(page, elemento);
@@ -263,9 +265,96 @@ export class ElementosPDFService {
 
   }
 
+  async renderizarFecha(
+    page: PDFPage,
+    elemento: any,
+    tabla?: TroncoTabla,
+    fila: number = 0,
+    renglon: number = 0,
+    dataPDF?: any
+  ): Promise<void> {
+
+    const height = page.getHeight();
+    let { dato, fuente, tamanoFuente, color } = elemento;
+
+    // 1. Validar y obtener valor de fecha
+    let fechaValor: Date | null = null;
+
+    if (!dataPDF) {
+      // Modo diseño: si hay marcador, mostrar placeholder o fecha actual
+      if (this._tieneMarcador(dato)) {
+        fechaValor = new Date(); // Preview con fecha actual
+      } else {
+        fechaValor = new Date(dato);
+      }
+    } else {
+      // Modo generación: reemplazar marcadores primero
+      const textoReemplazado = this.reemplazarMarcadores(dato, dataPDF, fila);
+
+      // Intentar parsear a Date
+      fechaValor = this._parsearFecha(textoReemplazado);
+    }
+
+    // Si no hay fecha válida, no renderizar (o mostrar placeholder si se desea)
+    if (!fechaValor || isNaN(fechaValor.getTime())) {
+      // if (elemento.mostrarPlaceholder !== false) {
+      //   fechaValor = new Date(); // Fallback a fecha actual
+      // } else {
+      return;
+      //     }
+    }
+
+    // 2. Formatear fecha según configuración
+    const textoFecha = this.formatearFecha(
+      fechaValor,
+      elemento.formato || 'DD/MM/YYYY',
+      elemento.locale || 'es-AR'
+    );
+
+    // 3. Medir texto para alineación
+    const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
+    const textWidth = font.widthOfTextAtSize(textoFecha, tamanoFuente);
+    const textHeight = font.heightAtSize(tamanoFuente);
+
+    // 4. Calcular posiciones X e Y
+    let yElemento = elemento.y;
+    let xElemento = 0;
+
+    if (tabla) {
+      const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2;
+      yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto;
+
+      if (elemento.alinearDerecha) {
+        xElemento = mm2pt(elemento.xPosicion || tabla.x + tabla.ancho) - textWidth;
+        xElemento = Math.max(0, xElemento);
+      } else {
+        xElemento = mm2pt(elemento.x);
+      }
+    } else {
+      if (elemento.alinearDerecha) {
+        xElemento = mm2pt(elemento.margenDerecho) - textWidth;
+        xElemento = Math.max(0, xElemento);
+      } else {
+        xElemento = mm2pt(elemento.x);
+      }
+    }
+
+    const x = xElemento;
+    const y = height - mm2pt(yElemento);
+
+    // 5. Dibujar texto
+    page.drawText(textoFecha, {
+      x: x,
+      y: y,
+      size: tamanoFuente,
+      font: font,
+      color: this.toPdfColor(color),
+    });
+  }
+
   async renderizarLinea(page: PDFPage, elemento: any): Promise<void> {
 
-    const wuidth = page.getWidth();
+    const width = page.getWidth();
     const height = page.getHeight();
     const { grosor, color } = elemento;
 
@@ -611,43 +700,6 @@ export class ElementosPDFService {
     }, obj);
   }
 
-  // /**
-  //  * Reemplaza marcadores en una cadena de texto con valores de un objeto de datos.
-  //  * Soporta marcadores simples ({{titulo}}), anidados ({{cliente.nombre}}) y de arrays ({{productos.nombre}}).
-  //  * @param template La cadena de texto con marcadores.
-  //  * @param dataPDF El objeto de datos que contiene los valores.
-  //  * @param arrayIndex El índice del array a leer (solo para marcadores de arrays).
-  //  * @returns La cadena de texto con los marcadores reemplazados por sus valores.
-  //  */
-  // reemplazarMarcadores(template: string, dataPDF: any, arrayIndex: number = 0): string {
-  //   if (!template || typeof template !== 'string') return template;
-  //   // Expresión regular para encontrar marcadores {{...}}
-  //   const markerRegex = /{{\s*([^{}]+)\s*}}/g;
-
-  //   console.log("arrayIndex en reemplazarMarcadores:", arrayIndex);
-
-  //   return template.replace(markerRegex, (match, marker) => {
-  //     const trimmedMarker = marker.trim();
-
-  //     // Dividir el marcador en partes para identificar posibles arrays
-  //     const partes = trimmedMarker.split('.');
-  //     const primeraParte = partes[0];
-
-  //     // Verificar si la primera parte es un array en dataPDF
-  //     if (dataPDF[primeraParte] && Array.isArray(dataPDF[primeraParte]) && dataPDF[primeraParte].length > 0) {
-  //       const arrayData = dataPDF[primeraParte];
-  //       const propertyPath = partes.slice(1).join('.'); // Obtener la ruta de propiedad después del nombre del array
-
-  //       if (arrayData.length > 0 && arrayIndex < arrayData.length) {
-  //         const item = arrayData[arrayIndex];
-  //         return this.getNestedValue(item, propertyPath) ?? match; // Devolver el valor o el marcador original si no se encuentra
-  //       }
-  //     }
-
-  //     // Para marcadores no de array o si no se encontró coincidencia de array
-  //     return this.getNestedValue(dataPDF, trimmedMarker) ?? match; // Devolver el valor o el marcador original si no se encuentra
-  //   });
-  // }
 
   /**
    * Reemplaza marcadores en una cadena de texto con valores de un objeto de datos.
@@ -734,5 +786,91 @@ export class ElementosPDFService {
       input.includes('firebasestorage.googleapis.com');
   }
 
+  // ———————————————————————————————————————————————————————
+  // 🎨 Helper: De fecha
+  // ———————————————————————————————————————————————————————
+  private _parsearFecha(input: any): Date | null {
+    if (!input) return null;
+
+    // Si ya es Date, retornar
+    if (input instanceof Date) {
+      return isNaN(input.getTime()) ? null : input;
+    }
+
+    // Si es string, intentar parsear
+    if (typeof input === 'string') {
+      // Formato ISO o timestamp numérico como string
+      if (/^\d{4}-\d{2}-\d{2}/.test(input) || /^\d+$/.test(input)) {
+        const date = new Date(input);
+        return isNaN(date.getTime()) ? null : date;
+      }
+      // Formato DD/MM/YYYY
+      if (/^\d{2}\/\d{2}\/\d{4}/.test(input)) {
+        const [d, m, y] = input.split('/').map(Number);
+        const date = new Date(y, m - 1, d);
+        return isNaN(date.getTime()) ? null : date;
+      }
+    }
+
+    // Fallback: intentar con constructor Date genérico
+    const date = new Date(input);
+    return isNaN(date.getTime()) ? null : date;
+  }
+
+  /**
+ * Formatea una fecha según el formato especificado.
+ * Formatos soportados: 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 
+ * 'DD/MM/YY', 'LARGO' (ej: "29 de marzo de 2026"), 'HORA' (HH:mm), etc.
+ */
+  formatearFecha(
+    fecha: Date,
+    formato: string = 'DD/MM/YYYY',
+    locale: string = 'es-AR'
+  ): string {
+
+    if (!fecha || isNaN(fecha.getTime())) {
+      return '';
+    }
+
+    // Caso especial: formato largo con nombre de mes en español
+    if (formato === 'LARGO') {
+      const meses = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+      ];
+      const dia = fecha.getDate();
+      const mes = meses[fecha.getMonth()];
+      const anio = fecha.getFullYear();
+      return `${dia} de ${mes} de ${anio}`;
+    }
+
+    // Caso especial: solo hora
+    if (formato === 'HORA' || formato === 'HH:mm') {
+      return fecha.toLocaleTimeString(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    }
+
+    // Extraer componentes
+    const d = String(fecha.getDate()).padStart(2, '0');
+    const m = String(fecha.getMonth() + 1).padStart(2, '0');
+    const y = fecha.getFullYear();
+    const yy = String(y).slice(-2);
+    const h = String(fecha.getHours()).padStart(2, '0');
+    const min = String(fecha.getMinutes()).padStart(2, '0');
+
+    // Reemplazos según formato
+    let resultado = formato
+      .replace('DD', d)
+      .replace('MM', m)
+      .replace('YYYY', String(y))
+      .replace('YY', yy)
+      .replace('HH', h)
+      .replace('mm', min);
+
+    return resultado;
+  }
 
 }

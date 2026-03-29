@@ -357,6 +357,23 @@ export class EditarNodoService {
             colorNegativo: '#FF0000'
           };
           break;
+        case 'fecha':
+          nodo = {
+            id,
+            nombre: nombreDefault,
+            tipo: 'fecha',
+            x: xColumna,
+            y: 10,
+            dato: '0',
+            fuente: 'Courier',
+            tamanoFuente: 12,
+            color: '#000000',
+            margenDerecho: 50,
+            alinearDerecha: false,
+            formato: 'DD/MM/YYYY',
+            locale: 'es-AR'
+          };
+          break;
         case 'linea':
           nodo = {
             id,
