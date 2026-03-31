@@ -99,7 +99,6 @@ export class ElementosPDFService {
     const { dato, fuente, tamanoFuente, color, ancho } = elemento;
 
     if (tabla) {
-      console.log("renderizarTexto en tabla", elemento)
 
       // 1. Medir texto para alineación 
       const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
@@ -109,9 +108,6 @@ export class ElementosPDFService {
       const baseTexto = (tabla.alturaFila - textHeight) / 2
       yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
 
-      console.log("yElemento calculado en tabla", yElemento)
-      console.log("renglon", renglon)
-      console.log("fila", fila)
     }
 
     const x = mm2pt(elemento.x);
@@ -129,10 +125,9 @@ export class ElementosPDFService {
       textoAjustado = this.reemplazarMarcadores(dato, dataPDF, fila);
 
       if (elemento.longitud && elemento.longitud > 0) {
-        console.log('Ajustando contenido al largo máximo de', elemento.longitud);
+
         if (textoAjustado.length > elemento.longitud) {
           textoAjustado = textoAjustado.substring(0, elemento.longitud);
-          console.log('Contenido recortado a:', textoAjustado);
         }
       }
 
@@ -141,6 +136,12 @@ export class ElementosPDFService {
         textoAjustado = this._generarCaracteres(elemento.longitud || 20, 'X');
       }
     }
+
+    console.log("************************")
+    console.log(textoAjustado)
+    console.log("x", x, "y", y)
+    console.log("************************")
+
 
     page.drawText(textoAjustado, {
       x: x,
@@ -181,7 +182,6 @@ export class ElementosPDFService {
       if (match) {
         // Tomar el primer número encontrado en la cadena
         dato = parseFloat(match[1]); // Usar parseFloat para manejar decimales
-        console.log("Valor numérico extraído:", dato, "de la cadena:", textoFinal);
       } else {
         // Si no se encuentra un número en la cadena, usar 0 como fallback
         console.warn("No se pudo extraer un valor numérico de:", textoFinal, "Usando 0.");
@@ -229,9 +229,6 @@ export class ElementosPDFService {
       const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2
       yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
 
-      console.log("renderizarNumero en tabla", elemento)
-      console.log("textWidth", textWidth)
-
       if (xPosicion) {
         xElemento = mm2pt(xPosicion) - textWidth;
         // Asegurar que no sea negativo
@@ -242,21 +239,17 @@ export class ElementosPDFService {
       }
 
     } else {
-      console.log("renderizarNumero general", elemento)
-      console.log("textWidth", textWidth)
+
       xElemento = mm2pt(elemento.margenDerecho) - textWidth;
 
       // Asegurar que no sea negativo
       xElemento = Math.max(0, xElemento);
-      console.log("xElemento", xElemento)
 
       //  yElemento = height - mm2pt(yElemento);
     }
 
     const x = xElemento
     const y = height - mm2pt(yElemento)
-
-    console.log("renderizarNumero", { x, y })
 
     page.drawText(String(textoValor), {
       x: x,
@@ -400,8 +393,6 @@ export class ElementosPDFService {
 
   async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla, fila: number = 0, dataPDF?: any): Promise<void> {
 
-    console.log("renderizarImagen", elemento)
-    console.log("dataPDF", dataPDF)
     // 1. Validar dato
     let rutaImagen = elemento.ruta
     if (!dataPDF) { // Llamado desde diseño
@@ -412,8 +403,6 @@ export class ElementosPDFService {
       rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF, fila);
     }
 
-    console.log("rutaImagen =", rutaImagen)
-
     let imagenBytes: Uint8Array;
     // 2. Cargar imagen
     if (this._isFirebaseStorageUrl(rutaImagen)) {
@@ -421,8 +410,6 @@ export class ElementosPDFService {
       imagenBytes = await this._pdfImageService.getImageForPDF(rutaImagen);
 
     } else if (rutaImagen == 'comprobante.qr') {
-
-      console.log("QRRRRRRRRRRRRR", dataPDF)
 
       imagenBytes = dataPDF.qr;
 
@@ -435,7 +422,6 @@ export class ElementosPDFService {
 
     // 3. Incrustar imagen en el documento (detecta formato automáticamente)
     const embeddedImage = await this.embedImageFromBytes(pdfDoc, imagenBytes);
-    //    console.log("embeddedImage", embeddedImage)
 
     // 4. Obtener tamaño de la página para coordenadas
     const height = page.getHeight();
@@ -443,9 +429,6 @@ export class ElementosPDFService {
 
     const x = mm2pt(elemento.x);
     const y = height - mm2pt(elemento.y);
-
-
-    console.log("imagen a incluir>>>>>>", embeddedImage)
 
     // 5. Dibujar la imagen
     page.drawImage(embeddedImage, {
@@ -721,7 +704,6 @@ export class ElementosPDFService {
     // 'g' flag es crucial para encontrar todas las coincidencias, no solo la primera
     const markerRegex = /{{\s*([^{}]+)\s*}}/g;
 
-    console.log("arrayIndex en reemplazarMarcadores:", arrayIndex);
 
     // Usamos template.replace(regex, replacerFunction) para procesar cada coincidencia
     // 'match' es la cadena completa encontrada (ej: "{{ numero }}")

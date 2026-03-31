@@ -247,7 +247,7 @@
             "tipo": "texto",
             "x": 10,
             "y": 10,
-            "dato": "{{comprobante.item.sku}}",
+            "dato": "codigo",
             "fuente": "Courier",
             "tamanoFuente": 6,
             "color": "#000000",

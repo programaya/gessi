@@ -64,6 +64,13 @@ export class PdfGeneratorService {
       this.#elementos.itemsPorPagina = estructuraJson.tabla?.maxRowsPerPage || 10;
       this.#elementos.totalPaginas = Math.max(1, Math.ceil(this.#elementos.totalItems / this.#elementos.itemsPorPagina));
 
+      console.log("configuracion de paginacion")
+      console.log("totalItems", this.#elementos.totalItems)
+      console.log("itemsPorPagina", this.#elementos.itemsPorPagina)
+      console.log("totalPaginas", this.#elementos.totalPaginas)
+
+
+
       //? 2. Genera el PDF usando la estructura y los datos proporcionados
       const pdfBytes = await this.generar(estructuraJson, false, dataParaPDF);
       const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
@@ -78,7 +85,6 @@ export class PdfGeneratorService {
   }
 
   async generar(estructura: EstructuraJSON, debug = true, dataPDF?: any): Promise<Uint8Array> {
-    //    console.log('Generando PDF con estructura:', estructura)
 
     this.modoDepuracion = debug;
 
@@ -86,9 +92,6 @@ export class PdfGeneratorService {
     if (!estructura || !estructura.general) {
       throw new Error('Estructura JSON inválida o incompleta.');
     }
-
-    console.log("estructura", estructura.general);
-    console.log("dataPDF", dataPDF);
 
     // Establecer datos generales por omisión
     estructura.general.nombre = estructura.general.nombre || 'Reporte';
@@ -107,8 +110,7 @@ export class PdfGeneratorService {
     // ———————————————————————————————————————————————————————
 
     if (this.modoDepuracion) {
-      //  console.log('🛠️ Modo depuración activado: dibujando reglas y cuadrícula');
-      console.log("MODO DEPURACION");
+      console.log('🛠️ Modo depuración activado: dibujando reglas y cuadrícula');
       await this.#regla.depuracion(estructura, this.page);
     }
 
@@ -122,6 +124,13 @@ export class PdfGeneratorService {
       // Configurar índices para paginación
       this.#elementos.itemActual = (this.#elementos.paginaActual - 1) * this.#elementos.itemsPorPagina;
       const finItem = Math.min(this.#elementos.itemActual + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+
+      console.log("configuracion de indice")
+      console.log("itemActual", this.#elementos.itemActual)
+      console.log("finItem", finItem)
+
+
+
 
       // ———————————————————————————————————————————————————————
       // 🖼️ Renderizado de Elementos Generales
