@@ -104,6 +104,7 @@ export class ElementosPDFService {
       // 1. Medir texto para alineación 
       const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
       const textHeight = pt2mm(font.heightAtSize(tamanoFuente || 10));
+
       // 2. Calcular posición Y centrada en el alto de la fila
       const baseTexto = (tabla.alturaFila - textHeight) / 2
       yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
@@ -124,15 +125,20 @@ export class ElementosPDFService {
     // Dato de Texto
     let textoAjustado = dato
 
-    if (dataPDF) {
+    if (dataPDF) {    // en produccion
       textoAjustado = this.reemplazarMarcadores(dato, dataPDF, fila);
-    }
 
-    if (elemento.longitud && elemento.longitud > 0) {
-      console.log('Ajustando contenido al largo máximo de', elemento.longitud);
-      if (textoAjustado.length > elemento.longitud) {
-        textoAjustado = textoAjustado.substring(0, elemento.longitud);
-        console.log('Contenido recortado a:', textoAjustado);
+      if (elemento.longitud && elemento.longitud > 0) {
+        console.log('Ajustando contenido al largo máximo de', elemento.longitud);
+        if (textoAjustado.length > elemento.longitud) {
+          textoAjustado = textoAjustado.substring(0, elemento.longitud);
+          console.log('Contenido recortado a:', textoAjustado);
+        }
+      }
+
+    } else {      // en diseño
+      if (this._tieneMarcador(textoAjustado)) {
+        textoAjustado = this._generarCaracteres(elemento.longitud || 20, 'X');
       }
     }
 
@@ -147,10 +153,6 @@ export class ElementosPDFService {
 
   async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number, fila: number = 0, renglon: number = 0, dataPDF?: any): Promise<void> {
 
-    console.log("datos numero", dataPDF)
-
-    console.log("elemento numero//////", fila)
-
     const width = page.getWidth();
     const height = page.getHeight();
     let { dato,
@@ -164,6 +166,7 @@ export class ElementosPDFService {
       if (this._tieneMarcador(dato)) {
         dato = 0 // forzar 0 en diseño si hay marcador
       }
+
     } else {
       // Aplicar reemplazo de marcadores para obtener la cadena final
       // Antes de intentar parsearla como número
@@ -784,6 +787,19 @@ export class ElementosPDFService {
     // Verifica si es una URL completa de Firebase Storage
     return input.startsWith('https://') &&
       input.includes('firebasestorage.googleapis.com');
+  }
+
+  private _generarCaracteres(
+    longitud: number,
+    caracter: string = "x"
+  ): string {
+    if (longitud < 0) {
+      throw new Error("La longitud debe ser un número positivo");
+    }
+    if (caracter.length !== 1) {
+      throw new Error("El carácter debe ser de 1 solo caracter");
+    }
+    return caracter.repeat(longitud);
   }
 
   // ———————————————————————————————————————————————————————
