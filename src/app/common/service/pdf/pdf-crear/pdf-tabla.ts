@@ -125,6 +125,14 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
+        console.log("dibujaColumnas", columnas)
+        console.log("tabla", tabla)
+
+        this.#elementos.itemsPorPagina = tabla.maxRowsPerPage! | 10
+
+
+
+
         for (const col of columnas) {
 
             // 1. Medir texto para alineación centrada
@@ -168,10 +176,20 @@ export class TablaPDFService {
         let renglon = 0;
 
         // Determinar el número de filas a dibujar
-        const inicio = this.#elementos.itemActual;
-        const fin = Math.min(inicio + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+        let inicio = 0
+        let fin = 0
+        if (dataPDF) {          // en produccion
+            inicio = this.#elementos.itemActual;
+            fin = Math.min(inicio + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+
+        } else {               // en diseño
+            inicio = 1;
+            fin = this.#elementos.itemsPorPagina;
+        }
+
         console.log("elemento ---", this.#elementos)
         console.log("fila inicio", inicio, "fin", fin)
+        console.log("datos", dataPDF)
 
         for (let fila = inicio; fila < fin; fila++) {
 
