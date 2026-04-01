@@ -84,8 +84,6 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
     try {
       const pdfjsLib = await import('pdfjs-dist');
 
-      console.log('Cargando PDF desde:', this.pdfUrl);
-
       const loadingTask = pdfjsLib.getDocument(this.pdfUrl);
       this.pdf = await loadingTask.promise;
 

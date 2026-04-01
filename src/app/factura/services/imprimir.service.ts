@@ -61,6 +61,8 @@ export class ImprimirComprobanteService {
         return;
     }
 
+    console.log("datos para pdf:", this._datosPDF)
+
     const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)
 
     //? Mostrar el PDF en el visor

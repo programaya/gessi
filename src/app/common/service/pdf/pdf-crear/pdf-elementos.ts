@@ -137,12 +137,6 @@ export class ElementosPDFService {
       }
     }
 
-    console.log("************************")
-    console.log(textoAjustado)
-    console.log("x", x, "y", y)
-    console.log("************************")
-
-
     page.drawText(textoAjustado, {
       x: x,
       y: y,

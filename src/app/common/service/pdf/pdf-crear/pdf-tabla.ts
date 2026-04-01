@@ -38,7 +38,7 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        console.log("dibujaTabla")
+        ("dibujaTabla")
         await this._dibujaTabla(tabla, page)
 
         console.log("armaTabla")
@@ -125,13 +125,8 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        console.log("dibujaColumnas", columnas)
-        console.log("tabla", tabla)
-
-        this.#elementos.itemsPorPagina = tabla.maxRowsPerPage! | 10
-
-
-
+        // calcula items por pagina
+        this.#elementos.itemsPorPagina = Math.floor(tabla.alto / tabla.alturaFila)
 
         for (const col of columnas) {
 
@@ -186,10 +181,6 @@ export class TablaPDFService {
             inicio = 1;
             fin = this.#elementos.itemsPorPagina;
         }
-
-        console.log("elemento ---", this.#elementos)
-        console.log("fila inicio", inicio, "fin", fin)
-        console.log("datos", dataPDF)
 
         for (let fila = inicio; fila < fin; fila++) {
 
