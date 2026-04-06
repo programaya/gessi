@@ -247,7 +247,7 @@
             "tipo": "texto",
             "x": 10,
             "y": 10,
-            "dato": "{{comprobante.items.codsku}}",
+            "dato": "{{comprobante.items.codSKU}}",
             "fuente": "Courier",
             "tamanoFuente": 6,
             "color": "#000000",
@@ -277,7 +277,7 @@
             "tipo": "numero",
             "x": 25,
             "y": 10,
-            "dato": "{{comprobante.item.cantidad}}",
+            "dato": "{{comprobante.items.cantidad}}",
             "fuente": "Courier",
             "tamanoFuente": 6,
             "color": "#000000",
@@ -288,7 +288,7 @@
             "colorNegativo": "#FF0000",
             "orden": 0,
             "miles": true,
-            "cerosIzquierda": 8
+            "cerosIzquierda": null
           }
         ],
         "x": 0,

@@ -691,68 +691,84 @@ export class ElementosPDFService {
    * @returns La cadena de texto con los marcadores reemplazados por sus valores, o el texto original si falta algún valor.
    */
   reemplazarMarcadores(template: string, dataPDF: any, arrayIndex: number = 0): string {
-    // Validación temprana
     if (!template || typeof template !== 'string') return template;
 
-    // Expresión regular global para encontrar TODOS los marcadores {{...}} en la cadena
-    // 'g' flag es crucial para encontrar todas las coincidencias, no solo la primera
     const markerRegex = /{{\s*([^{}]+)\s*}}/g;
 
-
-    // Usamos template.replace(regex, replacerFunction) para procesar cada coincidencia
-    // 'match' es la cadena completa encontrada (ej: "{{ numero }}")
-    // 'marker' es el grupo capturado, es decir, el contenido interno sin llaves (ej: "numero ")
     return template.replace(markerRegex, (match, marker) => {
-      const trimmedMarker = marker.trim(); // Limpiar espacios internos (ej: "numero")
+      const trimmedMarker = marker.trim();
+      const valor = this.resolvePathWithArrays(trimmedMarker, dataPDF, arrayIndex);
+      return valor != null ? String(valor) : match;
+    });
+  }
 
-      // Dividir el marcador en partes para identificar posibles estructuras anidadas o arrays
-      const partes = trimmedMarker.split('.');
-      const primeraParte = partes[0];
+  /**
+   * Resuelve un path tipo "comprobante.items.descripcion" 
+   * manejando arrays en cualquier nivel del recorrido
+   */
+  private resolvePathWithArrays(path: string, data: any, arrayIndex: number = 0): any {
+    if (!data || !path) return undefined;
 
-      // --- Lógica para Arrays ---
-      // Verificar si la primera parte del marcador corresponde a un array en dataPDF
-      if (dataPDF && dataPDF[primeraParte] && Array.isArray(dataPDF[primeraParte]) && dataPDF[primeraParte].length > 0) {
-        const arrayData = dataPDF[primeraParte];
-        const propertyPath = partes.slice(1).join('.'); // Ruta de la propiedad dentro del objeto del array (ej: "nombre" de "productos.nombre")
+    const partes = path.split('.');
+    let current: any = data;
 
-        // Verificar que el índice del array sea válido
-        if (arrayIndex >= 0 && arrayIndex < arrayData.length) {
-          const item = arrayData[arrayIndex]; // Obtener el objeto en el índice específico del array
-          // Buscar el valor anidado dentro de ese objeto individual del array
-          const valorDelArray = this.getNestedValue(item, propertyPath);
-          // Devolver el valor encontrado o dejar el marcador original si no se encuentra
-          return valorDelArray != null ? String(valorDelArray) : match;
+    for (let i = 0; i < partes.length; i++) {
+      const parte = partes[i];
+
+      // Si el valor actual es null/undefined, no podemos continuar
+      if (current === null || current === undefined) {
+        return undefined;
+      }
+
+      // --- DETECCIÓN DE ARRAY EN CUALQUIER NIVEL ---
+      if (Array.isArray(current)) {
+        // Si estamos en un array, usamos arrayIndex para seleccionar el elemento
+        if (arrayIndex >= 0 && arrayIndex < current.length) {
+          current = current[arrayIndex];
         } else {
-          // Si el índice está fuera de rango, dejar el marcador original
-          console.warn(`Índice de array fuera de rango (${arrayIndex}) para '${primeraParte}'. Marcador mantenido: ${match}`);
-          return match;
+          // Índice fuera de rango → retornamos undefined para mantener el marcador
+          return undefined;
         }
       }
 
-      // --- Lógica para Marcadores No-Array (Objetos normales) ---
-      // Si no es un array, buscar la propiedad directamente en el objeto dataPDF
-      const valorNormal = this.getNestedValue(dataPDF, trimmedMarker);
-      // Devolver el valor encontrado o dejar el marcador original si no se encuentra
-      return valorNormal != null ? String(valorNormal) : match;
-    });
+      // Ahora intentamos acceder a la propiedad dentro del objeto actual
+      // (que puede ser el elemento del array que acabamos de seleccionar)
+      if (current && typeof current === 'object' && parte in current) {
+        current = current[parte];
+      } else if (!Array.isArray(current)) {
+        // Si no es array y no tiene la propiedad, no existe el path
+        return undefined;
+      }
+      // Si era array y ya lo procesamos, continuamos con el siguiente segmento
+    }
+
+    return current;
   }
+
+  /**
+   * Helper existente para valores anidados (por si lo usás en otros lugares)
+   */
+  // private getNestedValue(obj: any, path: string): any {
+  //   if (!obj || !path) return undefined;
+  //   return path.split('.').reduce((acc, part) => acc?.[part], obj);
+  // }
 
   /**
    * Busca un array en un objeto y devuelve su longitud.
    * @param obj El objeto en el que buscar el array.
    * @returns La longitud del array encontrado, o 0 si no se encuentra ningún array.
   */
-  getArrayLength(obj: any): number {
-    for (const key in obj) {
-      if (obj.hasOwnProperty(key)) {
-        const value = obj[key];
-        if (Array.isArray(value)) {
-          return value.length;
-        }
-      }
-    }
-    return 0; // Devolver 0 si no se encuentra ningún array
-  }
+  // getArrayLength(obj: any): number {
+  //   for (const key in obj) {
+  //     if (obj.hasOwnProperty(key)) {
+  //       const value = obj[key];
+  //       if (Array.isArray(value)) {
+  //         return value.length;
+  //       }
+  //     }
+  //   }
+  //   return 0; // Devolver 0 si no se encuentra ningún array
+  // }
 
   private _tieneMarcador(texto: string): boolean {
     if (typeof texto !== 'string') return false;

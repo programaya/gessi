@@ -59,10 +59,19 @@ export class PdfGeneratorService {
       //? 1. Carga el JSON de la plantilla desde la URL (por ejemplo, 'pdf/precios.json')
       const estructuraJson = await this._loadJsonFromUrl(urlPlantilla);
 
+      console.log('datis =========', dataParaPDF)
+
       // Configurar paginación
-      this.#elementos.totalItems = await this.#elementos.getArrayLength(dataParaPDF);
+      this.#elementos.totalItems = dataParaPDF.comprobante.items.length;
       this.#elementos.itemsPorPagina = estructuraJson.tabla?.maxRowsPerPage || 10;
       this.#elementos.totalPaginas = Math.max(1, Math.ceil(this.#elementos.totalItems / this.#elementos.itemsPorPagina));
+
+      console.log('Paginación configurada:', {
+        totalItems: this.#elementos.totalItems,
+        itemsPorPagina: this.#elementos.itemsPorPagina,
+        totalPaginas: this.#elementos.totalPaginas
+      });
+
 
       //? 2. Genera el PDF usando la estructura y los datos proporcionados
       const pdfBytes = await this.generar(estructuraJson, false, dataParaPDF);
