@@ -366,7 +366,7 @@ export class ComprobanteEstadoService implements OnDestroy {
 
   // === UTILIDADES ===
   redondear(valor: number): number {
-    return Math.round(valor * 100) / 100;
+    return Math.round((valor + Number.EPSILON) * 100) / 100;
   }
 
   getComprobanteClone(): Partial<Factura> {
@@ -444,6 +444,11 @@ export class ComprobanteEstadoService implements OnDestroy {
     const idAlicuota: { [key: number]: number } = {
       0: 3, 10.5: 4, 21: 5, 27: 6, 5: 8, 2.5: 9
     };
+
+    console.log("=========================")
+    console.log(ivaMap)
+    console.log("=========================")
+
 
     return Object.entries(ivaMap).map(([alicuota, valores]) => ({
       id: idAlicuota[parseFloat(alicuota)] || 5,

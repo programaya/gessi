@@ -391,16 +391,26 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       if (!ivaMap[item.ivaCod]) {
         ivaMap[item.ivaCod] = { baseImp: 0, importe: 0 };
       }
-      ivaMap[item.ivaCod].baseImp += baseImp;
-      ivaMap[item.ivaCod].importe += importeIVA;
+
+      ivaMap[item.ivaCod].baseImp = this._comprobanteEstadoService.redondear(
+        ivaMap[item.ivaCod].baseImp + baseImp
+      );
+      ivaMap[item.ivaCod].importe = this._comprobanteEstadoService.redondear(
+        ivaMap[item.ivaCod].importe + importeIVA
+      );
+
     }
 
     // Convertir el mapa a array para el formato ARCA
-    const ivaAgrupado = Object.keys(ivaMap).map(codigo => ({
-      id: parseInt(codigo, 10),
-      baseImp: ivaMap[parseInt(codigo, 10)].baseImp,
-      importe: ivaMap[parseInt(codigo, 10)].importe
-    }));
+    const ivaAgrupado = Object.keys(ivaMap).map(codigo => {
+      const cod = parseInt(codigo, 10);
+      return {
+        id: cod,
+        // ✅ Redondeo final de seguridad (doble protección)
+        baseImp: this._comprobanteEstadoService.redondear(ivaMap[cod].baseImp),
+        importe: this._comprobanteEstadoService.redondear(ivaMap[cod].importe)
+      };
+    });
 
     // Determinar conceptos no gravados y exentos
     const impTotConc = 0;
@@ -418,6 +428,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       impTrib
     };
   }
+
 
   private _determinarTipoConcepto(items: ItemComprobante[]): number {
     if (!items?.length) return TIPOS_CONCEPTO.PRODUCTOS;
