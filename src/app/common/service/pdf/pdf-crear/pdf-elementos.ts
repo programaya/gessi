@@ -712,34 +712,24 @@ export class ElementosPDFService {
     const partes = path.split('.');
     let current: any = data;
 
-    for (let i = 0; i < partes.length; i++) {
-      const parte = partes[i];
-
-      // Si el valor actual es null/undefined, no podemos continuar
+    for (const parte of partes) {
+      // Si llegamos a null/undefined, no podemos continuar
       if (current === null || current === undefined) {
         return undefined;
       }
 
-      // --- DETECCIÓN DE ARRAY EN CUALQUIER NIVEL ---
+      // Si current es un array, usar arrayIndex para seleccionar el elemento
       if (Array.isArray(current)) {
-        // Si estamos en un array, usamos arrayIndex para seleccionar el elemento
         if (arrayIndex >= 0 && arrayIndex < current.length) {
           current = current[arrayIndex];
         } else {
-          // Índice fuera de rango → retornamos undefined para mantener el marcador
           return undefined;
         }
       }
 
-      // Ahora intentamos acceder a la propiedad dentro del objeto actual
-      // (que puede ser el elemento del array que acabamos de seleccionar)
-      if (current && typeof current === 'object' && parte in current) {
-        current = current[parte];
-      } else if (!Array.isArray(current)) {
-        // Si no es array y no tiene la propiedad, no existe el path
-        return undefined;
-      }
-      // Si era array y ya lo procesamos, continuamos con el siguiente segmento
+      // ✅ FIX: Acceder a la propiedad con optional chaining
+      // Funciona para objetos Y para primitivos con propiedades (ej: string.length)
+      current = current?.[parte];
     }
 
     return current;

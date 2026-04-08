@@ -66,7 +66,7 @@ export class ImprimirComprobanteService {
     const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)
 
     //? Mostrar el PDF en el visor
-    this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Precios', 'lista-precios.pdf');
+    this._pdfModalService.showPdfModal(pdfBlob, 'Factura', 'factura.pdf');
 
   }
 
