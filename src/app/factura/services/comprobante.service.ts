@@ -4,23 +4,34 @@ import { CompItemsService, ItemComprobante } from './comprobante-items.service';
 import { Producto } from '@dbTabla/producto.model';
 import { v4 as uuidv4 } from 'uuid';
 import { alicuotas } from '@serv/arca/afip.interfase';
-import { ProductoService } from '@dbIx/producto.service'
+import { ProductoService } from '@dbIx/producto.service';
 import { map, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root'
 })
 export class ComprobanteService {
+
     constructor(
         public itemsService: CompItemsService,
         private _productoService: ProductoService
     ) { }
 
+    // ✅ Helper para redondeo consistente (2 decimales)
+    private redondear(valor: number): number {
+        return Math.round(valor * 100) / 100;
+    }
+
     crearItemDesdeProducto(producto: Producto, cantidad: number = 1, esBalanza: boolean = false): ItemComprobante {
-        // ✅ Pasar 'esBalanza' a la lógica de precios
         const precioUnitario = this.obtenerPrecioUnitario(producto, cantidad, esBalanza);
         const alicuota = this.prepararIvaParaGuardar(producto.iva || 0);
-        const neto = this.calcularNeto(precioUnitario * cantidad, alicuota.porcentaje || 21);
+
+        // ✅ Calcular neto TOTAL para toda la cantidad
+        const subtotalConIva = precioUnitario * cantidad;
+        const netoTotal = this.calcularNetoTotal(subtotalConIva, alicuota.porcentaje || 21);
+
+        // ✅ FIX: IVA = Total con IVA - Neto total (ambos para toda la cantidad)
+        const ivaImpTotal = this.redondear(subtotalConIva - netoTotal);
 
         return {
             id: uuidv4(),
@@ -29,23 +40,30 @@ export class ComprobanteService {
             cantidad: cantidad,
             unitario: precioUnitario,
 
-            ivaCod: alicuota.codigo,       // código de IVA según ARCA (ej: 5, 21, 10.5, 0)
-            ivaPor: alicuota.porcentaje,   // alícuota de IVA aplicada al ítem (ej: 21, 10.5, 0)
-            ivaImp: this.redondear((precioUnitario - neto) * cantidad), // monto de IVA aplicado al ítem
+            ivaCod: alicuota.codigo,
+            ivaPor: alicuota.porcentaje,
+
+            // ✅ FIX: ivaImp calculado correctamente como TOTAL
+            ivaImp: ivaImpTotal,
 
             descuento: 0,
             impInt: this.redondear(producto.impIntI * cantidad) || 0,
             total: this.redondear(precioUnitario * cantidad),
             unidad: producto.unidVenta || 'unid.',
-            neto: neto,
+
+            // ✅ neto es el TOTAL para toda la cantidad
+            neto: netoTotal,
+
             servicio: producto.tipo === 'servicio',
             esBalanza: esBalanza
         };
     }
 
     crearItemDesdeDescripcion(descripcion: string, cantidad: number, unitario: number): ItemComprobante {
-        const neto = this.calcularNeto(unitario * cantidad, 21);
         const alicuota = this.prepararIvaParaGuardar(5);
+        const subtotalConIva = unitario * cantidad;
+        const netoTotal = this.calcularNetoTotal(subtotalConIva, alicuota.porcentaje);
+        const ivaImpTotal = this.redondear(subtotalConIva - netoTotal);
 
         return {
             id: uuidv4(),
@@ -53,14 +71,17 @@ export class ComprobanteService {
             descripcion: descripcion,
             cantidad: cantidad,
             unitario: unitario,
-            ivaCod: alicuota.codigo,       // código de IVA según ARCA (ej: 5, 21, 10.5, 0)
-            ivaPor: alicuota.porcentaje,   // alícuota de IVA aplicada al ítem (ej: 21, 10.5, 0)
-            ivaImp: this.redondear((unitario - neto) * cantidad), // monto de IVA aplicado al ítem
+            ivaCod: alicuota.codigo,
+            ivaPor: alicuota.porcentaje,
+
+            // ✅ FIX: ivaImp calculado correctamente
+            ivaImp: ivaImpTotal,
+
             descuento: 0,
             impInt: 0,
             total: this.redondear(cantidad * unitario),
             unidad: 'unid.',
-            neto: neto,
+            neto: netoTotal,
             servicio: true,
         };
     }
@@ -89,15 +110,19 @@ export class ComprobanteService {
                     item.codSKU,
                     nuevaCantidad,
                     false)
-                    .subscribe((nuevoPrecioUnitario: any) => { // ✅ Aquí nuevoPrecioUnitario ES UN NÚMERO
-                        const nuevoNeto = this.calcularNeto(nuevoPrecioUnitario, itemExistente.ivaPor);
+                    .subscribe((nuevoPrecioUnitario: number) => {
+                        const alicuota = this.prepararIvaParaGuardar(itemExistente.ivaCod);
+                        const subtotalConIva = nuevoPrecioUnitario * nuevaCantidad;
+                        const nuevoNeto = this.calcularNetoTotal(subtotalConIva, alicuota.porcentaje);
+                        const nuevoIvaImp = this.redondear(subtotalConIva - nuevoNeto);
 
                         const itemActualizado = {
                             ...itemExistente,
                             cantidad: nuevaCantidad,
                             unitario: nuevoPrecioUnitario,
                             neto: nuevoNeto,
-                            total: nuevoPrecioUnitario * nuevaCantidad
+                            ivaImp: nuevoIvaImp,  // ✅ FIX: recalcular IVA con nueva cantidad
+                            total: this.redondear(nuevoPrecioUnitario * nuevaCantidad)
                         };
 
                         this.itemsService.actualizarItem(
@@ -117,26 +142,23 @@ export class ComprobanteService {
         return !isNaN(cantidad) && !isNaN(unitario) && cantidad > 0 && unitario > 0;
     }
 
-    // ✅ Lógica que respeta 'esBalanza'
     private obtenerPrecioUnitario(
         producto: Producto,
         cantidadTotal: number,
         esBalanza: boolean
     ): number {
-        if (esBalanza) return producto.precioPublico; // ¡Siempre precio público en balanza!
+        if (esBalanza) return producto.precioPublico;
         if (producto.minimoxMayor && cantidadTotal >= producto.minimoxMayor) {
             return producto.precioxMayor || producto.precioPublico;
         }
         return producto.precioPublico;
     }
 
-    // ✅ Recalcula precio al combinar items
     private obtenerPrecioUnitarioPorProductoYSku(
         sku: string,
         cantidadTotal: number,
         esBalanza: boolean
     ): Observable<number> {
-
         return this._productoService.getProductoBySku(sku).pipe(
             map((producto) => {
                 if (producto) {
@@ -147,16 +169,16 @@ export class ComprobanteService {
                 }
             })
         );
-
     }
 
+    // ✅ FIX: Nueva función que calcula neto TOTAL directamente
+    private calcularNetoTotal(subtotalConIva: number, alicuotaPorcentaje: number): number {
+        const iva = alicuotaPorcentaje / 100;
+        return this.redondear(subtotalConIva / (1 + iva));
+    }
+
+    // ⚠️ Método antiguo (para compatibilidad si se usa en otros lugares)
     private calcularNeto(precioUnitario: number, alicuota: number): number {
-        const iva = alicuota / 100;
-        const neto = this.redondear(precioUnitario / (1 + iva));
-        return neto;
-    }
-
-    private redondear(valor: number): number {
-        return Math.round(valor * 100) / 100;
+        return this.calcularNetoTotal(precioUnitario, alicuota);
     }
 }

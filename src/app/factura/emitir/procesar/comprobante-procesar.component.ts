@@ -371,10 +371,10 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     // Agrupar IVA por alícuota
     const ivaMap: { [key: number]: { baseImp: number; importe: number } } = {};
 
-    // Calcular totales generales
-    let impNeto = 0;
-    let impIVA = 0;
-    let impTotal = 0;
+    // ✅ Usar acumuladores SIN redondear durante el loop
+    let impNetoAcum = 0;
+    let impIVAAcum = 0;
+    let impTotalAcum = 0;
 
     // Procesar cada ítem
     for (const item of items) {
@@ -382,53 +382,66 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const importeIVA = item.ivaImp;
       const totalItem = item.total;
 
-      // Actualizar totales
-      impNeto = this._comprobanteEstadoService.redondear(impNeto + baseImp);
-      impIVA = this._comprobanteEstadoService.redondear(impIVA + importeIVA);
-      impTotal = this._comprobanteEstadoService.redondear(impTotal + totalItem);
+      // ✅ Acumular SIN redondear (precisión completa)
+      impNetoAcum += baseImp;
+      impIVAAcum += importeIVA;
+      impTotalAcum += totalItem;
 
-      // Agrupar IVA por alícuota
+      // Agrupar IVA por alícuota (también sin redondear)
       if (!ivaMap[item.ivaCod]) {
         ivaMap[item.ivaCod] = { baseImp: 0, importe: 0 };
       }
-
-      ivaMap[item.ivaCod].baseImp = this._comprobanteEstadoService.redondear(
-        ivaMap[item.ivaCod].baseImp + baseImp
-      );
-      ivaMap[item.ivaCod].importe = this._comprobanteEstadoService.redondear(
-        ivaMap[item.ivaCod].importe + importeIVA
-      );
-
+      ivaMap[item.ivaCod].baseImp += baseImp;
+      ivaMap[item.ivaCod].importe += importeIVA;
     }
 
-    // Convertir el mapa a array para el formato ARCA
+    // ✅ REDONDEAR SOLO AL FINAL - Totales generales
+    const impNeto = this._comprobanteEstadoService.redondear(impNetoAcum);
+    const impIVA = this._comprobanteEstadoService.redondear(impIVAAcum);
+    const impTotal = this._comprobanteEstadoService.redondear(impTotalAcum);
+
+    // ✅ REDONDEAR SOLO AL FINAL - IVA agrupado
     const ivaAgrupado = Object.keys(ivaMap).map(codigo => {
       const cod = parseInt(codigo, 10);
       return {
         id: cod,
-        // ✅ Redondeo final de seguridad (doble protección)
         baseImp: this._comprobanteEstadoService.redondear(ivaMap[cod].baseImp),
         importe: this._comprobanteEstadoService.redondear(ivaMap[cod].importe)
       };
     });
 
-    // Determinar conceptos no gravados y exentos
-    const impTotConc = 0;
-    const impOpEx = 0;
+    // ⚠️ VALIDACIÓN CRÍTICA: Verificar consistencia entre totales y detalle de IVA
+    const sumaBaseImp = ivaAgrupado.reduce((sum, iva) => sum + iva.baseImp, 0);
+    const sumaImporteIVA = ivaAgrupado.reduce((sum, iva) => sum + iva.importe, 0);
 
-    const impTrib = 0; //? Si hay otros tributos, se deberían calcular aquí
+    // Tolerancia mínima por posibles diferencias de floating point
+    const tolerancia = 0.01;
+    if (Math.abs(sumaBaseImp - impNeto) > tolerancia) {
+      console.warn('[IVA] Inconsistencia: suma baseImp ≠ impNeto', { sumaBaseImp, impNeto });
+      // Opcional: ajustar impNeto para que coincida con la suma del detalle
+      // impNeto = this._comprobanteEstadoService.redondear(sumaBaseImp);
+    }
+    if (Math.abs(sumaImporteIVA - impIVA) > tolerancia) {
+      console.warn('[IVA] Inconsistencia: suma importe IVA ≠ impIVA', { sumaImporteIVA, impIVA });
+      // impIVA = this._comprobanteEstadoService.redondear(sumaImporteIVA);
+    }
+
+    // Validar que impTotal = impNeto + impIVA + otros conceptos
+    const totalCalculado = this._comprobanteEstadoService.redondear(impNeto + impIVA);
+    if (Math.abs(totalCalculado - impTotal) > tolerancia) {
+      console.warn('[TOTAL] Inconsistencia: impNeto + impIVA ≠ impTotal', { totalCalculado, impTotal });
+    }
 
     return {
       impNeto,
       impIVA,
       impTotal,
-      impTotConc,
-      impOpEx,
+      impTotConc: 0,
+      impOpEx: 0,
       ivaAgrupado,
-      impTrib
+      impTrib: 0
     };
   }
-
 
   private _determinarTipoConcepto(items: ItemComprobante[]): number {
     if (!items?.length) return TIPOS_CONCEPTO.PRODUCTOS;
