@@ -424,6 +424,8 @@ export class ElementosPDFService {
     const x = mm2pt(elemento.x);
     const y = height - mm2pt(elemento.y);
 
+    if (embeddedImage == null || embeddedImage == undefined) { return }
+
     // 5. Dibujar la imagen
     page.drawImage(embeddedImage, {
       x: x,
@@ -680,15 +682,17 @@ export class ElementosPDFService {
     }, obj);
   }
 
-
   /**
    * Reemplaza marcadores en una cadena de texto con valores de un objeto de datos.
    * Soporta marcadores simples ({{titulo}}), anidados ({{cliente.nombre}}) y de arrays ({{productos.nombre}}).
    * IMPORTANTE: Ahora reemplaza SOLO los marcadores {{...}}, dejando el texto circundante intacto.
+   * Si un marcador no tiene valor (null, undefined, ''), se omite completamente (cadena vacía).
    * @param template La cadena de texto con marcadores (ej: "Hola {{nombre}}, tienes {{cantidad}} mensajes.").
    * @param dataPDF El objeto de datos que contiene los valores.
    * @param arrayIndex El índice del array a leer (solo para marcadores de arrays).
-   * @returns La cadena de texto con los marcadores reemplazados por sus valores, o el texto original si falta algún valor.
+   * @returns La cadena de texto con los marcadores reemplazados por sus valores, 
+   * o el texto original si falta algún valor (antes de la mejora), 
+   * o cadena vacía para marcadores sin valor (después de la mejora).
    */
   reemplazarMarcadores(template: string, dataPDF: any, arrayIndex: number = 0): string {
     if (!template || typeof template !== 'string') return template;
@@ -698,9 +702,25 @@ export class ElementosPDFService {
     return template.replace(markerRegex, (match, marker) => {
       const trimmedMarker = marker.trim();
       const valor = this.resolvePathWithArrays(trimmedMarker, dataPDF, arrayIndex);
-      return valor != null ? String(valor) : match;
+
+      // Si el valor es null, undefined, o cualquier otro valor "falsy" que consideres vacío,
+      // devolvemos una cadena vacía en lugar del marcador original
+      if (valor == null || valor === '') {
+        return ''; // No mostrar nada si no hay información
+      }
+
+      // Para el caso de números, podrías aplicar formateo específico aquí
+      // Si el marcador es de tipo número, aplicar formateo
+      if (typeof valor === 'number') {
+        // Podrías tener lógica específica para formatear números basado en el contexto
+        // Por ahora, simplemente convertimos a string
+        return String(valor);
+      }
+
+      return String(valor); // Convertir el valor a string para insertarlo
     });
   }
+
 
   /**
    * Resuelve un path tipo "comprobante.items.descripcion" 
@@ -711,54 +731,34 @@ export class ElementosPDFService {
 
     const partes = path.split('.');
     let current: any = data;
+    let i = 0;
 
-    for (const parte of partes) {
-      // Si llegamos a null/undefined, no podemos continuar
+    while (i < partes.length) {
+      const parte = partes[i];
+
       if (current === null || current === undefined) {
         return undefined;
       }
 
-      // Si current es un array, usar arrayIndex para seleccionar el elemento
-      if (Array.isArray(current)) {
-        if (arrayIndex >= 0 && arrayIndex < current.length) {
-          current = current[arrayIndex];
+      // Si la propiedad actual es un array, accedemos al índice correspondiente
+      if (Array.isArray(current[parte])) {
+        const arrayToUse = current[parte];
+        if (arrayIndex >= 0 && arrayIndex < arrayToUse.length) {
+          // El siguiente acceso será sobre el elemento del array
+          current = arrayToUse[arrayIndex];
+          i++; // Avanzar al siguiente segmento del path
         } else {
           return undefined;
         }
+      } else {
+        // Acceder normalmente a la propiedad
+        current = current[parte];
+        i++;
       }
-
-      // ✅ FIX: Acceder a la propiedad con optional chaining
-      // Funciona para objetos Y para primitivos con propiedades (ej: string.length)
-      current = current?.[parte];
     }
 
     return current;
   }
-
-  /**
-   * Helper existente para valores anidados (por si lo usás en otros lugares)
-   */
-  // private getNestedValue(obj: any, path: string): any {
-  //   if (!obj || !path) return undefined;
-  //   return path.split('.').reduce((acc, part) => acc?.[part], obj);
-  // }
-
-  /**
-   * Busca un array en un objeto y devuelve su longitud.
-   * @param obj El objeto en el que buscar el array.
-   * @returns La longitud del array encontrado, o 0 si no se encuentra ningún array.
-  */
-  // getArrayLength(obj: any): number {
-  //   for (const key in obj) {
-  //     if (obj.hasOwnProperty(key)) {
-  //       const value = obj[key];
-  //       if (Array.isArray(value)) {
-  //         return value.length;
-  //       }
-  //     }
-  //   }
-  //   return 0; // Devolver 0 si no se encuentra ningún array
-  // }
 
   private _tieneMarcador(texto: string): boolean {
     if (typeof texto !== 'string') return false;

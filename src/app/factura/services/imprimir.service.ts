@@ -1,6 +1,11 @@
 import { Injectable, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 
+// Service
+import { resolverIVA } from '@serv/arca/afip.interfase';
+import { NumerosALetrasService } from '@serv/letras-numero/letras-numero.service'
+
+
 // PDF
 import { PdfModalService } from '@serv/pdf/pdf-viewer/pdf-modal.service';
 import { PdfGeneratorService } from '@serv/pdf/pdf-crear//pdf-editor.service'
@@ -19,6 +24,7 @@ export class ImprimirComprobanteService {
   constructor(
     private _pdfService: PdfGeneratorService,
     private _pdfModalService: PdfModalService,
+    private _letrasService: NumerosALetrasService
 
   ) { }
   async imprimirComprobante(comprobante: any, cuenta: any) {
@@ -72,12 +78,27 @@ export class ImprimirComprobanteService {
 
   async datosParaPDF(comprobante: any, cuenta: any) {
 
+    const { ivaCod, ivaDesc } = resolverIVA(cuenta.fiscal.iva);
+
+    console.log("**************")
+    console.log(comprobante.totales.total)
+
     this._datosPDF = {
+
       // Datos de la cuenta (empresa/sucursal)
-      cuenta: cuenta || {},
+      cuenta: {
+        ...cuenta,
+        fiscal: {
+          ...cuenta?.fiscal,
+          ivadesc: ivaDesc
+        }
+      },
 
       // Datos del comprobante (factura/nota)
-      comprobante: comprobante,
+      comprobante: {
+        ...comprobante,
+        letras: this._letrasService.numeroALetras(comprobante.totales.total)
+      }
     }
 
   }
@@ -104,6 +125,5 @@ export class ImprimirComprobanteService {
     }
     return plantilla || null;
   }
-
 
 }
