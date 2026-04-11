@@ -271,14 +271,92 @@ export class ComprobanteEstadoService implements OnDestroy {
   }
 
   // === TOTALES  ===
-  recalcularTotales(): void {
+  // recalcularTotales(): void {
 
+  //   console.log("Recalculando totales...");
+
+  //   const items = this._itemsService.getItemsArray();
+  //   const actual = this.facturaSource.getValue();
+
+  //   // Obtener totales actuales o usar los iniciales
+  //   const totalesActuales = actual.totales || this.facturaInicial.totales!;
+
+  //   if (items.length === 0) {
+  //     this.facturaSource.next({
+  //       ...actual,
+  //       totales: { ...this.facturaInicial.totales! }
+  //     });
+  //     return;
+  //   }
+
+  //   let subtotalNeto = 0;
+  //   let totalDescuentos = 0;
+  //   let totalImpuestosInternos = 0;
+  //   const ivaPorAlicuota: { [key: number]: { base: number; importe: number } } = {};
+
+  //   items.forEach((item: ItemComprobante) => {
+  //     const alicuota = item.ivaPor || 21;
+  //     const descuentoItem = item.descuento || 0;
+  //     const impIntItem = item.impInt || 0;
+
+  //     const baseItem = ((item.cantidad * item.unitario) - descuentoItem)
+
+  //     subtotalNeto += baseItem;
+  //     totalDescuentos += descuentoItem;
+  //     totalImpuestosInternos += impIntItem;
+
+  //     const ivaItem = baseItem * (alicuota / 100);
+
+  //     if (!ivaPorAlicuota[alicuota]) {
+  //       ivaPorAlicuota[alicuota] = { base: 0, importe: 0 };
+  //     }
+  //     ivaPorAlicuota[alicuota].base += baseItem;
+  //     ivaPorAlicuota[alicuota].importe += ivaItem;
+  //   });
+
+  //   const netoIVA = Object.values(ivaPorAlicuota).map(v => this.redondear(v.base));
+  //   const iva = Object.values(ivaPorAlicuota).map(v => this.redondear(v.importe));
+  //   const totalIVA = Object.values(ivaPorAlicuota).reduce((acc, v) => acc + v.importe, 0);
+  //   const totalFinal = subtotalNeto + totalImpuestosInternos + totalIVA;
+
+  //   console.log("=========================")
+  //   console.log(ivaPorAlicuota)
+  //   console.log("netoIVA:", netoIVA)
+  //   console.log("iva:", iva)
+  //   console.log("totalIVA:", totalIVA)
+  //   console.log("subtotalNeto:", subtotalNeto)
+  //   console.log("totalImpuestosInternos:", totalImpuestosInternos)
+  //   console.log("totalDescuentos:", totalDescuentos)
+  //   console.log("totalFinal:", totalFinal)
+  //   console.log("=========================")
+
+  //   // Construir objeto de totales con todos los campos requeridos
+  //   const totalesActualizados: Factura['totales'] = {
+  //     total: this.redondear(totalFinal),
+  //     netoIVA,
+  //     netoIBr: totalesActuales.netoIBr || [],
+  //     iva,
+  //     impInt: this.redondear(totalImpuestosInternos),
+  //     percNac: totalesActuales.percNac || 0,
+  //     percIVA: totalesActuales.percIVA || 0,
+  //     percIBr: totalesActuales.percIBr || 0,
+  //     percMuni: totalesActuales.percMuni || 0,
+  //     descuento: this.redondear(totalDescuentos),
+  //     textDescuento: totalesActuales.textDescuento || ''
+  //   };
+
+  //   this.facturaSource.next({
+  //     ...actual,
+  //     totales: totalesActualizados
+  //   });
+  // }
+
+  // === TOTALES ===
+  recalcularTotales(): void {
     console.log("Recalculando totales...");
 
     const items = this._itemsService.getItemsArray();
     const actual = this.facturaSource.getValue();
-
-    // Obtener totales actuales o usar los iniciales
     const totalesActuales = actual.totales || this.facturaInicial.totales!;
 
     if (items.length === 0) {
@@ -299,13 +377,17 @@ export class ComprobanteEstadoService implements OnDestroy {
       const descuentoItem = item.descuento || 0;
       const impIntItem = item.impInt || 0;
 
-      const baseItem = (item.cantidad * item.unitario) - descuentoItem;
+      // ✅ EXTRAER BASE IMPONIBLE: unitario SIEMPRE incluye IVA
+      const factor = 1 + (alicuota / 100);  // ej: 1.21 para 21%
+      const precioBase = item.unitario / factor;  // ej: 121 / 1.21 = 100
+
+      const baseItem = (item.cantidad * precioBase) - descuentoItem;
 
       subtotalNeto += baseItem;
       totalDescuentos += descuentoItem;
       totalImpuestosInternos += impIntItem;
 
-      const ivaItem = baseItem * (alicuota / 100);
+      const ivaItem = baseItem * (alicuota / 100);  // ✅ IVA sobre base real
 
       if (!ivaPorAlicuota[alicuota]) {
         ivaPorAlicuota[alicuota] = { base: 0, importe: 0 };
@@ -314,14 +396,30 @@ export class ComprobanteEstadoService implements OnDestroy {
       ivaPorAlicuota[alicuota].importe += ivaItem;
     });
 
+    // ✅ REDONDEAR SOLO AL FINAL para evitar acumulación de errores
     const netoIVA = Object.values(ivaPorAlicuota).map(v => this.redondear(v.base));
     const iva = Object.values(ivaPorAlicuota).map(v => this.redondear(v.importe));
-    const totalIVA = Object.values(ivaPorAlicuota).reduce((acc, v) => acc + v.importe, 0);
-    const totalFinal = subtotalNeto + totalImpuestosInternos + totalIVA;
+    const totalIVA = this.redondear(
+      Object.values(ivaPorAlicuota).reduce((acc, v) => acc + v.importe, 0)
+    );
 
-    // Construir objeto de totales con todos los campos requeridos
+    // ✅ TOTAL OFICIAL: neto + impuestos internos + IVA
+    const totalFinal = this.redondear(
+      subtotalNeto + totalImpuestosInternos + totalIVA
+    );
+
+    console.log("=========================");
+    console.log("ivaPorAlicuota:", ivaPorAlicuota);
+    console.log("netoIVA:", netoIVA);
+    console.log("iva:", iva);
+    console.log("totalIVA:", totalIVA);
+    console.log("subtotalNeto:", subtotalNeto);
+    console.log("totalImpuestosInternos:", totalImpuestosInternos);
+    console.log("totalFinal:", totalFinal);
+    console.log("=========================");
+
     const totalesActualizados: Factura['totales'] = {
-      total: this.redondear(totalFinal),
+      total: totalFinal,
       netoIVA,
       netoIBr: totalesActuales.netoIBr || [],
       iva,

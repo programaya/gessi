@@ -147,6 +147,16 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         impTrib
       } = this._calcularTotales(this.items);
 
+      console.log('+++++++Totales calculados:', {
+        impNeto,
+        impIVA,
+        impTotal,
+        impTotConc,
+        impOpEx,
+        ivaAgrupado,
+        impTrib
+      });
+
       // 3. Procesar datos del cliente
       const { tipoDocumento, nroDocumento } = this._procesarDatosCliente();
 
@@ -182,6 +192,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         // Condición de IVA del receptor (si está disponible)
         CondIVAReceptorId: this.datosComprobante.cliente.ivaCod
       };
+
+      console.log('Factura ARCA preparada para envío:', this.facturaARCA);
 
       await this._arcaService.enviarFactura(this.credenciales, this.facturaARCA).subscribe({
         next: (response) => {
