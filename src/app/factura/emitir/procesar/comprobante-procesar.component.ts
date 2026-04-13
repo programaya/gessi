@@ -164,6 +164,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const fechaActual = new Date();
       const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
+      const { fchServDesde, fchServHasta, fchVtoPago } = this._fechasServicio();
+
       // 5. Construir objeto FacturaElectronica
       this.facturaARCA = {
         tipoComprobante: await this._tipoComprobante(),
@@ -183,11 +185,15 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         monId: 'PES',  // Moneda local
         monCotiz: 1,    // Cotización de la moneda
         iva: ivaAgrupado,
-        // Campos opcionales según el caso
-        ...(concepto === TIPOS_CONCEPTO.SERVICIOS && {
-          fchServDesde: this.comprobanteActual.fechaServicioDesde.toISOString().split('T')[0].replace(/-/g, ''),
-          fchServHasta: this.comprobanteActual.fechaServicioHasta.toISOString().split('T')[0].replace(/-/g, ''),
-        }),
+
+        // ✅ Fechas de servicio: se incluyen si el concepto es Servicios (2) o Productos y Servicios (3)
+        ...(
+          (concepto === TIPOS_CONCEPTO.SERVICIOS || concepto === TIPOS_CONCEPTO.PRODUCTOS_Y_SERVICIOS) && {
+            fchServDesde: fchServDesde,
+            fchServHasta: fchServHasta,
+            fchVtoPago: fchVtoPago,
+          }
+        ),
 
         // Condición de IVA del receptor (si está disponible)
         CondIVAReceptorId: this.datosComprobante.cliente.ivaCod
@@ -465,6 +471,32 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       return TIPOS_CONCEPTO.PRODUCTOS_Y_SERVICIOS;
     }
     return hayProductos ? TIPOS_CONCEPTO.PRODUCTOS : TIPOS_CONCEPTO.SERVICIOS;
+  }
+
+  private _fechasServicio(): {
+    fchServDesde: string,
+    fchServHasta: string,
+    fchVtoPago: string
+  } {
+
+    //? en el futuro hay que permitir ingresar una fecha de servicio
+    //? por el momento se toma la fecha actual como fecha de servicio y vencimiento de pago, pero esto no es correcto para todos los casos                            
+    const fechaActual = new Date();
+    const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
+
+    const fechaDesde = fechaStr;
+    const fechaHasta = fechaStr;
+    const fechaVtoPago = fechaStr;
+
+    if (!fechaDesde || !fechaHasta || !fechaVtoPago) {
+      throw new Error('Para concepto de servicios, las fechas de servicio son obligatorias');
+    }
+
+    return {
+      fchServDesde: fechaDesde,
+      fchServHasta: fechaHasta,
+      fchVtoPago: fechaVtoPago
+    };
   }
 
   private async _tipoComprobante(): Promise<number> {

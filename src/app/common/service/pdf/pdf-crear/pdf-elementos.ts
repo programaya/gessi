@@ -238,12 +238,13 @@ export class ElementosPDFService {
 
       // Asegurar que no sea negativo
       xElemento = Math.max(0, xElemento);
-
-      //  yElemento = height - mm2pt(yElemento);
+      //yElemento = height - mm2pt(yElemento);
     }
 
     const x = xElemento
     const y = height - mm2pt(yElemento)
+
+    console.log("++++++++++++", String(textoValor), y, yElemento, height)
 
     page.drawText(String(textoValor), {
       x: x,

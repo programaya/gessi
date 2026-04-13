@@ -32,35 +32,53 @@ export class ImprimirComprobanteService {
     await this.datosParaPDF(comprobante, cuenta)
 
     let jsonFile = ''
+    let filePDF = ''
+    let nombrePDF = ''
 
     switch (comprobante.docTipo) {
       // Comprobantes A
       case 'FA':
         jsonFile = 'pdf/factura/facturaA.json';
+        nombrePDF = 'Factura A';
+        filePDF = 'facturaA.pdf';
         break;
       case 'CA':
         jsonFile = 'pdf/factura/notacreditoA.json';
+        nombrePDF = 'Nota de Crédito A';
+        filePDF = 'notacreditoA.pdf';
         break;
       case 'DA':
         jsonFile = 'pdf/factura/notadebitoA.json';
+        nombrePDF = 'Nota de Débito A';
+        filePDF = 'notadebitoA.pdf';
         break;
 
       // Comprobantes B
       case 'FB':
         jsonFile = 'pdf/factura/facturaB.json';
+        nombrePDF = 'Factura B';
+        filePDF = 'facturaB.pdf';
         break;
       case 'CB':
         jsonFile = 'pdf/factura/notacreditoB.json';
+        nombrePDF = 'Nota de Crédito B';
+        filePDF = 'notacreditoB.pdf';
         break;
       case 'DB':
         jsonFile = 'pdf/factura/notadebitoB.json';
+        nombrePDF = 'Nota de Débito B';
+        filePDF = 'notadebitoB.pdf';
         break;
 
       case 'O':
         jsonFile = 'pdf/factura/orden.json';
+        nombrePDF = 'Orden';
+        filePDF = 'orden.pdf';
         break;
       case 'P':
         jsonFile = 'pdf/factura/presupuesto.json';
+        nombrePDF = 'Presupuesto';
+        filePDF = 'presupuesto.pdf';
         break;
       default:
         console.error('Tipo de comprobante no válido:', comprobante.docTipo);
@@ -72,16 +90,13 @@ export class ImprimirComprobanteService {
     const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)
 
     //? Mostrar el PDF en el visor
-    this._pdfModalService.showPdfModal(pdfBlob, 'Factura', 'factura.pdf');
+    this._pdfModalService.showPdfModal(pdfBlob, nombrePDF, filePDF);
 
   }
 
   async datosParaPDF(comprobante: any, cuenta: any) {
 
     const { ivaCod, ivaDesc } = resolverIVA(cuenta.fiscal.iva);
-
-    console.log("**************")
-    console.log(comprobante.totales.total)
 
     this._datosPDF = {
 
