@@ -68,7 +68,7 @@ export interface ConflictResolutionConfig {
  * - Fecha/hora de última sincronización.
  */
 export interface SyncResult {
-  collectionName: string; 
+  collectionName: string;
   uploaded: number;
   downloaded: number;
   conflicts: number;
@@ -134,16 +134,16 @@ export class SyncService {
 
         this._deviceId = datoLocal!['device']
         this._branchId = datoLocal!['sucursal']
-      } 
+      }
     });
 
   }
 
- 
+
   // ===================================================================
   // ##  Notificacion
   // ===================================================================
-  
+
   /**
    * Notifica que un cambio se ha producido
    * y por ende se debe sicronizar
@@ -151,19 +151,19 @@ export class SyncService {
   notificarCambio() {
     this._changeSubject.next();
   }
-  
+
   // ===================================================================
   // ##  Inicialización
   // ===================================================================
 
-   /**
-   * Obtiene el ID de la sucursal desde localStorage
-   * Si no existe, usa 'default_branch' como valor por defecto
-   */
+  /**
+  * Obtiene el ID de la sucursal desde localStorage
+  * Si no existe, usa 'default_branch' como valor por defecto
+  */
   private _getBranchId(): string {
     const stored = this._storageService.getItem<{ DeviceId: string, rol: string }>('gessi');
     return stored?.rol || 'central';
-  }  
+  }
 
   /**
    * Configuración predeterminada para resolución de conflictos
@@ -186,12 +186,12 @@ export class SyncService {
    */
   public performFullSync(collectionName: string, options: SyncOptions = {}): Observable<SyncResult> {
 
-    console.log('en performFullSync', collectionName, options )
+    console.log('en performFullSync', collectionName, options)
     if (this._syncEnProceso) return EMPTY;
 
     this._syncEnProceso = true;
     console.log(`🔄 Iniciando sincronización para "${collectionName}"`);
- 
+
     const startTime = new Date().toISOString();
     let result: SyncResult = {
       collectionName: collectionName,
@@ -204,23 +204,21 @@ export class SyncService {
 
     console.log("Resultado ", result)
 
-
-
     const collectionRef = this._getCollectionReference(collectionName, options);
 
     console.log("Referencia firestore", collectionRef)
 
-  //return EMPTY
+    //return EMPTY
     return forkJoin({
       upload: this._syncFromIndexedDBToFirestore(collectionName, collectionRef, options),
       download: this._syncFromFirestoreToIndexedDB(collectionName, collectionRef, options)
     }).pipe(
       map(({ upload, download }) => {
 
-        result.uploaded   = upload.uploaded;
+        result.uploaded = upload.uploaded;
         result.downloaded = download.downloaded;
-        result.conflicts  = upload.conflicts + download.conflicts;
-        result.errors     = [...upload.errors, ...download.errors];
+        result.conflicts = upload.conflicts + download.conflicts;
+        result.errors = [...upload.errors, ...download.errors];
         result.lastSyncTime = new Date().toISOString();
         return result;
       }),
@@ -264,9 +262,9 @@ export class SyncService {
    * Sincroniza los elementos marcados como pendientes (_pendingSync) hacia Firestore.
    */
   private _syncFromIndexedDBToFirestore(
-        collectionName: string,
-        collectionRef: any,
-        options: SyncOptions
+    collectionName: string,
+    collectionRef: any,
+    options: SyncOptions
   ): Observable<{ uploaded: number; conflicts: number; errors: string[] }> {
 
     console.log('📤 Sincronizando cambios locales a Firestore...');
@@ -295,10 +293,10 @@ export class SyncService {
    * Sube un solo elemento, ya sea normal o borrado
    */
   private _uploadSingleItem(
-      item: SyncItem,
-      collectionName: string,
-      collectionRef: any,
-      options: SyncOptions): Observable<{ status: string; error?: string }> {
+    item: SyncItem,
+    collectionName: string,
+    collectionRef: any,
+    options: SyncOptions): Observable<{ status: string; error?: string }> {
     return defer(() => {
       if (item._deletedLocal) {
         return this._handleItemDeletion(item, collectionName, collectionRef, options);
@@ -312,10 +310,10 @@ export class SyncService {
    * Sube un elemento a Firestore y lo marca como sincronizado localmente
    */
   private _handleItemUpload(
-      item: SyncItem,
-      collectionName: string,
-      collectionRef: any,
-      options: SyncOptions
+    item: SyncItem,
+    collectionName: string,
+    collectionRef: any,
+    options: SyncOptions
   ): Observable<{ status: string; error?: string }> {
     const docRef = doc(collectionRef, item.id);
 
@@ -339,10 +337,10 @@ export class SyncService {
    * Realiza la carga efectiva del elemento a Firestore
    */
   private _performUpload(
-      item: SyncItem,
-      collectionName: string,
-      collectionRef: any,
-      options: SyncOptions
+    item: SyncItem,
+    collectionName: string,
+    collectionRef: any,
+    options: SyncOptions
   ): Observable<{ status: string; error?: string }> {
     const itemToUpload = { ...item };
     delete itemToUpload._pendingSync;
@@ -423,10 +421,10 @@ export class SyncService {
    * Marca un elemento como conflicto para resolver manualmente
    */
   private _markAsConflicted(
-      localItem: SyncItem,
-      remoteItem: SyncItem,
-      collectionName: string
-    ): Observable<void> {
+    localItem: SyncItem,
+    remoteItem: SyncItem,
+    collectionName: string
+  ): Observable<void> {
     const conflictedItem: SyncItem = {
       ...localItem,
       _conflicted: true,
@@ -445,10 +443,10 @@ export class SyncService {
    * Resuelve un conflicto y sube el resultado a Firestore
    */
   private _resolveConflictAndUpload(
-      localItem: SyncItem,
-      remoteItem: SyncItem,
-      collectionName: string,
-      collectionRef: any
+    localItem: SyncItem,
+    remoteItem: SyncItem,
+    collectionName: string,
+    collectionRef: any
   ): Observable<{ status: string; error?: string }> {
     console.log(`⚠️ Conflicto detectado para ${localItem.id}`);
     const resolvedItem = this._resolveConflict(localItem, remoteItem);
@@ -464,10 +462,10 @@ export class SyncService {
    * Elimina un elemento en Firestore y en IndexedDB
    */
   private _handleItemDeletion(
-      item: SyncItem,
-      collectionName: string,
-      collectionRef: any,
-      options: SyncOptions
+    item: SyncItem,
+    collectionName: string,
+    collectionRef: any,
+    options: SyncOptions
   ): Observable<{ status: string; error?: string }> {
     const docRef = doc(collectionRef, item.id);
     return defer(() => deleteDoc(docRef)).pipe(
@@ -530,8 +528,8 @@ export class SyncService {
    * Descarga un elemento remoto y lo inserta/localiza en IndexedDB
    */
   private _downloadSingleItem(
-        remoteItem: SyncItem, 
-        collectionName: string): Observable<{ status: string; error?: string }> {
+    remoteItem: SyncItem,
+    collectionName: string): Observable<{ status: string; error?: string }> {
     return defer(() => this._indexeDB.getByID(collectionName, remoteItem.id))
       .pipe(
         switchMap(datoItem => {
@@ -542,9 +540,9 @@ export class SyncService {
             return this._insertRemoteItem(remoteItem, collectionName).pipe(
               map(() => ({ status: 'inserted' } as const))
             );
-          } 
+          }
 
-          if (localItem._pendingSync  && this._hasConflict(localItem, remoteItem)) {
+          if (localItem._pendingSync && this._hasConflict(localItem, remoteItem)) {
             return this._markAsConflicted(localItem, remoteItem, collectionName).pipe(
               map(() => ({ status: 'conflict' }))
             );
@@ -687,7 +685,7 @@ export class SyncService {
    * @returns 
    */
   public preparaParaSync<T extends SyncItem>(item: T): T {
- 
+
     const now = new Date().toISOString();
 
     if (!item.id) {  //Nuevo
