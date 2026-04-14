@@ -94,9 +94,8 @@ export class SyncService {
 
   private _deviceId!: string;
   private _branchId!: string;
-  private _syncEnProceso = false;
-
-  //  private _syncEnProceso = new Map<string, boolean>();
+  //  private _syncEnProceso = false;
+  private _syncEnProceso = new Map<string, boolean>();
 
 
   private _localSubscripcion!: Subscription
@@ -187,12 +186,67 @@ export class SyncService {
    * Baja desde Firestore a IndexedDB.
    * Devuelve un objeto con estadísticas de la sincronización.
    */
+  // public performFullSync(collectionName: string, options: SyncOptions = {}): Observable<SyncResult> {
+
+  //   console.log('en performFullSync', collectionName, options)
+  //   if (this._syncEnProceso) return EMPTY;
+
+  //   this._syncEnProceso = true;
+  //   console.log(`🔄 Iniciando sincronización para "${collectionName}"`);
+
+  //   const startTime = new Date().toISOString();
+  //   let result: SyncResult = {
+  //     collectionName: collectionName,
+  //     uploaded: 0,
+  //     downloaded: 0,
+  //     conflicts: 0,
+  //     errors: [],
+  //     lastSyncTime: startTime
+  //   };
+
+  //   console.log("Resultado ", result)
+
+  //   const collectionRef = this._getCollectionReference(collectionName, options);
+
+  //   console.log("Referencia firestore", collectionRef)
+
+  //   //return EMPTY
+  //   return forkJoin({
+  //     upload: this._syncFromIndexedDBToFirestore(collectionName, collectionRef, options),
+  //     download: this._syncFromFirestoreToIndexedDB(collectionName, collectionRef, options)
+  //   }).pipe(
+  //     map(({ upload, download }) => {
+
+  //       result.uploaded = upload.uploaded;
+  //       result.downloaded = download.downloaded;
+  //       result.conflicts = upload.conflicts + download.conflicts;
+  //       result.errors = [...upload.errors, ...download.errors];
+  //       result.lastSyncTime = new Date().toISOString();
+  //       return result;
+  //     }),
+  //     tap(() => {
+  //       console.log('✅ Sincronización completada:', result);
+  //       localStorage.setItem(`lastSync_${collectionName}`, result.lastSyncTime);
+  //     }),
+  //     catchError(error => {
+  //       console.error('❌ Error en sincronización:', error);
+  //       result.errors.push(error.message);
+  //       return of(result);
+  //     }),
+  //     tap(() => this._syncEnProceso = false)
+  //   );
+  // }
+
+
   public performFullSync(collectionName: string, options: SyncOptions = {}): Observable<SyncResult> {
 
-    console.log('en performFullSync', collectionName, options)
-    if (this._syncEnProceso) return EMPTY;
+    // Verifica solo para esta colección
+    if (this._syncEnProceso.get(collectionName)) {
+      console.log(`⏭️ Sincronización de "${collectionName}" ya en progreso`);
+      return EMPTY;
+    }
 
-    this._syncEnProceso = true;
+    this._syncEnProceso.set(collectionName, true);
     console.log(`🔄 Iniciando sincronización para "${collectionName}"`);
 
     const startTime = new Date().toISOString();
@@ -211,13 +265,11 @@ export class SyncService {
 
     console.log("Referencia firestore", collectionRef)
 
-    //return EMPTY
     return forkJoin({
       upload: this._syncFromIndexedDBToFirestore(collectionName, collectionRef, options),
       download: this._syncFromFirestoreToIndexedDB(collectionName, collectionRef, options)
     }).pipe(
       map(({ upload, download }) => {
-
         result.uploaded = upload.uploaded;
         result.downloaded = download.downloaded;
         result.conflicts = upload.conflicts + download.conflicts;
@@ -234,9 +286,16 @@ export class SyncService {
         result.errors.push(error.message);
         return of(result);
       }),
-      tap(() => { console.log("aca esta el problema"); this._syncEnProceso = false })
+
+      // ✅ Libera SOLO esta colección, incluso si hay error
+      finalize(() => {
+        this._syncEnProceso.delete(collectionName);
+        console.log(`🔓 Liberado lock para "${collectionName}"`);
+      })
     );
   }
+
+
 
   // ===================================================================
   // ##  Rutas Dinámicas basadas en Sucursal y Rol

@@ -431,6 +431,10 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
         let formData = this.datoGroup.value;
         let nombre = '';
 
+        if (this.esEmpresa == undefined) {
+            this.esEmpresa = false
+        }
+
         // Limpiar campos no utilizados
         if (!this.esEmpresa) {
             formData.empresa = null;

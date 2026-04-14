@@ -36,7 +36,7 @@
 </div>
 
 <!-- Formulario General -->
-<form [formGroup]="datoGroup" (keydown.enter)="onFormEnter($event)">
+<form *ngIf="datoGroup" [formGroup]="datoGroup" (keydown.enter)="onFormEnter($event)">
     <mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
         <mat-card-content>
             <div class="row">
