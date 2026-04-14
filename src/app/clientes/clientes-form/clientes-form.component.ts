@@ -478,6 +478,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                 .subscribe({
                     next: (key) => {
                         console.log('Cliente agregado con key: ', key);
+                        this.#syncService.notificarCambio(); // Notificación de cambio para iniciar sincronización
                         this.#location.back();
                     },
                     error: (error) => {
@@ -491,6 +492,7 @@ export class ClientesFormComponent implements OnInit, OnDestroy {
                 .subscribe({
                     next: () => {
                         console.log('Cliente actualizado.');
+                        this.#syncService.notificarCambio(); // Notificación de cambio para iniciar sincronización
                         this.#location.back();
                     },
                     error: (error) => {

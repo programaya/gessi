@@ -9,7 +9,7 @@ Este servicio permite:
 */
 import { Injectable } from '@angular/core';
 import { Observable, of, EMPTY, forkJoin, defer, Subject, Subscription } from 'rxjs';
-import { map, switchMap, tap, catchError } from 'rxjs/operators';
+import { map, switchMap, tap, catchError, finalize } from 'rxjs/operators';
 import {
   collection, doc, setDoc, deleteDoc, getDocs, query,
   where, Timestamp, getDoc
@@ -95,6 +95,9 @@ export class SyncService {
   private _deviceId!: string;
   private _branchId!: string;
   private _syncEnProceso = false;
+
+  //  private _syncEnProceso = new Map<string, boolean>();
+
 
   private _localSubscripcion!: Subscription
 
@@ -231,7 +234,7 @@ export class SyncService {
         result.errors.push(error.message);
         return of(result);
       }),
-      tap(() => this._syncEnProceso = false)
+      tap(() => { console.log("aca esta el problema"); this._syncEnProceso = false })
     );
   }
 

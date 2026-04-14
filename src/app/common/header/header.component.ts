@@ -246,6 +246,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this._estaSincronizando = true;
 
         this._syncTodasColecciones().subscribe(result => {
+            console.log("syncTodo", result)
             this._syncResults = result.results.map(r => ({
                 collectionName: r.collectionName,
                 lastSyncTime: r.lastSyncTime,
