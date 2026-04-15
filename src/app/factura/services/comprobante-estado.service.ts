@@ -6,7 +6,8 @@ import { DatosFiscales } from '@serv/arca/services/padron/padron.service';
 import { CompItemsService, ItemComprobante } from './comprobante-items.service'
 import { resolverIVA } from '@serv/arca/afip.interfase';
 import { Cuentas } from '@dbTabla/cuenta.model';
-
+import { DipsUsuarioService } from '@serv/usuario/usuario.service';
+import { takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -75,10 +76,14 @@ export class ComprobanteEstadoService implements OnDestroy {
   private tipoSubject = new BehaviorSubject<string | null>(null);
   public tipo$: Observable<string | null> = this.tipoSubject.asObservable();
 
-  private cuentaSubject = new BehaviorSubject<Cuentas | null>(null);
-  public cuenta$ = this.cuentaSubject.asObservable()
+  // private cuentaSubject = new BehaviorSubject<Cuentas | null>(null);
+  // public cuenta$ = this.cuentaSubject.asObservable()
 
-  constructor(private _itemsService: CompItemsService) {
+  constructor(
+    private _itemsService: CompItemsService,
+
+  ) {
+
     this.itemsSubscription = this._itemsService.items$.subscribe(items => {
       const actual = this.facturaSource.getValue();
       this.facturaSource.next({
@@ -92,6 +97,10 @@ export class ComprobanteEstadoService implements OnDestroy {
       console.log('Total actualizado:', total);
     });
 
+  }
+
+  private _unsubscribeAll(_unsubscribeAll: any): import("rxjs").OperatorFunction<Cuentas, Cuentas> {
+    throw new Error('Method not implemented.');
   }
 
   ngOnDestroy(): void {
@@ -192,9 +201,9 @@ export class ComprobanteEstadoService implements OnDestroy {
     });
   }
 
-  setCuenta(cuenta: Cuentas): void {
-    this.cuentaSubject.next(cuenta);
-  }
+  // setCuenta(cuenta: Cuentas): void {
+  //   this.cuentaSubject.next(cuenta);
+  // }
 
   // === CLIENTE ===
   setCliente(cliente: ClienteFactura | DatosFiscales): void {

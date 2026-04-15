@@ -398,6 +398,8 @@ export class ElementosPDFService {
       rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF, fila);
     }
 
+    if (rutaImagen == '') { return }
+
     let imagenBytes: Uint8Array;
     // 2. Cargar imagen
     if (this._isFirebaseStorageUrl(rutaImagen)) {

@@ -290,6 +290,8 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
 
   private _codigoComprobante(nuevoTipo: string, enServicio: string) {
 
+    console.log("_codigoComprobante", nuevoTipo, enServicio)
+
     // Si el tipo de comprobante cambio
     if (nuevoTipo !== enServicio) {
 
@@ -303,4 +305,5 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
 
     }
   }
+
 }  

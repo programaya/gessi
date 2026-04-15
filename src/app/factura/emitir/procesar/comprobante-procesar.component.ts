@@ -131,6 +131,9 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       this._comprobanteEstadoService.setPuntoVenta(this.puntoVenta);   // Punto de Venta
       this.comprobanteActual = this._comprobanteEstadoService.getComprobanteActual(); // Datos actuales de la factura
 
+      console.log('Comprobante actual:', this.comprobanteActual);
+
+
       this._validarFactura();
 
       // 1. Determinar concepto (productos/servicios)
@@ -374,11 +377,19 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   }
 
   private _procesarDatosCliente(): { tipoDocumento: number; nroDocumento: number } {
+
+    console.log("this.comprobanteActual", this.comprobanteActual)
+
     const cuitOriginal = this.comprobanteActual.cuit || '1';
     const cuitLimpio = cuitOriginal.replace(/\D/g, '');
 
     // Determinar tipo de documento
     const tipoDocumento = cuitLimpio.length === 11 ? 80 : 96; // 80=CUIT, 96=DNI
+
+    console.log("cuitLimpio", cuitLimpio)
+    console.log("tipoDocumento", tipoDocumento)
+    console.log("cuitOriginal", cuitOriginal)
+
     return {
       tipoDocumento,
       nroDocumento: Number(cuitLimpio)

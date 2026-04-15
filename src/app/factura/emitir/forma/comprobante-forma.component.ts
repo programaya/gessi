@@ -13,7 +13,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 // RXJS
-import { Subscription } from 'rxjs';
+import { Subscription, takeUntil } from 'rxjs';
 
 // Servicios propios
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
@@ -47,6 +47,8 @@ import { ComprobanteEstadoService } from '../../services/comprobante-estado.serv
 // ===========================================================================
 import { ComprobanteItemsHelper } from './helpers/comprobante-items.helper';
 import { getTipoComprobante, } from '@serv/arca/afip.interfase';
+
+import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 
 @Component({
   selector: 'app-comprobante-forma',
@@ -110,7 +112,9 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     private _arcaService: ArcaService,
     private _cuitService: CuitService,
     private _comprobanteEstadoService: ComprobanteEstadoService,
-    private _itemsHelper: ComprobanteItemsHelper
+    private _itemsHelper: ComprobanteItemsHelper,
+    private _usuarioService: DipsUsuarioService
+
   ) {
     this.comprobanteForm = this.fb.group({
       codigo: ['', Validators.required],
@@ -161,14 +165,24 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.subscription.add(
-      this._comprobanteEstadoService.cuenta$.subscribe(cuenta => {
+    // this.subscription.add(
+    //   this._comprobanteEstadoService.cuenta$.subscribe(cuenta => {
 
-        console.log("************", cuenta)
-        this.cuentaDato = cuenta;
+    //     console.log("************", cuenta)
+    //     this.cuentaDato = cuenta;
 
+    //   })
+    // );
+
+    // Datos de cuenta
+    this._usuarioService.cuenta$
+      .subscribe((cuenta) => {
+        this.cuentaDato = cuenta
       })
-    );
+  }
+
+  private _unsubscribeAll(_unsubscribeAll: any): import("rxjs").OperatorFunction<import("../../../DBase/Modelos/cuenta.model").Cuentas, unknown> {
+    throw new Error('Method not implemented.');
   }
 
   ngOnDestroy(): void {
