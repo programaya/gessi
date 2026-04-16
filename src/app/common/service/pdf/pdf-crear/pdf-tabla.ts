@@ -38,10 +38,10 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        console.log("dibujaTabla")
+        ("dibujaTabla")
         await this._dibujaTabla(tabla, page)
 
-        // console.log("armaRegistro")
+        console.log("armaTabla")
         await this._armaTabla(estructura)
 
         console.log("dibujaColumnas")
@@ -125,6 +125,9 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
+        // calcula items por pagina
+        this.#elementos.itemsPorPagina = Math.floor(tabla.alto / tabla.alturaFila)
+
         for (const col of columnas) {
 
             // 1. Medir texto para alineación centrada
@@ -168,8 +171,17 @@ export class TablaPDFService {
         let renglon = 0;
 
         // Determinar el número de filas a dibujar
-        const inicio = this.#elementos.itemActual;
-        const fin = Math.min(inicio + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+        let inicio = 0
+        let fin = 0
+        if (dataPDF) {          // en produccion
+            inicio = this.#elementos.itemActual;
+            fin = Math.min(inicio + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+
+        } else {               // en diseño
+            inicio = 1;
+            fin = this.#elementos.itemsPorPagina;
+        }
+
         for (let fila = inicio; fila < fin; fila++) {
 
             // Actualizar el índice global del ítem
@@ -178,7 +190,6 @@ export class TablaPDFService {
 
             // Iterar sobre cada columna definida
             for (const columna of columnas) {
-                console.log("Procesando elementos de la columna para dibujo:", columna);
 
                 // Llamar al servicio de elementos para dibujar los elementos específicos de esta columna
                 // Pasamos 'columna' en lugar de 'estructura.general', porque 'columna' tiene su propia propiedad 'elementos'

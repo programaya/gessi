@@ -75,6 +75,14 @@
         </mat-form-field>
 
         <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Separación Miles</mat-label>
+            <mat-select formControlName="miles">
+                <mat-option [value]="true">Si</mat-option>
+                <mat-option [value]="false">No</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
             <mat-label>Símbolo</mat-label>
             <input matInput formControlName="simbolo" placeholder="Ej: $, €, %">
         </mat-form-field>

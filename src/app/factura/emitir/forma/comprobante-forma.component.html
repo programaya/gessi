@@ -1,0 +1,107 @@
+<mat-card class="daxa-card edit-product-card mb-25 bg-white border-none">
+
+  <mat-card-header>
+    <mat-card-title class="mat-mdc-card-title text-daxa-hover">
+      <h1 class="text-primary total-grande">$ {{ total.toFixed(2) }}</h1>
+    </mat-card-title>
+    <!-- <div class="cliente-domicilio text-center"> -->
+    <!-- <div>cliente</div>
+      <div>Domicilio</div> -->
+    <!-- </div> -->
+    <mat-card-subtitle class="d-flex flex-column gap-10">
+
+      <!-- Componente de búsqueda de cliente -->
+      <!-- <app-cliente-busqueda (documentoIngresado)="ingresoCUIT($event)">
+      </app-cliente-busqueda> -->
+
+      <div class="d-flex align-items-center gap-15">
+
+        <!-- Botón Buscar -->
+        <button mat-icon-button *ngIf="!flagLectorBarra && !edicion" (click)="abrirBusquedaProductos()"
+          aria-label="Buscar" matTooltip="Busqueda de producto" class="text-daxa">
+          <mat-icon>search</mat-icon>
+        </button>
+
+        <!-- Botón Cliente -->
+        <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" matTooltip="Datos del Cliente">
+          <mat-icon [class.text-daxa]="clienteComprobante?.cuit" [class.text-muted]="!clienteComprobante?.cuit">
+            {{ clienteComprobante?.cuit ? 'person' : 'person_off' }}
+          </mat-icon>
+        </button>
+
+
+        <!-- Botón Descuento -->
+        <!-- <button mat-icon-button aria-label="Descuento" class="text-info" disabled="true">
+          <mat-icon>percent_discount</mat-icon>
+        </button> -->
+
+        <!-- Botón Scanner -->
+        <button mat-icon-button *ngIf="flagScanner && !edicion" (click)="toggleBarra($event)" aria-label="Scanner"
+          matTooltip="Activar/Desactivar Lector de Barra" class="text-hover-primary">
+          <mat-icon [class.text-warning]="flagLectorBarra" [class.text-muted]="!flagLectorBarra">
+            highlight
+          </mat-icon>
+        </button>
+
+        <!-- Botón Cancelar Edición (Visible solo en modo edición) -->
+        <button mat-icon-button *ngIf="edicion" (click)="cierraEditar()" aria-label="Cancelar edición"
+          matTooltip="Salir de edición sin guardar cambios" class="text-danger">
+          <mat-icon>cancel</mat-icon>
+        </button>
+
+        <!-- Botón Borrar Item (Visible solo en modo edición) -->
+        <button mat-icon-button *ngIf="edicion" (click)="borraItem()" aria-label="Borrar ítem"
+          matTooltip="Borrar ítem de la factura" class="text-danger">
+          <mat-icon>delete</mat-icon>
+        </button>
+
+      </div>
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <!-- Agrupamos el formulario y el botón send en un contenedor flex -->
+    <div class="d-flex flex-column"> <!-- O flex-row si quieres que estén en la misma línea -->
+      <form [formGroup]="comprobanteForm" #formDirective="ngForm"
+        (ngSubmit)="edicion ? actualizarItem() : agregarItem()">
+        <div class="d-flex flex-nowrap gap-15 mb-25" style="flex-wrap: wrap;">
+
+          <div class="flex-grow-1 min-width-200">
+            <label class="main-label d-block lh-1 text-black mb-1">Código / Descripción</label>
+            <mat-form-field class="w-100">
+              <input matInput name="codigo" formControlName="codigo" autocomplete="off" #cmpCodigo
+                (keyup.enter)="onEnter('codigo',$event)" (keydown.tab)="onEnter('codigo',$event)"
+                (blur)="onCodigoBlur($event)" />
+              <!-- Opcionalmente deshabilitar si solo se edita cantidad/precio -->
+            </mat-form-field>
+          </div>
+
+          <div class="w-25 min-width-120">
+            <label class="main-label d-block lh-1 text-black mb-1">Cantidad</label>
+            <mat-form-field class="w-100">
+              <input matInput type="text" formControlName="cantidad" aria-label="Cantidad" #cmpCantidad
+                (keyup.enter)="onEnter('cantidad',$event)" (keydown.tab)="onEnter('cantidad',$event)"
+                (keypress)="onKeyPressNumber($event)" />
+            </mat-form-field>
+          </div>
+
+          <div class="w-25 min-width-120">
+            <label class="main-label d-block lh-1 text-black mb-1">Precio Unitario</label>
+            <mat-form-field class="w-100">
+              <input matInput type="text" formControlName="unitario" aria-label="Importe unitario" autocomplete="off"
+                #cmpUnitario (keyup.enter)="onEnter('unitario',$event)" (keydown.tab)="onEnter('unitario',$event)"
+                (keypress)="onKeyPressDecimal($event)" />
+            </mat-form-field>
+          </div>
+        </div>
+      </form>
+
+      <!-- Botón Send alineado a la derecha -->
+      <!-- <div class="d-flex justify-content-end"> 
+        <button mat-icon-button aria-label="Facturar" matTooltip="Facturar" class="text-daxa" (click)="emitirFactura()">
+          <mat-icon>send</mat-icon>
+        </button>
+      </div> -->
+    </div>
+  </mat-card-content>
+</mat-card>

@@ -1,6 +1,7 @@
+<!-- stock/productos-form/form-gral/productos-form-gral.component.html -->
+
 <!-- Edit Perfil -->
-<mat-card 
-    class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
+<mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
     <mat-card-content>
         <form [formGroup]="datoGroup">
             <div class="row">
@@ -20,13 +21,10 @@
                                     <mat-label>
                                         Nombre
                                     </mat-label>
-                                    <input matInput 
-                                           placeholder="Nombre"
-                                           formControlName="nombre"
-                                           required>
-                                        <mat-error>
-                                            <span>El nombre es requerido.</span>
-                                        </mat-error>
+                                    <input matInput placeholder="Nombre" formControlName="nombre" appEnterToTabrequired>
+                                    <mat-error>
+                                        <span>El nombre es requerido.</span>
+                                    </mat-error>
                                 </mat-form-field>
 
                             </div>
@@ -42,13 +40,10 @@
                                     <mat-label>
                                         Código / SKU
                                     </mat-label>
-                                    <input matInput 
-                                            placeholder="Código / SKU"
-                                            formControlName="sku"
-                                            required>
-                                        <mat-error>
-                                            <span>El SKU es requerido.</span>
-                                        </mat-error>                            
+                                    <input matInput placeholder="Código / SKU" formControlName="sku" required>
+                                    <mat-error>
+                                        <span>El SKU es requerido.</span>
+                                    </mat-error>
                                 </mat-form-field>
 
                             </div>
@@ -64,16 +59,20 @@
                                     <mat-label>
                                         Código de Barras
                                     </mat-label>
-                                    <input matInput 
-                                            placeholder="Código EAN"
-                                            formControlName="ean">
+                                    <span *ngIf="mostrarBalanzaUnid" matPrefix>&nbsp; 2x &nbsp;</span>
+                                    <input matInput placeholder="Código EAN" formControlName="ean">
                                     <!-- Mostrar error de validación si aplica -->
                                     <mat-error *ngIf="datoGroup.get('ean')?.invalid && datoGroup.get('ean')?.touched">
-                                        <span *ngIf="datoGroup.get('ean')?.errors?.['required']">El Código EAN es requerido.</span>
-                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanNoNumerico']">El Código EAN debe ser numérico.</span>
-                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanLongInvalida']">El Código debe ser de 8 o 13 dígitos.</span>
-                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanBalanzaCero']"> El Código EAN no puede ser cero.</span>
-                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanBalanzaLongInvalida']"> El Código debe ser máximo de 6 dígitos.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['required']">El Código EAN es
+                                            requerido.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanNoNumerico']">El Código EAN debe
+                                            ser numérico.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanLongInvalida']">El Código debe
+                                            ser de 8 o 13 dígitos.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanBalanzaCero']"> El Código EAN no
+                                            puede ser cero.</span>
+                                        <span *ngIf="datoGroup.get('ean')?.errors?.['eanBalanzaLongInvalida']"> El
+                                            Código debe ser máximo de 5 dígitos.</span>
                                     </mat-error>
                                 </mat-form-field>
                             </div>
@@ -98,12 +97,13 @@
                             </div>
 
                             <!-- Botón Toggle Peso Gr - Mostrar solo si eanBalanza es true Y balanzaUnid es true -->
-                            <div *ngIf="mostrarPesoGr">
+                            <!-- FUE ELIMINADO PORQUE NO TIENE SENTIDO YA QUE SIEMPRE ES POR GRAMOS -->
+                            <!-- <div *ngIf="mostrarPesoGr">
                                 <mat-button-toggle-group formControlName="pesoGr" aria-label="Balanza">
                                     <mat-button-toggle [value]="false">Kg.</mat-button-toggle>
                                     <mat-button-toggle [value]="true">Gr.</mat-button-toggle>
                                 </mat-button-toggle-group>
-                            </div>
+                            </div> -->
                         </div>
 
 
@@ -117,9 +117,8 @@
                                     <mat-label>
                                         Detalle aquí el producto....
                                     </mat-label>
-                                    <textarea matInput
-                                              placeholder="Descripción"
-                                              formControlName="descripcion"></textarea>
+                                    <textarea matInput placeholder="Descripción"
+                                        formControlName="descripcion"></textarea>
                                 </mat-form-field>
                             </div>
                         </div>
@@ -140,15 +139,12 @@
                                     <mat-label>
                                         Categoria
                                     </mat-label>
-                                    <mat-select
-                                            placeholder="Categoria"
-                                            formControlName="categoria"
-                                            (valueChange)="onCategoriaChange($event)"
-                                            [value]="categoriaSeleccionada">
+                                    <mat-select placeholder="Categoria" formControlName="categoria"
+                                        (valueChange)="onCategoriaChange($event)" [value]="categoriaSeleccionada">
                                         <mat-option value="">Selecciona una categoria</mat-option>
-                                        <mat-option *ngFor="let categoria of categorias" 
-                                                    [value]="categoria.id">{{ categoria.nombreMostrar }}
-                                        </mat-option>     
+                                        <mat-option *ngFor="let categoria of categorias" [value]="categoria.id">{{
+                                            categoria.nombreMostrar }}
+                                        </mat-option>
                                     </mat-select>
                                 </mat-form-field>
                             </div>
@@ -163,13 +159,10 @@
                                     <mat-label>
                                         Subcategoria
                                     </mat-label>
-                                    <mat-select
-                                            placeholder="Subcategoria"
-                                            formControlName="subcategoria"
-                                            [value]="subcategoriaSeleccionada">
+                                    <mat-select placeholder="Subcategoria" formControlName="subcategoria"
+                                        [value]="subcategoriaSeleccionada">
                                         <mat-option value="">Selecciona una subcategoria</mat-option>
-                                        <mat-option *ngFor="let subcat of subcategorias"
-                                                    [value]="subcat">{{ subcat }}
+                                        <mat-option *ngFor="let subcat of subcategorias" [value]="subcat">{{ subcat }}
                                         </mat-option>
                                     </mat-select>
                                 </mat-form-field>
@@ -181,7 +174,8 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Etiquetas
                                 </label>
-                                <app-producto-chips-input [etiquetasControl]="etiquetasFormControl"></app-producto-chips-input>
+                                <app-producto-chips-input
+                                    [etiquetasControl]="etiquetasFormControl"></app-producto-chips-input>
                             </div>
                         </div>
 
@@ -197,7 +191,7 @@
                                 </mat-button-toggle-group>
                             </div>
                         </div>
-                    </div>  
+                    </div>
                     <!-- NUEVA SECCIÓN: Información Adicional (No Editable) -->
                     <!-- <div class="row">
                         <h5 class="title mt-0">
@@ -228,8 +222,8 @@
                             </div>
                         </div>
                     </div> -->
- 
-                </div>    
+
+                </div>
             </div>
         </form>
     </mat-card-content>

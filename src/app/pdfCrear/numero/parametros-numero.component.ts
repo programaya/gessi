@@ -10,6 +10,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
 
 import { StandardFonts } from 'pdf-lib';
+import { MailService } from '../../common/service/arca/services/mail/mail.service';
 
 // Define una interfaz para las opciones de fuente
 interface FontOption {
@@ -37,8 +38,7 @@ export class ParametrosNumeroComponent implements OnChanges, OnInit {
     @Input() parametros: any = {};
     @Output() parametrosChanged = new EventEmitter<any>();
 
-    fontOptions: FontOption[] = [];
-
+    fontOptions: any
     formularioNumero!: FormGroup;
 
     constructor(private fb: FormBuilder) {
@@ -46,10 +46,10 @@ export class ParametrosNumeroComponent implements OnChanges, OnInit {
     }
 
     ngOnInit(): void {
-        // Llena la lista de fuentes disponibles
-        this.fontOptions = Object.keys(StandardFonts).map((key) => ({
-            value: key as keyof typeof StandardFonts,
-            label: key, // Puedes personalizar el label si quieres, por ejemplo: key.replace(/([A-Z])/g, ' $1').trim()
+        // ✅ Usar Object.values para obtener los valores reales que pdf-lib reconoce
+        this.fontOptions = Object.values(StandardFonts).map((fontValue) => ({
+            value: fontValue, // ← Este es el valor que va al formControl y a embedFont
+            label: this.formatFontLabel(fontValue), // ← Label amigable para el usuario
         }));
     }
 
@@ -57,6 +57,14 @@ export class ParametrosNumeroComponent implements OnChanges, OnInit {
         if (changes['parametros'] && this.parametros) {
             this.actualizarFormulario();
         }
+    }
+
+    // Helper opcional para hacer los labels más legibles
+    private formatFontLabel(fontValue: string): string {
+        return fontValue
+            .replace(/-/g, ' ')           // "Courier-Bold" → "Courier Bold"
+            .replace(/([a-z])([A-Z])/g, '$1 $2') // "TimesRoman" → "Times Roman"
+            .replace(/\b\w/g, c => c.toUpperCase()); // Capitalizar
     }
 
     private crearFormulario(): FormGroup {
@@ -68,6 +76,8 @@ export class ParametrosNumeroComponent implements OnChanges, OnInit {
             tamanoFuente: [12, [Validators.min(1)]],
             color: ['#000000', [Validators.pattern(/^#[0-9A-F]{6}$/i)]],
             margenDerecho: [0, [Validators.min(0)]],
+            y: [0, [Validators.min(0)]],
+            miles: [true],
             simbolo: [""],
             atras: [false],
             colorNegativo: ['#FF0000', [Validators.pattern(/^#[0-9A-F]{6}$/i)]],
@@ -85,6 +95,8 @@ export class ParametrosNumeroComponent implements OnChanges, OnInit {
             tamanoFuente: this.parametros.tamanoFuente ?? 12,
             color: this.parametros.color,
             margenDerecho: this.parametros.margenDerecho ?? 0,
+            y: this.parametros.y ?? 0,
+            miles: this.parametros.miles ?? true,
             simbolo: this.parametros.simbolo ?? "",
             atras: this.parametros.atras ?? false,
             colorNegativo: this.parametros.colorNegativo,

@@ -1,3 +1,4 @@
+<!-- File: src/app/stock/productos-form/productos-form.component.html -->
 <!-- Breadcrumb -->
 <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
     <h5 class="mb-0">
@@ -15,9 +16,9 @@
         </li>
         <li class="breadcrumb-item position-relative">
             <a routerLink="/stock/productos" class="d-inline-block position-relative">
-               Productos 
+                Productos
             </a>
-            
+
         </li>
         <li class="breadcrumb-item position-relative">
             Edición
@@ -25,7 +26,7 @@
     </ol>
 </div>
 
-<mat-card  class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
+<mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
     <mat-card-content>
         <form [formGroup]="datoGroup">
             <div class="row">
@@ -38,41 +39,37 @@
                             <mat-label>
                                 Tipo de Articulo
                             </mat-label>
-                            <mat-select
-                                    placeholder="Tipo de Producto"
-                                    required 
-                                    formControlName="tipo"
-                                    (valueChange)="onTipoChange($event)"
-                                    [value]="tipoSeleccionado">
+                            <mat-select placeholder="Tipo de Producto" required formControlName="tipo"
+                                (valueChange)="onTipoChange($event)" [value]="tipoSeleccionado">
                                 <mat-option value="">Selecciona un tipo</mat-option>
-                                <mat-option *ngFor="let tipo of tipos" 
-                                            [value]="tipo.id">{{ tipo.nombreMostrar }}
+                                <mat-option *ngFor="let tipo of tipos" [value]="tipo.id">{{ tipo.nombreMostrar }}
                                 </mat-option>
-                            </mat-select>   
+                            </mat-select>
                         </mat-form-field>
-                    </div>    
+                    </div>
                 </div>
                 <div class="col-lg-8">
-                </div>    
+                </div>
                 <div class="col-lg-2">
 
-                    <button mat-stroked-button
-                        class="daxa"
-                        (click)="onSave()"
+                    <button mat-stroked-button class="daxa" (click)="onSave()"
                         [disabled]="!(botonGuardarHabilitado$ | async)">
                         <span>SALVAR</span>
-                    </button> 
+                    </button>
 
-                </div>                
+                </div>
             </div>
         </form>
-    </mat-card-content>     
+    </mat-card-content>
 </mat-card>
 
-<mat-tab-group>                  
-  <mat-tab  label = "General" *ngIf="mostrarPestana('general')"> <app-tab-gral-product #tabForm></app-tab-gral-product> </mat-tab> 
-  <mat-tab  label = "Precios" *ngIf="mostrarPestana('precios')"> <app-tab-precio-product #tabForm></app-tab-precio-product> </mat-tab> 
-  <mat-tab  label = "Inventario" *ngIf="mostrarPestana('inventario')"><app-tab-stock-product #tabForm></app-tab-stock-product> </mat-tab> 
-  <mat-tab  label = "Impuestos" *ngIf="mostrarPestana('impuestos')"><app-tab-imp-product #tabForm></app-tab-imp-product> </mat-tab> 
+<mat-tab-group>
+    <mat-tab label="General" *ngIf="mostrarPestana('general')"> <app-tab-gral-product #tabForm></app-tab-gral-product>
+    </mat-tab>
+    <mat-tab label="Precios" *ngIf="mostrarPestana('precios')"> <app-tab-precio-product
+            #tabForm></app-tab-precio-product> </mat-tab>
+    <mat-tab label="Inventario" *ngIf="mostrarPestana('inventario')"><app-tab-stock-product
+            #tabForm></app-tab-stock-product> </mat-tab>
+    <mat-tab label="Impuestos" *ngIf="mostrarPestana('impuestos')"><app-tab-imp-product #tabForm></app-tab-imp-product>
+    </mat-tab>
 </mat-tab-group>
-

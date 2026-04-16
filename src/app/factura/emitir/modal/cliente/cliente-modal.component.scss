@@ -1,0 +1,70 @@
+.mat-mdc-dialog-title {
+    display: flex;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.mat-mdc-dialog-content {
+    padding: 24px;
+}
+
+.mat-mdc-dialog-actions {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.main-label {
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: #555;
+}
+
+.mb-20 {
+    margin-bottom: 20px;
+}
+
+.mr-10 {
+    margin-right: 10px;
+}
+
+.w-100 {
+    width: 100%;
+}
+
+.mat-mdc-form-field {
+    font-size: 14px;
+}
+
+.mat-mdc-select,
+.mat-mdc-input-element {
+    font-size: 14px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -15px;
+    margin-left: -15px;
+}
+
+.col-md-7,
+.col-md-5 {
+    position: relative;
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+@media (min-width: 768px) {
+    .col-md-7 {
+        flex: 0 0 58.333333%;
+        max-width: 58.333333%;
+    }
+
+    .col-md-5 {
+        flex: 0 0 41.666667%;
+        max-width: 41.666667%;
+    }
+}

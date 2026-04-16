@@ -1,15 +1,9 @@
 <!-- Sidebar -->
-<div
-    [ngClass]="{'active': isToggled}"
-    class="settings-sidebar bg-white box-shadow"
-    [class.component-dark-theme]="themeService.isDark()"
-    [class.component-rtl-enabled]="themeService.isRTLEnabled()"
->
+<div [ngClass]="{'active': isToggled}" class="settings-sidebar bg-white box-shadow"
+    [class.component-dark-theme]="themeService.isDark()" [class.component-rtl-enabled]="themeService.isRTLEnabled()">
     <div class="settings-header bg-gray d-flex align-items-center justify-content-between">
         <div>
-            <h5 class="m-0">
-                Panel de Configuración
-            </h5>
+            <h5 class="m-0">Panel de Configuración</h5>
         </div>
         <div>
             <img src="images/logo-icon.svg" alt="logo-icon">
@@ -17,131 +11,173 @@
     </div>
     <ng-scrollbar visibility="hover">
         <div class="settings-body">
-            <div class="p-20">
-                <span class="d-block mb-12 fw-medium">
-                    Seleccionar Tema
-                </span>
-                
-                <!-- <mat-form-field appearance="outline" class="w-100"> -->
-                  <!-- <mat-select
-                    [value]="themeService.temaActual()"
-                    (selectionChange)="cambiarTema($event)"
-                  >
-                    <mat-option *ngFor="let t of tema" [value]="t.tema">
-                      {{ t.nombre }}
-                    </mat-option> 
-                  </mat-select> -->
 
-                  <mat-radio-group
-                    [value]="themeService.temaActual()"
-                    (change)="cambiarTema($event)"
-                    class="d-block"
-                    >
-                    <mat-radio-button
-                        *ngFor="let t of tema"
-                        [value]="t.tema"
-                        class="d-block mb-2"
-                    >
+            <!-- Sección: Seleccionar Tema (EXISTENTE) -->
+            <div class="p-20">
+                <span class="d-block mb-12 fw-medium">Seleccionar Tema</span>
+                <mat-radio-group [value]="themeService.temaActual()" (change)="cambiarTema($event)" class="d-block">
+                    <mat-radio-button *ngFor="let t of tema" [value]="t.tema" class="d-block mb-2">
                         {{ t.nombre }}
                     </mat-radio-button>
-                  </mat-radio-group>
-                <!-- </mat-form-field> -->
-              </div>
-            <mat-divider></mat-divider>
-            <div class="p-20">
-                <span class="d-block mb-12 fw-medium">
-                    Modo Oscuro
-                </span>
-                <button
-                    (click)="toggleTheme()"
-                    class="switch-btn"
-                    [class.active]="themeService.isDark()"
-                >
-                </button>
+                </mat-radio-group>
             </div>
             <mat-divider></mat-divider>
+
+            <!-- Sección: Modo Oscuro (EXISTENTE) -->
             <div class="p-20">
-                <span class="d-block mb-12 fw-medium">
-                    Solo Menú Oscuro
-                </span>
-                <button
-                    (click)="toggleSidebarTheme()"
-                    class="switch-btn"
-                    [class.active]="themeService.isSidebarDark()"
-                >
-                </button>
+                <span class="d-block mb-12 fw-medium">Modo Oscuro</span>
+                <button (click)="toggleTheme()" class="switch-btn" [class.active]="themeService.isDark()"></button>
             </div>
             <mat-divider></mat-divider>
+
+            <!-- Sección: Solo Menú Oscuro (EXISTENTE) -->
             <div class="p-20">
-                <span class="d-block mb-12 fw-medium">
-                    Solo Encabezado Oscuro
-                </span>
-                <button
-                    (click)="toggleHeaderTheme()"
-                    class="switch-btn"
-                    [class.active]="themeService.isHeaderDark()"
-                >
-                </button>
+                <span class="d-block mb-12 fw-medium">Solo Menú Oscuro</span>
+                <button (click)="toggleSidebarTheme()" class="switch-btn"
+                    [class.active]="themeService.isSidebarDark()"></button>
             </div>
             <mat-divider></mat-divider>
+
+            <!-- Sección: Solo Encabezado Oscuro (EXISTENTE) -->
             <div class="p-20">
-                <span class="d-block mb-12 fw-medium">
-                    Menú a la Derecha
-                </span>
-                <button
-                    (click)="toggleRightSidebarTheme()"
-                    class="switch-btn"
-                    [class.active]="themeService.isRightSidebar()"
-                >
-                </button>
+                <span class="d-block mb-12 fw-medium">Solo Encabezado Oscuro</span>
+                <button (click)="toggleHeaderTheme()" class="switch-btn"
+                    [class.active]="themeService.isHeaderDark()"></button>
             </div>
             <mat-divider></mat-divider>
+
+            <!-- Sección: Menú a la Derecha (EXISTENTE) -->
+            <div class="p-20">
+                <span class="d-block mb-12 fw-medium">Menú a la Derecha</span>
+                <button (click)="toggleRightSidebarTheme()" class="switch-btn"
+                    [class.active]="themeService.isRightSidebar()"></button>
+            </div>
+            <mat-divider></mat-divider>
+
+            <!-- Sección: Ocultar Menú (EXISTENTE) -->
             <div class="p-20 hide-sidebar">
-                <span class="d-block mb-12 fw-medium">
-                    Ocultar Menú
-                </span>
-                <button
-                    (click)="toggleHideSidebarTheme()"
-                    class="switch-btn"
-                    [class.active]="themeService.isHideSidebar()"
-                >
-                </button>
+                <span class="d-block mb-12 fw-medium">Ocultar Menú</span>
+                <button (click)="toggleHideSidebarTheme()" class="switch-btn"
+                    [class.active]="themeService.isHideSidebar()"></button>
             </div>
             <mat-divider></mat-divider>
+
+            <!-- Sección: Borde de Caja (EXISTENTE) -->
             <div class="p-20">
-                <span class="d-block mb-12 fw-medium">
-                    Borde de Caja
-                </span>
-                <button
-                    (click)="toggleCardBorderTheme()"
-                    class="switch-btn"
-                    [class.active]="themeService.isCardBorder()"
-                >
-                </button>
+                <span class="d-block mb-12 fw-medium">Borde de Caja</span>
+                <button (click)="toggleCardBorderTheme()" class="switch-btn"
+                    [class.active]="themeService.isCardBorder()"></button>
             </div>
             <mat-divider></mat-divider>
+
+            <!-- Sección: Cajas Redondeadas (EXISTENTE) -->
             <div class="p-20">
-                <span class="d-block mb-12 fw-medium">
-                    Cajas Redondeadas
-                </span>
-                <button
-                    (click)="toggleCardBorderRadiusTheme()"
-                    class="switch-btn"
-                    [class.active]="themeService.isCardBorderRadius()"
-                >
-                </button>
+                <span class="d-block mb-12 fw-medium">Cajas Redondeadas</span>
+                <button (click)="toggleCardBorderRadiusTheme()" class="switch-btn"
+                    [class.active]="themeService.isCardBorderRadius()"></button>
             </div>
+            <mat-divider></mat-divider>
+
+            <!-- ===== NUEVA SECCIÓN: PALETA DE COLORES ===== -->
+            <mat-divider></mat-divider>
+            <div class="p-20">
+                <button mat-button class="w-100 text-left fw-medium" (click)="toggleSection('palette')">
+                    <span>🎨 Paleta de Colores</span>
+                    <mat-icon class="float-end">{{expandedSection==='palette'?'expand_less':'expand_more'}}</mat-icon>
+                </button>
+
+                @if(expandedSection==='palette') {
+                <!-- Selector de Presets -->
+                <div class="mt-10 mb-10">
+                    <label class="d-block mb-10 fw-medium" style="font-size:13px;color:var(--bodyColor)">
+                        🎨 Preset Rápido
+                    </label>
+                    <div class="preset-grid">
+                        @for(preset of presets; track preset) {
+                        <button class="preset-item" (click)="applyPreset(preset)"
+                            [title]="getPresetDescription(preset)">
+                            <div class="preset-preview">
+                                <span class="preview-color" [style.background]="getPresetColor(preset)"></span>
+                                <span class="preview-name">{{getPresetName(preset)}}</span>
+                            </div>
+                        </button>
+                        }
+                    </div>
+                    <mat-form-field appearance="outline" class="w-100" style="font-size:14px">
+                        <mat-select [value]="" (selectionChange)="applyPreset($event.value)">
+                            <mat-option value="">-- Seleccionar --</mat-option>
+                            @for(preset of presets; track preset) {
+                            <mat-option [value]="preset">{{preset | titlecase}}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Color Pickers Grid -->
+                <div class="color-grid">
+                    <!-- Texto Principal -->
+                    <div class="color-item">
+                        <label>Texto Principal</label>
+                        <input type="color" [value]="currentPalette.text.primary"
+                            (change)="updateColor('text.primary', $event)">
+                        <span class="hex-code">{{currentPalette.text.primary}}</span>
+                    </div>
+                    <!-- Texto Secundario -->
+                    <div class="color-item">
+                        <label>Texto Secundario</label>
+                        <input type="color" [value]="currentPalette.text.secondary"
+                            (change)="updateColor('text.secondary', $event)">
+                        <span class="hex-code">{{currentPalette.text.secondary}}</span>
+                    </div>
+                    <!-- Fondo App -->
+                    <div class="color-item">
+                        <label>Fondo App</label>
+                        <input type="color" [value]="currentPalette.background.app"
+                            (change)="updateColor('background.app', $event)">
+                        <span class="hex-code">{{currentPalette.background.app}}</span>
+                    </div>
+                    <!-- Fondo Tarjetas -->
+                    <div class="color-item">
+                        <label>Fondo Tarjetas</label>
+                        <input type="color" [value]="currentPalette.background.surface"
+                            (change)="updateColor('background.surface', $event)">
+                        <span class="hex-code">{{currentPalette.background.surface}}</span>
+                    </div>
+                    <!-- Bordes -->
+                    <div class="color-item">
+                        <label>Bordes</label>
+                        <input type="color" [value]="currentPalette.border.normal"
+                            (change)="updateColor('border.normal', $event)">
+                        <span class="hex-code">{{currentPalette.border.normal}}</span>
+                    </div>
+                    <!-- Color Daxa (marca) -->
+                    <div class="color-item">
+                        <label>Color Marca</label>
+                        <input type="color" [value]="currentPalette.brand.daxa"
+                            (change)="updateColor('brand.daxa', $event)">
+                        <span class="hex-code">{{currentPalette.brand.daxa}}</span>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="mt-15 d-flex gap-2">
+                    <button mat-button class="flex-grow-1" (click)="resetPalette()">
+                        Restaurar
+                    </button>
+                    <button mat-raised-button color="primary" class="flex-grow-1" (click)="savePalette()">
+                        Guardar
+                    </button>
+                </div>
+                }
+            </div>
+            <!-- ===== FIN NUEVA SECCIÓN ===== -->
+
         </div>
     </ng-scrollbar>
 </div>
 
-<!-- Settings Button -->
-<button
-    mat-fab
-    (click)="toggle()"
-    class="daxa settings-btn"
-    [ngClass]="{'active': isToggled}"
-    [class.component-rtl-enabled]="themeService.isRTLEnabled()"
->
+<!-- Settings Button (EXISTENTE) -->
+<button mat-fab (click)="toggle()" class="daxa settings-btn" [ngClass]="{'active': isToggled}"
+    [class.component-rtl-enabled]="themeService.isRTLEnabled()">
     <mat-icon>settings</mat-icon>
 </button>

@@ -1,12 +1,11 @@
-
+<!-- stock/productos-form/form-stock/productos-form-stock.component.html -->
 <!-- Edit Perfil -->
-<mat-card 
-    class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
+<mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
     <mat-card-content>
         <form [formGroup]="datoGroup">
             <div class="row">
 
-            <!-- EXISTENCIAS -->
+                <!-- EXISTENCIAS -->
                 <div class="col-lg-6">
 
                     <!-- EXISTENCIA -->
@@ -24,13 +23,15 @@
                                         Gestionar Stock
                                     </mat-label>
                                     <div>
-                                        <mat-button-toggle-group formControlName="gestionaStock" matTooltip="Gestionar el inventario en Compras y Ventas" aria-label="Gestiona Stock">
+                                        <mat-button-toggle-group formControlName="gestionaStock"
+                                            matTooltip="Gestionar el inventario en Compras y Ventas"
+                                            aria-label="Gestiona Stock">
                                             <mat-button-toggle [value]="false">No</mat-button-toggle>
                                             <mat-button-toggle [value]="true">Si</mat-button-toggle>
                                         </mat-button-toggle-group>
                                     </div>
                                 </div>
-                            </div> 
+                            </div>
 
                             <!-- STOCK NEGATIVO -->
                             <div class="col-sm-4">
@@ -39,14 +40,16 @@
                                         Permite Existencia Negativa
                                     </mat-label>
                                     <div>
-                                        <mat-button-toggle-group formControlName="stockNegativo" matTooltip="Gestionar el inventario en Compras y Ventas" aria-label="Gestiona Stock">
+                                        <mat-button-toggle-group formControlName="stockNegativo"
+                                            matTooltip="Gestionar el inventario en Compras y Ventas"
+                                            aria-label="Gestiona Stock">
                                             <mat-button-toggle [value]="false">No</mat-button-toggle>
                                             <mat-button-toggle [value]="true">Si</mat-button-toggle>
                                         </mat-button-toggle-group>
                                     </div>
                                 </div>
-                            </div> 
-                        </div>  
+                            </div>
+                        </div>
 
                         <!-- EXISTENCIA -->
                         <div class="col-sm-3">
@@ -58,14 +61,12 @@
                                     <mat-label>
                                         Existencias
                                     </mat-label>
-                                    <input
-                                    matInput
-                                    placeholder="0"
-                                    [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
-                                    formControlName="stock"/>
+                                    <input matInput placeholder="0"
+                                        [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
+                                        formControlName="stock" />
                                 </mat-form-field>
                             </div>
-                        </div> 
+                        </div>
 
                         <!-- FILA MINIMO Y MAXIMO -->
                         <div class="row">
@@ -79,14 +80,12 @@
                                         <mat-label>
                                             Stock Mínimo
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        placeholder="0"
-                                        [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
-                                        formControlName="stkMinimo"/>
+                                        <input matInput placeholder="0"
+                                            [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
+                                            formControlName="stkMinimo" />
                                     </mat-form-field>
                                 </div>
-                            </div>  
+                            </div>
                             <!-- MAXIMO -->
                             <div class="col-sm-3">
                                 <div class="mb-25">
@@ -97,22 +96,20 @@
                                         <mat-label>
                                             Stock Máximo
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        placeholder="0"
-                                        [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
-                                        formControlName="stkMaximo"/>
+                                        <input matInput placeholder="0"
+                                            [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3 }"
+                                            formControlName="stkMaximo" />
                                     </mat-form-field>
                                 </div>
-                            </div>                                
+                            </div>
                         </div>
-                        
+
                     </div>
                 </div>
 
-                
 
-            <!-- UBICACION -->
+
+                <!-- UBICACION -->
                 <div class="col-lg-6">
                     <h5 class="title mt-0">
                         Unidades de Medida
@@ -125,20 +122,18 @@
                             <div class="col-sm-3">
                                 <div class="mb-25">
                                     <label class="main-label d-block lh-1 text-black">
-                                       {{txtUnidad}}
+                                        {{txtUnidad}}
                                     </label>
                                     <mat-form-field>
                                         <mat-label>
-                                           {{txtUnidad}}
+                                            {{txtUnidad}}
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        formControlName="unidVenta"/>
+                                        <input matInput formControlName="unidVenta" />
                                     </mat-form-field>
                                 </div>
-                            </div>  
+                            </div>
                             <!-- UNIDAD COMPRA -->
-                            <div class="col-sm-3"  *ngIf="esVisible('unidCompra')">
+                            <div class="col-sm-3" *ngIf="esVisible('unidCompra')">
                                 <div class="mb-25">
                                     <label class="main-label d-block lh-1 text-black">
                                         Unidad Compra
@@ -147,16 +142,14 @@
                                         <mat-label>
                                             Unidad Compra
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        formControlName="unidCompra"/>
+                                        <input matInput formControlName="unidCompra" />
                                     </mat-form-field>
                                 </div>
-                            </div>                                
+                            </div>
                         </div>
 
                         <!-- FACTOR -->
-                        <div class="col-sm-3"  *ngIf="esVisible('unidCompra')">
+                        <div class="col-sm-3" *ngIf="esVisible('unidCompra')">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Factor de Conversión
@@ -165,15 +158,14 @@
                                     <mat-label>
                                         Factor Unidad
                                     </mat-label>
-                                    <input
-                                    matInput
-                                    matTooltip="Factor de Conversión entre las Unidades de Compra y Venta "
-                                    placeholder="0"
-                                    [currencyMask]="{prefix: '', thousands: '.', decimal: ',', precision: 6 }"
-                                    formControlName="factor"/>
+                                    <input matInput
+                                        matTooltip="Factor de Conversión entre las Unidades de Compra y Venta "
+                                        placeholder="0"
+                                        [currencyMask]="{prefix: '', thousands: '.', decimal: ',', precision: 6 }"
+                                        formControlName="factor" />
                                 </mat-form-field>
                             </div>
-                        </div>                         
+                        </div>
                     </div>
 
                     <!-- UBICACION -->
@@ -194,12 +186,10 @@
                                         <mat-label>
                                             Peso
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        formControlName="peso"/>
+                                        <input matInput formControlName="peso" />
                                     </mat-form-field>
                                 </div>
-                            </div>  
+                            </div>
 
                             <!-- DIMENSION -->
                             <div class="col-sm-3">
@@ -211,16 +201,14 @@
                                         <mat-label>
                                             Dimensión
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        formControlName="volumen"/>
+                                        <input matInput formControlName="volumen" />
                                     </mat-form-field>
                                 </div>
-                            </div>    
-                        </div>         
+                            </div>
+                        </div>
 
-                       <!-- UBICACION -->
-                       <div class="col-sm-8">
+                        <!-- UBICACION -->
+                        <div class="col-sm-8">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     Ubicación
@@ -229,14 +217,12 @@
                                     <mat-label>
                                         Ubicación
                                     </mat-label>
-                                    <textarea
-                                        matInput
-                                        formControlName="ubicacion">
+                                    <textarea matInput formControlName="ubicacion">
                                     </textarea>
-                                
+
                                 </mat-form-field>
                             </div>
-                       </div>                                         
+                        </div>
                     </div>
                 </div>
             </div>

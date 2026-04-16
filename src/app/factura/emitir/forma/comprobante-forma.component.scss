@@ -1,0 +1,100 @@
+// factura-forma.component.scss
+// Estilos específicos para el componente de ingreso de factura
+
+:host {
+
+  // Estilos del card principal
+  .edit-product-card {
+
+    // Título: muestra el total
+    .mat-mdc-card-title {
+      font-size: 1.5rem;
+      color: var(--daxaColor);
+      font-weight: 600;
+    }
+
+    // Clase específica para el total más grande
+    .total-grande {
+      font-size: 3rem !important; // Tamaño mucho más grande para el total
+      font-weight: bold !important;
+      color: var(--daxaColor) !important;
+    }
+
+    // Contenido del formulario
+    .mat-mdc-card-content {
+      padding-top: 5px;
+
+      // Estilo general de los campos
+      mat-form-field {
+        border-radius: 5px;
+        padding: 5px;
+
+        // Espaciado interno del input
+        &::ng-deep .mat-mdc-form-field-infix {
+          padding: 0.5rem 0;
+        }
+
+        // Color de la etiqueta (label)
+        &::ng-deep .mat-mdc-form-field-label {
+          color: var(--bodyColor);
+          font-weight: 500;
+          font-size: 16px !important; // Aumentar tamaño de las etiquetas
+        }
+
+        // Quitar flechas de número en inputs de tipo number
+        &::ng-deep input[type="number"]::-webkit-outer-spin-button,
+        &::ng-deep input[type="number"]::-webkit-inner-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+
+        &::ng-deep input[type="number"] {
+          -moz-appearance: textfield;
+          /* Firefox */
+        }
+
+        // Agrandar la letra en los inputs de cantidad y unitario
+        &::ng-deep input[name="codigo"],
+        &::ng-deep input[name="cantidad"],
+        &::ng-deep input[name="unitario"] {
+          font-size: 18px !important; // Letra más grande para código, cantidad y precio
+          font-weight: 500;
+        }
+      }
+
+      // Estilo de la etiqueta personalizada encima del campo
+      .main-label {
+        font-size: 16px !important; // Tamaño aumentado para las etiquetas
+        font-weight: 500;
+        color: var(--blackColor);
+        display: block;
+        margin-bottom: 4px;
+      }
+    }
+  }
+
+  // Contenedor de inputs en línea
+  .d-flex.flex-nowrap {
+    flex-wrap: wrap;
+    gap: 15px;
+
+    // Anchos mínimos para evitar colapso
+    .min-width-200 {
+      min-width: 200px;
+    }
+
+    .min-width-120 {
+      min-width: 120px;
+    }
+
+    // Asegura que el campo de descripción tome el espacio disponible
+    .flex-grow-1 {
+      flex: 1 1 200px;
+    }
+  }
+
+  // Espaciado vertical (usado: mb-25)
+  .mb-25 {
+    margin-bottom: 25px !important;
+  }
+}

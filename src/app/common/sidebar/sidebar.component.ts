@@ -3,14 +3,16 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { RouterLink, RouterLinkActive, RouterModule } from '@angular/router';
 import { ToggleService } from './toggle.service';
-import { NgClass } from '@angular/common';
+import { NgClass, NgIf } from '@angular/common';
 import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 
 import { version } from '@base/package.json'
+import { MatDividerModule } from '@angular/material/divider';
+import { environment } from '@base/src/environments/environment';
 
 @Component({
     selector: 'app-sidebar',
-    imports: [NgScrollbarModule, MatExpansionModule, RouterLinkActive, RouterModule, RouterLink, NgClass],
+    imports: [NgScrollbarModule, MatExpansionModule, MatDividerModule, RouterLinkActive, RouterModule, RouterLink, NgClass, NgIf],
     templateUrl: './sidebar.component.html',
     styleUrl: './sidebar.component.scss'
 })
@@ -24,6 +26,9 @@ export class SidebarComponent {
 
     // Version
     appVersion: string = version
+
+    // Environment
+    enProduccion: boolean = environment.production
 
     constructor(
         private toggleService: ToggleService,

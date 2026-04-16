@@ -1,0 +1,174 @@
+<h2 mat-dialog-title>
+    <mat-icon class="mr-10">person</mat-icon>
+    Datos del Cliente
+</h2>
+
+<mat-dialog-content>
+    <form [formGroup]="clienteForm" (keydown.enter)="onFormEnter($event)">
+        <div class="row">
+            <!-- Columna CUIT -->
+            <div class="col-md-6">
+
+                <!-- CUIT / DNI -->
+                <div class="mb-20">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        CUIT / DNI del Cliente
+                    </label>
+                    <app-cliente-busqueda [label]="'CUIT / DNI del Cliente'" [placeholder]="'Ingrese CUIT o DNI...'"
+                        [required]="true" [cuitInicial]="clienteForm.get('cuit')?.value ?? null" [flagFactura]="true"
+                        (cuitFormateado)="onCuitFormateado($event)" (error)="onClienteError($event)"
+                        (clienteDuplicadoId)="onClienteDuplicadoId($event)">
+                    </app-cliente-busqueda>
+                </div>
+            </div>
+            <!-- Columna IVA -->
+            <div class="col-md-6">
+                <!-- Condición IVA -->
+                <div class="mb-20">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Condición IVA
+                    </label>
+                    <mat-form-field class="w-100">
+                        <mat-select placeholder="Seleccionar" formControlName="iva">
+                            <mat-option *ngFor="let resp of responsables" [value]="resp.cod">
+                                {{ resp.nombre }}
+                            </mat-option>
+                        </mat-select>
+                        <mat-error *ngIf="clienteForm.get('iva')?.hasError('required')">
+                            La condición IVA es obligatoria
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Columna Nombre -->
+            <div class="col-md-6">
+                <!-- Nombres (Persona Física) -->
+                <div class="mb-20" *ngIf="!esEmpresa">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Nombres
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput placeholder="Nombres" formControlName="nombres">
+                        <mat-error *ngIf="clienteForm.get('nombres')?.hasError('required')">
+                            Los nombres son requeridos
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+            <!-- Columna Apellido -->
+            <div class="col-md-6">
+                <!-- Apellido (Persona Física) -->
+                <div class="mb-20" *ngIf="!esEmpresa">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Apellido
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput placeholder="Apellido" formControlName="apellido">
+                        <mat-error *ngIf="clienteForm.get('apellido')?.hasError('required')">
+                            El apellido es requerido
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+            <!-- Columna Empresa -->
+            <div class="col-md-12">
+                <!-- Empresa (Persona Jurídica) -->
+                <div class="mb-20" *ngIf="esEmpresa">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Empresa
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput placeholder="Razón Social" formControlName="empresa">
+                        <mat-error *ngIf="clienteForm.get('empresa')?.hasError('required')">
+                            El nombre de la empresa es requerido
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Columna Izquierda -->
+            <div class="col-md-6">
+                <!-- Email -->
+                <div class="mb-20">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Email
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput type="email" placeholder="Email" formControlName="email">
+                        <mat-error *ngIf="clienteForm.get('email')?.hasError('email')">
+                            Email inválido
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- domicilio -->
+                <div class="mb-20">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        domicilio
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput placeholder="domicilio y número" formControlName="domicilio">
+                    </mat-form-field>
+                </div>
+
+                <!-- Provincia -->
+                <div class="mb-20">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Provincia
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput placeholder="Provincia" formControlName="provincia">
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Columna Derecha  -->
+            <div class="col-md-6">
+                <!-- Teléfono -->
+                <div class="mb-20">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Teléfono
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput placeholder="Teléfono" formControlName="telefono">
+                    </mat-form-field>
+                </div>
+
+                <!-- Ciudad -->
+                <div class="mb-20">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Ciudad
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput placeholder="Ciudad" formControlName="ciudad">
+                    </mat-form-field>
+                </div>
+
+                <!-- Código Postal -->
+                <div class="mb-20">
+                    <label class="main-label d-block lh-1 text-black mb-1">
+                        Código Postal
+                    </label>
+                    <mat-form-field class="w-100">
+                        <input matInput placeholder="Código Postal" formControlName="codPostal">
+                    </mat-form-field>
+                </div>
+            </div>
+
+        </div>
+
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="d-flex justify-content-between">
+    <button mat-button (click)="cancelar()" class="daxa">
+        <mat-icon>cancel</mat-icon>
+        sin Cliente
+    </button>
+
+    <button mat-raised-button color="primary" (click)="guardar()" [disabled]="clienteForm.invalid" class="daxa">
+        <mat-icon>check_circle</mat-icon>
+        Aceptar
+    </button>
+</mat-dialog-actions>

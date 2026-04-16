@@ -1,0 +1,19 @@
+<!-- stock/clientes-form/form-gral/chips-with-input/clientes-chips.component.html -->
+
+<mat-form-field>
+    <mat-label>Etiquetas</mat-label>
+    <mat-chip-grid #chipGrid aria-label="Ingrese etiquetas">
+        @for (etiqueta of etiquetas; track etiqueta) {
+        <mat-chip-row (removed)="remove(etiqueta)" [editable]="true" (edited)="edit(etiqueta, $event)"
+            [aria-description]="'pulse enter para editar ' + etiqueta.nombre">
+            {{etiqueta.nombre}}
+            <button matChipRemove [attr.aria-label]="'remover ' + etiqueta.nombre">
+                <mat-icon>cancel</mat-icon>
+            </button>
+        </mat-chip-row>
+        }
+        <input placeholder="nueva etiqueta..." [matChipInputFor]="chipGrid"
+            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="addOnBlur"
+            (matChipInputTokenEnd)="add($event)" />
+    </mat-chip-grid>
+</mat-form-field>

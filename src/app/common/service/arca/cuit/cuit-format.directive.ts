@@ -1,4 +1,4 @@
-// directives/cuit-format.directive.ts
+// common/service/arca/cuit/cuit-format.directive.ts
 import { Directive, ElementRef, HostListener, Renderer2, inject } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
@@ -13,7 +13,7 @@ export class CuitFormatDirective {
   constructor(
     private el: ElementRef,
     private renderer: Renderer2
-  ) {}
+  ) { }
 
   @HostListener('input', ['$event'])
   onInput(event: InputEvent) {

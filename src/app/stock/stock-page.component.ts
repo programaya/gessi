@@ -1,3 +1,5 @@
+// File: src/app/stock/stock-page.component.ts
+
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
@@ -7,4 +9,4 @@ import { RouterOutlet } from '@angular/router';
     templateUrl: './stock-page.component.html',
     styleUrl: './stock-page.component.scss'
 })
-export class StockPageComponent {}
+export class StockPageComponent { }

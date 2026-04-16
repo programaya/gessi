@@ -1,0 +1,11 @@
+<div class="floating-btn-container">
+    <button mat-fab (click)="procesar()" class="daxa settings-btn"
+        [class.component-rtl-enabled]="themeService.isRTLEnabled()" matTooltip="Emite Factura"
+        matTooltipPosition="right" tooltipClass="high-z-tooltip">
+
+        <!-- Texto interno -->
+        <span class="btn-text">EMITIR</span>
+        <mat-icon>send</mat-icon>
+
+    </button>
+</div>

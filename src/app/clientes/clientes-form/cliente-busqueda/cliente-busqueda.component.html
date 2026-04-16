@@ -1,0 +1,95 @@
+<!-- Búsqueda principal -->
+<div class="cliente-busqueda-container">
+    <mat-form-field class="w-100">
+        <mat-label>
+            {{ label }}
+        </mat-label>
+        <input matInput #cuitInput [formControl]="cuitControl" [placeholder]="placeholder" (keydown.enter)="onEnter()"
+            (blur)="onBlur()" (keypress)="onKeyPress($event)" autocomplete="off" />
+
+        <!-- Spinner de búsqueda -->
+        <mat-spinner matSuffix diameter="20" *ngIf="searching" class="search-spinner"></mat-spinner>
+
+        <!-- Botón limpiar -->
+        <button mat-icon-button matSuffix *ngIf="!searching && cuitControl.value" (click)="clearSearch()"
+            class="clear-button">
+            <mat-icon>close</mat-icon>
+        </button>
+
+        <!-- Mensaje de error -->
+        <mat-error *ngIf="cuitControl.hasError('required')">
+            Este campo es requerido
+        </mat-error>
+        <mat-error *ngIf="searchError && !cuitControl.hasError('required')">
+            {{ searchError }}
+        </mat-error>
+    </mat-form-field>
+
+    <!-- Resultado encontrado -->
+    <div *ngIf="clienteEncontrado" class="cliente-resultado">
+        <div class="resultado-header">
+            <div class="header-icon">
+                <mat-icon class="icon-success">check_circle</mat-icon>
+            </div>
+            <!-- <div class="header-info">
+                <h5 class="cliente-nombre">
+                    {{ getNombreCompleto() }}
+                </h5>
+                <div class="cliente-detalles">
+                    <span class="detalle-item">
+                        <strong>{{ getTipoDocumento() }}:</strong>
+                        {{ clienteEncontrado!.numeroDocumento }}
+                    </span>
+                    <span class="detalle-item estado-badge" [class.activo]="esActivo()">
+                        {{ getEstado() }}
+                    </span>
+                </div>
+            </div> -->
+        </div>
+
+        <!-- <div class="resultado-datos">
+            <div class="dato-row">
+                <span class="dato-label">Condición IVA:</span>
+                <span class="dato-value">{{ getCondicionIVA() }}</span>
+            </div>
+
+            <div class="dato-row">
+                <span class="dato-label">Domicilio:</span>
+                <span class="dato-value">{{ getDomicilio() }}</span>
+            </div>
+
+            <div *ngIf="clienteEncontrado?.actividades?.length" class="dato-row">
+                <span class="dato-label">Actividad Principal:</span>
+                <span class="dato-value">
+                    {{ clienteEncontrado!.actividades![0].descripcion }}
+                </span>
+            </div>
+
+            <div *ngIf="clienteEncontrado?.impuestos?.length" class="dato-row">
+                <span class="dato-label">Impuestos:</span>
+                <span class="dato-value">
+                    {{ clienteEncontrado!.impuestos!.length }} registrado(s)
+                </span>
+            </div>
+        </div> -->
+    </div>
+
+    <!-- Mensaje de búsqueda en progreso -->
+    <div *ngIf="searching && !clienteEncontrado" class="buscando-indicator">
+        <div class="spinner-container">
+            <mat-spinner diameter="24"></mat-spinner>
+        </div>
+        <span class="buscando-texto">Buscando en ARCA...</span>
+    </div>
+
+    <!-- Mensaje sin resultados -->
+    <!-- <div *ngIf="!searching && !clienteEncontrado && searchControl.value && !searchError" class="sin-resultados">
+        <div class="sin-resultados-icon">
+            <mat-icon>warning</mat-icon>
+        </div>
+        <div class="sin-resultados-texto">
+            <p>No se encontró ningún contribuyente con ese documento</p>
+            <small>Verifique el número e intente nuevamente</small>
+        </div>
+    </div> -->
+</div>

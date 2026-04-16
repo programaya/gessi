@@ -8,7 +8,7 @@ class ArcaError extends Error {
     cause;
     constructor(message, code, details, cause) {
         super(message);
-        this.name = 'ArcaError';
+        this.name = "ArcaError";
         this.code = code;
         this.details = details;
         this.cause = cause;

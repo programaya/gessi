@@ -1,12 +1,12 @@
+<!-- stock/productos-form/form-precio/productos-form-precio.component.html -->
 
 <!-- Edit Perfil -->
-<mat-card 
-    class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
+<mat-card class="daxa-card edit-product-card mb-25 border-radius bg-white border-none d-block">
     <mat-card-content>
         <form [formGroup]="datoGroup">
             <div class="row">
 
-            <!-- PUBLICO -->
+                <!-- PUBLICO -->
                 <div class="col-lg-6">
                     <h5 class="title mt-0" *ngIf="esVisible('precioPublico')">
                         Precios de Venta
@@ -37,17 +37,19 @@
                                         Cambio Precio con Compra
                                     </mat-label>
                                     <div>
-                                        <mat-button-toggle-group formControlName="actualizaPrecio" matTooltip="Actualiza Precios y Costos con la Compra" aria-label="Actualiza">
+                                        <mat-button-toggle-group formControlName="actualizaPrecio"
+                                            matTooltip="Actualiza Precios y Costos con la Compra"
+                                            aria-label="Actualiza">
                                             <mat-button-toggle [value]="false">No</mat-button-toggle>
                                             <mat-button-toggle [value]="true">Si</mat-button-toggle>
                                         </mat-button-toggle-group>
                                     </div>
                                 </div>
                             </div>
-                        </div>    
+                        </div>
 
                         <!-- FILA PRECIO PUBLICO Y MARGEN PUBLICO -->
-                        <div class="row" *ngIf="esVisible('precioPublico')" >
+                        <div class="row" *ngIf="esVisible('precioPublico')">
                             <!-- PUBLICO -->
                             <div class="col-sm-3">
                                 <div class="mb-25">
@@ -58,14 +60,12 @@
                                         <mat-label>
                                             Precio Público
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        placeholder="$0.00"
-                                        [currencyMask]="{ thousands: '.', decimal: ',' }"
-                                        formControlName="precioPublico"/>
+                                        <input matInput placeholder="$0.00"
+                                            [currencyMask]="{ thousands: '.', decimal: ',' }"
+                                            formControlName="precioPublico" />
                                     </mat-form-field>
                                 </div>
-                            </div>  
+                            </div>
                             <!-- MARGEN PUBLICO -->
                             <div class="col-sm-3">
                                 <div class="mb-25">
@@ -76,14 +76,12 @@
                                         <mat-label>
                                             Margen Público
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        placeholder="% 0.00"
-                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                        formControlName="margenPublico"/>
+                                        <input matInput placeholder="% 0.00"
+                                            [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                            formControlName="margenPublico" />
                                     </mat-form-field>
                                 </div>
-                            </div>                                
+                            </div>
                         </div>
 
                         <!-- FILA PRECIO CON DESCUENTO Y PROCENTAJE DESCUENTO -->
@@ -94,19 +92,16 @@
                                     <label class="main-label d-block lh-1 text-black">
                                         Precio con Descuento
                                     </label>
-                                    <mat-form-field >
+                                    <mat-form-field>
                                         <mat-label>
                                             Precio con Descuento
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        placeholder="$ 0.00"
-                                        [currencyMask]="{ thousands: '.', decimal: ',' }"
-                                        formControlName="publicoConDescuento" 
-                                        [readonly]="true"/>
+                                        <input matInput placeholder="$ 0.00"
+                                            [currencyMask]="{ thousands: '.', decimal: ',' }"
+                                            formControlName="publicoConDescuento" [readonly]="true" />
                                     </mat-form-field>
                                 </div>
-                            </div>  
+                            </div>
                             <!-- PROCENTAJE DESCUENTO -->
                             <div class="col-sm-3">
                                 <div class="mb-25">
@@ -117,15 +112,12 @@
                                         <mat-label>
                                             Descuento Máximo
                                         </mat-label>
-                                        <input
-                                        matInput
-                                        matTooltip="Descuento Máximo Permitido"
-                                        placeholder="% 0.00"
-                                        [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
-                                        formControlName="descuentoMaximo"/>
+                                        <input matInput matTooltip="Descuento Máximo Permitido" placeholder="% 0.00"
+                                            [currencyMask]="{prefix: '% ',  thousands: '.', decimal: ',' }"
+                                            formControlName="descuentoMaximo" />
                                     </mat-form-field>
                                 </div>
-                            </div>                                
+                            </div>
                         </div>
 
                         <!-- MAYORISTA -->
@@ -134,45 +126,43 @@
                                 <mat-slide-toggle formControlName="mayorista">Precio Mayorista</mat-slide-toggle>
                             </div>
                         </div>
-                        
+
                         <!-- FILA PRECIO xMAYOR Y MARGEN xMAYOR -->
                         <div class="row" *ngIf="esVisible('precioPublico')">
                             <!-- xMAYOR -->
                             <div class="col-sm-3">
-                                <div class="mb-25" *ngIf="datoGroup.get('mayorista')?.value && esVisible('precioxMayor')">
+                                <div class="mb-25"
+                                    *ngIf="datoGroup.get('mayorista')?.value && esVisible('precioxMayor')">
                                     <label class="main-label d-block lh-1 text-black">
                                         Precio Mayorista
-                                    </label>      
+                                    </label>
                                     <mat-form-field>
                                         <mat-label>
                                             Precio Mayorista
                                         </mat-label>
-                                        <input
-                                            matInput
-                                            placeholder="$0.00"
+                                        <input matInput placeholder="$0.00"
                                             [currencyMask]="{ thousands: '.', decimal: ',' }"
-                                            formControlName="precioxMayor"/>
+                                            formControlName="precioxMayor" />
                                     </mat-form-field>
                                 </div>
-                            </div>  
+                            </div>
                             <!-- MARGEN xMAYOR -->
                             <div class="col-sm-3">
-                                <div class="mb-25" *ngIf="datoGroup.get('mayorista')?.value && esVisible('margenxMayor')">
+                                <div class="mb-25"
+                                    *ngIf="datoGroup.get('mayorista')?.value && esVisible('margenxMayor')">
                                     <label class="main-label d-block lh-1 text-black">
                                         Margen Mayorista
-                                    </label>      
+                                    </label>
                                     <mat-form-field>
                                         <mat-label>
                                             Margen Mayorista
                                         </mat-label>
-                                        <input
-                                            matInput
-                                            placeholder="% 0.00"
+                                        <input matInput placeholder="% 0.00"
                                             [currencyMask]="{prefix: '% ', thousands: '.', decimal: ',' }"
-                                            formControlName="margenxMayor"/>
+                                            formControlName="margenxMayor" />
                                     </mat-form-field>
                                 </div>
-                            </div>                          
+                            </div>
                         </div>
 
                         <!-- CANTIDAD MINIMA p/MAYORISTA -->
@@ -180,31 +170,29 @@
                             <div class="mb-25" *ngIf="datoGroup.get('mayorista')?.value && esVisible('minimoxMayor')">
                                 <label class="main-label d-block lh-1 text-black">
                                     Cantidad Mínima
-                                </label>      
+                                </label>
                                 <mat-form-field>
                                     <mat-label>
                                         Cantidad Mínima
-                                    </mat-label>      
-                                    <input
-                                        matInput
-                                        placeholder="0"
+                                    </mat-label>
+                                    <input matInput placeholder="0"
                                         [currencyMask]="{prefix: '', allowNegative: true, thousands: '.', decimal: ',', precision: 3}"
-                                        formControlName="minimoxMayor"/>
+                                        formControlName="minimoxMayor" />
                                 </mat-form-field>
                             </div>
-                        </div>                     
+                        </div>
                     </div>
                 </div>
-                
 
-            <!-- COSTOS -->
+
+                <!-- COSTOS -->
                 <div class="col-lg-6">
                     <h5 class="title mt-0">
                         Costos
                     </h5>
                     <div class="col">
 
-                        <div class="row" *ngIf="esVisible('costoProducto')">   
+                        <div class="row" *ngIf="esVisible('costoProducto')">
                             <!-- COSTO PRODUCTO -->
                             <div class="col-sm-3">
                                 <div class="mb-25">
@@ -213,13 +201,10 @@
                                     </label>
                                     <mat-form-field>
                                         <mat-label>{{txtCostoProducto}}</mat-label>
-                                        <input
-                                            matInput
-                                            placeholder="$ 0.00"
+                                        <input matInput placeholder="$ 0.00"
                                             [currencyMask]="{ thousands: '.', decimal: ',' }"
-                                            formControlName="costoProducto"
-                                            [readonly]="soloLectura('costoProducto')"
-                                            [required]="esObligatorio('costoProducto')"/>
+                                            formControlName="costoProducto" [readonly]="soloLectura('costoProducto')"
+                                            [required]="esObligatorio('costoProducto')" />
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -229,34 +214,29 @@
                                 <div class="mb-25">
                                     <label class="main-label d-block lh-1 text-black">
                                         {{txtCostoAdicional}}
-                                    </label>    
-                                        <mat-form-field>
+                                    </label>
+                                    <mat-form-field>
                                         <mat-label>{{txtCostoAdicional}}</mat-label>
-                                        <input
-                                            matInput
-                                            placeholder="$ 0.00"
+                                        <input matInput placeholder="$ 0.00"
                                             [currencyMask]="{ thousands: '.', decimal: ',' }"
-                                            formControlName="costoAdicional"
-                                            [readonly]="soloLectura('costoAdicional')"
-                                            [required]="esObligatorio('costoAdicional')"/>
+                                            formControlName="costoAdicional" [readonly]="soloLectura('costoAdicional')"
+                                            [required]="esObligatorio('costoAdicional')" />
                                     </mat-form-field>
                                 </div>
                             </div>
-                        </div>    
+                        </div>
 
                         <!-- COSTO TOTAL -->
                         <div class="col-sm-3">
                             <div class="mb-25">
                                 <label class="main-label d-block lh-1 text-black">
                                     {{txtCostoTotal}}
-                                 </label>
+                                </label>
                                 <mat-form-field>
                                     <mat-label>{{txtCostoTotal}}</mat-label>
-                                    <input
-                                        matInput
-                                        placeholder="$ 0.00"
+                                    <input matInput placeholder="$ 0.00"
                                         [currencyMask]="{ thousands: '.', decimal: ',' }"
-                                        formControlName="costoTotal"/>
+                                        formControlName="costoTotal" />
                                 </mat-form-field>
                             </div>
                         </div>
@@ -269,13 +249,10 @@
                                 </label>
                                 <mat-form-field>
                                     <mat-label>Costo Promedio</mat-label>
-                                    <input
-                                        matInput
-                                        placeholder="$ 0.00"
+                                    <input matInput placeholder="$ 0.00"
                                         [currencyMask]="{ thousands: '.', decimal: ',' }"
-                                        formControlName="costoPromedio"
-                                        [readonly]="soloLectura('costoPromedio')"
-                                        [required]="esObligatorio('costoPromedio')"/>
+                                        formControlName="costoPromedio" [readonly]="soloLectura('costoPromedio')"
+                                        [required]="esObligatorio('costoPromedio')" />
                                 </mat-form-field>
                             </div>
                         </div>

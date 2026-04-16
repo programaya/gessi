@@ -1,5 +1,5 @@
 
-// productos-form-gral.component.ts
+// stock/productos-form/form-gral/productos-form-gral.component.ts
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NgIf, CommonModule } from '@angular/common';
@@ -16,11 +16,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
-
 import { RouterLink } from '@angular/router';
+import { EnterToTabDirective } from '@serv/directiva/enter-to-tab.directive'
 
 //Datos
-import { Producto  } from '@dbTabla/producto.model'
+import { Producto } from '@dbTabla/producto.model'
 import { ProductosFormService } from '../productos.form.service';
 import { ProductosChipsComponent, Etiqueta } from './chips-with-input/productos-chips.component';
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
@@ -28,29 +28,31 @@ import { TipoService } from '../../share/tipo/tipo-stock.service';
 import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../share/tipo/tipo-stock.modelo';
 
 @Component({
-selector: 'app-tab-gral-product',
-standalone: true,
-imports: [
-   RouterLink,
-   ReactiveFormsModule,
-   NgIf,
-   CommonModule,
+   selector: 'app-tab-gral-product',
+   standalone: true,
+   imports: [
+      RouterLink,
+      ReactiveFormsModule,
+      NgIf,
+      CommonModule,
 
-   // Material
-   MatTabsModule,
-   MatCardModule,
-   MatButtonModule,
-   MatFormFieldModule,
-   MatInputModule,
-   MatSelectModule,
-   MatButtonToggleModule,
-   MatSlideToggleModule,
+      EnterToTabDirective,
 
-   ProductosChipsComponent, // Asegúrate de importar el componente que define Etiqueta
+      // Material
+      MatTabsModule,
+      MatCardModule,
+      MatButtonModule,
+      MatFormFieldModule,
+      MatInputModule,
+      MatSelectModule,
+      MatButtonToggleModule,
+      MatSlideToggleModule,
 
-],
-templateUrl: './productos-form-gral.component.html',
-styleUrl: './productos-form-gral.component.scss'
+      ProductosChipsComponent, // Asegúrate de importar el componente que define Etiqueta
+
+   ],
+   templateUrl: './productos-form-gral.component.html',
+   styleUrl: './productos-form-gral.component.scss'
 })
 
 export class ProductosFormGralComponent implements OnInit, OnDestroy {
@@ -85,10 +87,10 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    subcategoriaSeleccionada: string = '';
 
    // Datos Balanza
-   eanBalanza:  boolean = false     
-   balanzaUnid: boolean = false     
-   pesoGr:      boolean = false
-   inactivo:    boolean = false
+   eanBalanza: boolean = false
+   balanzaUnid: boolean = false
+   pesoGr: boolean = true
+   inactivo: boolean = false
 
    // Balanza la visibilidad
    mostrarBalanzaUnid: boolean = false;
@@ -123,20 +125,20 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
 
       // Cambios en el form
       this._productoCambio = this.#formService.producto$
-                              .pipe(rxjsTakeUntil(this._unsubscribeAll))
-                              .subscribe(producto => {
-    //     console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+         .pipe(rxjsTakeUntil(this._unsubscribeAll))
+         .subscribe(producto => {
+            //     console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
 
-         // Datos
-         if (producto.datos) {
-            this.eanBalanza = this.#tipoService.tieneDatoPorNombre(producto.datos, 'eanBalanza');
-            this.balanzaUnid = this.#tipoService.tieneDatoPorNombre(producto.datos, 'balanzaUnid');
-            this.pesoGr = this.#tipoService.tieneDatoPorNombre(producto.datos, 'pesoGr');
-            this.inactivo = this.#tipoService.tieneDatoPorNombre(producto.datos, 'inactivo');
-         }
+            // Datos
+            if (producto.datos) {
+               this.eanBalanza = this.#tipoService.tieneDatoPorNombre(producto.datos, 'eanBalanza');
+               this.balanzaUnid = this.#tipoService.tieneDatoPorNombre(producto.datos, 'balanzaUnid');
+               this.pesoGr = this.#tipoService.tieneDatoPorNombre(producto.datos, 'pesoGr');
+               this.inactivo = this.#tipoService.tieneDatoPorNombre(producto.datos, 'inactivo');
+            }
 
-      });
-      
+         });
+
       //this.inicializaForm()
       this.construyeForm()
    }
@@ -154,7 +156,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
 
    ngOnDestroy(): void {
       this._formValidationSub?.unsubscribe();
-   
+
       this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
    }
@@ -179,7 +181,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    //    });
    // }
 
-   construyeForm(){
+   construyeForm() {
       const datosActuales = this.#formService.getProducto();
       this.datosProducto = datosActuales;
 
@@ -195,10 +197,10 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
       if (categoriaInicial) {
          const cat = this.categorias.find(c => c.id === categoriaInicial);
          if (cat && cat.subcategorias) {
-             this.subcategorias = cat.subcategorias;
-             if (subcategoriaInicial && !this.subcategorias.includes(subcategoriaInicial)) {
-                 subcategoriaInicial = '';
-             }
+            this.subcategorias = cat.subcategorias;
+            if (subcategoriaInicial && !this.subcategorias.includes(subcategoriaInicial)) {
+               subcategoriaInicial = '';
+            }
          }
       }
 
@@ -206,7 +208,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
       let eanInicial = datosActuales.ean || '';
       const eanBalanzaInicial = this.eanBalanza; // Usar el valor obtenido del servicio
       if (eanBalanzaInicial) {
-         // Si es para balanza, formatear el EAN a 6 dígitos
+         // Si es para balanza, formatear el EAN a 5 dígitos
          eanInicial = this._formatEanForBalanza(eanInicial);
       }
 
@@ -215,22 +217,22 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          // Si el form se reconstruye, desregistrar el anterior para evitar fugas
          this._formValidationSub?.unsubscribe();
          this.#formService.desRegistrarForm('gral');
-         
+
          this.datoGroup.reset();
       }
 
       this.datoGroup = this.#fb.group({
-         nombre:        [datosActuales.nombre || '', Validators.required],
-         sku:           [datosActuales.sku || '', Validators.required],
-         ean:           [eanInicial, eanBalanzaInicial ? [Validators.required] : null], // Validación condicional
-         etiquetas:     [etiquetasIniciales], // Ahora es del tipo correcto
-         descripcion:   [datosActuales.descripcion || ''],
-         categoria:     [categoriaInicial],
-         subcategoria:  [{value: subcategoriaInicial, disabled: !categoriaInicial}],
-         inactivo:      [this.inactivo || false],
-         eanBalanza:    [eanBalanzaInicial || false],
-         balanzaUnid:   [this.balanzaUnid || false],
-         pesoGr:        [this.pesoGr || false],
+         nombre: [datosActuales.nombre || '', Validators.required],
+         sku: [datosActuales.sku || '', Validators.required],
+         ean: [eanInicial, eanBalanzaInicial ? [Validators.required] : null], // Validación condicional
+         etiquetas: [etiquetasIniciales], // Ahora es del tipo correcto
+         descripcion: [datosActuales.descripcion || ''],
+         categoria: [categoriaInicial],
+         subcategoria: [{ value: subcategoriaInicial, disabled: !categoriaInicial }],
+         inactivo: [this.inactivo || false],
+         eanBalanza: [eanBalanzaInicial || false],
+         balanzaUnid: [this.balanzaUnid || false],
+         pesoGr: [this.pesoGr || true],
       });
 
 
@@ -264,13 +266,13 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
                this._onEanBalanzaChange(value);
                if (!value) { // Si se desactiva eanBalanza, desactivar los otros
                   this.datoGroup.get('balanzaUnid')?.setValue(false, { emitEvent: true });
-                  this.datoGroup.get('pesoGr')?.setValue(false, { emitEvent: true });
+                  this.datoGroup.get('pesoGr')?.setValue(true, { emitEvent: true });
                }
             }
             if (flagName === 'balanzaUnid') {
                this._onBalanzaUnidChange(value);
                if (value) { // Si se activa balanzaUnid, desactivar pesoGr
-                  this.datoGroup.get('pesoGr')?.setValue(false, { emitEvent: true });
+                  this.datoGroup.get('pesoGr')?.setValue(true, { emitEvent: true });
                }
             }
          });
@@ -299,7 +301,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
       });
    }
 
-// ? EAN Balanza ---------------------------------------------------------------
+   // ? EAN Balanza ---------------------------------------------------------------
    private _onEanBalanzaChange(valor: boolean): void {
       this.mostrarBalanzaUnid = valor;
       this.mostrarPesoGr = valor && !this.datoGroup.get('balanzaUnid')?.value;
@@ -311,7 +313,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          // Balanza: obligatorio + validador específico
          eanControl.setValidators([Validators.required, this._eanBalanzaValidator.bind(this)]);
 
-         // Formatear el valor actual a 6 dígitos (solo si es válido)
+         // Formatear el valor actual a 5 dígitos (solo si es válido)
          const raw = eanControl.value;
          if (raw && raw.toString().trim() !== '') {
             const formatted = this._formatEanForBalanza(raw);
@@ -363,8 +365,8 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          return { eanBalanzaCero: true }; // 0 o negativo → inválido
       }
 
-      // Longitud máxima: 6 dígitos (el usuario no puede escribir más de 6)
-      if (value.length > 6) {
+      // Longitud máxima: 5 dígitos (el usuario no puede escribir más de 5)
+      if (value.length > 5) {
          return { eanBalanzaLongInvalida: true };
       }
 
@@ -374,10 +376,10 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    private _onBalanzaUnidChange(valor: boolean): void {
       // pesoGr se muestra solo cuando balanzaUnid es false
       this.mostrarPesoGr = this.mostrarBalanzaUnid && !valor
-      
+
    }
 
-   //Función para formatear EAN a 6 dígitos con ceros a la izquierda
+   //Función para formatear EAN a 5 dígitos con ceros a la izquierda
    private _formatEanForBalanza(value: any): string {
       if (value == null || value === '' || value.toString().trim() === '') {
          return '';
@@ -393,15 +395,15 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
          return ''; // no formatear cero
       }
 
-      if (str.length > 6) {
+      if (str.length > 5) {
          return str; // aunque el validador debería impedirlo
       }
 
-      // Formatear a 6 dígitos con ceros a la izquierda
-      return num.toString().padStart(6, '0');
+      // Formatear a 5 dígitos con ceros a la izquierda
+      return num.toString().padStart(5, '0');
    }
 
-// ? fin EAN Balanza ---------------------------------------------------------------
+   // ? fin EAN Balanza ---------------------------------------------------------------
 
 
    // Añadir la propiedad para acceder al FormControl de etiquetas con el tipo correcto
@@ -425,22 +427,22 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    private _onCategoriaChangeFromForm(categoriaId: string): void {
       // Esta lógica ahora es llamada únicamente desde la suscripción reactiva del formulario.
       if (categoriaId) {
-            const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
-            if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
-               this.subcategorias = categoriaSeleccionada.subcategorias;
-               this.datoGroup.get('subcategoria')?.enable();
-               if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
-                  this.datoGroup.get('subcategoria')?.setValue('');
-               }
-            } else {
-               this.subcategorias = [];
-               this.datoGroup.get('subcategoria')?.disable();
+         const categoriaSeleccionada = this.categorias.find(c => c.id === categoriaId);
+         if (categoriaSeleccionada && categoriaSeleccionada.subcategorias) {
+            this.subcategorias = categoriaSeleccionada.subcategorias;
+            this.datoGroup.get('subcategoria')?.enable();
+            if (!this.subcategorias.includes(this.datoGroup.get('subcategoria')?.value)) {
                this.datoGroup.get('subcategoria')?.setValue('');
             }
-      } else {
+         } else {
             this.subcategorias = [];
             this.datoGroup.get('subcategoria')?.disable();
             this.datoGroup.get('subcategoria')?.setValue('');
+         }
+      } else {
+         this.subcategorias = [];
+         this.datoGroup.get('subcategoria')?.disable();
+         this.datoGroup.get('subcategoria')?.setValue('');
       }
    }
 }
