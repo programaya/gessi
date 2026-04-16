@@ -133,7 +133,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
       console.log('Comprobante actual:', this.comprobanteActual);
 
-
       this._validarFactura();
 
       // 1. Determinar concepto (productos/servicios)

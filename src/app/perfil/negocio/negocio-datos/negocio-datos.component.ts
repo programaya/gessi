@@ -152,7 +152,7 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
     ngOnDestroy(): void {
 
         this.cuentaDatos.fiscal.cuit = this._limpiaCUIT(this.cuentaDatos.fiscal?.cuit || '')
-        console.log('ngOnDestroy - Negocio Datos', this.cuentaDatos.fiscal?.cuit);
+        //     console.log('ngOnDestroy - Negocio Datos', this.cuentaDatos.fiscal?.cuit);
 
         // Datos invalidos
         if (this.datoGroup.invalid) {
@@ -180,10 +180,11 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
         }
 
         // Si hay cambios, salvar
-        if (this._hayCambios()) {
-            console.log('Hay cambios - Negocio Datos', this.cuentaDatos);
-            this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta    
-        }
+        // console.log('Comparando datos para salvar - Negocio Datos', this._hayCambios());
+        // if (this._hayCambios()) {
+        //     console.log('Hay cambios - Negocio Datos', this.cuentaDatos);
+        this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta    
+        //        }
 
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();

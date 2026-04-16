@@ -7,7 +7,7 @@ import { CompItemsService, ItemComprobante } from './comprobante-items.service'
 import { resolverIVA } from '@serv/arca/afip.interfase';
 import { Cuentas } from '@dbTabla/cuenta.model';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
-import { takeUntil } from 'rxjs/operators';
+
 
 @Injectable({
   providedIn: 'root'
@@ -78,9 +78,11 @@ export class ComprobanteEstadoService implements OnDestroy {
 
   // private cuentaSubject = new BehaviorSubject<Cuentas | null>(null);
   // public cuenta$ = this.cuentaSubject.asObservable()
+  public cuentaDatos: Cuentas | null = null;
 
   constructor(
     private _itemsService: CompItemsService,
+    private _usuarioService: DipsUsuarioService
 
   ) {
 
@@ -96,6 +98,11 @@ export class ComprobanteEstadoService implements OnDestroy {
     this.totalSubscription = this._itemsService.total$.subscribe(total => {
       console.log('Total actualizado:', total);
     });
+
+    // Datos de cuenta
+    this._usuarioService.cuenta$.subscribe((cuenta) => {
+      this.cuentaDatos = cuenta
+    })
 
   }
 
@@ -278,87 +285,6 @@ export class ComprobanteEstadoService implements OnDestroy {
   modificarItem(index: number, cantidad?: number, unitario?: number): void {
     this._itemsService.modificaItem(index, cantidad, unitario);
   }
-
-  // === TOTALES  ===
-  // recalcularTotales(): void {
-
-  //   console.log("Recalculando totales...");
-
-  //   const items = this._itemsService.getItemsArray();
-  //   const actual = this.facturaSource.getValue();
-
-  //   // Obtener totales actuales o usar los iniciales
-  //   const totalesActuales = actual.totales || this.facturaInicial.totales!;
-
-  //   if (items.length === 0) {
-  //     this.facturaSource.next({
-  //       ...actual,
-  //       totales: { ...this.facturaInicial.totales! }
-  //     });
-  //     return;
-  //   }
-
-  //   let subtotalNeto = 0;
-  //   let totalDescuentos = 0;
-  //   let totalImpuestosInternos = 0;
-  //   const ivaPorAlicuota: { [key: number]: { base: number; importe: number } } = {};
-
-  //   items.forEach((item: ItemComprobante) => {
-  //     const alicuota = item.ivaPor || 21;
-  //     const descuentoItem = item.descuento || 0;
-  //     const impIntItem = item.impInt || 0;
-
-  //     const baseItem = ((item.cantidad * item.unitario) - descuentoItem)
-
-  //     subtotalNeto += baseItem;
-  //     totalDescuentos += descuentoItem;
-  //     totalImpuestosInternos += impIntItem;
-
-  //     const ivaItem = baseItem * (alicuota / 100);
-
-  //     if (!ivaPorAlicuota[alicuota]) {
-  //       ivaPorAlicuota[alicuota] = { base: 0, importe: 0 };
-  //     }
-  //     ivaPorAlicuota[alicuota].base += baseItem;
-  //     ivaPorAlicuota[alicuota].importe += ivaItem;
-  //   });
-
-  //   const netoIVA = Object.values(ivaPorAlicuota).map(v => this.redondear(v.base));
-  //   const iva = Object.values(ivaPorAlicuota).map(v => this.redondear(v.importe));
-  //   const totalIVA = Object.values(ivaPorAlicuota).reduce((acc, v) => acc + v.importe, 0);
-  //   const totalFinal = subtotalNeto + totalImpuestosInternos + totalIVA;
-
-  //   console.log("=========================")
-  //   console.log(ivaPorAlicuota)
-  //   console.log("netoIVA:", netoIVA)
-  //   console.log("iva:", iva)
-  //   console.log("totalIVA:", totalIVA)
-  //   console.log("subtotalNeto:", subtotalNeto)
-  //   console.log("totalImpuestosInternos:", totalImpuestosInternos)
-  //   console.log("totalDescuentos:", totalDescuentos)
-  //   console.log("totalFinal:", totalFinal)
-  //   console.log("=========================")
-
-  //   // Construir objeto de totales con todos los campos requeridos
-  //   const totalesActualizados: Factura['totales'] = {
-  //     total: this.redondear(totalFinal),
-  //     netoIVA,
-  //     netoIBr: totalesActuales.netoIBr || [],
-  //     iva,
-  //     impInt: this.redondear(totalImpuestosInternos),
-  //     percNac: totalesActuales.percNac || 0,
-  //     percIVA: totalesActuales.percIVA || 0,
-  //     percIBr: totalesActuales.percIBr || 0,
-  //     percMuni: totalesActuales.percMuni || 0,
-  //     descuento: this.redondear(totalDescuentos),
-  //     textDescuento: totalesActuales.textDescuento || ''
-  //   };
-
-  //   this.facturaSource.next({
-  //     ...actual,
-  //     totales: totalesActualizados
-  //   });
-  // }
 
   // === TOTALES ===
   recalcularTotales(): void {
@@ -551,11 +477,6 @@ export class ComprobanteEstadoService implements OnDestroy {
     const idAlicuota: { [key: number]: number } = {
       0: 3, 10.5: 4, 21: 5, 27: 6, 5: 8, 2.5: 9
     };
-
-    console.log("=========================")
-    console.log(ivaMap)
-    console.log("=========================")
-
 
     return Object.entries(ivaMap).map(([alicuota, valores]) => ({
       id: idAlicuota[parseFloat(alicuota)] || 5,
