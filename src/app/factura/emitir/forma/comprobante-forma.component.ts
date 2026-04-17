@@ -519,18 +519,14 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
   private _letraComprobante(cliente: any): string {
     console.log("letra comprobante ******************", this.cuentaDato)
-    //const ivaEmisor = this.cuentaDato.iva;
+    const ivaEmisor = this.cuentaDato.fiscal.iva;
     const ivaCliente = cliente.iva;
 
-    console.log("ivaCliente", ivaCliente)
-
-    // if (ivaEmisor === 1 && ivaCliente === 1) {
-    //   return 'A';
-    // } else if (ivaEmisor === 1 && ivaCliente !== 1) {
-    //   return 'B';
-    // } // todo FALTA M else if (ivaEmisor === 1 && ivaCliente === 3) {
-
-    return 'B';
+    if (ivaEmisor === 1 && ivaCliente === 1) {
+      return 'A';
+    } else {
+      return 'B';
+    } // todo FALTA M else if (ivaEmisor === 1 && ivaCliente === 3) {
 
   }
 

@@ -379,7 +379,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
     console.log("this.comprobanteActual", this.comprobanteActual)
 
-    const cuitOriginal = this.comprobanteActual.cuit || '1';
+    const cuitOriginal = this.comprobanteActual.cliente.cuit || '1';
     const cuitLimpio = cuitOriginal.replace(/\D/g, '');
 
     // Determinar tipo de documento
@@ -510,8 +510,10 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   }
 
   private async _tipoComprobante(): Promise<number> {
+    console.log("determinando tipo de comprobante...", this.comprobanteActual, this.cuentaDatos)
+
     // Obtener datos de la factura actual
-    const cuitCliente = this.comprobanteActual.cuit || null;
+    const cuitCliente = this.comprobanteActual.cliente.ivaCod || null;
     const facturaM = this.cuentaDatos.datos || null;
     const tipo = this._comprobanteEstadoService.getTipo() || 'F';
     const letra = tipo[0];
