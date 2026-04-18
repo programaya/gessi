@@ -29,8 +29,8 @@ class WsfeService {
     ticketService;
     esDemo;
     // URLs oficiales de AFIP
-    WSDL_WSFE_HOMO = 'https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL';
-    WSDL_WSFE_PROD = 'https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL';
+    WSDL_WSFE_HOMO = "https://wswhomo.afip.gov.ar/wsfev1/service.asmx?WSDL";
+    WSDL_WSFE_PROD = "https://servicios1.afip.gov.ar/wsfev1/service.asmx?WSDL";
     /**
      * Constructor del servicio WSFE.
      * @param ticketService - Servicio encargado de obtener el TA (Token y Sign) desde WSAA.
@@ -66,7 +66,7 @@ class WsfeService {
             const auth = {
                 Token: ta.token,
                 Sign: ta.sign,
-                Cuit: Number(this.ticketService['cuit']) // Asegura que sea número
+                Cuit: Number(this.ticketService["cuit"]) // Asegura que sea número
             };
             // 4. Calcular CbteDesde y CbteHasta (AFIP espera 0 si no se conoce)
             const cbteDesde = factura.cbteDesde ? Number(factura.cbteDesde) : 0;
@@ -92,12 +92,12 @@ class WsfeService {
                         ImpOpEx: Number(factura.impOpEx),
                         ImpIVA: Number(factura.impIVA),
                         ImpTrib: Number(factura.impTrib),
-                        FchServDesde: factura.fchServDesde || '',
-                        FchServHasta: factura.fchServHasta || '',
-                        FchVtoPago: factura.fchVtoPago || '',
-                        MonId: factura.monId || 'PES',
+                        FchServDesde: factura.fchServDesde || "",
+                        FchServHasta: factura.fchServHasta || "",
+                        FchVtoPago: factura.fchVtoPago || "",
+                        MonId: factura.monId || "PES",
                         MonCotiz: Number(factura.monCotiz) || 1.0,
-                        CanMisMonExt: factura.CanMisMonExt || 'S',
+                        CanMisMonExt: factura.CanMisMonExt || "S",
                         CondicionIVAReceptorId: Number(factura.CondIVAReceptorId),
                         CondicionIVAReceptorDesc: factura.CondIVAReceptorDesc,
                         // Campos opcionales (solo si tienen valor)
@@ -112,23 +112,23 @@ class WsfeService {
                 }
             };
             // 🔍 Logs útiles para debugging
-            console.log('🔧 [WSFE] Auth:', JSON.stringify(auth, null, 2));
-            console.log('🔧 [WSFE] FeCAEReq:', JSON.stringify(feCAEReq, null, 2));
+            console.log("🔧 [WSFE] Auth:", JSON.stringify(auth, null, 2));
+            console.log("🔧 [WSFE] FeCAEReq:", JSON.stringify(feCAEReq, null, 2));
             // 6. Llamar al método FECAESolicitar del servicio SOAP
             const result = await new Promise((resolve, reject) => {
                 client.FECAESolicitar({ Auth: auth, FeCAEReq: feCAEReq }, (err, res) => {
                     if (err) {
-                        console.error('❌ [WSFE] Error de conexión SOAP:', err);
-                        return reject(new errores_1.ArcaError('Error de conexión con WSFE', 'WSFE_SOAP_ERROR', err.message || 'Error desconocido en SOAP', err));
+                        console.error("❌ [WSFE] Error de conexión SOAP:", err);
+                        return reject(new errores_1.ArcaError("Error de conexión con WSFE", "WSFE_SOAP_ERROR", err.message || "Error desconocido en SOAP", err));
                     }
                     // ✅ Validar si hay un Fault en la respuesta
                     if (res && res.Fault) {
                         const fault = res.Fault;
-                        return reject(new errores_1.ArcaError('Error SOAP en WSFE', 'WSFE_SOAP_FAULT', `${fault.faultcode} - ${fault.faultstring}`));
+                        return reject(new errores_1.ArcaError("Error SOAP en WSFE", "WSFE_SOAP_FAULT", `${fault.faultcode} - ${fault.faultstring}`));
                     }
                     // Validar que la respuesta tenga el resultado esperado
                     if (!res || !res.FECAESolicitarResult) {
-                        return reject(new errores_1.ArcaError('Respuesta inválida del servicio WSFE', 'WSFE_INVALID_RESPONSE', `${JSON.stringify(res)}`));
+                        return reject(new errores_1.ArcaError("Respuesta inválida del servicio WSFE", "WSFE_INVALID_RESPONSE", `${JSON.stringify(res)}`));
                     }
                     resolve(res.FECAESolicitarResult);
                 });
@@ -140,12 +140,12 @@ class WsfeService {
             //     const cabecera = result.FeCabResp;
             const detalle = result.FeDetResp?.FECAEDetResponse?.[0];
             if (!detalle) {
-                throw new errores_1.ArcaError('No se recibió respuesta del comprobante', 'WSFE_NO_DETALLE', 'No se encontró FECAEDetResponse en la respuesta');
+                throw new errores_1.ArcaError("No se recibió respuesta del comprobante", "WSFE_NO_DETALLE", "No se encontró FECAEDetResponse en la respuesta");
             }
             // if (!caeResponse) {
             //   throw new ArcaError(
-            //     'No se recibió respuesta válida del comprobante',
-            //     'WSFE_NO_CAE_RESPONSE',
+            //     "No se recibió respuesta válida del comprobante",
+            //     "WSFE_NO_CAE_RESPONSE",
             //     `${JSON.stringify(result)}`
             //   );
             // }
@@ -174,7 +174,7 @@ class WsfeService {
             const eventos = [];
             if (result.Events && result.Events.Evt) {
                 const evts = Array.isArray(result.Events.Evt) ? result.Events.Evt : [result.Events.Evt];
-                eventos.push(...evts.map((e) => e.Msg || 'Evento sin mensaje'));
+                eventos.push(...evts.map((e) => e.Msg || "Evento sin mensaje"));
             }
             // 10. Observaciones (no excluyentes)
             const observaciones = [];
@@ -186,7 +186,7 @@ class WsfeService {
             }
             // 11. Resultado del comprobante
             switch (detalle.Resultado) {
-                case 'A': // Aprobado
+                case "A": // Aprobado
                     const cae = detalle.CAE;
                     const vto = this.parseAFIPDate(detalle.CAEFchVto);
                     const cbteNumero = detalle.CbteDesde;
@@ -197,20 +197,20 @@ class WsfeService {
                         numero: cbteNumero,
                         puntoVenta: factura.puntoVenta,
                         tipoComprobante: factura.tipoComprobante,
-                        message: 'Factura emitida con éxito',
+                        message: "Factura emitida con éxito",
                         observaciones: observaciones.length > 0 ? observaciones : undefined,
                         eventos: eventos.length > 0 ? eventos : undefined
                     };
-                case 'R': // Rechazado
+                case "R": // Rechazado
                     const motivoRechazo = observaciones.length > 0
                         ? observaciones[0]
-                        : 'Rechazo sin motivo detallado';
-                    throw new errores_1.ArcaError(`Factura rechazada`, 'CAE_RECHAZADA', motivoRechazo);
-                case 'P': // Aprobado con observaciones
+                        : "Rechazo sin motivo detallado";
+                    throw new errores_1.ArcaError(`Factura rechazada`, "CAE_RECHAZADA", motivoRechazo);
+                case "P": // Aprobado con observaciones
                     const caeParcial = detalle.CAE;
                     const vtoParcial = this.parseAFIPDate(detalle.CAEFchVto);
                     const cbteNumParcial = detalle.CbteDesde;
-                    console.warn('⚠️ Factura aprobada con observaciones:', observaciones);
+                    console.warn("⚠️ Factura aprobada con observaciones:", observaciones);
                     return {
                         success: true,
                         cae: caeParcial,
@@ -218,19 +218,19 @@ class WsfeService {
                         numero: cbteNumParcial,
                         puntoVenta: factura.puntoVenta,
                         tipoComprobante: factura.tipoComprobante,
-                        message: 'Factura emitida con observaciones',
+                        message: "Factura emitida con observaciones",
                         observaciones,
                         eventos: eventos.length > 0 ? eventos : undefined
                     };
                 default:
-                    throw new errores_1.ArcaError('Resultado desconocido del WSFE', 'WSFE_RESULTADO_DESCONOCIDO', `${detalle.Resultado}`);
+                    throw new errores_1.ArcaError("Resultado desconocido del WSFE", "WSFE_RESULTADO_DESCONOCIDO", `${detalle.Resultado}`);
             }
-            // 9. Manejo de errores por comprobante (Resultado !== 'A')
-            // if (caeResponse.Resultado !== 'A') {
+            // 9. Manejo de errores por comprobante (Resultado !== "A")
+            // if (caeResponse.Resultado !== "A") {
             //   const obsList = caeResponse.Observaciones?.Obs || [];
             //   const firstObs = Array.isArray(obsList) ? obsList[0] : obsList;
-            //   const code = firstObs?.Code || firstObs?.CodObs || 'N/A';
-            //   const detail = firstObs?.Detalle || 'Sin detalle';
+            //   const code = firstObs?.Code || firstObs?.CodObs || "N/A";
+            //   const detail = firstObs?.Detalle || "Sin detalle";
             //   console.error("caeResponse", caeResponse)
             //   console.error("Resultado", caeResponse.Resultado)
             //   console.error("Observaciones", caeResponse.Observaciones)
@@ -257,7 +257,7 @@ class WsfeService {
             //   numero: cbteNumero,
             //   puntoVenta: factura.puntoVenta,
             //   tipoComprobante: factura.tipoComprobante,
-            //   message: 'Factura emitida con éxito'
+            //   message: "Factura emitida con éxito"
             // };
         }
         catch (error) {
@@ -265,8 +265,8 @@ class WsfeService {
             if (error instanceof errores_1.ArcaError)
                 throw error;
             // Registrar error inesperado
-            console.error('🚨 [WSFE] Error inesperado en emitir():', error);
-            throw new errores_1.ArcaError('Error interno al emitir factura', 'INTERNAL_ERROR', error instanceof Error ? error.message : String(error), error);
+            console.error("🚨 [WSFE] Error inesperado en emitir():", error);
+            throw new errores_1.ArcaError("Error interno al emitir factura", "INTERNAL_ERROR", error instanceof Error ? error.message : String(error), error);
         }
     }
     /**
@@ -275,7 +275,7 @@ class WsfeService {
      * @returns Objeto Date.
      */
     parseAFIPDate(afipDate) {
-        const str = String(afipDate).padStart(8, '0');
+        const str = String(afipDate).padStart(8, "0");
         const year = parseInt(str.substring(0, 4), 10);
         const month = parseInt(str.substring(4, 6), 10) - 1; // JS: Enero = 0
         const day = parseInt(str.substring(6, 8), 10);
@@ -283,10 +283,10 @@ class WsfeService {
     }
 }
 exports.WsfeService = WsfeService;
-// import { createClient } from 'soap';
-// import { FacturaElectronica, ArcaResponse, ArcaErrorResponse } from './modelos';
-// import { ArcaError } from './errores';
-// import { TicketService } from './ticket.Service';
+// import { createClient } from "soap";
+// import { FacturaElectronica, ArcaResponse, ArcaErrorResponse } from "./modelos";
+// import { ArcaError } from "./errores";
+// import { TicketService } from "./ticket.Service";
 // const createClientAsync = (url: string, options: any = {}): Promise<any> => {
 //   return new Promise((resolve, reject) => {
 //     createClient(url, options, (err: Error | null, client: any) => {

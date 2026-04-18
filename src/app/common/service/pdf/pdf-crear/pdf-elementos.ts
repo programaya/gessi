@@ -2,7 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { PDFPage, rgb, StandardFonts, Color, PDFDocument } from 'pdf-lib';
 import { mm2pt, pt2mm, NAMED_COLORS } from './utils/page-size';
 import { EstructuraJSON, RamaColumna, TroncoGeneral, TroncoTabla } from './models/json-estructura.model';
-//import { TablaPDFService } from './pdf-tabla';
+import { PdfImageService } from '@serv/bajaImagen/pdfImage.service';
+import { firstValueFrom, Observable } from 'rxjs';
+
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +18,9 @@ export class ElementosPDFService {
   totalPaginas = 1;
   totalItems = 0;
 
-  constructor() { }
+  constructor(
+    private _pdfImageService: PdfImageService
+  ) { }
 
   async armadoElementos(
     estructura: TroncoGeneral | RamaColumna,
@@ -46,6 +50,9 @@ export class ElementosPDFService {
           case 'numero':
             await this.renderizarNumero(page, elemento, tabla, xPosicion, fila, renglon, dataPDF);
             break;
+          case 'fecha':
+            await this.renderizarFecha(page, elemento, tabla, fila, renglon, dataPDF);
+            break;
           case 'linea':
             await this.renderizarLinea(page, elemento);
             break;
@@ -53,7 +60,7 @@ export class ElementosPDFService {
             await this.renderizarRectangulo(page, elemento);
             break;
           case 'imagen':
-            await this.renderizarImagen(page, elemento, pdfDoc, tabla);
+            await this.renderizarImagen(page, elemento, pdfDoc, tabla, fila, dataPDF);
             break;
         }
 
@@ -92,18 +99,15 @@ export class ElementosPDFService {
     const { dato, fuente, tamanoFuente, color, ancho } = elemento;
 
     if (tabla) {
-      console.log("renderizarTexto en tabla", elemento)
 
       // 1. Medir texto para alineación 
       const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
       const textHeight = pt2mm(font.heightAtSize(tamanoFuente || 10));
+
       // 2. Calcular posición Y centrada en el alto de la fila
       const baseTexto = (tabla.alturaFila - textHeight) / 2
       yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
 
-      console.log("yElemento calculado en tabla", yElemento)
-      console.log("renglon", renglon)
-      console.log("fila", fila)
     }
 
     const x = mm2pt(elemento.x);
@@ -117,15 +121,19 @@ export class ElementosPDFService {
     // Dato de Texto
     let textoAjustado = dato
 
-    if (dataPDF) {
+    if (dataPDF) {    // en produccion
       textoAjustado = this.reemplazarMarcadores(dato, dataPDF, fila);
-    }
 
-    if (elemento.longitud && elemento.longitud > 0) {
-      console.log('Ajustando contenido al largo máximo de', elemento.longitud);
-      if (textoAjustado.length > elemento.longitud) {
-        textoAjustado = textoAjustado.substring(0, elemento.longitud);
-        console.log('Contenido recortado a:', textoAjustado);
+      if (elemento.longitud && elemento.longitud > 0) {
+
+        if (textoAjustado.length > elemento.longitud) {
+          textoAjustado = textoAjustado.substring(0, elemento.longitud);
+        }
+      }
+
+    } else {      // en diseño
+      if (this._tieneMarcador(textoAjustado)) {
+        textoAjustado = this._generarCaracteres(elemento.longitud || 20, 'X');
       }
     }
 
@@ -140,10 +148,6 @@ export class ElementosPDFService {
 
   async renderizarNumero(page: PDFPage, elemento: any, tabla?: TroncoTabla, xPosicion?: number, fila: number = 0, renglon: number = 0, dataPDF?: any): Promise<void> {
 
-    console.log("datos numero", dataPDF)
-
-    console.log("elemento numero//////", fila)
-
     const width = page.getWidth();
     const height = page.getHeight();
     let { dato,
@@ -157,8 +161,26 @@ export class ElementosPDFService {
       if (this._tieneMarcador(dato)) {
         dato = 0 // forzar 0 en diseño si hay marcador
       }
+
     } else {
-      dato = this.reemplazarMarcadores(dato, dataPDF, fila);
+      // Aplicar reemplazo de marcadores para obtener la cadena final
+      // Antes de intentar parsearla como número
+      let textoFinal = this.reemplazarMarcadores(dato, dataPDF, fila);
+
+      // Ahora extraer el valor numérico de la cadena resultante
+      // Usamos una expresión regular para encontrar números (incluyendo decimales y signos)
+      // Esta regex busca: opcionalmente un signo '-', seguido de dígitos, opcionalmente un punto y más dígitos
+      const numeroRegex = /(-?\d+\.?\d*)/;
+      const match = textoFinal.match(numeroRegex);
+
+      if (match) {
+        // Tomar el primer número encontrado en la cadena
+        dato = parseFloat(match[1]); // Usar parseFloat para manejar decimales
+      } else {
+        // Si no se encuentra un número en la cadena, usar 0 como fallback
+        console.warn("No se pudo extraer un valor numérico de:", textoFinal, "Usando 0.");
+        dato = 0;
+      }
     }
 
     // 2. paso el string a número
@@ -173,7 +195,8 @@ export class ElementosPDFService {
     let textoValor = this.formatearNumero(
       valor,
       elemento.decimales,
-      elemento.cerosIzquierda || 0
+      elemento.cerosIzquierda || 0,
+      elemento.miles !== undefined ? elemento.miles : true
     );
 
     if (elemento.simbolo) {
@@ -200,9 +223,6 @@ export class ElementosPDFService {
       const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2
       yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
 
-      console.log("renderizarNumero en tabla", elemento)
-      console.log("textWidth", textWidth)
-
       if (xPosicion) {
         xElemento = mm2pt(xPosicion) - textWidth;
         // Asegurar que no sea negativo
@@ -213,21 +233,18 @@ export class ElementosPDFService {
       }
 
     } else {
-      console.log("renderizarNumero general", elemento)
-      console.log("textWidth", textWidth)
+
       xElemento = mm2pt(elemento.margenDerecho) - textWidth;
 
       // Asegurar que no sea negativo
       xElemento = Math.max(0, xElemento);
-      console.log("xElemento", xElemento)
-
-      //  yElemento = height - mm2pt(yElemento);
+      //yElemento = height - mm2pt(yElemento);
     }
 
     const x = xElemento
     const y = height - mm2pt(yElemento)
 
-    console.log("renderizarNumero", { x, y })
+    console.log("++++++++++++", String(textoValor), y, yElemento, height)
 
     page.drawText(String(textoValor), {
       x: x,
@@ -239,9 +256,96 @@ export class ElementosPDFService {
 
   }
 
+  async renderizarFecha(
+    page: PDFPage,
+    elemento: any,
+    tabla?: TroncoTabla,
+    fila: number = 0,
+    renglon: number = 0,
+    dataPDF?: any
+  ): Promise<void> {
+
+    const height = page.getHeight();
+    let { dato, fuente, tamanoFuente, color } = elemento;
+
+    // 1. Validar y obtener valor de fecha
+    let fechaValor: Date | null = null;
+
+    if (!dataPDF) {
+      // Modo diseño: si hay marcador, mostrar placeholder o fecha actual
+      if (this._tieneMarcador(dato)) {
+        fechaValor = new Date(); // Preview con fecha actual
+      } else {
+        fechaValor = new Date(dato);
+      }
+    } else {
+      // Modo generación: reemplazar marcadores primero
+      const textoReemplazado = this.reemplazarMarcadores(dato, dataPDF, fila);
+
+      // Intentar parsear a Date
+      fechaValor = this._parsearFecha(textoReemplazado);
+    }
+
+    // Si no hay fecha válida, no renderizar (o mostrar placeholder si se desea)
+    if (!fechaValor || isNaN(fechaValor.getTime())) {
+      // if (elemento.mostrarPlaceholder !== false) {
+      //   fechaValor = new Date(); // Fallback a fecha actual
+      // } else {
+      return;
+      //     }
+    }
+
+    // 2. Formatear fecha según configuración
+    const textoFecha = this.formatearFecha(
+      fechaValor,
+      elemento.formato || 'DD/MM/YYYY',
+      elemento.locale || 'es-AR'
+    );
+
+    // 3. Medir texto para alineación
+    const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
+    const textWidth = font.widthOfTextAtSize(textoFecha, tamanoFuente);
+    const textHeight = font.heightAtSize(tamanoFuente);
+
+    // 4. Calcular posiciones X e Y
+    let yElemento = elemento.y;
+    let xElemento = 0;
+
+    if (tabla) {
+      const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2;
+      yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto;
+
+      if (elemento.alinearDerecha) {
+        xElemento = mm2pt(elemento.xPosicion || tabla.x + tabla.ancho) - textWidth;
+        xElemento = Math.max(0, xElemento);
+      } else {
+        xElemento = mm2pt(elemento.x);
+      }
+    } else {
+      if (elemento.alinearDerecha) {
+        xElemento = mm2pt(elemento.margenDerecho) - textWidth;
+        xElemento = Math.max(0, xElemento);
+      } else {
+        xElemento = mm2pt(elemento.x);
+      }
+    }
+
+    const x = xElemento;
+    const y = height - mm2pt(yElemento);
+
+    // 5. Dibujar texto
+    page.drawText(textoFecha, {
+      x: x,
+      y: y,
+      size: tamanoFuente,
+      font: font,
+      color: this.toPdfColor(color),
+    });
+  }
+
   async renderizarLinea(page: PDFPage, elemento: any): Promise<void> {
 
-    const wuidth = page.getWidth();
+    const width = page.getWidth();
     const height = page.getHeight();
     const { grosor, color } = elemento;
 
@@ -282,24 +386,50 @@ export class ElementosPDFService {
     });
   }
 
-  async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla): Promise<void> {
-    // 1. Cargar imagen como bytes
-    const imageBytes = await this.loadImageAsBytes(elemento.ruta);
+  async renderizarImagen(page: PDFPage, elemento: any, pdfDoc: PDFDocument, tabla?: TroncoTabla, fila: number = 0, dataPDF?: any): Promise<void> {
 
-    // 2. Incrustar imagen en el documento (detecta formato automáticamente)
-    const embeddedImage = await this.embedImageFromBytes(pdfDoc, imageBytes);
+    // 1. Validar dato
+    let rutaImagen = elemento.ruta
+    if (!dataPDF) { // Llamado desde diseño
+      if (this._tieneMarcador(rutaImagen)) {
+        rutaImagen = 'images/coming-soon/coming-soon.png' // forzar imagen vacia
+      }
+    } else {
+      rutaImagen = this.reemplazarMarcadores(rutaImagen, dataPDF, fila);
+    }
 
-    // 3. Obtener tamaño de la página para coordenadas
+    if (rutaImagen == '') { return }
+
+    let imagenBytes: Uint8Array;
+    // 2. Cargar imagen
+    if (this._isFirebaseStorageUrl(rutaImagen)) {
+      // Si es una URL de Firebase Storage, obtener la imagen procesada
+      imagenBytes = await this._pdfImageService.getImageForPDF(rutaImagen);
+
+    } else if (rutaImagen == 'comprobante.qr') {
+
+      imagenBytes = dataPDF.qr;
+
+
+    } else {
+      // Si no es una URL de Firebase Storage, cargar la imagen local
+      imagenBytes = await this.loadImageAsBytes(rutaImagen);
+
+    }
+
+    // 3. Incrustar imagen en el documento (detecta formato automáticamente)
+    const embeddedImage = await this.embedImageFromBytes(pdfDoc, imagenBytes);
+
+    // 4. Obtener tamaño de la página para coordenadas
     const height = page.getHeight();
     const width = page.getWidth();
 
     const x = mm2pt(elemento.x);
     const y = height - mm2pt(elemento.y);
 
-    // const ancho = mm2pt(elemento.ancho);
-    // const alto = mm2pt(elemento.alto);
+    if (embeddedImage == null || embeddedImage == undefined) { return }
 
-    // 3. Dibujar la imagen
+    // 5. Dibujar la imagen
     page.drawImage(embeddedImage, {
       x: x,
       y: y,
@@ -416,10 +546,60 @@ export class ElementosPDFService {
 
   // Función auxiliar para cargar imagen como Uint8Array (ej. desde URL)
   async loadImageAsBytes(url: string): Promise<Uint8Array> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Failed to fetch image: ${res.statusText}`);
-    const arrayBuffer = await res.arrayBuffer();
-    return new Uint8Array(arrayBuffer);
+    // 🔹 Caso 1: Data URL (Base64) - ej: "data:image/png;base64,iVBORw0KG..."
+    if (url.startsWith('data:image')) {
+      const base64Data = url.split(',')[1];
+      if (!base64Data) {
+        throw new Error('Data URL inválida: no se encontraron datos base64');
+      }
+      // Decodificar base64 a Uint8Array
+      const binaryString = atob(base64Data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    // 🔹 Caso 2: Blob URL - ej: "blob:https://..."
+    if (url.startsWith('blob:')) {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch blob URL: ${response.statusText}`);
+      }
+      const arrayBuffer = await response.arrayBuffer();
+      return new Uint8Array(arrayBuffer);
+    }
+
+    // 🔹 Caso 3: URL HTTP/HTTPS normal
+    try {
+      const response = await fetch(url, {
+        mode: 'cors', // ← Importante para recursos externos
+        credentials: 'omit'
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      return new Uint8Array(arrayBuffer);
+
+    } catch (error) {
+      // 🔹 Fallback: Intentar cargar como imagen local (para desarrollo)
+      if (url.startsWith('/assets/') || url.startsWith('assets/')) {
+        // En Angular, los assets se sirven desde la raíz
+        const normalizedUrl = url.startsWith('assets/') ? `/${url}` : url;
+        const response = await fetch(normalizedUrl);
+        if (!response.ok) {
+          throw new Error(`No se pudo cargar la imagen local: ${url}`);
+        }
+        return new Uint8Array(await response.arrayBuffer());
+      }
+
+      // Re-lanzar el error original si no hay fallback
+      throw error;
+    }
   }
 
   async embedImageFromBytes(pdfDoc: PDFDocument, imageBytes: Uint8Array) {
@@ -443,7 +623,8 @@ export class ElementosPDFService {
   formatearNumero(
     valor: number | null | undefined,
     decimales: number = 2,
-    cerosIzquierda: number = 0
+    cerosIzquierda: number = 0,
+    miles: boolean = true
   ): string {
 
     // Manejar null/undefined/NaN
@@ -469,7 +650,12 @@ export class ElementosPDFService {
       : enteroStr;
 
     // Formatear miles SOLO en la parte entera
-    const enteroConPuntos = enteroConCeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    let enteroConPuntos = ''
+    if (miles) {
+      enteroConPuntos = enteroConCeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    } else {
+      enteroConPuntos = enteroConCeros;
+    }
 
     // Parte decimal
     let parteDecimal = '';
@@ -487,17 +673,6 @@ export class ElementosPDFService {
     return esNegativo ? '-' + resultado : resultado;
   }
 
-  // reemplazarMarcadores(texto: string, dataPDF?: any): string {
-  //   if (!texto || typeof texto !== 'string') return texto;
-
-  //   return texto.replace(/\{\{([^}]+)\}\}/g, (match, expr) => {
-  //     const keyPath = expr.trim();
-  //     console.log("reemplazarMarcadores", keyPath)
-  //     const valor = this.getValorPorClave(dataPDF, keyPath);
-  //     return valor != null ? String(valor) : ''; // o `match` si quieres mostrar {{clave}} cuando falte
-  //   });
-  // }
-
   /**
    * Obtiene el valor de una variable anidada a partir de una ruta de propiedad en formato de puntos.
    * @param obj El objeto en el que buscar.
@@ -513,60 +688,190 @@ export class ElementosPDFService {
   /**
    * Reemplaza marcadores en una cadena de texto con valores de un objeto de datos.
    * Soporta marcadores simples ({{titulo}}), anidados ({{cliente.nombre}}) y de arrays ({{productos.nombre}}).
-   * @param template La cadena de texto con marcadores.
+   * IMPORTANTE: Ahora reemplaza SOLO los marcadores {{...}}, dejando el texto circundante intacto.
+   * Si un marcador no tiene valor (null, undefined, ''), se omite completamente (cadena vacía).
+   * @param template La cadena de texto con marcadores (ej: "Hola {{nombre}}, tienes {{cantidad}} mensajes.").
    * @param dataPDF El objeto de datos que contiene los valores.
    * @param arrayIndex El índice del array a leer (solo para marcadores de arrays).
-   * @returns La cadena de texto con los marcadores reemplazados por sus valores.
+   * @returns La cadena de texto con los marcadores reemplazados por sus valores, 
+   * o el texto original si falta algún valor (antes de la mejora), 
+   * o cadena vacía para marcadores sin valor (después de la mejora).
    */
   reemplazarMarcadores(template: string, dataPDF: any, arrayIndex: number = 0): string {
     if (!template || typeof template !== 'string') return template;
-    // Expresión regular para encontrar marcadores {{...}}
-    const markerRegex = /{{\s*([^{}]+)\s*}}/g;
 
-    console.log("arrayIndex en reemplazarMarcadores:", arrayIndex);
+    const markerRegex = /{{\s*([^{}]+)\s*}}/g;
 
     return template.replace(markerRegex, (match, marker) => {
       const trimmedMarker = marker.trim();
+      const valor = this.resolvePathWithArrays(trimmedMarker, dataPDF, arrayIndex);
 
-      // Dividir el marcador en partes para identificar posibles arrays
-      const partes = trimmedMarker.split('.');
-      const primeraParte = partes[0];
-
-      // Verificar si la primera parte es un array en dataPDF
-      if (dataPDF[primeraParte] && Array.isArray(dataPDF[primeraParte]) && dataPDF[primeraParte].length > 0) {
-        const arrayData = dataPDF[primeraParte];
-        const propertyPath = partes.slice(1).join('.'); // Obtener la ruta de propiedad después del nombre del array
-
-        if (arrayData.length > 0 && arrayIndex < arrayData.length) {
-          const item = arrayData[arrayIndex];
-          return this.getNestedValue(item, propertyPath) ?? match; // Devolver el valor o el marcador original si no se encuentra
-        }
+      // Si el valor es null, undefined, o cualquier otro valor "falsy" que consideres vacío,
+      // devolvemos una cadena vacía en lugar del marcador original
+      if (valor == null || valor === '') {
+        return ''; // No mostrar nada si no hay información
       }
 
-      // Para marcadores no de array o si no se encontró coincidencia de array
-      return this.getNestedValue(dataPDF, trimmedMarker) ?? match; // Devolver el valor o el marcador original si no se encuentra
+      // Para el caso de números, podrías aplicar formateo específico aquí
+      // Si el marcador es de tipo número, aplicar formateo
+      if (typeof valor === 'number') {
+        // Podrías tener lógica específica para formatear números basado en el contexto
+        // Por ahora, simplemente convertimos a string
+        return String(valor);
+      }
+
+      return String(valor); // Convertir el valor a string para insertarlo
     });
   }
 
+
   /**
-   * Busca un array en un objeto y devuelve su longitud.
-   * @param obj El objeto en el que buscar el array.
-   * @returns La longitud del array encontrado, o 0 si no se encuentra ningún array.
-  */
-  getArrayLength(obj: any): number {
-    for (const key in obj) {
-      if (obj.hasOwnProperty(key)) {
-        const value = obj[key];
-        if (Array.isArray(value)) {
-          return value.length;
+   * Resuelve un path tipo "comprobante.items.descripcion" 
+   * manejando arrays en cualquier nivel del recorrido
+   */
+  private resolvePathWithArrays(path: string, data: any, arrayIndex: number = 0): any {
+    if (!data || !path) return undefined;
+
+    const partes = path.split('.');
+    let current: any = data;
+    let i = 0;
+
+    while (i < partes.length) {
+      const parte = partes[i];
+
+      if (current === null || current === undefined) {
+        return undefined;
+      }
+
+      // Si la propiedad actual es un array, accedemos al índice correspondiente
+      if (Array.isArray(current[parte])) {
+        const arrayToUse = current[parte];
+        if (arrayIndex >= 0 && arrayIndex < arrayToUse.length) {
+          // El siguiente acceso será sobre el elemento del array
+          current = arrayToUse[arrayIndex];
+          i++; // Avanzar al siguiente segmento del path
+        } else {
+          return undefined;
         }
+      } else {
+        // Acceder normalmente a la propiedad
+        current = current[parte];
+        i++;
       }
     }
-    return 0; // Devolver 0 si no se encuentra ningún array
+
+    return current;
   }
 
   private _tieneMarcador(texto: string): boolean {
     if (typeof texto !== 'string') return false;
     return /\{\{[^}]*\}\}/.test(texto);
   }
+
+  private _isFirebaseStorageUrl(input: string): boolean {
+    // Verifica si es una URL completa de Firebase Storage
+    return input.startsWith('https://') &&
+      input.includes('firebasestorage.googleapis.com');
+  }
+
+  private _generarCaracteres(
+    longitud: number,
+    caracter: string = "x"
+  ): string {
+    if (longitud < 0) {
+      throw new Error("La longitud debe ser un número positivo");
+    }
+    if (caracter.length !== 1) {
+      throw new Error("El carácter debe ser de 1 solo caracter");
+    }
+    return caracter.repeat(longitud);
+  }
+
+  // ———————————————————————————————————————————————————————
+  // 🎨 Helper: De fecha
+  // ———————————————————————————————————————————————————————
+  private _parsearFecha(input: any): Date | null {
+    if (!input) return null;
+
+    // Si ya es Date, retornar
+    if (input instanceof Date) {
+      return isNaN(input.getTime()) ? null : input;
+    }
+
+    // Si es string, intentar parsear
+    if (typeof input === 'string') {
+      // Formato ISO o timestamp numérico como string
+      if (/^\d{4}-\d{2}-\d{2}/.test(input) || /^\d+$/.test(input)) {
+        const date = new Date(input);
+        return isNaN(date.getTime()) ? null : date;
+      }
+      // Formato DD/MM/YYYY
+      if (/^\d{2}\/\d{2}\/\d{4}/.test(input)) {
+        const [d, m, y] = input.split('/').map(Number);
+        const date = new Date(y, m - 1, d);
+        return isNaN(date.getTime()) ? null : date;
+      }
+    }
+
+    // Fallback: intentar con constructor Date genérico
+    const date = new Date(input);
+    return isNaN(date.getTime()) ? null : date;
+  }
+
+  /**
+ * Formatea una fecha según el formato especificado.
+ * Formatos soportados: 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 
+ * 'DD/MM/YY', 'LARGO' (ej: "29 de marzo de 2026"), 'HORA' (HH:mm), etc.
+ */
+  formatearFecha(
+    fecha: Date,
+    formato: string = 'DD/MM/YYYY',
+    locale: string = 'es-AR'
+  ): string {
+
+    if (!fecha || isNaN(fecha.getTime())) {
+      return '';
+    }
+
+    // Caso especial: formato largo con nombre de mes en español
+    if (formato === 'LARGO') {
+      const meses = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+      ];
+      const dia = fecha.getDate();
+      const mes = meses[fecha.getMonth()];
+      const anio = fecha.getFullYear();
+      return `${dia} de ${mes} de ${anio}`;
+    }
+
+    // Caso especial: solo hora
+    if (formato === 'HORA' || formato === 'HH:mm') {
+      return fecha.toLocaleTimeString(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    }
+
+    // Extraer componentes
+    const d = String(fecha.getDate()).padStart(2, '0');
+    const m = String(fecha.getMonth() + 1).padStart(2, '0');
+    const y = fecha.getFullYear();
+    const yy = String(y).slice(-2);
+    const h = String(fecha.getHours()).padStart(2, '0');
+    const min = String(fecha.getMinutes()).padStart(2, '0');
+
+    // Reemplazos según formato
+    let resultado = formato
+      .replace('DD', d)
+      .replace('MM', m)
+      .replace('YYYY', String(y))
+      .replace('YY', yy)
+      .replace('HH', h)
+      .replace('mm', min);
+
+    return resultado;
+  }
+
 }

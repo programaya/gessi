@@ -16,12 +16,14 @@ import { StockPageComponent } from './stock/stock-page.component';
 import { ProductosListComponent } from './stock/productos-list/productos-list.component';
 import { ProductosFormComponent } from './stock/productos-form/productos-form.component';
 
+// Clientes
+import { ClientesPageComponent } from './clientes/clientes-page.component';
+import { ClientesListComponent } from './clientes/clientes-list/clientes-list.component';
+import { ClientesFormComponent } from './clientes/clientes-form/clientes-form.component';
+
 // Factura Electronica
-import { FacElecPageComponent } from './facturaElectronica/fe-page.component';
-import { CertUploadComponent } from './facturaElectronica/certUpload/certUpload.component';
-import { FEComponent } from './facturaElectronica/fe/fe.component';
 import { FacturaPageComponent } from './factura/factura-page.component';
-import { FacturacionComponent } from './factura/emitir/factura-emite.component';
+import { ComprobanteEmiteComponent } from './factura/emitir/comprobante-emite.component';
 import { PricingPageComponent } from './pricing-page/pricing-page.component';
 
 // Perfil
@@ -84,18 +86,19 @@ export const routes: Routes = [
         component: FacturaPageComponent,
         canActivate: [SesionGuard],
         children: [
-            { path: 'emitir', component: FacturacionComponent },
+            { path: 'emitir/:tipo', component: ComprobanteEmiteComponent },
         ]
     },
 
-    // Factura Electronica
+    // Clientes
     {
-        path: 'fe',
-        component: FacElecPageComponent,
+        path: 'clientes',
+        component: ClientesPageComponent,
         canActivate: [SesionGuard],
         children: [
-            { path: 'upload', component: CertUploadComponent },
-            { path: 'accion', component: FEComponent }
+            { path: 'listado', component: ClientesListComponent },
+            { path: 'edita-cliente/:id', component: ClientesFormComponent },
+
         ]
     },
 

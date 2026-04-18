@@ -5,30 +5,58 @@
     --daxaColor: #0f79f3;
     --primaryColor: #796df6;
     --dangerColor: #e74c3c;
-    --infoColor: #00cae3;
+    --infoColor: #3498db;
     --warningColor: #ffb264;
     --successColor: #2ed47e;
-    --blackColor: #475569;
-    --whiteColor: #f5f5f5;
-    --bodyColor: #919aa3;
+    --blackColor: #1a2332;
+    --whiteColor: #86abc9;
+    --bodyColor: #0d1923;
     --transition: .5s;
     --fontSize: 16px;
     --borderBoxShadow: rgba(0, 0, 0, .05) 0px 6px 24px 0px, rgba(0, 0, 0, .08) 0px 0px 0px 1px;
+
+    // ===== NUEVAS VARIABLES PARA PALETA DINÁMICA (con fallback) =====
+    // Texto
+    --text-hint: #64748b;
+    --text-disabled: #94a3b8;
+
+    // Fondos
+    --bg-app: #f1f5f9;
+    --bg-surface-alt: #f8fafc;
+
+    // Bordes
+    --border-subtle: #e2e8f0;
+    --border-normal: #cbd5e1;
+    --border-focus: #94a3b8;
+
+    // Estados
+    --hover-layer: rgba(15, 23, 42, 0.06);
+    --focus-layer: rgba(15, 23, 42, 0.10);
 }
-*, ::after, ::before {
+
+
+*,
+::after,
+::before {
     box-sizing: border-box;
 }
+
 body {
     margin: 0;
     padding: 0;
+    // Usar variable con fallback
+    background-color: var(--bg-app, #d3e3fc);
     color: var(--blackColor);
-    background-color: #d3e3fc;
+
     font: {
         weight: 400;
         size: var(--fontSize);
         family: var(--fontFamily);
-    };
+    }
+
+    ;
 }
+
 a {
     transition: var(--transition);
     color: var(--blackColor);
@@ -40,6 +68,7 @@ a {
         color: var(--daxaColor);
     }
 }
+
 .d-table {
     width: 100%;
     height: 100%;
@@ -48,22 +77,30 @@ a {
         vertical-align: middle;
     }
 }
+
 img {
     max-width: 100%;
     height: auto;
 }
+
 input {
     font: {
         family: var(--fontFamily);
         size: var(--fontSize);
-    };
+    }
+
+    ;
 }
+
 button {
     font: {
         family: var(--fontFamily) !important;
         size: var(--fontSize) !important;
-    };
+    }
+
+    ;
 }
+
 .mb-25 {
     margin-bottom: 25px !important;
 }
@@ -72,42 +109,66 @@ button {
 
 /* Tema por defecto (azul) */
 .theme-default {
-    --daxaColor: #0f79f3;        /* Azul corporativo */
-    --primaryColor: #796df6;     /* Morado */
-    --successColor: #2ed47e;     /* Verde */
-    --dangerColor: #e74c3c;      /* Rojo */
-    --warningColor: #ffb264;     /* Amarillo */
-    --infoColor: #00cae3;        /* Cian */
+    --daxaColor: #0f79f3;
+    /* Azul corporativo */
+    --primaryColor: #796df6;
+    /* Morado */
+    --successColor: #1abc9c;
+    /* Verde */
+    --dangerColor: #e74c3c;
+    /* Rojo */
+    --warningColor: #f39c12;
+    /* Amarillo */
+    --infoColor: #3498db;
+    /* Cian */
 }
 
 /* Tema Verde Ecológico */
 .theme-eco {
-    --daxaColor: #2ecc71;        /* Verde brillante */
-    --primaryColor: #27ae60;     /* Verde oscuro */
-    --successColor: #1abc9c;     /* Turquesa */
-    --dangerColor: #e74c3c;      /* Rojo (mantenido) */
-    --warningColor: #f39c12;     /* Naranja cálido */
-    --infoColor: #3498db;        /* Azul claro */
+    --daxaColor: #2ecc71;
+    /* Verde brillante */
+    --primaryColor: #27ae60;
+    /* Verde oscuro */
+    --successColor: #1abc9c;
+    /* Turquesa */
+    --dangerColor: #e74c3c;
+    /* Rojo (mantenido) */
+    --warningColor: #f39c12;
+    /* Naranja cálido */
+    --infoColor: #3498db;
+    /* Azul claro */
 }
 
 /* Tema Morado Creativo */
 .theme-purple {
-    --daxaColor: #9b59b6;        /* Morado vibrante */
-    --primaryColor: #8e44ad;     /* Morado oscuro */
-    --successColor: #2ecc71;     /* Verde */
-    --dangerColor: #e74c3c;      /* Rojo */
-    --warningColor: #f39c12;     /* Naranja */
-    --infoColor: #3498db;        /* Azul */
+    --daxaColor: #9b59b6;
+    /* Morado vibrante */
+    --primaryColor: #8e44ad;
+    /* Morado oscuro */
+    --successColor: #2ecc71;
+    /* Verde */
+    --dangerColor: #e74c3c;
+    /* Rojo */
+    --warningColor: #f39c12;
+    /* Naranja */
+    --infoColor: #3498db;
+    /* Azul */
 }
 
 /* Tema Rojo Energético */
 .theme-red {
-    --daxaColor: #e74c3c;        /* Rojo impactante */
-    --primaryColor: #c0392b;     /* Rojo oscuro */
-    --successColor: #2ecc71;     /* Verde */
-    --dangerColor: #e74c3c;      /* Mismo */
-    --warningColor: #f39c12;     /* Naranja */
-    --infoColor: #3498db;        /* Azul */
+    --daxaColor: #e74c3c;
+    /* Rojo impactante */
+    --primaryColor: #c0392b;
+    /* Rojo oscuro */
+    --successColor: #2ecc71;
+    /* Verde */
+    --dangerColor: #e74c3c;
+    /* Mismo */
+    --warningColor: #f39c12;
+    /* Naranja */
+    --infoColor: #3498db;
+    /* Azul */
 }
 
 // Utilities CSS
@@ -131,9 +192,11 @@ button {
     body {
         font-size: 14px;
     }
+
     .mb-25 {
         margin-bottom: 15px !important;
     }
+
     button {
         font-size: 14px !important;
     }
@@ -155,6 +218,7 @@ button {
     body {
         font-size: 15px;
     }
+
     button {
         font-size: 15px !important;
     }
@@ -169,5 +233,13 @@ button {
 
 /* Min width 1600px */
 @media only screen and (min-width: 1600px) {}
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}

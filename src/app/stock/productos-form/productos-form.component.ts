@@ -1,4 +1,4 @@
-// productos-form.component.ts
+// stock/producto-form/productos-form.component.ts
 import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
@@ -247,6 +247,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
         // Verificar si el SKU o EAN ya existen (excepto para el producto actual si es una edición)
         this._verificarDuplicados(producto).then((resultadoVerificacion) => {
+
             if (resultadoVerificacion.tieneDuplicado) {
                 // Mostrar mensaje específico según el campo duplicado
                 let mensajeError = '';
@@ -272,11 +273,13 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                 this.#dbService.add('productos', producto)
                     .subscribe((key) => {
                         console.log('key: ', key);
+                        this.#syncService.notificarCambio()  //Notificacion de cambio para iniciar syncronizacion
                         this._retornaPagAnterior();
                     });
             } else {
                 this.#dbService.update('productos', producto)
                     .subscribe(() => {
+                        this.#syncService.notificarCambio();  // Notificación de cambio para iniciar sincronización
                         this._retornaPagAnterior();
                     });
             }

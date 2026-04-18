@@ -1,12 +1,14 @@
-import { Component, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Component, inject, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { Location, NgFor, NgIf } from '@angular/common';
 
-import { FormBuilder, 
-         FormControl, 
-         FormGroup, 
-         FormsModule, 
-         ReactiveFormsModule, 
-         Validators } from '@angular/forms';
+import {
+    FormBuilder,
+    FormControl,
+    FormGroup,
+    FormsModule,
+    ReactiveFormsModule,
+    Validators
+} from '@angular/forms';
 
 // Material
 import { MatButtonModule } from '@angular/material/button';
@@ -32,7 +34,8 @@ import { NgxEditorModule } from 'ngx-editor';
 import { es } from '@faker-js/faker';
 import { isEqual } from 'lodash';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
-import { responsables } from '@base/src/app/common/service/afip/afip.interfase';
+import { responsables } from '@serv/arca/afip.interfase';
+//import { AllProjectsComponent } from '@base/src/app/common/service/arca/afip.interfase';
 //import { AllProjectsComponent } from' '@base/src/app/common/service/alerta/dips-alerta.service';
 
 // CUIT
@@ -40,32 +43,35 @@ import { CuitFormatDirective } from '@serv/arca/cuit/cuit-format.directive';
 import { CuitFormatPipe } from '@serv/arca/cuit/cuit-format.pipe';
 import { cuitValidator } from '@serv/arca/cuit/cuit.validator';
 import { PerfilSucursalesComponent } from "./sucursales/sucursales.component";
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { CuentaDatosService } from '../../share/cuenta-dato.service';
 
 @Component({
     selector: 'app-negocio-datos',
     imports: [
-    MatCardModule,
-    MatButtonModule,
-    MatMenuModule,
-    ReactiveFormsModule,
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    FileUploadModule,
-    NgxEditorModule,
-    NgFor,
-    NgIf,
-    CuitFormatDirective,
-    CuitFormatPipe,
-    PerfilSucursalesComponent
-],
+        MatCardModule,
+        MatButtonModule,
+        MatMenuModule,
+        ReactiveFormsModule,
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatDatepickerModule,
+        MatNativeDateModule,
+        MatSlideToggleModule,
+        FileUploadModule,
+        NgxEditorModule,
+        NgFor,
+        NgIf,
+        CuitFormatDirective,
+        CuitFormatPipe,
+        PerfilSucursalesComponent
+    ],
     templateUrl: './negocio-datos.component.html',
     styleUrl: './negocio-datos.component.scss'
 })
-export class NegocioDatosComponent  implements OnInit, OnDestroy{
+export class NegocioDatosComponent implements OnInit, OnDestroy {
 
     //cuentaDatos: any
     //dato!: Cuentas 
@@ -76,8 +82,14 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
     // IVA
     ivaSeleccionado: any
     responsables: any = responsables
+    responsablesConCuit: any = []
+
+    facturaM: boolean = false
 
     private _unsubscribeAll = new Subject<void>();
+
+    // injectar servicio
+    #cuentaDatoService = inject(CuentaDatosService)
 
     constructor(
         //public themeService: CustomizerSettingsService,
@@ -85,15 +97,15 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
         private _formBuilder: FormBuilder,
         private _location: Location,
         private _alerta: DipsAlertaService
-    ) { 
+    ) {
         // Dato original
         this.cuentaDatosOriginal = this._usuarioService.getCuenta
         console.log("****this.cuentaDatosOriginal", this.cuentaDatosOriginal)
     }
 
-  // -----------------------------------------------------------------------------------------------------
-  //* Ciclo de Vida
-  // -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
+    //* Ciclo de Vida
+    // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
 
@@ -101,15 +113,17 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
 
         // Datos de cuenta
         this._usuarioService.cuenta$
-                .pipe(takeUntil(this._unsubscribeAll))
-                .subscribe((cuenta) => {
-                    console.log("cambio cuenta+++++++++++++++", cuenta)
-                    this.cuentaDatos = cuenta
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe((cuenta) => {
+                this.cuentaDatos = cuenta
 
-                    this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
-                    this.cuentaDatos.email = this.cuentaDatos.email.trim()
-                    this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
-                })
+                this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
+                this.cuentaDatos.email = this.cuentaDatos.email.trim()
+                this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
+
+                this.facturaM = this.#cuentaDatoService.tieneDatoPorNombre(cuenta.datos, 'facturaM')
+
+            })
 
         // //Traer datos
         // this.dato = this._dipsUsuarioService.getCuenta
@@ -125,15 +139,20 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
             )
             .subscribe(formData => {
                 console.log('Formulario cambió:', formData);
-                this._usuarioService.setCuenta(formData);
+                //this._usuarioService.setCuenta(formData);
+                // Actualizar cuentaDatos con los valores del formulario
+                this._actualizarCuentaDesdeForm(formData);
             });
-    
+
+        this.filtrarResponsablesConCuit();
+
+
     }
 
     ngOnDestroy(): void {
 
         this.cuentaDatos.fiscal.cuit = this._limpiaCUIT(this.cuentaDatos.fiscal?.cuit || '')
-        console.log('ngOnDestroy - Negocio Datos', this.cuentaDatos.fiscal?.cuit);
+        //     console.log('ngOnDestroy - Negocio Datos', this.cuentaDatos.fiscal?.cuit);
 
         // Datos invalidos
         if (this.datoGroup.invalid) {
@@ -161,24 +180,31 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
         }
 
         // Si hay cambios, salvar
-        if (this._hayCambios()) {
-            console.log('Hay cambios - Negocio Datos', this.cuentaDatos);
-            this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta    
-        }
+        // console.log('Comparando datos para salvar - Negocio Datos', this._hayCambios());
+        // if (this._hayCambios()) {
+        //     console.log('Hay cambios - Negocio Datos', this.cuentaDatos);
+        this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta    
+        //        }
 
         this._unsubscribeAll.next();
         this._unsubscribeAll.complete();
     }
 
-    private _retornaPagAnterior(){
+    private _retornaPagAnterior() {
         this._location.back();
     }
 
-  // -----------------------------------------------------------------------------------------------------
-  //* Metodos
-  // -----------------------------------------------------------------------------------------------------
+    filtrarResponsablesConCuit() {
+        this.responsablesConCuit = this.responsables.filter(
+            (responsable: any) => responsable.cuit === true
+        );
+    }
 
-    inicializaForm(){
+    // -----------------------------------------------------------------------------------------------------
+    //* Metodos
+    // -----------------------------------------------------------------------------------------------------
+
+    inicializaForm() {
         this.datoGroup = new FormGroup({
             id: new FormControl(),
             nombre: new FormControl(),
@@ -209,27 +235,29 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
                 inicioActividad: new FormControl(),
                 percepcion: new FormControl(),
                 retencion: new FormControl(),
-            })
+            }),
+
+            facturaM: new FormControl(),
 
         });
 
     }
 
-    construyeForm(){
+    construyeForm() {
 
-        if (this.datoGroup){
+        if (this.datoGroup) {
             this.datoGroup.reset();
         }
 
         // Repormatea cuit
-        if (this.cuentaDatos.fiscal?.cuit){
+        if (this.cuentaDatos.fiscal?.cuit) {
             this.cuentaDatos.fiscal.cuit = this._formatCUIT(this.cuentaDatos.fiscal.cuit.toString())
         }
 
         // Construye el formulario
         this.datoGroup = this._formBuilder.group({
             id: [this.cuentaDatos.uid],
-            nombre: [this.cuentaDatos.nombre,[Validators.required, Validators.minLength(3)]],
+            nombre: [this.cuentaDatos.nombre, [Validators.required, Validators.minLength(3)]],
             email: [this.cuentaDatos.email, [Validators.required, Validators.email]],
             fantasia: [this.cuentaDatos.fantasia],
             eslogan: [this.cuentaDatos.eslogan],
@@ -238,13 +266,13 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
             // Direccion
             direccion: this._formBuilder.group({
                 calle: [this.cuentaDatos.direccion?.calle ? this.cuentaDatos.direccion.calle : null],
-                ciudad: [this.cuentaDatos.direccion?.ciudad ?  this.cuentaDatos.direccion.ciudad : null],
+                ciudad: [this.cuentaDatos.direccion?.ciudad ? this.cuentaDatos.direccion.ciudad : null],
                 provincia: [this.cuentaDatos.direccion?.provincia ? this.cuentaDatos.direccion.provincia : null],
                 pais: [this.cuentaDatos.direccion?.pais ? this.cuentaDatos.direccion.pais : null],
                 codPostal: [this.cuentaDatos.direccion?.codPostal ? this.cuentaDatos.direccion.codPostal : null],
                 telefono: [this.cuentaDatos.direccion?.telefono ? this.cuentaDatos.direccion.telefono : null],
                 web: [this.cuentaDatos.direccion?.web ? this.cuentaDatos.direccion.web : null],
-              }),
+            }),
 
             // Fiscal
             fiscal: this._formBuilder.group({
@@ -256,20 +284,65 @@ export class NegocioDatosComponent  implements OnInit, OnDestroy{
                 inicioActividad: [DipsUtils.formatoFecha(this.cuentaDatos.fiscal?.inicioActividad ? this.cuentaDatos.fiscal.inicioActividad : null)],
                 percepcion: [this.cuentaDatos.fiscal?.percepcion ? this.cuentaDatos.fiscal.percepcion : null],
                 retencion: [this.cuentaDatos.fiscal?.retencion ? this.cuentaDatos.fiscal.retencion : null],
-            })    
+            }),
+
+            facturaM: [this.cuentaDatos.facturaM],
         })
 
     }
 
+    // Método para actualizar cuentaDatos desde el formulario
+    private _actualizarCuentaDesdeForm(formData: any): void {
+        if (!this.cuentaDatos) return;
+
+        // Actualizar campos básicos
+        this.cuentaDatos.uid = formData.id;
+        this.cuentaDatos.nombre = formData.nombre;
+        this.cuentaDatos.email = formData.email;
+        this.cuentaDatos.fantasia = formData.fantasia;
+        this.cuentaDatos.eslogan = formData.eslogan;
+        this.cuentaDatos.foto = formData.foto;
+
+        // Actualizar dirección
+        this.cuentaDatos.direccion = {
+            calle: formData.direccion?.calle || '',
+            ciudad: formData.direccion?.ciudad || '',
+            provincia: formData.direccion?.provincia || '',
+            pais: formData.direccion?.pais || '',
+            codPostal: formData.direccion?.codPostal || '',
+            telefono: formData.direccion?.telefono || '',
+            web: formData.direccion?.web || '',
+        };
+
+        // Actualizar fiscal
+        this.cuentaDatos.fiscal = {
+            iva: formData.fiscal?.iva || null,
+            cuit: formData.fiscal?.cuit || '',
+            ingBruto: formData.fiscal?.ingBruto || '',
+            establecimiento: formData.fiscal?.establecimiento || '',
+            sede: formData.fiscal?.sede || '',
+            inicioActividad: formData.fiscal?.inicioActividad || null,
+            percepcion: formData.fiscal?.percepcion || '',
+            retencion: formData.fiscal?.retencion || '',
+        };
+
+        // Actualizar el flag facturaM en el campo datos
+        const datosObj = this.#cuentaDatoService.getTipoObj(this.cuentaDatos.datos);
+        datosObj.facturaM = formData.facturaM || false;
+        this.cuentaDatos.datos = this.#cuentaDatoService.getDatosNumero(datosObj);
+
+        console.log('cuentaDatos actualizado:', this.cuentaDatos);
+    }
+
     onIvaChange(event: any) {
         console.log('IVA seleccionado:', event);
-        
+
     }
 
     // Método para verificar si hay cambios
     private _hayCambios(): boolean {
         console.log('this.cuentaDatosOriginal', this.cuentaDatosOriginal)
-        console.log('this.cuentaDatos', this.cuentaDatos    )
+        console.log('this.cuentaDatos', this.cuentaDatos)
 
         return !isEqual(this.cuentaDatosOriginal, this.cuentaDatos);
     }

@@ -30,6 +30,10 @@
                                 <mat-icon>looks_one</mat-icon>
                                 <span>Número</span>
                             </button>
+                            <button mat-menu-item (click)="addElement(tronco.id, 'fecha')">
+                                <mat-icon>date_range</mat-icon>
+                                <span>Fecha</span>
+                            </button>
                             <button mat-menu-item (click)="addElement(tronco.id, 'linea')">
                                 <mat-icon>horizontal_rule</mat-icon>
                                 <span>Línea</span>
@@ -110,6 +114,10 @@
                                         <mat-icon>looks_one</mat-icon>
                                         <span>Número</span>
                                     </button>
+                                    <button mat-menu-item (click)="addElementToColumn(tronco.id, columna.id, 'fecha')">
+                                        <mat-icon>date_range</mat-icon>
+                                        <span>Fecha</span>
+                                    </button>
                                     <button mat-menu-item (click)="addElementToColumn(tronco.id, columna.id, 'imagen')">
                                         <mat-icon>image</mat-icon>
                                         <span>Imagen</span>
@@ -180,6 +188,9 @@
                 } @else if (datosEditor.tipo === 'numero') {
                 <app-parametros-numero [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
                 </app-parametros-numero>
+                } @else if (datosEditor.tipo === 'fecha') {
+                <app-parametros-fecha [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
+                </app-parametros-fecha>
                 } @else if (datosEditor.tipo === 'texto') {
                 <app-parametros-texto [parametros]="datosEditor" (parametrosChanged)="onParametrosChanged($event)">
                 </app-parametros-texto>

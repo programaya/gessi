@@ -1,0 +1,97 @@
+// factura-listado.component.scss
+// Estilos específicos para el listado de ítems de factura
+// Solo lo que se usa en el HTML: tabla (desktop) y tarjetas (móvil)
+
+:host {
+
+  // === ESTILOS DE LA TABLA (visible en md+) ===
+  table {
+    border-collapse: collapse;
+    width: 100%;
+
+    th,
+    td {
+      padding: 12px 10px;
+      font-size: 14px;
+    }
+
+    .mat-mdc-header-cell {
+      background-color: #e7effd;
+      color: var(--blackColor);
+      font-weight: 500;
+      font-size: 14.5px;
+      text-align: left;
+    }
+
+    .mat-mdc-cell {
+      color: var(--bodyColor);
+      border-bottom: 1px dashed #e0e0e0;
+    }
+
+    .mat-mdc-row:hover {
+      background-color: #f9f9f9;
+    }
+  }
+
+  // === BOTÓN EDITAR ===
+  .mat-mdc-icon-button {
+    --mat-icon-button-state-layer-color: rgba(60, 143, 231, 0.1);
+    --mat-icon-button-hover-state-layer-color: rgba(60, 143, 231, 0.1);
+
+    i {
+      font-size: 16px;
+      color: var(--daxaColor);
+    }
+  }
+
+  // === TARJETAS MÓVILES (visible en sm) ===
+  .mobile-cards {
+    .mobile-card {
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      border-bottom: 1px dashed #e0e0e0;
+
+      .small-text {
+        font-size: 14px;
+        color: var(--bodyColor);
+      }
+
+      .btn-sm {
+        padding: 2px;
+
+        i {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+
+  // === CLASES DE UTILIDADES (usadas en el HTML) ===
+  .d-none {
+    display: none !important;
+  }
+
+  .d-md-block {
+    @media (max-width: 767.98px) {
+      display: none !important;
+    }
+  }
+
+  .d-md-none {
+    @media (min-width: 768px) {
+      display: none !important;
+    }
+  }
+
+  .mb-15 {
+    margin-bottom: 15px !important;
+  }
+
+  .p-15 {
+    padding: 15px !important;
+  }
+
+  .mt-5 {
+    margin-top: 5px !important;
+  }
+}

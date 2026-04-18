@@ -19,12 +19,14 @@
         padding: 20px;
         position: absolute;
     }
+
     .settings-body {
         padding-top: 80px;
 
         .p-20 {
             padding: 20px;
         }
+
         .switch-btn {
             width: 60px;
             height: 30px;
@@ -46,6 +48,7 @@
                 background-color: #dad9d9;
                 transition: var(--transition);
             }
+
             &.active {
                 &::before {
                     left: 31px;
@@ -54,11 +57,13 @@
             }
         }
     }
+
     &.active {
         right: 0;
         opacity: 1;
         visibility: visible;
     }
+
     &.component-rtl-enabled {
         right: auto;
         left: -100%;
@@ -68,14 +73,16 @@
             left: 0;
         }
     }
+
     &.component-dark-theme {
         .settings-body {
             .switch-btn {
                 border-color: #413e3e !important;
-    
+
                 &::before {
                     background-color: var(--whiteColor);
                 }
+
                 &.active {
                     &::before {
                         background-color: var(--heraBlueColor);
@@ -97,25 +104,124 @@
     .mat-icon {
         animation: rotation 5s infinite linear;
     }
+
     &.active {
         right: 320px;
     }
+
     &.component-rtl-enabled {
         right: auto;
         left: 25px;
-    
+
         &.active {
             right: auto;
             left: 320px;
         }
     }
 }
+
 @keyframes rotation {
     from {
-        transform:rotate(0deg);
+        transform: rotate(0deg);
     }
+
     to {
-        transform:rotate(359deg);
+        transform: rotate(359deg);
+    }
+}
+
+// ===== NUEVOS ESTILOS PARA COLOR PICKERS =====
+.color-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    .color-item {
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--bodyColor);
+            margin-bottom: 4px;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 35px;
+            border: 1px solid var(--border-normal, #dae0ec);
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 2px;
+            background: transparent;
+
+            &::-webkit-color-swatch-wrapper {
+                padding: 2px;
+            }
+
+            &::-webkit-color-swatch {
+                border: none;
+                border-radius: 2px;
+            }
+        }
+
+        .hex-code {
+            display: block;
+            font-size: 11px;
+            color: var(--bodyColor);
+            margin-top: 3px;
+            font-family: monospace;
+        }
+    }
+}
+
+// Responsive para color pickers
+@media only screen and (max-width: 767px) {
+    .color-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+// ===== MEDIA QUERIES EXISTENTES (mantener) =====
+/* Max width 767px */
+@media only screen and (max-width : 767px) {
+    .settings-sidebar {
+        width: 260px;
+
+        .settings-header {
+            padding: 15px;
+        }
+
+        .settings-body {
+            padding-top: 70px;
+
+            .p-20 {
+                padding: 15px;
+            }
+
+            .hide-sidebar {
+                pointer-events: none;
+            }
+        }
+    }
+
+    .settings-btn {
+        right: 15px;
+        width: 50px;
+        bottom: 15px;
+        height: 50px;
+
+        &.active {
+            right: 265px;
+        }
+
+        &.component-rtl-enabled {
+            right: auto;
+            left: 15px;
+
+            &.active {
+                right: auto;
+                left: 265px;
+            }
+        }
     }
 }
 
@@ -129,39 +235,42 @@
         .settings-header {
             padding: 15px;
         }
+
         .settings-body {
             padding-top: 70px;
-    
+
             .p-20 {
                 padding: 15px;
             }
+
             .hide-sidebar {
                 pointer-events: none;
             }
         }
     }
-    
+
     // Settings Button
     .settings-btn {
         right: 15px;
         width: 50px;
         bottom: 15px;
         height: 50px;
-    
+
         &.active {
             right: 265px;
         }
+
         &.component-rtl-enabled {
             right: auto;
             left: 15px;
-        
+
             &.active {
                 right: auto;
                 left: 265px;
             }
         }
     }
-    
+
 }
 
 /* Min width 576px to Max width 767px */
@@ -200,3 +309,103 @@
 
 /* Min width 1600px */
 @media only screen and (min-width: 1600px) {}
+
+// Agregar al final de _customizer-settings.scss
+
+// ===== GRID DE PRESETS =====
+.preset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+
+    @media (max-width: 767px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .preset-item {
+        border: 2px solid transparent;
+        border-radius: 8px;
+        padding: 8px;
+        cursor: pointer;
+        background: var(--surface-alt, #f8fafc);
+        transition: all 0.2s ease;
+
+        &:hover {
+            border-color: var(--daxaColor);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .preset-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+
+            .preview-color {
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                border: 2px solid rgba(0, 0, 0, 0.1);
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+
+            .preview-name {
+                font-size: 11px;
+                color: var(--bodyColor);
+                text-align: center;
+                font-weight: 500;
+            }
+        }
+    }
+}
+
+// ===== COLOR GRID EXISTENTE (mantener) =====
+.color-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    .color-item {
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--bodyColor);
+            margin-bottom: 4px;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 35px;
+            border: 1px solid var(--border-normal, #dae0ec);
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 2px;
+            background: transparent;
+
+            &::-webkit-color-swatch-wrapper {
+                padding: 2px;
+            }
+
+            &::-webkit-color-swatch {
+                border: none;
+                border-radius: 2px;
+            }
+        }
+
+        .hex-code {
+            display: block;
+            font-size: 11px;
+            color: var(--bodyColor);
+            margin-top: 3px;
+            font-family: monospace;
+        }
+    }
+}
+
+// Responsive para color pickers
+@media only screen and (max-width: 767px) {
+    .color-grid {
+        grid-template-columns: 1fr;
+    }
+}

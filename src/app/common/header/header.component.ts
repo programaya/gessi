@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
 import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 
 import { SyncService, SyncResult } from '@dbSync/sync.service'
-import { SYNC_COLLECTIONS } from  '@dbSync/sync.coleccion'
+import { SYNC_COLLECTIONS } from '@dbSync/sync.coleccion'
 import { forkJoin, map, Observable, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
 //import { AutentificacionService } from '../../authentication/autentificacion.service';
 import { NgIf } from '@angular/common';
@@ -33,10 +33,10 @@ import { DipsDialogoService } from '../service/dialogo/dips-dialog.service';
 @Component({
     selector: 'app-header',
     imports: [
-        NgClass, 
+        NgClass,
         NgIf,
-        MatMenuModule, 
-        MatButtonModule, 
+        MatMenuModule,
+        MatButtonModule,
         MatDividerModule,
         RouterLink,
         AvatarFotoComponent,
@@ -62,14 +62,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Sincronizacion
     private _syncSubscripcion!: Subscription
     private _estaSincronizando = false
-    private _syncResults: { 
-        collectionName: string; 
-        lastSyncTime: string; 
-        uploaded: number; 
-        downloaded: number; 
-        conflicts: number }[] = [];
+    private _syncResults: {
+        collectionName: string;
+        lastSyncTime: string;
+        uploaded: number;
+        downloaded: number;
+        conflicts: number
+    }[] = [];
 
-    private _errorMessages: string[] = [];    
+    private _errorMessages: string[] = [];
 
     // Usuario y cuenta
     usuarioDatos?: Usuarios;
@@ -96,7 +97,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         private _db: Firestore,
         private _dipsUsuarioService: DipsUsuarioService,
         private _matDialog: MatDialog,
-        private _planService: PlanesService 
+        private _planService: PlanesService
     ) {
 
         this.toggleService.isSidebarToggled$.subscribe(isSidebarToggled => {
@@ -112,43 +113,43 @@ export class HeaderComponent implements OnInit, OnDestroy {
         // Datos Usuario 
         this._dipsUsuarioService.usuarioUID$.pipe(
             takeUntil(this.destroy$)
-            ).subscribe((userUID: any) => {
+        ).subscribe((userUID: any) => {
 
-                if (userUID != '') {
-                    const userRef = doc(this._db, this._dipsUsuarioService.coleccionUsuarios, userUID!);
+            if (userUID != '') {
+                const userRef = doc(this._db, this._dipsUsuarioService.coleccionUsuarios, userUID!);
 
-                    onSnapshot(userRef, ((datoUser: any) => {
-                        this.usuarioDatos = datoUser.data()
-                        console.log(" USUARIO ", this.usuarioDatos)
+                onSnapshot(userRef, ((datoUser: any) => {
+                    this.usuarioDatos = datoUser.data()
+                    console.log(" USUARIO ", this.usuarioDatos)
 
-                        if (this.usuarioDatos) {
-                            this._dipsUsuarioService.setUsuario(this.usuarioDatos);
-                          } else {
-                            console.warn('usuarioDatos es undefined, no se actualizará el usuario');
-                          }
+                    if (this.usuarioDatos) {
+                        this._dipsUsuarioService.setUsuario(this.usuarioDatos);
+                    } else {
+                        console.warn('usuarioDatos es undefined, no se actualizará el usuario');
+                    }
 
-                        this._cambioUsuario()
+                    this._cambioUsuario()
 
-                        // acceso a Perfil
-                        if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
-                            this.avatarFoto = 'images/admin.png'
-                        } else {
-                            this.avatarFoto = this.usuarioDatos?.foto.trim()  
-                        }
-                        this.avatarNombre = this.usuarioDatos?.nombre
+                    // acceso a Perfil
+                    if (this.usuarioDatos?.foto == '' || this.usuarioDatos?.foto == null) {
+                        this.avatarFoto = 'images/admin.png'
+                    } else {
+                        this.avatarFoto = this.usuarioDatos?.foto.trim()
+                    }
+                    this.avatarNombre = this.usuarioDatos?.nombre
 
-                        //salva administrador
-                        this.esAdministrador = this.usuarioDatos?.tipoAdmin || false
+                    //salva administrador
+                    this.esAdministrador = this.usuarioDatos?.tipoAdmin || false
 
 
-                        if (this.esAdministrador) {
-                            this.perfilRol = 'Administrador'
-                        } else {
-                            this.perfilRol = this.usuarioDatos?.rol
-                        }
+                    if (this.esAdministrador) {
+                        this.perfilRol = 'Administrador'
+                    } else {
+                        this.perfilRol = this.usuarioDatos?.rol
+                    }
 
-                    }))
-                }
+                }))
+            }
         })
     }
 
@@ -165,12 +166,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
             console.log(" CUENTA Header ", this.cuentaDatos)
 
             // solo cuando se accede a los datos de la cuenta
-            if (this.cuentaDatos?.uid != '' && this.cuentaDatos?.uid != null)   {
+            if (this.cuentaDatos?.uid != '' && this.cuentaDatos?.uid != null) {
                 this._cambioCuenta()
-            } 
+            }
         })
     }
-    
+
     ngOnDestroy(): void {
         this.destroy$.next();
         this.destroy$.complete();
@@ -196,7 +197,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Dark Mode
     toggleTheme() {
         this.themeService.toggleTheme();
-        this.isDarkModo = this.themeService.isDark();   
+        this.isDarkModo = this.themeService.isDark();
     }
 
     get fotoLimpia(): string {
@@ -213,19 +214,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private _lanzaSync() {
         if (this.cuentaDatos?.plan?.permisos !== undefined &&
             this._permisoService.tienePermiso(this.cuentaDatos.plan.permisos, 16)) {
-                
-                console.log('Iniciando subscripción a cambios de sincronización...');
-                this._syncSubscripcion = this._syncService.cambio$.pipe(
-                    takeUntil(this.destroy$)
-                )
+
+            console.log('Iniciando subscripción a cambios de sincronización...');
+            this._syncSubscripcion = this._syncService.cambio$.pipe(
+                takeUntil(this.destroy$)
+            )
                 .subscribe(() => {
-                console.log('Cambio detectado → Sincronizando...');
-                this.syncTodo()
-                //   this._syncService.performFullSync('items').subscribe(result => {
-                //     console.log('Sincronización terminada:', result);
-                //     // Aquí puedes mostrar un mensaje de éxito/error
-                //   });
-                }); 
+                    console.log('Cambio detectado → Sincronizando...');
+                    this.syncTodo()
+                    //   this._syncService.performFullSync('items').subscribe(result => {
+                    //     console.log('Sincronización terminada:', result);
+                    //     // Aquí puedes mostrar un mensaje de éxito/error
+                    //   });
+                });
 
 
         } else {            // Si no tiene permiso de sincronizacion
@@ -235,31 +236,32 @@ export class HeaderComponent implements OnInit, OnDestroy {
                 console.log('Se ha detenido la subscripción a cambios de sincronización.');
             }
         }
-        
+
     }
 
     syncTodo() {
         // No ejecuta si esta sincronizando
-        if (this._estaSincronizando) {return} 
+        if (this._estaSincronizando) { return }
 
         this._estaSincronizando = true;
 
         this._syncTodasColecciones().subscribe(result => {
-          this._syncResults = result.results.map(r => ({
-            collectionName: r.collectionName,
-            lastSyncTime:   r.lastSyncTime,
-            uploaded:       r.uploaded,
-            downloaded:     r.downloaded,
-            conflicts:      r.conflicts
-          }));
+            console.log("syncTodo", result)
+            this._syncResults = result.results.map(r => ({
+                collectionName: r.collectionName,
+                lastSyncTime: r.lastSyncTime,
+                uploaded: r.uploaded,
+                downloaded: r.downloaded,
+                conflicts: r.conflicts
+            }));
 
-          this._errorMessages = result.errors;
-          this._estaSincronizando = false;
+            this._errorMessages = result.errors;
+            this._estaSincronizando = false;
 
-          console.log('✅ Sincronización masiva completada:', result);
+            console.log('✅ Sincronización masiva completada:', result);
         });
     }
-    
+
     // syncGlobalOnly() {
     //     this.isSyncing = true;
     //     this.syncManager.syncGlobalCollections().subscribe(result => {
@@ -275,7 +277,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     //       console.log('✅ Solo colecciones globales sincronizadas:', result);
     //     });
     // }
-    
+
     // syncLocalOnly() {
     //     this.isSyncing = true;
     //     this.syncManager.syncLocalCollections().subscribe(result => {
@@ -301,23 +303,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
      */
     private _syncTodasColecciones(): Observable<{ results: SyncResult[], errors: string[] }> {
 
-        const observables = SYNC_COLLECTIONS.map(config => 
-            
+        const observables = SYNC_COLLECTIONS.map(config =>
+
             this._syncService.performFullSync(config.name, config.options)//.pipe(
-                // map(result => ({
-                //     ...result,
-                //     collectionName: config.name
-                // }))
+            // map(result => ({
+            //     ...result,
+            //     collectionName: config.name
+            // }))
             //)
-            
+
         );
-    
+
         return forkJoin(observables).pipe(
             map(results => {
                 const errors = results
                     .filter(r => r.errors?.length > 0)
                     .flatMap(r => r.errors);
-    
+
                 return {
                     results,
                     errors
@@ -397,16 +399,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // -----------------------------------------------------------------------------------------------------
 
     //? DATOS CUENTA DINAMICO
-    private _cambioCuenta(){
+    private _cambioCuenta() {
 
-        console.log(" CUENTA ", this.cuentaDatos)
+        console.log(" CUENTA ++++++++++++++++ ", this.cuentaDatos)
 
         // Sincronizacion
         this._lanzaSync()
 
         // Vigencia de Plan
         if (this.cuentaDatos?.plan.id != undefined) {
-            this._planService.verificarVencimientos( this.cuentaDatos)
+            this._planService.verificarVencimientos(this.cuentaDatos)
         }
 
         //todo hacer todas las limitaciones de permisos
@@ -420,22 +422,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this._syncService.cuentaUID = this.usuarioDatos?.idCuenta
 
         //todo terminar
-        
+
         // Analisis de Estado de Usuario
-        if(this.usuarioDatos?.estado != "") {
+        if (this.usuarioDatos?.estado != "") {
             this.usuarioEstado();
         }
 
         // Analisis de Sesion de Usuario
-        if(this.usuarioDatos?.sesion != "") {
+        if (this.usuarioDatos?.sesion != "") {
             this.usuarioSesion();
-        }        
+        }
     }
 
     // ESTADO ==============================================================================================
-    private usuarioEstado(){
+    private usuarioEstado() {
 
-        if (this.usuarioDatos?.estado != 'Activo' && 
+        if (this.usuarioDatos?.estado != 'Activo' &&
             !this._dipsUsuarioService.dialogoAbierto) {
 
             this._dipsUsuarioService.dialogoAbierto = true; // flag que permite no abrir mas de 1 vez el dialogo
@@ -444,7 +446,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
                 case 'Pendiente':
                     this.estadoPendiente();
                     break;
-                
+
                 case 'Rechazado':
                     this.estadoRechazado();
                     break;
@@ -454,15 +456,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     }
 
-    private estadoPendiente(){
+    private estadoPendiente() {
 
         // arma mensaje
         this.atencionDialogoRef = this._matDialog.open(DipsDialogo, {
             width: '250px',
-            enterAnimationDuration: '3000ms', 
-            exitAnimationDuration: '1500ms',      
+            enterAnimationDuration: '3000ms',
+            exitAnimationDuration: '1500ms',
 
-            data      : {
+            data: {
                 titulo: 'Sin acceso a Cuenta',
                 linea1: 'La cuenta ' + this.usuarioDatos?.emailCuenta + ' aún no autoriza su acceso.',
                 linea2: '¿Desea Esperar o Reactivar su cuenta personal?',
@@ -470,16 +472,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
                 btnAceptar: 'Esperar aceptación',
                 btnCancela: 'Volver a mi cuenta'
             }
-    
+
         });
 
         // cuando cierra mensaje
         this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
-   
-            if ( !respuesta ) {
+
+            if (!respuesta) {
 
                 console.log("respuesta NO", respuesta)
-    
+
                 // const dato = {
                 //     idCuenta: this.usuarioDatos?.uid,
                 //     emailCuenta: this.usuarioDatos?.email,
@@ -491,15 +493,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
             } else {
 
                 console.log("respuesta OK", respuesta)
-               // this.saleApp();
+                // this.saleApp();
             }
 
-           // this.atencionDialogoRef = null;
+            // this.atencionDialogoRef = null;
             this._dipsUsuarioService.dialogoAbierto = false;  // permite nuevos dialogos
-        });                
+        });
     }
 
-    private estadoRechazado(){
+    private estadoRechazado() {
 
         // // arma mensaje
         // this.atencionDialogoRef = this._matDialog.open(DipsAtencionDialogComponent, {
@@ -513,12 +515,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
         //         botonAceptar: 'Entendido',
         //         botonCancela: ''
         //     }
-    
+
         // });
 
         // // cuando cierra mensaje
         // this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
-   
+
         //     const dato = {
         //         idCuenta: this.usuario.uid,
         //         emailCuenta: this.usuario.email,
@@ -534,8 +536,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
         // });                
     }
 
-   // SESION ==============================================================================================
-   private usuarioSesion(){
+    // SESION ==============================================================================================
+    private usuarioSesion() {
 
         // if (this._dipsUsuarioService.sesion !== undefined) {
 
@@ -549,9 +551,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
         //     } else {    // analiza sesion
 
         //         if (this.usuario.sesion !== this._dipsUsuarioService.sesion && !this._dipsUsuarioService.dialogoAbierto) {
-        
+
         //             this._dipsUsuarioService.dialogoAbierto = true; 
-        
+
         //             // arma mensaje
         //             this.atencionDialogoRef = this._matDialog.open(DipsAtencionDialogComponent, {
         //                 panelClass: 'atencion-dialog',
@@ -564,14 +566,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
         //                     botonAceptar: 'Entendido',
         //                     botonCancela: ''
         //                 }
-                
+
         //             });
-        
+
         //             // cuando cierra mensaje
         //             this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
-            
+
         //                 this.saleApp();
-        
+
         //                 this.atencionDialogoRef = null;
         //                 this._dipsUsuarioService.dialogoAbierto = false;  // permite nuevos dialogos
         //             });                            

@@ -37,7 +37,8 @@ export class ParametrosTextoComponent implements OnChanges, OnInit {
     @Input() parametros: any = {};
     @Output() parametrosChanged = new EventEmitter<any>();
 
-    fontOptions: FontOption[] = [];
+    //    fontOptions: FontOption[] = [];
+    fontOptions: any;
 
     formularioTexto!: FormGroup;
 
@@ -46,10 +47,10 @@ export class ParametrosTextoComponent implements OnChanges, OnInit {
     }
 
     ngOnInit(): void {
-        // Llena la lista de fuentes disponibles
-        this.fontOptions = Object.keys(StandardFonts).map((key) => ({
-            value: key as keyof typeof StandardFonts,
-            label: key, // Puedes personalizar el label si quieres, por ejemplo: key.replace(/([A-Z])/g, ' $1').trim()
+        // ✅ Usar Object.values para obtener los valores reales que pdf-lib reconoce
+        this.fontOptions = Object.values(StandardFonts).map((fontValue) => ({
+            value: fontValue, // ← Este es el valor que va al formControl y a embedFont
+            label: this.formatFontLabel(fontValue), // ← Label amigable para el usuario
         }));
     }
 
@@ -59,6 +60,28 @@ export class ParametrosTextoComponent implements OnChanges, OnInit {
         }
     }
 
+    // Helper opcional para hacer los labels más legibles
+    private formatFontLabel(fontValue: string): string {
+        return fontValue
+            .replace(/-/g, ' ')           // "Courier-Bold" → "Courier Bold"
+            .replace(/([a-z])([A-Z])/g, '$1 $2') // "TimesRoman" → "Times Roman"
+            .replace(/\b\w/g, c => c.toUpperCase()); // Capitalizar
+    }
+
+    // private crearFormulario(): FormGroup {
+    //     return this.fb.group({
+    //         nombre: ["Texto", [Validators.required]],
+    //         orden: [0],
+    //         x: [0, [Validators.required, Validators.pattern(/^-?\d+(\.\d+)?$/)]],
+    //         y: [0, [Validators.required, Validators.pattern(/^-?\d+(\.\d+)?$/)]],
+    //         dato: ["", [Validators.required]],
+    //         fuente: ["Courier", [Validators.required]],
+    //         tamanoFuente: [12, [Validators.required, Validators.min(1)]],
+    //         longitud: [0, [Validators.min(0)]],
+    //         color: ['#000000', [Validators.required, Validators.pattern(/^#[0-9A-F]{6}$/i)]]
+    //     });
+    // }
+
     private crearFormulario(): FormGroup {
         return this.fb.group({
             nombre: ["Texto", [Validators.required]],
@@ -66,7 +89,8 @@ export class ParametrosTextoComponent implements OnChanges, OnInit {
             x: [0, [Validators.required, Validators.pattern(/^-?\d+(\.\d+)?$/)]],
             y: [0, [Validators.required, Validators.pattern(/^-?\d+(\.\d+)?$/)]],
             dato: ["", [Validators.required]],
-            fuente: ["Courier", [Validators.required]],
+            // ✅ Usar un valor real del enum, no una clave
+            fuente: [StandardFonts.Helvetica, [Validators.required]],
             tamanoFuente: [12, [Validators.required, Validators.min(1)]],
             longitud: [0, [Validators.min(0)]],
             color: ['#000000', [Validators.required, Validators.pattern(/^#[0-9A-F]{6}$/i)]]

@@ -20,6 +20,7 @@ import {
   RamaColumna,
   RamaElemento,
   ElementoTexto,
+  ElementoFecha,
   ElementoNumero,
   ElementoImagen,
   ElementoLinea,
@@ -38,6 +39,7 @@ import { ParametrosImagenComponent } from '../imagen/parametros-imagen.component
 import { ParametrosNumeroComponent } from '../numero/parametros-numero.component';
 import { ParametrosTextoComponent } from '../texto/parametros-texto.component';
 import { ParametrosColumnaComponent } from '../columna/parametros-columna.component';
+import { ParametrosFechaComponent } from '../fecha/parametros-fecha.component';
 
 @Component({
   selector: 'app-arbol-estructura',
@@ -60,7 +62,8 @@ import { ParametrosColumnaComponent } from '../columna/parametros-columna.compon
     ParametrosRectanguloComponent,
     ParametrosImagenComponent,
     ParametrosNumeroComponent,
-    ParametrosTextoComponent
+    ParametrosTextoComponent,
+    ParametrosFechaComponent
   ],
   templateUrl: './arbol-estructura.component.html',
   styleUrl: './arbol-estructura.component.scss'
@@ -122,7 +125,7 @@ export class ArbolEstructuraComponent implements OnInit {
   // Función para verificar si un nodo es un elemento
   isRamaElemento(node: NodoArbol): node is RamaElemento {
     const tipo = (node as RamaElemento).tipo;
-    return ['texto', 'numero', 'linea', 'rectangulo', 'imagen'].includes(tipo);
+    return ['texto', 'numero', 'fecha', 'linea', 'rectangulo', 'imagen'].includes(tipo);
   }
 
   toggleNode(nodeId: string): void {

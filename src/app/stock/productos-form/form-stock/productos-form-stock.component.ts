@@ -1,5 +1,4 @@
-
-// productos-form-gral.component.ts
+// stock/productos-form/form-stock/productos-form-stock.component.ts
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NgIf, CommonModule } from '@angular/common';
@@ -22,39 +21,39 @@ import { NgxCurrencyDirective } from "ngx-currency";
 
 
 //Datos
-import { Producto  } from '@dbTabla/producto.model'
+import { Producto } from '@dbTabla/producto.model'
 import { ProductosFormService } from '../productos.form.service';
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 import { TipoService } from '../../share/tipo/tipo-stock.service';
 import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../share/tipo/tipo-stock.modelo';
-import { alicuotas } from '@base/src/app/common/service/afip/afip.interfase';
+import { alicuotas } from '@base/src/app/common/service/arca/afip.interfase';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from "@angular/material/tooltip";
 
 @Component({
-selector: 'app-tab-stock-product',
-standalone: true,
-imports: [
-    RouterLink,
-    ReactiveFormsModule,
-    NgIf,
-    CommonModule,
-    // Material
-    MatTabsModule,
-    MatCardModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonToggleModule,
-    MatSlideToggleModule,
-    MatInputModule,
-    MatIcon,
-    NgxCurrencyDirective,
-    MatTooltip
-],
-templateUrl: './productos-form-stock.component.html',
-styleUrl: './productos-form-stock.component.scss'
+   selector: 'app-tab-stock-product',
+   standalone: true,
+   imports: [
+      RouterLink,
+      ReactiveFormsModule,
+      NgIf,
+      CommonModule,
+      // Material
+      MatTabsModule,
+      MatCardModule,
+      MatButtonModule,
+      MatFormFieldModule,
+      MatInputModule,
+      MatSelectModule,
+      MatButtonToggleModule,
+      MatSlideToggleModule,
+      MatInputModule,
+      MatIcon,
+      NgxCurrencyDirective,
+      MatTooltip
+   ],
+   templateUrl: './productos-form-stock.component.html',
+   styleUrl: './productos-form-stock.component.scss'
 })
 
 export class ProductosFormStockComponent implements OnInit, OnDestroy {
@@ -77,7 +76,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
    datoGroup!: FormGroup;
 
    private _productoCambio!: Subscription;
-   
+
    // Suscripciones y observables 
    private _formValidationSub!: Subscription;
    private _unsubscribeAll = new RxjsSubject<void>();
@@ -87,7 +86,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
    stockNegativo: boolean = false
 
    // Texto campos
-   txtUnidad: string  = "Unidad Venta"
+   txtUnidad: string = "Unidad Venta"
 
    constructor() {
       this._unsubscribeAll = new RxjsSubject();
@@ -121,29 +120,29 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
       // Cambios en el form
       this._productoCambio = this.#formService.producto$
-                              .pipe(rxjsTakeUntil(this._unsubscribeAll))
-                              .subscribe(producto => {
-         // console.log('[HIJO - STOCK] Producto recibido del servicio:', producto);
+         .pipe(rxjsTakeUntil(this._unsubscribeAll))
+         .subscribe(producto => {
+            // console.log('[HIJO - STOCK] Producto recibido del servicio:', producto);
 
-         this.datosProducto = producto;
+            this.datosProducto = producto;
 
-         // Texto de Campos
-         if (this.datosProducto.tipo == "insumo") {
-            this.txtUnidad = "Unidad de Uso"
+            // Texto de Campos
+            if (this.datosProducto.tipo == "insumo") {
+               this.txtUnidad = "Unidad de Uso"
 
-         } else {
-            this.txtUnidad = "Unidad Venta"
- 
-         }   
+            } else {
+               this.txtUnidad = "Unidad Venta"
+
+            }
 
 
-         // Datos
-         if (producto.datos) {
-            this.gestionaStock = this.#tipoService.tieneDatoPorNombre(producto.datos, 'gestionaStock');
-            this.stockNegativo = this.#tipoService.tieneDatoPorNombre(producto.datos, 'stockNegativo');
-         }
+            // Datos
+            if (producto.datos) {
+               this.gestionaStock = this.#tipoService.tieneDatoPorNombre(producto.datos, 'gestionaStock');
+               this.stockNegativo = this.#tipoService.tieneDatoPorNombre(producto.datos, 'stockNegativo');
+            }
 
-      });
+         });
 
    }
 
@@ -159,7 +158,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
    //* Inicialización y Construcción del Formulario
    // -----------------------------------------------------------------------------------------------------
 
-   construyeForm(){
+   construyeForm() {
       const datosActuales = this.#formService.getProducto();
       this.datosProducto = datosActuales;
 
@@ -170,29 +169,29 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
       // Inicializa o actualiza el FormGroup
       if (!this.datoGroup) {
-        this.datoGroup = this.#fb.group({
+         this.datoGroup = this.#fb.group({
 
-         gestionaStock: [gestionaStockInicial || true],
-         stockNegativo: [stockNegativoInicial || false],
-         stock:      [datosActuales.stock || '', [Validators.min(0.001)]],
-         stkMinimo:  [datosActuales.stkMinimo || '', [Validators.min(0.001)]],
-         stkMaximo:  [datosActuales.stkMaximo || '', [Validators.min(0.001)]],
-         unidCompra: [datosActuales.unidCompra || ''],
-         unidVenta:  [datosActuales.unidVenta || ''],
-         factor:     [datosActuales.factor || 1, [Validators.min(0.000001)]],
-         ubicacion:  [datosActuales.ubicacion || ''],
-         peso:       [datosActuales.peso || ''],
-         volumen:    [datosActuales.volumen || ''],
-        });
+            gestionaStock: [gestionaStockInicial || true],
+            stockNegativo: [stockNegativoInicial || false],
+            stock: [datosActuales.stock || '', [Validators.min(0.001)]],
+            stkMinimo: [datosActuales.stkMinimo || '', [Validators.min(0.001)]],
+            stkMaximo: [datosActuales.stkMaximo || '', [Validators.min(0.001)]],
+            unidCompra: [datosActuales.unidCompra || ''],
+            unidVenta: [datosActuales.unidVenta || ''],
+            factor: [datosActuales.factor || 1, [Validators.min(0.000001)]],
+            ubicacion: [datosActuales.ubicacion || ''],
+            peso: [datosActuales.peso || ''],
+            volumen: [datosActuales.volumen || ''],
+         });
 
       } else {
-        this.datoGroup.patchValue(datosActuales, { emitEvent: false });
+         this.datoGroup.patchValue(datosActuales, { emitEvent: false });
 
       };
 
       //Cambios en el estado de los campos
       this._aplicarDisableCampos();
-      
+
       // Registrar el formulario en el servicio para la validación centralizada
       this._formValidationSub = this.#formService.registrarForm('stock', this.datoGroup);
 
@@ -206,25 +205,25 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
    private _aplicarDisableCampos(): void {
       Object.keys(this.camposConfig).forEach(nombreCampo => {
-        const config = this.camposConfig[nombreCampo];
-        const control = this.datoGroup.get(nombreCampo);
-    
-        if (control) {
-          if (config && config.disable === true) {
-            control.disable({ emitEvent: false });
-          } else {
-            control.enable({ emitEvent: false });
-          }
+         const config = this.camposConfig[nombreCampo];
+         const control = this.datoGroup.get(nombreCampo);
 
-        }
+         if (control) {
+            if (config && config.disable === true) {
+               control.disable({ emitEvent: false });
+            } else {
+               control.enable({ emitEvent: false });
+            }
+
+         }
       });
    }
 
    private suscribirACambiosDeCampos(): void {
       //* Suscripción para campos que son flags de 'datos'
       ([
-         'gestionaStock', 
-         'stockNegativo', 
+         'gestionaStock',
+         'stockNegativo',
       ] as const).forEach(flagName => {
          this.datoGroup.get(flagName)?.valueChanges.pipe(
             rxjsTakeUntil(this._unsubscribeAll),
@@ -239,11 +238,11 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
 
       // Suscripción para campos directos del producto
       ([
-         'stock', 
-         'stkMinimo', 
+         'stock',
+         'stkMinimo',
          'stkMaximo',
-         'unidCompra', 
-         'unidVenta', 
+         'unidCompra',
+         'unidVenta',
          'factor',
          'ubicacion',
          'peso',
@@ -268,7 +267,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
    }
 
 
-// ? Datos ---------------------------------------------------------------
+   // ? Datos ---------------------------------------------------------------
    // private _onMayoristaChange(valor: boolean): void {
 
    //    const precioxMayorControl = this.datoGroup.get('precioxMayor');
@@ -288,7 +287,7 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
    //    precioxMayorControl.updateValueAndValidity({ onlySelf: true });
    // }
 
-// ? fin Datos ---------------------------------------------------------------
+   // ? fin Datos ---------------------------------------------------------------
 
    // -----------------------------------------------------------------------------------------------------
    //* Metodos
@@ -316,5 +315,5 @@ export class ProductosFormStockComponent implements OnInit, OnDestroy {
    }
 
 
-  
+
 }
