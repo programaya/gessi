@@ -10,6 +10,7 @@
         </a>
         <a routerLink="/" class="d-flex align-items-end">
             <span class="fw-light fs-10">v. {{ appVersion }}</span>
+            <span *ngIf="esBeta" class="fw-light fs-10">( BETA )</span>
         </a>
 
     </div>

@@ -72,13 +72,13 @@
 //               }
 //             });
 //         }
-        
+
 //         this.toggleService.isSidebarToggled$.subscribe(isSidebarToggled => {
 //             this.isSidebarToggled = isSidebarToggled;
 //         });
 
 //         if (this.noDisponibleAun) {  //? SOLO CUANDO NO ESTA DISPONIBLE
-  
+
 //             this.router.navigate(['coming-soon'], {
 //                 replaceUrl: true,           // Reemplaza la URL actual en el historial
 //                 queryParamsHandling: 'preserve' // Mantiene los parámetros de la URL
@@ -92,7 +92,7 @@
 //                 const currentRoute = this.router.url;
 
 //                 console.log("Ruta actual:", currentRoute)
-                
+
 //                 // Si es la ruta de invitación, no hacer nada
 //                 if (currentRoute === '/invitacion' || currentRoute.startsWith('/invitacion/')) {
 //                     return; // No ejecutar la redirección
@@ -131,12 +131,12 @@ import { SwUpdate } from '@angular/service-worker';
 @Component({
     selector: 'app-root',
     imports: [
-        RouterOutlet, 
-        CommonModule, 
-        SidebarComponent, 
-        HeaderComponent, 
-        FooterComponent, 
-        CustomizerSettingsComponent, 
+        RouterOutlet,
+        CommonModule,
+        SidebarComponent,
+        HeaderComponent,
+        FooterComponent,
+        CustomizerSettingsComponent,
         NgClass],
 
     templateUrl: './app.component.html',
@@ -153,7 +153,7 @@ export class AppComponent {
         private toggleService: ToggleService,
         private viewportScroller: ViewportScroller,
         public themeService: CustomizerSettingsService,
-      //  private _autentifica: AutentificacionService,
+        //  private _autentifica: AutentificacionService,
         private _usuarioService: DipsUsuarioService,
         private _swUpdate: SwUpdate,
         private _local: StorageService
@@ -161,13 +161,13 @@ export class AppComponent {
         // Service Worker
         if (this._swUpdate.isEnabled) {
             this._swUpdate.versionUpdates.subscribe(event => {
-              if (event.type === 'VERSION_READY') {
-                console.log('Nueva versión disponible, actualizando...');
-                window.location.reload();
-              }
+                if (event.type === 'VERSION_READY') {
+                    console.log('Nueva versión disponible, actualizando...');
+                    window.location.reload();
+                }
             });
         }
-        
+
         this.toggleService.isSidebarToggled$.subscribe(isSidebarToggled => {
             this.isSidebarToggled = isSidebarToggled;
         });
@@ -187,9 +187,9 @@ export class AppComponent {
 
                     // Scroll to the top after each navigation end
                     this.viewportScroller.scrollToPosition([0, 0]);
-                    
+
                     // VERIFICAR SI ES RUTA DE INVITACIÓN
-                    if (currentRoute === '/invitacion' || 
+                    if (currentRoute === '/invitacion' ||
                         currentRoute.startsWith('/invitacion/')) {
                         console.log("Ruta de invitación detectada, omitiendo autenticación");
                         return; // NO HACER NADA, PERMITIR ACCESO

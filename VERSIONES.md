@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.05.00  20/10/26    LANZAMIENTO BETA
 - 19.04.07  17/10/25    Aviso Legar y visualizacion pdf
 - 19.04.06  14/10/25    Perfil e Imagen de empresa
 - 19.04.05  07/10/25    Dialogo

@@ -30,6 +30,10 @@ export class SidebarComponent {
     // Environment
     enProduccion: boolean = environment.production
 
+    // Beta
+    esBeta: boolean = environment.beta
+
+
     constructor(
         private toggleService: ToggleService,
         public themeService: CustomizerSettingsService
