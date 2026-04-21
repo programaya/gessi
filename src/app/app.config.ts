@@ -21,6 +21,8 @@ import { provideFunctions, getFunctions } from '@angular/fire/functions';
 
 import { provideHttpClient } from '@angular/common/http';
 
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
+
 
 import { provideServiceWorker } from '@angular/service-worker';
 
@@ -71,6 +73,8 @@ export const appConfig: ApplicationConfig = {
           }),
 
       provideHttpClient(),
+
+      importProvidersFrom(NgxWebTourModule),
 
       // IndexedDB
       provideIndexedDb(DB_CONFIG),
