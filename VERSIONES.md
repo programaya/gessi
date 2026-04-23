@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.05.01  23/10/26    Tutorial Inicial
 - 19.05.00  20/10/26    LANZAMIENTO BETA
 - 19.04.07  17/10/25    Aviso Legar y visualizacion pdf
 - 19.04.06  14/10/25    Perfil e Imagen de empresa
@@ -28,5 +29,5 @@
 - 19.00.03  04/06/25    manejo de indexeddb
 - 19.00.03  28/05/25    enviroment
 - 19.00.02  27/05/25    pwa
-- 19.00.00  27/05/25    template daxa   
+- 19.00.00  27/05/25    template daxa
 - 18.00.01  14/05/25    ssr y firebase

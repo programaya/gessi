@@ -14,16 +14,18 @@
         </a>
 
     </div>
-    <div (click)="toggle()" class="burger-menu" [ngClass]="{'active': isSidebarToggled}">
+    <div (click)="toggle()" class="burger-menu" [ngClass]="{'active': isSidebarToggled}" tour="gessi-tutorial"
+        tourText="Activa o desactiva la visualización del Panel Central." tourTitle="Mostrar/Ocultar Panel"
+        [tourPriority]="101">
         <span class="top-bar"></span>
         <span class="middle-bar"></span>
         <span class="bottom-bar"></span>
     </div>
     <ng-scrollbar visibility="hover">
         <div class="sidebar-inner">
-            <div class="sidebar-menu" tour="dips-tutorial"
-                tourText="Al activar Tutorial, iniciarás un recorrido interactivo por las secciones de la pantalla actual, con explicaciones breves sobre cada función."
-                tourTitle="Guía menu" [tourPriority]="100">
+            <div class="sidebar-menu" tour="gessi-tutorial"
+                tourText="Acceso directo a todas las herramientas y funcionalidades de Gessi." tourTitle="Panel Central"
+                [tourPriority]="100">
                 <mat-accordion>
                     <span class="sub-title text-body">
                         MODULOS

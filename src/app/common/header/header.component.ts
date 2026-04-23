@@ -64,7 +64,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     esAdministrador = false
 
     // Tutorial
-    isTutorialVisible = false;
+    _tourActivo = false;
+    _tourInicial = false
 
     // Sincronizacion
     private _syncSubscripcion!: Subscription
@@ -126,7 +127,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
             if (userUID != '') {
                 const userRef = doc(this._db, this._dipsUsuarioService.coleccionUsuarios, userUID!);
 
-                onSnapshot(userRef, ((datoUser: any) => {
+                onSnapshot(userRef, (async (datoUser: any) => {
                     this.usuarioDatos = datoUser.data()
                     console.log(" USUARIO ", this.usuarioDatos)
 
@@ -157,21 +158,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
                     }
 
                     // Tutorial
-                    if (this.usuarioDatos?.datos !== undefined) {
+                    // ✅ Solo inicia el tour si: datos==0 Y no se inició antes
+                    if (this.usuarioDatos?.datos == 0) {
 
-                        const haVistoTutorial = this.usuarioDatos.datos !== 0;
-                        this.isTutorialVisible = !haVistoTutorial;
-                    } else {
-                        this.isTutorialVisible = true; // Si no hay datos, asumimos que no ha visto el tutorial
-                    }
+                        this._dipsUsuarioService.tutorialInicial = true;
 
-                    if (this.isTutorialVisible) {
-                        this._tourService.start('inicio-tutorial');
-
-                        this.isTutorialVisible = false; // Evita que se muestre el tutorial nuevamente en esta sesión
-
+                        // Actualiza en Firestore (puede ser async, no bloquea)
                         this.usuarioDatos!.datos = 1        // marca que ha visto el tutorial
-                        this._dipsUsuarioService.salvaUsuario({ datos: this.usuarioDatos!.datos }) // salva el cambio
+                        await this._dipsUsuarioService.salvaUsuario({ datos: this.usuarioDatos!.datos }) // salva el cambio
                     }
 
                 }))
@@ -463,12 +457,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     // TUTORIAL ==============================================================================================
     mostrarTutorial() {
-        this.isTutorialVisible != this.isTutorialVisible;
-        this._tourService.start('dips-tutorial');
+        //       this.isTutorialVisible != this.isTutorialVisible;
+        this._tourService.start('gessi-tutorial');
     }
 
     cerrarTutorial() {
-        this.isTutorialVisible = false;
+        //  this.isTutorialVisible = false;
 
         this._tourService.end(); // Finaliza el tour si está activo
     }

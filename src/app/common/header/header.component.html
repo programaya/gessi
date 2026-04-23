@@ -24,7 +24,7 @@
                 <button mat-button matTooltip="Tutorial" class="calendar-menu-btn" (click)="mostrarTutorial()"
                     tour="inicio-tutorial"
                     tourText="Al activar Tutorial, iniciarás un recorrido interactivo por las secciones de la pantalla actual, con explicaciones breves sobre cada función."
-                    tourTitle="Guía rápida" [tourPriority]="01">
+                    tourTitle="Guía rápida">
                     <i class="material-symbols-outlined">
                         chat_info
                     </i>
@@ -32,9 +32,8 @@
             </li>
             <li>
                 <button mat-button matTooltip="Tema Claro / Oscuro" class="dark-swtich-btn" (click)="toggleTheme()"
-                    tour="dips-tutorial"
-                    tourText="Al activar Tutorial, iniciarás un recorrido interactivo por las secciones de la pantalla actual, con explicaciones breves sobre cada función."
-                    tourTitle="Guía rápida" [tourPriority]="101">
+                    tour="gessi-tutorial" tourText="Cambia entre tema claro y oscuro."
+                    tourTitle=" Modo de visualización" [tourPriority]="102">
                     <i *ngIf="themeService.isDark()" class="material-symbols-outlined">
                         light_mode
                     </i>
@@ -44,15 +43,15 @@
                 </button>
             </li>
             <li>
-                <button mat-button [matMenuTriggerFor]="profileMenu" class="profile-menu-btn">
+                <button mat-button [matMenuTriggerFor]="profileMenu" class="profile-menu-btn" tour="gessi-tutorial"
+                    tourText="Gestiona los ajustes de tu perfil personal y los parámetros de la empresa."
+                    tourTitle="Ajustes" [tourPriority]="103">
                     <img [src]="avatarFoto" alt="profile-image">
                     <span class="status d-inline-block rounded-circle position-absolute"></span>
                 </button>
                 <mat-menu class="profile-menu-dropdown" #profileMenu="matMenu" xPosition="before">
                     <div [class.dark-menu]="themeService.isDark() || themeService.isHeaderDark()">
-                        <div class="menu-header d-flex align-items-center" tour="dips-tutorial"
-                            tourText="Al activar Tutorial, iniciarás un recorrido interactivo por las secciones de la pantalla actual, con explicaciones breves sobre cada función."
-                            tourTitle="Guía rápida" [tourPriority]="102">
+                        <div class="menu-header d-flex align-items-center">
                             <img [src]="avatarFoto" alt="profile-image">
                             <div class="title">
                                 <a routerLink="/perfilUsuario" class="d-inline-block fw-medium">
