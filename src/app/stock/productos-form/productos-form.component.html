@@ -40,7 +40,9 @@
                                 Tipo de Articulo
                             </mat-label>
                             <mat-select placeholder="Tipo de Producto" required formControlName="tipo"
-                                (valueChange)="onTipoChange($event)" [value]="tipoSeleccionado">
+                                (valueChange)="onTipoChange($event)" [value]="tipoSeleccionado" tour="dips-tutorial"
+                                tourText="Al activar Tutorial, iniciarás un recorrido interactivo por las secciones de la pantalla actual, con explicaciones breves sobre cada función."
+                                tourTitle="Guía rápida" [tourPriority]="01">
                                 <mat-option value="">Selecciona un tipo</mat-option>
                                 <mat-option *ngFor="let tipo of tipos" [value]="tipo.id">{{ tipo.nombreMostrar }}
                                 </mat-option>

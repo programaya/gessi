@@ -21,7 +21,9 @@
     </div>
     <ng-scrollbar visibility="hover">
         <div class="sidebar-inner">
-            <div class="sidebar-menu">
+            <div class="sidebar-menu" tour="dips-tutorial"
+                tourText="Al activar Tutorial, iniciarás un recorrido interactivo por las secciones de la pantalla actual, con explicaciones breves sobre cada función."
+                tourTitle="Guía menu" [tourPriority]="100">
                 <mat-accordion>
                     <span class="sub-title text-body">
                         MODULOS

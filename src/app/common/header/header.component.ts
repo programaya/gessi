@@ -3,6 +3,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { ToggleService } from '../sidebar/toggle.service';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { CustomizerSettingsService } from '../../perfil/customizer-settings/customizer-settings.service';
 
@@ -22,13 +23,14 @@ import { AvatarFotoComponent } from '@base/src/app/common/service/avatar-foto/av
 //import { DipsDialogo } from '@base/src/app/common/service/dialogo/dips-dialog.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
-// Permisos 
+// Permisos
 import { PermisoService } from '@permiso/permiso.service'
 import { planPermiso } from '@permiso/plan.permiso'
 import { PlanesService } from '@plan/planes.service'
 import { MatDividerModule } from '@angular/material/divider';
 import { DipsDialogo } from '../service/dialogo/dips-dialogo.component';
 import { DipsDialogoService } from '../service/dialogo/dips-dialog.service';
+import { NgxWebTourModule, TourService } from '@abbasmgz/ngx-web-tour';
 
 @Component({
     selector: 'app-header',
@@ -40,6 +42,8 @@ import { DipsDialogoService } from '../service/dialogo/dips-dialog.service';
         MatDividerModule,
         RouterLink,
         AvatarFotoComponent,
+        MatTooltipModule,
+        NgxWebTourModule
 
     ],
     templateUrl: './header.component.html',
@@ -58,6 +62,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     // Permiso administrador
     esAdministrador = false
+
+    // Tutorial
+    isTutorialVisible = false;
 
     // Sincronizacion
     private _syncSubscripcion!: Subscription
@@ -97,7 +104,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
         private _db: Firestore,
         private _dipsUsuarioService: DipsUsuarioService,
         private _matDialog: MatDialog,
-        private _planService: PlanesService
+        private _planService: PlanesService,
+        private _tourService: TourService
     ) {
 
         this.toggleService.isSidebarToggled$.subscribe(isSidebarToggled => {
@@ -110,7 +118,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         // Modo activo
         this.isDarkModo = this.themeService.isDark();
 
-        // Datos Usuario 
+        // Datos Usuario
         this._dipsUsuarioService.usuarioUID$.pipe(
             takeUntil(this.destroy$)
         ).subscribe((userUID: any) => {
@@ -148,6 +156,24 @@ export class HeaderComponent implements OnInit, OnDestroy {
                         this.perfilRol = this.usuarioDatos?.rol
                     }
 
+                    // Tutorial
+                    if (this.usuarioDatos?.datos !== undefined) {
+
+                        const haVistoTutorial = this.usuarioDatos.datos !== 0;
+                        this.isTutorialVisible = !haVistoTutorial;
+                    } else {
+                        this.isTutorialVisible = true; // Si no hay datos, asumimos que no ha visto el tutorial
+                    }
+
+                    if (this.isTutorialVisible) {
+                        this._tourService.start('inicio-tutorial');
+
+                        this.isTutorialVisible = false; // Evita que se muestre el tutorial nuevamente en esta sesión
+
+                        this.usuarioDatos!.datos = 1        // marca que ha visto el tutorial
+                        this._dipsUsuarioService.salvaUsuario({ datos: this.usuarioDatos!.datos }) // salva el cambio
+                    }
+
                 }))
             }
         })
@@ -170,6 +196,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
                 this._cambioCuenta()
             }
         })
+
     }
 
     ngOnDestroy(): void {
@@ -224,7 +251,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
                     this.syncTodo()
                     //   this._syncService.performFullSync('items').subscribe(result => {
                     //     console.log('Sincronización terminada:', result);
-                    //     // Aquí puedes mostrar un mensaje de éxito/error
+                    //     // Aquí podemos mostrar un mensaje de éxito/error
                     //   });
                 });
 
@@ -434,6 +461,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
         }
     }
 
+    // TUTORIAL ==============================================================================================
+    mostrarTutorial() {
+        this.isTutorialVisible != this.isTutorialVisible;
+        this._tourService.start('dips-tutorial');
+    }
+
+    cerrarTutorial() {
+        this.isTutorialVisible = false;
+
+        this._tourService.end(); // Finaliza el tour si está activo
+    }
+
     // ESTADO ==============================================================================================
     private usuarioEstado() {
 
@@ -533,7 +572,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
         //     this.atencionDialogoRef = null;
         //     this._dipsUsuarioService.dialogoAbierto = false;  // permite nuevos dialogos
-        // });                
+        // });
     }
 
     // SESION ==============================================================================================
@@ -543,16 +582,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
         //     // Cuando Inicia suele ser mas rapida la respuesta y trae datos viejos
         //     // asi durante el login no ve datos viejos
-        //     if (this._dipsUsuarioService.login) {       
+        //     if (this._dipsUsuarioService.login) {
         //         if (this.usuario.sesion == this._dipsUsuarioService.sesion) { //si es igual finaliza login
         //             this._dipsUsuarioService.login = false;
-        //         }    
+        //         }
 
         //     } else {    // analiza sesion
 
         //         if (this.usuario.sesion !== this._dipsUsuarioService.sesion && !this._dipsUsuarioService.dialogoAbierto) {
 
-        //             this._dipsUsuarioService.dialogoAbierto = true; 
+        //             this._dipsUsuarioService.dialogoAbierto = true;
 
         //             // arma mensaje
         //             this.atencionDialogoRef = this._matDialog.open(DipsAtencionDialogComponent, {
@@ -576,7 +615,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
         //                 this.atencionDialogoRef = null;
         //                 this._dipsUsuarioService.dialogoAbierto = false;  // permite nuevos dialogos
-        //             });                            
+        //             });
         //         }
         //     }
         // }

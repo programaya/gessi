@@ -118,14 +118,14 @@ export class SesionService {
         emailCuenta: usuario.email,
         estado: 'Activo',
 
-        // Generales    
+        // Generales
         fechaCreacion: new Date(),
         fechaUltimoIngreso: new Date(),
         // fechaVencimiento: this.sumarDias(new Date(usuario.metadata.creationTime), 30),
         sesion: DipsUtils.generateGUID(),
         sucursal: 'central',
         onLine: true,
-        datos: 0
+        datos: 0   // tutorial no visto
 
       }
 
@@ -151,7 +151,7 @@ export class SesionService {
 
     }
 
-    // Crea o actualiza el usuario 
+    // Crea o actualiza el usuario
     try {
       await setDoc(usuarioRef, datos);
 
@@ -285,7 +285,7 @@ export class SesionService {
 
   private _actualizaLocal(datos: any) {
 
-    //* 1 se verifica que si ha usado antes en este dipositivo    
+    //* 1 se verifica que si ha usado antes en este dipositivo
     const item = this._local.getItem<Local>('gessi')
 
     if (item == null) {  // dispositivo nuevo
@@ -361,7 +361,7 @@ export class SesionService {
       }
     }
 
-    // Crea o actualiza el equipo 
+    // Crea o actualiza el equipo
     try {
       await setDoc(equipoRef, datosEquipo);
     } catch (e) {
@@ -385,4 +385,4 @@ export class SesionService {
   }
 
 
-}  
+}
