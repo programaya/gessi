@@ -35,6 +35,7 @@ import { ProductosFormGralComponent } from './form-gral/productos-form-gral.comp
 import { ProductosFormPrecioComponent } from './form-precio/productos-form-precio.component';
 import { ProductosFormStockComponent } from './form-stock/productos-form-stock.component';
 import { ProductosFormImpComponent } from './form-imp/productos-form-imp.component';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 interface ResultadoVerificacion {
     tieneDuplicado: boolean;
@@ -59,7 +60,8 @@ interface ResultadoVerificacion {
         ProductosFormGralComponent,
         ProductosFormPrecioComponent,
         ProductosFormStockComponent,
-        ProductosFormImpComponent
+        ProductosFormImpComponent,
+        NgxWebTourModule
     ],
     templateUrl: './productos-form.component.html',
     styleUrl: './productos-form.component.scss'
@@ -74,7 +76,7 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
 
     datoGroup!: FormGroup
 
-    // Servicios 
+    // Servicios
     #formService = inject(ProductosFormService)
     #tipoService = inject(TipoService)
     #syncService = inject(SyncService)

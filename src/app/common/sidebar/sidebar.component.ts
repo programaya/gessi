@@ -9,10 +9,11 @@ import { CustomizerSettingsService } from '../../perfil/customizer-settings/cust
 import { version } from '@base/package.json'
 import { MatDividerModule } from '@angular/material/divider';
 import { environment } from '@base/src/environments/environment';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
     selector: 'app-sidebar',
-    imports: [NgScrollbarModule, MatExpansionModule, MatDividerModule, RouterLinkActive, RouterModule, RouterLink, NgClass, NgIf],
+    imports: [NgScrollbarModule, MatExpansionModule, MatDividerModule, RouterLinkActive, RouterModule, RouterLink, NgClass, NgIf, NgxWebTourModule],
     templateUrl: './sidebar.component.html',
     styleUrl: './sidebar.component.scss'
 })
@@ -29,6 +30,10 @@ export class SidebarComponent {
 
     // Environment
     enProduccion: boolean = environment.production
+
+    // Beta
+    esBeta: boolean = environment.beta
+
 
     constructor(
         private toggleService: ToggleService,

@@ -40,7 +40,9 @@
                                 Tipo de Articulo
                             </mat-label>
                             <mat-select placeholder="Tipo de Producto" required formControlName="tipo"
-                                (valueChange)="onTipoChange($event)" [value]="tipoSeleccionado">
+                                (valueChange)="onTipoChange($event)" [value]="tipoSeleccionado" tour="gessi-tutorial"
+                                tourText="Define si se trata de un producto físico, servicio o elemento no inventariable."
+                                tourTitle="Tipo de artículo" [tourPriority]="01">
                                 <mat-option value="">Selecciona un tipo</mat-option>
                                 <mat-option *ngFor="let tipo of tipos" [value]="tipo.id">{{ tipo.nombreMostrar }}
                                 </mat-option>
@@ -63,7 +65,9 @@
     </mat-card-content>
 </mat-card>
 
-<mat-tab-group>
+<mat-tab-group tour="gessi-tutorial"
+    tourText="Organiza los campos en secciones dinámicas que se adaptan al tipo seleccionado."
+    tourTitle="Pestañas de información" [tourPriority]="02">
     <mat-tab label="General" *ngIf="mostrarPestana('general')"> <app-tab-gral-product #tabForm></app-tab-gral-product>
     </mat-tab>
     <mat-tab label="Precios" *ngIf="mostrarPestana('precios')"> <app-tab-precio-product

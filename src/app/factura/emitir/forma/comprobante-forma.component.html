@@ -1,4 +1,6 @@
-<mat-card class="daxa-card edit-product-card mb-25 bg-white border-none">
+<mat-card class="daxa-card edit-product-card mb-25 bg-white border-none" tour="gessi-tutorial"
+  tourText="Área central para agregar, modificar y gestionar los ítems del comprobante actual."
+  tourTitle="Ingreso y edición de ítems" [tourPriority]="1">
 
   <mat-card-header>
     <mat-card-title class="mat-mdc-card-title text-daxa-hover">
@@ -18,12 +20,17 @@
 
         <!-- Botón Buscar -->
         <button mat-icon-button *ngIf="!flagLectorBarra && !edicion" (click)="abrirBusquedaProductos()"
-          aria-label="Buscar" matTooltip="Busqueda de producto" class="text-daxa">
+          aria-label="Buscar" matTooltip="Busqueda de producto" class="text-daxa" tour="gessi-tutorial"
+          tourText="Localiza artículos registrados ingresando código interno, código de barras o descripción textual."
+          tourTitle="Búsqueda de productos" [tourPriority]="10">
           <mat-icon>search</mat-icon>
         </button>
 
         <!-- Botón Cliente -->
-        <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" matTooltip="Datos del Cliente">
+        <button mat-icon-button aria-label="Cliente" (click)="abrirModalCliente()" matTooltip="Datos del Cliente"
+          tour="gessi-tutorial"
+          tourText="Emite comprobantes para clientes registrados (búsqueda por CUIT/DNI) o ocasionales (ingreso manual de datos básicos)."
+          tourTitle="Cliente" [tourPriority]="11">
           <mat-icon [class.text-daxa]="clienteComprobante?.cuit" [class.text-muted]="!clienteComprobante?.cuit">
             {{ clienteComprobante?.cuit ? 'person' : 'person_off' }}
           </mat-icon>
@@ -37,7 +44,9 @@
 
         <!-- Botón Scanner -->
         <button mat-icon-button *ngIf="flagScanner && !edicion" (click)="toggleBarra($event)" aria-label="Scanner"
-          matTooltip="Activar/Desactivar Lector de Barra" class="text-hover-primary">
+          matTooltip="Activar/Desactivar Lector de Barra" class="text-hover-primary" tour="gessi-tutorial"
+          tourText="Activa el lector para ingreso rápido. Desactivado, el campo funciona como búsqueda por descripción o permite registrar artículos no catalogados."
+          tourTitle="Escáner / Lector" [tourPriority]="12">
           <mat-icon [class.text-warning]="flagLectorBarra" [class.text-muted]="!flagLectorBarra">
             highlight
           </mat-icon>
@@ -45,13 +54,17 @@
 
         <!-- Botón Cancelar Edición (Visible solo en modo edición) -->
         <button mat-icon-button *ngIf="edicion" (click)="cierraEditar()" aria-label="Cancelar edición"
-          matTooltip="Salir de edición sin guardar cambios" class="text-danger">
+          matTooltip="Salir de edición sin guardar cambios" class="text-danger" tour="gessi-tutorial"
+          tourText="Cierra el modo edición sin guardar cambios, restableciendo los valores originales del ítem seleccionado."
+          tourTitle="Cancelar" [tourPriority]="13">
           <mat-icon>cancel</mat-icon>
         </button>
 
         <!-- Botón Borrar Item (Visible solo en modo edición) -->
         <button mat-icon-button *ngIf="edicion" (click)="borraItem()" aria-label="Borrar ítem"
-          matTooltip="Borrar ítem de la factura" class="text-danger">
+          matTooltip="Borrar ítem de la factura" class="text-danger" tour="gessi-tutorial"
+          tourText="Remueve definitivamente el ítem seleccionado de la lista del comprobante actual."
+          tourTitle="Eliminar" [tourPriority]="14">
           <mat-icon>delete</mat-icon>
         </button>
 
@@ -66,7 +79,9 @@
         (ngSubmit)="edicion ? actualizarItem() : agregarItem()">
         <div class="d-flex flex-nowrap gap-15 mb-25" style="flex-wrap: wrap;">
 
-          <div class="flex-grow-1 min-width-200">
+          <div class="flex-grow-1 min-width-200" tour="gessi-tutorial"
+            tourText="Con escáner activo, lee el código y agrega el producto automáticamente. Desactivado, permite registrar ítems por descripción, ingresar códigos manualmente o usar la lupa 🔍 para localizar artículos."
+            tourTitle="Ingreso de ítem" [tourPriority]="4">
             <label class="main-label d-block lh-1 text-black mb-1">Código / Descripción</label>
             <mat-form-field class="w-100">
               <input matInput name="codigo" formControlName="codigo" autocomplete="off" #cmpCodigo
@@ -97,7 +112,7 @@
       </form>
 
       <!-- Botón Send alineado a la derecha -->
-      <!-- <div class="d-flex justify-content-end"> 
+      <!-- <div class="d-flex justify-content-end">
         <button mat-icon-button aria-label="Facturar" matTooltip="Facturar" class="text-daxa" (click)="emitirFactura()">
           <mat-icon>send</mat-icon>
         </button>

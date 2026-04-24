@@ -24,7 +24,9 @@
     [class.rtl-enabled]="themeService.isRTLEnabled()">
     <mat-card-header>
         <mat-card-title>
-            <form class="search-box position-relative">
+            <form class="search-box position-relative" tour="gessi-tutorial"
+                tourText="Escribe un término para mostrar solo los productos que coincidan con tu consulta."
+                tourTitle="Búsqueda rápida" [tourPriority]="3">
                 <i class="material-symbols-outlined">
                     search
                 </i>
@@ -32,7 +34,7 @@
                     placeholder="Buscar producto..." (keyup)="applyFilter($event)" #input>
             </form>
 
-            <button type="button" mat-button class="card-header-menu-btn" [matMenuTriggerFor]="cardHeaderMenu">
+            <!-- <button type="button" mat-button class="card-header-menu-btn" [matMenuTriggerFor]="cardHeaderMenu">
                 Todos
             </button>
             <mat-menu #cardHeaderMenu="matMenu" class="card-header-menu" xPosition="before">
@@ -48,7 +50,7 @@
                 <button mat-menu-item>
                     Insumos
                 </button>
-            </mat-menu>
+            </mat-menu> -->
 
         </mat-card-title>
         <mat-card-subtitle>
@@ -63,9 +65,9 @@
                         (valueChange)="onCategoriaChange($event)"
                         >
                     <mat-option value="">Selecciona una categoria</mat-option>
-                    <mat-option *ngFor="let categoria of categorias" 
+                    <mat-option *ngFor="let categoria of categorias"
                                 [value]="categoria.id">{{ categoria.nombreMostrar }}
-                    </mat-option>     
+                    </mat-option>
                 </mat-select>
             </mat-form-field> -->
 
@@ -76,7 +78,10 @@
                 <mat-icon>favorite</mat-icon>
             </button> -->
 
-            <button type="button" mat-button class="card-header-menu-btn" [matMenuTriggerFor]="cardHeaderMenu">
+            <button type="button" mat-button class="card-header-menu-btn" [matMenuTriggerFor]="cardHeaderMenu"
+                tour="gessi-tutorial"
+                tourText="Selecciona un tipo específico para visualizar únicamente los artículos de esa clasificación."
+                tourTitle="Filtrar por categoría" [tourPriority]="4">
                 Todos
             </button>
             <mat-menu #cardHeaderMenu="matMenu" class="card-header-menu" xPosition="before">
@@ -94,12 +99,17 @@
                 </button>
             </mat-menu>
 
-            <button mat-icon-button matTooltip="Imprimir" (click)="generarPDF()" aria-label="Imprimir">
+            <button mat-icon-button matTooltip="Imprimir" (click)="generarPDF()" aria-label="Imprimir"
+                tour="gessi-tutorial"
+                tourText="Genera una copia impresa o en PDF del listado actual con los filtros aplicados."
+                tourTitle="Imprimir vista" [tourPriority]="5">
                 <mat-icon>print</mat-icon>
             </button>
 
             <a mat-icon-button matTooltip="Ingresar Nuevo Producto" routerLink="/stock/edita-producto/nuevo"
-                aria-label="Ingresar Nuevo Producto">
+                aria-label="Ingresar Nuevo Producto" tour="gessi-tutorial"
+                tourText="Abre el formulario para registrar un nuevo artículo y añadirlo al catálogo."
+                tourTitle="Agregar producto" [tourPriority]="5">
                 <mat-icon>add_circle_outline</mat-icon>
             </a>
         </mat-card-subtitle>
@@ -109,15 +119,19 @@
         <div class="products-list-table">
             <div class="table-responsive">
                 <!-- <div *ngIf="cargandoDatos">
-                    <mat-spinner></mat-spinner>  
+                    <mat-spinner></mat-spinner>
                 </div> -->
                 <!-- <div *ngIf="!cargandoDatos"> -->
                 <table matSort mat-table [dataSource]="dataSource" matSortActive="nombre" matSortDirection="asc"
-                    matSortDisableClear>
+                    matSortDisableClear tour="gessi-tutorial"
+                    tourText="Visualiza el inventario completo. Selecciona cualquier artículo para modificar sus detalles."
+                    tourTitle="Catálogo de Productos" [tourPriority]="1">
 
                     <!-- NOMBRE -->
                     <ng-container matColumnDef="nombre">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header tour="gessi-tutorial"
+                            tourText="Alterna la visualización entre orden ascendente (A-Z) y descendente (Z-A)."
+                            tourTitle="Ordenar lista" [tourPriority]="2">
                             Nombre
                         </th>
                         <td mat-cell *matCellDef="let element">

@@ -22,7 +22,9 @@
     [class.rtl-enabled]="themeService.isRTLEnabled()">
     <mat-card-header>
         <mat-card-title>
-            <form class="search-box position-relative">
+            <form class="search-box position-relative" tour="gessi-tutorial"
+                tourText="Escribe un término para mostrar solo los clientes que coincidan con tu consulta."
+                tourTitle="Búsqueda rápida" [tourPriority]="3">
                 <i class="material-symbols-outlined">
                     search
                 </i>
@@ -33,12 +35,17 @@
         </mat-card-title>
         <mat-card-subtitle>
 
-            <button mat-icon-button matTooltip="Imprimir" (click)="generarPDF()" aria-label="Imprimir">
+            <button mat-icon-button matTooltip="Imprimir" (click)="generarPDF()" aria-label="Imprimir"
+                tour="gessi-tutorial"
+                tourText="Genera una copia impresa o en PDF del listado actual con los filtros aplicados."
+                tourTitle="Imprimir vista" [tourPriority]="5">
                 <mat-icon>print</mat-icon>
             </button>
 
             <a mat-icon-button matTooltip="Ingresar Nuevo Cliente" routerLink="/clientes/edita-cliente/nuevo"
-                aria-label="Ingresar Nuevo Cliente">
+                aria-label="Ingresar Nuevo Cliente" tour="gessi-tutorial"
+                tourText="Abre el formulario para registrar un nuevo cliente." tourTitle="Agregar cliente"
+                [tourPriority]="5">
                 <mat-icon>add_circle_outline</mat-icon>
             </a>
         </mat-card-subtitle>
@@ -49,11 +56,15 @@
             <div class="table-responsive">
 
                 <table matSort mat-table [dataSource]="dataSource" matSortActive="nombre" matSortDirection="asc"
-                    matSortDisableClear>
+                    matSortDisableClear tour="gessi-tutorial"
+                    tourText="Visualiza el listado de clientes completo. Selecciona cualquier cliente para modificar sus datos."
+                    tourTitle="Listado de Clientes" [tourPriority]="1">
 
                     <!-- NOMBRE -->
                     <ng-container matColumnDef="nombre">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header tour="gessi-tutorial"
+                            tourText="Alterna la visualización entre orden ascendente (A-Z) y descendente (Z-A)."
+                            tourTitle="Ordenar lista" [tourPriority]="2">
                             Nombre
                         </th>
                         <td mat-cell *matCellDef="let element">

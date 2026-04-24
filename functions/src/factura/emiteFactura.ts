@@ -2,18 +2,18 @@ import { onRequest } from "firebase-functions/v2/https";
 import { TicketService } from "./arca/ticket.Service";
 import { Request, Response } from "express";
 import { WsfeService } from "./arca/wsfe.service";
-//import * as admin from "firebase-admin";
-//import { Timestamp, FieldValue } from "firebase-admin/firestore";
+// import * as admin from "firebase-admin";
+// import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { ArcaError } from "./arca/errores";
 
 // Inicializar Admin SDK si no está ya hecho globalmente
 // admin.initializeApp(); // Generalmente no es necesario llamarlo explícitamente en Cloud Functions si se usa el SDK correctamente.
 
-//const db = admin.firestore(); // Inicializamos la instancia de Firestore
+// const db = admin.firestore(); // Inicializamos la instancia de Firestore
 
-//let numero_comprobante = 0; // Variable global para almacenar el número de comprobante reservado
+// let numero_comprobante = 0; // Variable global para almacenar el número de comprobante reservado
 
-//! anulado por problemas de numeracion
+// ! anulado por problemas de numeracion
 // Interfaz para el documento de secuencia en Firestore
 // interface SecuenciaDocumento {
 //   numero: number;
@@ -115,12 +115,12 @@ export const emiteFactura = onRequest(
         success: false,
         error: "Error AFIP Consulta",
         message: `Error al consultar AFIP para obtener el último número: ${(afipError as Error).message}`,
-        details: (afipError as ArcaError).details ?? 'Sin detalles disponibles', //(afipError as Error).stack,
+        details: (afipError as ArcaError).details ?? "Sin detalles disponibles", // (afipError as Error).stack,
       });
       return;
     }
 
-    //! paso 2 anulado por problemas con firestore si un comprobante no se emitia
+    // ! paso 2 anulado por problemas con firestore si un comprobante no se emitia
     // --- PASO 2: Incrementar la secuencia en Firestore de forma atómica ---
     // console.log(`[Firestore] Intentando reservar el próximo número para PtoVta ${ptoVta}, Tipo ${cbteTipo}...`);
 
@@ -132,7 +132,7 @@ export const emiteFactura = onRequest(
 
     //    Movemos la declaración de numero_comprobante aquí, dentro del try de la transacción
     /* The above TypeScript code snippet is performing the following actions: */
-    let numero_comprobante: number = ultimoAfip + 1;
+    const numero_comprobante: number = ultimoAfip + 1;
     // try {
     //   await db.runTransaction(async (transaction) => {
     //     const docSnapshot = await transaction.get(docSecuenciaRef);
@@ -166,7 +166,8 @@ export const emiteFactura = onRequest(
     //     numero_comprobante = siguienteNumeroCalculado; // Asignamos el valor calculado dentro de la transacción
     //   });
     // } catch (firestoreError) {
-    //   console.error(`[Firestore] Error al reservar el número en la transacción para PtoVta ${ptoVta}, Tipo ${cbteTipo}:`, firestoreError);
+    //   console.error(`[Firestore] Error al reservar el número en la transacción para PtoVta ${ptoVta},
+    //          Tipo ${cbteTipo}:`, firestoreError);
     //   res.status(500).json({
     //     success: false,
     //     error: "Error Firestore Reserva",
@@ -227,7 +228,7 @@ export const emiteFactura = onRequest(
         success: false,
         error: "Error AFIP Emisión",
         message: `Error al emitir la factura en AFIP: ${(emisionError as Error).message}`,
-        details: (emisionError as ArcaError).details ?? 'Sin detalles disponibles', //(emisionError as Error).stack,
+        details: (emisionError as ArcaError).details ?? "Sin detalles disponibles", // (emisionError as Error).stack,
         // Opcional: Incluir el número que falló para contexto
         numeroFallido: numero_comprobante,
       });

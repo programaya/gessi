@@ -48,7 +48,9 @@
 
                         <!-- CUIT -->
                         <div class="col-sm-6">
-                            <div class="mb-25">
+                            <div class="mb-25" tour="gessi-tutorial"
+                                tourText="Ingresa el CUIT directamente o escribe el DNI: el sistema lo convertirá automáticamente al formato CUIT válido."
+                                tourTitle="CUIT / DNI" [tourPriority]="1">
                                 <app-cliente-busqueda [label]="'CUIT / DNI del Cliente'"
                                     [placeholder]="'Ingrese CUIT o DNI...'" [required]="true"
                                     [clienteId]="dato?.id ?? null" [cuitInicial]="datoGroup.get('cuit')?.value ?? null"
@@ -69,7 +71,8 @@
 
                         <!-- NOMBRES -->
                         <div class="col-sm-6" *ngIf="!esEmpresa">
-                            <div class="mb-25">
+                            <div class="mb-25" tour="gessi-tutorial" tourText="Nombre y Apellido del CLIENTE."
+                                tourTitle="Nombre" [tourPriority]="2">
                                 <label class="main-label d-block lh-1 text-black">
                                     Nombres
                                 </label>
@@ -109,7 +112,8 @@
 
                         <!-- EMPRESA -->
                         <div class="col-sm-12" *ngIf="esEmpresa">
-                            <div class="mb-25">
+                            <div class="mb-25" tour="gessi-tutorial" tourText="Nombre de la Empresa cliente."
+                                tourTitle="Nombre Empresa" [tourPriority]="3">
                                 <label class="main-label d-block lh-1 text-black">
                                     Empresa
                                 </label>
@@ -280,7 +284,9 @@
 
                         <!-- ETIQUETAS (Integración con componente hijo) -->
                         <div class="col-sm-12">
-                            <div class="mb-25">
+                            <div class="mb-25" tour="gessi-tutorial"
+                                tourText="Palabras clave opcionales para filtrar, agrupar o buscar clientes con mayor precisión."
+                                tourTitle="Etiquetas" [tourPriority]="5">
                                 <label class="main-label d-block lh-1 text-black">
                                     Etiquetas
                                 </label>

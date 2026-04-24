@@ -26,6 +26,7 @@ import { ProductosChipsComponent, Etiqueta } from './chips-with-input/productos-
 import { CATEGORIAS_PRODUCTOS } from '../../share/categoria/categoria-producto';
 import { TipoService } from '../../share/tipo/tipo-stock.service';
 import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../share/tipo/tipo-stock.modelo';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
    selector: 'app-tab-gral-product',
@@ -49,7 +50,7 @@ import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../shar
       MatSlideToggleModule,
 
       ProductosChipsComponent, // Asegúrate de importar el componente que define Etiqueta
-
+      NgxWebTourModule
    ],
    templateUrl: './productos-form-gral.component.html',
    styleUrl: './productos-form-gral.component.scss'
@@ -76,7 +77,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    private _productoCambio!: Subscription;
    //formInvalido: boolean = false;
 
-   // Suscripciones y observables 
+   // Suscripciones y observables
    private _formValidationSub!: Subscription;
    private _unsubscribeAll = new RxjsSubject<void>();
 
@@ -170,7 +171,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    //       nombre:        new FormControl(),
    //       sku:           new FormControl(),
    //       ean:           new FormControl(),
-   //       etiquetas:     new FormControl(), 
+   //       etiquetas:     new FormControl(),
    //       descripcion:   new FormControl(),
    //       categoria:     new FormControl(),
    //       subcategoria:  new FormControl({value: '', disabled: true}),

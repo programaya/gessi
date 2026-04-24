@@ -28,6 +28,7 @@ import { SyncService } from '@dbSync/sync.service';
 // Importar nuevo componente y tipos
 import { ClienteBusquedaComponent } from './cliente-busqueda/cliente-busqueda.component'
 import { DatosFiscales } from '@serv/arca/services/padron/padron.service'
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 // Interfaz para el resultado de verificación de duplicados
 interface ResultadoVerificacion {
@@ -54,6 +55,7 @@ interface ResultadoVerificacion {
 
         ClientesChipsComponent,
         ClienteBusquedaComponent, // Nuevo componente
+        NgxWebTourModule
     ],
     templateUrl: './clientes-form.component.html',
     styleUrls: ['./clientes-form.component.scss']

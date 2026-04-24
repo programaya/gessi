@@ -49,6 +49,7 @@ import { ComprobanteItemsHelper } from './helpers/comprobante-items.helper';
 import { getTipoComprobante, } from '@serv/arca/afip.interfase';
 
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
   selector: 'app-comprobante-forma',
@@ -70,7 +71,8 @@ import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 
     // Componentes
     //CuitBusquedaComponent,
-    ClienteModalComponent
+    ClienteModalComponent,
+    NgxWebTourModule
   ],
 })
 export class ComprobanteFormaComponent implements OnInit, OnDestroy {

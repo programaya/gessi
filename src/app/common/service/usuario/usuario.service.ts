@@ -36,6 +36,11 @@ export class DipsUsuarioService {
   public coleccionUsuarios: any
   public coleccionCuentas: any
 
+  // Tutorial
+  public tutorialInicial: boolean = false;
+
+
+
 
   constructor(
     private _db: Firestore,

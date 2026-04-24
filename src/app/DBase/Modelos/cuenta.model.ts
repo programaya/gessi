@@ -59,22 +59,28 @@ export class Usuarios {
 
 }
 
+export const datosUsuarios = {
+    haVistoTutoriao: 1 << 0,   // 1
+
+}
+
+
 /**  CLAVES USUARIOS
- * 
+ *
  *   con busqueda activado
- * 
+ *
  *      - Busqueda array    Nombre Asc
  *      - Busqueda array    Nombre Desc
  *      - Busqueda array    email Asc
  *      - Busqueda array    email Desc
- * 
+ *
  *  con Filtro
- * 
+ *
  *      - idCuenta Asc  Nombre Asc
  *      - idCuenta Asc  Nombre Desc
  *      - idCuenta Asc  email Asc
  *      - idCuenta Asc  email Desc
- * 
+ *
 */
 
 

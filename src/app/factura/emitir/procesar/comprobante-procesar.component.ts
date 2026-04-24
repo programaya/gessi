@@ -23,6 +23,7 @@ import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service'
 import { ImprimirComprobanteService } from '../../services/imprimir.service';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
   selector: 'app-comprobante-procesar',
@@ -30,7 +31,8 @@ import { ImprimirComprobanteService } from '../../services/imprimir.service';
   styleUrls: ['./comprobante-procesar.component.scss'],
   imports: [
     MatIconModule,
-    NgClass
+    NgClass,
+    NgxWebTourModule
   ],
 })
 export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
@@ -490,7 +492,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   } {
 
     //? en el futuro hay que permitir ingresar una fecha de servicio
-    //? por el momento se toma la fecha actual como fecha de servicio y vencimiento de pago, pero esto no es correcto para todos los casos                            
+    //? por el momento se toma la fecha actual como fecha de servicio y vencimiento de pago, pero esto no es correcto para todos los casos
     const fechaActual = new Date();
     const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
@@ -568,7 +570,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   }
 
   // ==========================================================================
-  //  ARCA - Credenciales y Emisión 
+  //  ARCA - Credenciales y Emisión
   // ==========================================================================
   private async credencialesArca(): Promise<ArcaCredenciales> {
 
