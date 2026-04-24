@@ -35,6 +35,7 @@ import { PdfViewerComponent } from '@serv/pdf/pdf-viewer/pdf-viewer.component'
 import { PdfModalService } from '@serv/pdf/pdf-viewer/pdf-modal.service';
 
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
     selector: 'app-clientes-list',
@@ -55,6 +56,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
         MatIcon,
         MatSort,
         MatSelectModule,
+        NgxWebTourModule
     ],
     templateUrl: './clientes-list.component.html',
     styleUrl: './clientes-list.component.scss',
