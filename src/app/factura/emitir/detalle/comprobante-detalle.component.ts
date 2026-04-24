@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { CompItemsService } from '../../services/comprobante-items.service';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
   selector: 'app-comprobante-detalle',
@@ -23,7 +24,8 @@ import { CompItemsService } from '../../services/comprobante-items.service';
     MatButtonModule,
     MatIconModule,
     MatFormFieldModule,
-    MatInputModule
+    MatInputModule,
+    NgxWebTourModule
   ],
 })
 export class ComprobanteDetalleComponent implements OnInit {

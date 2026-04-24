@@ -27,6 +27,7 @@ import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 // Modelos
 import { Cliente } from '@dbTabla/clientes.model';
 import { responsables } from '@serv/arca/afip.interfase';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 // import { ClienteFactura } from '@dbTabla/factura.model';
 // import { Factura } from '@base/src/app/DBase/Modelos/factura.model';
 
@@ -56,7 +57,8 @@ export interface ClienteModalData {
         MatDividerModule,
 
         // Componentes
-        ClienteBusquedaComponent
+        ClienteBusquedaComponent,
+        NgxWebTourModule
     ]
 })
 export class ClienteModalComponent implements OnInit {

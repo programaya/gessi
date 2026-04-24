@@ -37,6 +37,7 @@ import { PdfViewerComponent } from '@serv/pdf/pdf-viewer/pdf-viewer.component'
 import { PdfModalService } from '@serv/pdf/pdf-viewer/pdf-modal.service';
 
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
     selector: 'app-productos-list',
@@ -57,6 +58,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
         MatIcon,
         MatSort,
         MatSelectModule,
+        NgxWebTourModule
     ],
     templateUrl: './productos-list.component.html',
     styleUrl: './productos-list.component.scss',
@@ -68,16 +70,16 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
     #dbService = inject(NgxIndexedDBService);
 
     displayedColumns: string[] = [
-        //'select', 
-        //        'productId', 
+        //'select',
+        //        'productId',
         'nombre',
-        //        'descripcion', 
+        //        'descripcion',
         'sku',
-        // 'stockQuantity', 
-        // 'date', 
+        // 'stockQuantity',
+        // 'date',
         'precio',
-        // 'revenue', 
-        // 'rating', 
+        // 'revenue',
+        // 'rating',
 
     ];
 

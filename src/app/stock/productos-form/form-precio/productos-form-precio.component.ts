@@ -30,6 +30,7 @@ import { PlantillaTipo, DatosTipoProducto, ConfiguracionCampo } from '../../shar
 import { alicuotas } from '@base/src/app/common/service/arca/afip.interfase';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from "@angular/material/tooltip";
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
    selector: 'app-tab-precio-product',
@@ -51,7 +52,8 @@ import { MatTooltip } from "@angular/material/tooltip";
       MatInputModule,
       MatIcon,
       NgxCurrencyDirective,
-      MatTooltip
+      MatTooltip,
+      NgxWebTourModule
    ],
    templateUrl: './productos-form-precio.component.html',
    styleUrl: './productos-form-precio.component.scss'
@@ -78,7 +80,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
 
    private _productoCambio!: Subscription;
 
-   // Suscripciones y observables 
+   // Suscripciones y observables
    private _formValidationSub!: Subscription;
    private _unsubscribeAll = new RxjsSubject<void>();
 

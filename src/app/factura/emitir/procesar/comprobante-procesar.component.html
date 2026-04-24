@@ -1,4 +1,5 @@
-<div class="floating-btn-container">
+<div class="floating-btn-container" tour="gessi-tutorial" tourText="Emitir comprobante"
+    tourTitle="Genera y valida el documento con los ítems y datos cargados." [tourPriority]="5">
     <button mat-fab (click)="procesar()" class="daxa settings-btn"
         [class.component-rtl-enabled]="themeService.isRTLEnabled()" matTooltip="Emite Factura"
         matTooltipPosition="right" tooltipClass="high-z-tooltip">

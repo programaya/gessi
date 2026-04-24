@@ -17,9 +17,7 @@
                                 <label class="main-label d-block lh-1 text-black">
                                     Nombre
                                 </label>
-                                <mat-form-field tour="dips-tutorial"
-                                    tourText="Al activar Tutorial, iniciarás un recorrido interactivo por las secciones de la pantalla actual, con explicaciones breves sobre cada función."
-                                    tourTitle="Guía xxxx" [tourPriority]="02">
+                                <mat-form-field>
                                     <mat-label>
                                         Nombre
                                     </mat-label>
@@ -91,9 +89,7 @@
                             </div>
 
                             <!-- Botón Toggle Balanza Unid - Mostrar solo si eanBalanza es true -->
-                            <div *ngIf="mostrarBalanzaUnid" tour="dips-tutorial"
-                                tourText="Al activar Tutorial, iniciarás un recorrido interactivo por las secciones de la pantalla actual, con explicaciones breves sobre cada función."
-                                tourTitle="Guía rápida" [tourPriority]="04">
+                            <div *ngIf="mostrarBalanzaUnid">
                                 <mat-button-toggle-group formControlName="balanzaUnid" aria-label="Balanza">
                                     <mat-button-toggle [value]="false">Peso</mat-button-toggle>
                                     <mat-button-toggle [value]="true">Unidad</mat-button-toggle>
