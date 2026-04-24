@@ -32,7 +32,9 @@
 
                         <!-- CODIGO -->
                         <div class="col-sm-6">
-                            <div class="mb-25">
+                            <div class="mb-25" tour="gessi-tutorial"
+                                tourText="Identificador único alfanumérico asignado automáticamente o manualmente a cada artículo."
+                                tourTitle="Código interno" [tourPriority]="3">
                                 <label class="main-label d-block lh-1 text-black">
                                     Código o SKU del producto
                                 </label>
@@ -51,7 +53,8 @@
 
                         <!-- EAN -->
                         <div class="col-sm-6">
-                            <div class="mb-25">
+                            <div class="mb-25" tour="gessi-tutorial" tourText="Representación escaneable estándar EAN."
+                                tourTitle="Código de barras" [tourPriority]="4">
                                 <label class="main-label d-block lh-1 text-black">
                                     Código de Barras
                                 </label>
@@ -81,7 +84,9 @@
                         <!-- BALANZA -->
 
                         <div class="col-sm-6" *ngIf="esVisible('eanBalanza')">
-                            <div class="row mb-5">
+                            <div class="row mb-5" tour="gessi-tutorial"
+                                tourText="Habilita el código impreso directamente desde balanza certificada."
+                                tourTitle="Impresión por balanza" [tourPriority]="5">
                                 <label class="main-label d-block lh-1 text-black">
                                     Código Impreso por Balanza
                                 </label>
@@ -172,7 +177,7 @@
                         <div class="col-sm-6 col-lg-12">
                             <div class="mb-25" tour="gessi-tutorial"
                                 tourText="Palabras clave opcionales para filtrar, agrupar o buscar productos con mayor precisión."
-                                tourTitle="Etiquetas" [tourPriority]="5">
+                                tourTitle="Etiquetas" [tourPriority]="6">
                                 <label class="main-label d-block lh-1 text-black">
                                     Etiquetas
                                 </label>
