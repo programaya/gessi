@@ -13,24 +13,26 @@ import { Subject, takeUntil } from 'rxjs';
 import { isEqual } from 'lodash';
 import { DipsUtils } from '@comun/utils'
 import { NgIf } from '@angular/common';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
     selector: 'app-perfilNegocio-page',
     imports: [
-        RouterLink, 
-        RouterOutlet, 
-        MatCardModule, 
-        MatMenuModule, 
-        MatButtonModule, 
+        RouterLink,
+        RouterOutlet,
+        MatCardModule,
+        MatMenuModule,
+        MatButtonModule,
         RouterLinkActive,
         ImagenModalComponent,
-        NgIf
+        NgIf,
+        NgxWebTourModule
     ],
-    providers: [CustomizerSettingsService], 
+    providers: [CustomizerSettingsService],
     templateUrl: './perfil-negocio.component.html',
     styleUrl: './perfil-negocio.component.scss'
 })
-export class PerfilNegocioComponent implements OnInit, OnDestroy{
+export class PerfilNegocioComponent implements OnInit, OnDestroy {
 
     cuentaDatos: any
     cuentaDatosOriginal: any
@@ -44,7 +46,7 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
     #subirArchivo = inject(SubeArchivosService)
 
     private _unsubscribeAll = new Subject<void>();
-    
+
     constructor(
         private _usuarioService: DipsUsuarioService,
         public themeService: CustomizerSettingsService
@@ -56,17 +58,17 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
 
         // Datos de cuenta
         this._usuarioService.cuenta$
-                .pipe(takeUntil(this._unsubscribeAll))
-                .subscribe((cuenta) => {
-                    this.cuentaDatos = cuenta
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe((cuenta) => {
+                this.cuentaDatos = cuenta
 
-                    this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
-                    this.cuentaDatos.email = this.cuentaDatos.email.trim()
-                    this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
-                    // Imagen de Empresa
-                    this.foto = this.cuentaDatos.foto == '' ? 'images/logo-empresa.jpg' : this.cuentaDatos.foto
+                this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
+                this.cuentaDatos.email = this.cuentaDatos.email.trim()
+                this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
+                // Imagen de Empresa
+                this.foto = this.cuentaDatos.foto == '' ? 'images/logo-empresa.jpg' : this.cuentaDatos.foto
 
-                })
+            })
     }
 
     ngOnDestroy(): void {
@@ -80,19 +82,19 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
 
         this.modalTitle = 'Logotipo de la empresa';
         this.currentConfig = {
-          maxWidth: 300,
-          maxHeight: 75,
-          outputType: 'image/jpeg',
-          quality: 0.85,
-          defaultFileName: 'logo-empresa.jpg'
+            maxWidth: 300,
+            maxHeight: 75,
+            outputType: 'image/jpeg',
+            quality: 0.85,
+            defaultFileName: 'logo-empresa.jpg'
         };
         this.showModal = true;
     }
 
     async onImageSelected(file: File) {
 
-        this.showModal = false;   
-        
+        this.showModal = false;
+
         console.log('Imagen seleccionada:', file)
         const filePath = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/imagenes/${file.name}`;
         this.cuentaDatos.foto = await this.#subirArchivo.subirImagen(file, filePath)
@@ -100,6 +102,6 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy{
         this.foto = this.cuentaDatos.foto
         this._usuarioService.salvaCuenta(this.cuentaDatos)
 
-      }
+    }
 
 }

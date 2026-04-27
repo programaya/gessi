@@ -9,6 +9,7 @@ import { DipsUsuarioService } from '@base/src/app/common/service/usuario/usuario
 import { NgFor } from '@angular/common';
 import { SucursalesDatosComponent } from './sucursales-datos/sucursales-datos.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 // sucursal modelo
 interface Sucursales {
@@ -20,12 +21,13 @@ interface Sucursales {
 @Component({
     selector: 'app-perfil-sucursales',
     imports: [
-        MatCardModule, 
-        MatButtonModule, 
-        MatMenuModule, 
+        MatCardModule,
+        MatButtonModule,
+        MatMenuModule,
         MatTooltipModule,
         MatIconModule,
-        NgFor
+        NgFor,
+        NgxWebTourModule
     ],
     templateUrl: './sucursales.component.html',
     styleUrl: './sucursales.component.scss'
@@ -46,13 +48,13 @@ export class PerfilSucursalesComponent implements OnInit {
     constructor(
         public themeService: CustomizerSettingsService,
         private _matDialog: MatDialog
-        ) {
+    ) {
     }
 
-    ngOnInit(): void {        
-        
+    ngOnInit(): void {
+
         this.cuenta = this.usuarioService.getCuenta
-        this.sucursales = this.cuenta.sucursales || [] 
+        this.sucursales = this.cuenta.sucursales || []
 
     }
 
@@ -66,7 +68,7 @@ export class PerfilSucursalesComponent implements OnInit {
         // arma modo
         this.sucursalDialogoRef = this._matDialog.open(SucursalesDatosComponent, {
 
-            data : {
+            data: {
                 nombre: this.sucursalEditando.nombre,
                 puntoVenta: this.sucursalEditando.puntoVenta,
             }
@@ -76,7 +78,7 @@ export class PerfilSucursalesComponent implements OnInit {
         // cuando cierra mensaje
         this.sucursalDialogoRef.afterClosed().subscribe(respuesta => {
 
-            if ( !respuesta ) {
+            if (!respuesta) {
                 console.log("respuesta NO", respuesta)
 
             } else {
@@ -85,14 +87,14 @@ export class PerfilSucursalesComponent implements OnInit {
                 if (this._esNumeroValido(respuesta.puntoVenta)) {
                     // Actualizamos el array en la posición correcta
                     this.sucursales[index] = respuesta;
-// 
+                    //
                     this.usuarioService.salvaCuenta({
                         sucursales: this.sucursales
                     })
-                    
+
                 }
             }
-        });  
+        });
 
     }
 
@@ -100,7 +102,7 @@ export class PerfilSucursalesComponent implements OnInit {
     //     if (this.indiceEditando !== null && this.sucursalEditando) {
     //     // Actualizamos el array en la posición correcta
     //     this.sucursales[this.indiceEditando] = { ...this.sucursalEditando };
-        
+
     //     // Limpiamos el estado de edición
     //     this.sucursalEditando = null;
     //     this.indiceEditando = null;
@@ -113,7 +115,7 @@ export class PerfilSucursalesComponent implements OnInit {
     private _esNumeroValido(valor: any): boolean {
         // Convierte a número
         const num = Number(valor);
-        
+
         // Verifica que sea un número válido y finito
         return !isNaN(num) && isFinite(num);
     }

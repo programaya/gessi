@@ -1,9 +1,8 @@
-<mat-card
-    class="daxa-card users-card mb-25 border-radius bg-white border-none d-block"
-    [class.component-dark-theme]="themeService.isDark()"
-    [class.rtl-enabled]="themeService.isRTLEnabled()"
->
-    <mat-card-header>
+<mat-card class="daxa-card users-card mb-25 border-radius bg-white border-none d-block"
+    [class.component-dark-theme]="themeService.isDark()" [class.rtl-enabled]="themeService.isRTLEnabled()">
+    <mat-card-header tour="gessi-tutorial"
+        tourText="Habilita la modificación y administración de las distintas sucursales de la empresa."
+        tourTitle="Sucursales" [tourPriority]="3">
         <mat-card-title>
             <h5 class="mb-0">
                 Sucursales
@@ -11,11 +10,8 @@
         </mat-card-title>
         <mat-card-subtitle>
             <!-- Nueva sucursal -->
-            <a mat-icon-button
-                matTooltip="Ingresar Nueva Sucursal"
-                routerLink="/stock/edita-producto/nuevo"
-                aria-label="Ingresar Nueva Sucursal"
-                class="text-daxa">
+            <a mat-icon-button matTooltip="Ingresar Nueva Sucursal" routerLink="/stock/edita-producto/nuevo"
+                aria-label="Ingresar Nueva Sucursal" class="text-daxa">
                 <mat-icon>add_circle_outline</mat-icon>
             </a>
         </mat-card-subtitle>
@@ -34,7 +30,7 @@
                                 P. Venta
                             </th>
                             <th scope="col" class="fw-medium text-black">
-                                
+
                             </th>
                         </tr>
                     </thead>
@@ -49,12 +45,14 @@
                                             visibility
                                         </i>
                                     </button> -->
-                                    <button type="button" class="text-body" mat-button matTooltip="Editar" matTooltipPosition="above" (click)="editarSucursal(i)">
+                                    <button type="button" class="text-body" mat-button matTooltip="Editar"
+                                        matTooltipPosition="above" (click)="editarSucursal(i)">
                                         <i class="material-symbols-outlined">
                                             edit
                                         </i>
                                     </button>
-                                    <button type="button" class="text-body" mat-button matTooltip="Borrar" matTooltipPosition="above">
+                                    <button type="button" class="text-body" mat-button matTooltip="Borrar"
+                                        matTooltipPosition="above">
                                         <i class="material-symbols-outlined">
                                             delete
                                         </i>

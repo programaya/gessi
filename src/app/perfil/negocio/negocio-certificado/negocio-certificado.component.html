@@ -1,37 +1,37 @@
-<mat-card
-    class="daxa-card total-projects-card mb-25 border-radius bg-white border-none d-block"
-    [class.component-dark-theme]="themeService.isDark()"
->
-    <mat-card-content>
+<mat-card class="daxa-card total-projects-card mb-25 border-radius bg-white border-none d-block"
+    [class.component-dark-theme]="themeService.isDark()">
+    <mat-card-content tour="gessi-tutorial"
+        tourText="Módulo para gestionar los certificados ante ARCA, necesarios para la facturación electrónica, mediante un proceso de 4 pasos sencillos."
+        tourTitle="Administración de Certificados Digitales" [tourPriority]="10">
         <div class="title text-center">
             <h2>
                 Factura Electrónica
             </h2>
 
             <div class="number fw-medium lh-2">
-                Para poder emitir facturas electrónicas, es obligatorio contar con un certificado digitales vigente ante ARCA.      
+                Para poder emitir facturas electrónicas, es obligatorio contar con un certificado digitales vigente ante
+                ARCA.
             </div>
         </div>
 
     </mat-card-content>
 </mat-card>
-<mat-card
-    class="daxa-card total-projects-card mb-25 border-radius bg-white border-none d-block"
-    [class.component-dark-theme]="themeService.isDark()"
->
-    <mat-card-content>
+<mat-card class="daxa-card total-projects-card mb-25 border-radius bg-white border-none d-block"
+    [class.component-dark-theme]="themeService.isDark()">
+    <mat-card-content tour="gessi-tutorial" tourText="Muestra la situación actual de los certificados digitales."
+        tourTitle="Estado del Certificado" [tourPriority]="11">
         <div class="title">
             <h2>
                 Su Certificado Digital está
             </h2>
             <h3 class="lh-1 mb-0 text-center text-daxa">
-                {{ mensajeVencimiento }}               
+                {{ mensajeVencimiento }}
             </h3>
             <div class="number fw-medium lh-2">
-                <div  [class]="vencido ? 'text-danger' : 'text-success'">
+                <div [class]="vencido ? 'text-danger' : 'text-success'">
                     {{ vencimiento}}
                 </div>
-                
+
             </div>
         </div>
 
@@ -39,88 +39,87 @@
 </mat-card>
 
 <mat-stepper #stepper orientation="vertical">
+
     <!-- Paso 1 -->
     <mat-step>
         <ng-template matStepLabel>
             Paso 1 - Solicitud de Certificado Digital
         </ng-template>
-        <div class="info d-flex align-items-center justify-content-between">
+        <div class="info d-flex align-items-center justify-content-between" tour="gessi-tutorial"
+            tourText="Obtención del archivo CSR requerido por ARCA." tourTitle="Paso 1" [tourPriority]="12">
             <span class="sub-title d-block text-body mb-20">
-                Para solicitar un certificado digital en ARCA, debe generar y presentar un archivo CSR. Descárguelo para comenzar el trámite en ARCA.            </span>
+                Para solicitar un certificado digital en ARCA, debe generar y presentar un archivo CSR. Descárguelo para
+                comenzar el trámite en ARCA. </span>
         </div>
         <div *ngIf="isGenerating">
             <mat-progress-bar mode="indeterminate"></mat-progress-bar>
         </div>
         <div>
-            <button 
-                mat-stroked-button 
-                class="d-block w-100 text-center mb-20" 
-                color="primary"
-                (click)="generaCertificados()"
-                [disabled]="isGenerating">
-                    Descargar CSR
+            <button mat-stroked-button class="d-block w-100 text-center mb-20" color="primary"
+                (click)="generaCertificados()" [disabled]="isGenerating">
+                Descargar CSR
             </button>
         </div>
-            <div>
-                <button mat-stroked-button class="daxa" matStepperNext>Siguiente</button>
-            </div>
+        <div>
+            <button mat-stroked-button class="daxa" matStepperNext>Siguiente</button>
+        </div>
     </mat-step>
+
     <!-- Paso 2 -->
     <mat-step>
         <ng-template matStepLabel>
             Paso 2 - Gestiones en ARCA
         </ng-template>
-            <div class="row">
-                
-                <app-pasos2-arca-expansion />
+        <div class="row" tour="gessi-tutorial"
+            tourText="Trámites a realizar en el portal de ARCA para conseguir el certificado CRT." tourTitle="Paso 2"
+            [tourPriority]="13">
 
-            </div>
-            <div>
-                <button mat-stroked-button class="mr-15" matStepperPrevious>Volver</button>
-                <button mat-stroked-button class="daxa" matStepperNext>Siguiente</button>
-            </div>
+            <app-pasos2-arca-expansion />
+
+        </div>
+        <div>
+            <button mat-stroked-button class="mr-15" matStepperPrevious>Volver</button>
+            <button mat-stroked-button class="daxa" matStepperNext>Siguiente</button>
+        </div>
     </mat-step>
+
     <!-- Paso 3 -->
     <mat-step>
         <ng-template matStepLabel>
             Paso 3 - Subir Certificado Digital
         </ng-template>
-            <div class="info d-flex align-items-center justify-content-between">
-                <span class="sub-title d-block text-body mb-20">
-                    El archivo CRT que descargó de ARCA debe subirlo ahora en Gessi.
-                </span>
-            </div>
-            <file-drag-drop
-                *ngIf="archivoKEY"
-                [multiple]="false"
-                [accept]="'.crt'"
-                [allowedTypes]="['crt']"
-                [maxSize]="5 * 1024 * 1024"
-                [maxFiles]="1"
-                title="Arrastra y suelta tu archivo aquí"
-                subtitle="Certificado Digital ARCA"
-                (filesSelected)="onFilesSelected($event)"
-                (fileRemoved)="onFileRemoved($event)"
-                (error)="onError($event)">
-            </file-drag-drop>
-            <div>
-                <button mat-stroked-button class="mr-15" matStepperPrevious>Volver</button>
-                <button mat-stroked-button class="daxa" matStepperNext>Siguiente</button>
-            </div>
+        <div class="info d-flex align-items-center justify-content-between" tour="gessi-tutorial"
+            tourText="Instrucciones para instalar y configurar el certificado en el sistema Gessi." tourTitle="Paso 3"
+            [tourPriority]="14">
+            <span class="sub-title d-block text-body mb-20">
+                El archivo CRT que descargó de ARCA debe subirlo ahora en Gessi.
+            </span>
+        </div>
+        <file-drag-drop *ngIf="archivoKEY" [multiple]="false" [accept]="'.crt'" [allowedTypes]="['crt']"
+            [maxSize]="5 * 1024 * 1024" [maxFiles]="1" title="Arrastra y suelta tu archivo aquí"
+            subtitle="Certificado Digital ARCA" (filesSelected)="onFilesSelected($event)"
+            (fileRemoved)="onFileRemoved($event)" (error)="onError($event)">
+        </file-drag-drop>
+        <div>
+            <button mat-stroked-button class="mr-15" matStepperPrevious>Volver</button>
+            <button mat-stroked-button class="daxa" matStepperNext>Siguiente</button>
+        </div>
 
     </mat-step>
+
     <!-- Paso 4 -->
     <mat-step>
         <ng-template matStepLabel>
             Paso 4 - Configuración en ARCA
         </ng-template>
-            <div class="row">
-                
-                <app-pasos4-arca-expansion />
+        <div class="row" tour="gessi-tutorial" tourText="Ajustes complementarios que deben realizarse ante ARCA."
+            tourTitle="Paso 4" [tourPriority]="15">
 
-            </div>
-            <div>
-                <button mat-stroked-button class="mr-15" matStepperPrevious>Volver</button>
-            </div>
+            <app-pasos4-arca-expansion />
+
+        </div>
+        <div>
+            <button mat-stroked-button class="mr-15" matStepperPrevious>Volver</button>
+        </div>
     </mat-step>
 </mat-stepper>

@@ -45,6 +45,7 @@ import { cuitValidator } from '@serv/arca/cuit/cuit.validator';
 import { PerfilSucursalesComponent } from "./sucursales/sucursales.component";
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { CuentaDatosService } from '../../share/cuenta-dato.service';
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
     selector: 'app-negocio-datos',
@@ -66,7 +67,8 @@ import { CuentaDatosService } from '../../share/cuenta-dato.service';
         NgIf,
         CuitFormatDirective,
         CuitFormatPipe,
-        PerfilSucursalesComponent
+        PerfilSucursalesComponent,
+        NgxWebTourModule
     ],
     templateUrl: './negocio-datos.component.html',
     styleUrl: './negocio-datos.component.scss'
@@ -74,7 +76,7 @@ import { CuentaDatosService } from '../../share/cuenta-dato.service';
 export class NegocioDatosComponent implements OnInit, OnDestroy {
 
     //cuentaDatos: any
-    //dato!: Cuentas 
+    //dato!: Cuentas
     datoGroup!: FormGroup
     cuentaDatos: any
     cuentaDatosOriginal: any
@@ -183,7 +185,7 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
         // console.log('Comparando datos para salvar - Negocio Datos', this._hayCambios());
         // if (this._hayCambios()) {
         //     console.log('Hay cambios - Negocio Datos', this.cuentaDatos);
-        this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta    
+        this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta
         //        }
 
         this._unsubscribeAll.next();
