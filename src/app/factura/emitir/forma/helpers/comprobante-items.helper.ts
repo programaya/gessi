@@ -4,13 +4,13 @@
  * ============================================================================
  * Propósito: Centralizar toda la lógica relacionada con la gestión de items
  *            de una factura (agregar, editar, borrar, validar)
- * 
+ *
  * Ventajas de esta separación:
  * 1. El componente principal tiene menos responsabilidades
  * 2. La lógica de items es reutilizable y testeable
  * 3. Más fácil mantener y modificar reglas de negocio
  * 4. El componente se enfoca solo en UI y eventos
- * 
+ *
  * Cambios realizados:
  * - Se extrajeron los métodos: agregarItem(), actualizarItem(), borrarItem()
  * - Se extrajo la validación de items
@@ -25,6 +25,7 @@ import { ComprobanteService } from '../../../services/comprobante.service';
 import { CompItemsService, ItemComprobante } from '../../../services/comprobante-items.service';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
+import { TipoService } from '@base/src/app/stock/share/tipo/tipo-stock.service';
 
 /**
  * Interface para el estado de edición de items
@@ -58,6 +59,7 @@ export class ComprobanteItemsHelper {
     private _itemsService = inject(CompItemsService);
     private _alertService = inject(DipsAlertaService);
     private _dialogoService = inject(DipsDialogoService);
+    private _tipoService = inject(TipoService);
 
     // ==========================================================================
     // ESTADO DE EDICIÓN
@@ -77,7 +79,7 @@ export class ComprobanteItemsHelper {
     /**
      * Obtiene el estado actual de edición
      * @returns EstadoEdicion con información de si estamos editando y qué índice
-     * 
+     *
      * Cambios: Antes esto eran propiedades directas del componente (edicion, itemEnEdicionIndex)
      * Ahora se centralizan en el helper para evitar inconsistencias
      */
@@ -102,6 +104,161 @@ export class ComprobanteItemsHelper {
     }
 
     // ==========================================================================
+    // VERIFICACION STOCK
+    // ==========================================================================
+
+    // Método auxiliar para verificar stock
+    private async verificarStock(
+        producto: any,
+        nuevaCantidad: number,
+        itemExistente?: ItemComprobante
+    ): Promise<boolean> {
+
+        // Verificamos si el producto maneja stock
+        let gestionaStock = false;
+        let stockNegativo = false;
+
+        if (producto.datos) {
+            gestionaStock = this._tipoService.tieneDatoPorNombre(producto.datos, 'gestionaStock');
+            stockNegativo = this._tipoService.tieneDatoPorNombre(producto.datos, 'stockNegativo');
+        }
+
+        // Si no gestiona stock o permite stock negativo, no verificamos
+        if (!gestionaStock || stockNegativo) {
+            return true;
+        }
+
+        // Obtener stock actual del producto (esto dependerá de tu modelo de datos)
+        const stockActual = producto.stock || 0;
+
+        // Para edición, consideramos la cantidad anterior
+        let stockDisponible = stockActual;
+        //? NO PORQUE TODAVIA NO DESCUENTA DE LA BASE DE DATOS if (itemExistente) {
+        //     // En edición, sumamos la cantidad anterior para obtener el stock real disponible
+        // ?    stockDisponible = stockActual + itemExistente.cantidad;
+        //? }
+
+        if (nuevaCantidad > stockDisponible) {
+            // Stock insuficiente
+            const mensaje = `La cantidad solicitada (${nuevaCantidad}) supera la existencia disponible (${stockDisponible}). ¿Desea continuar de todos modos?`;
+
+            return new Promise<boolean>((resolve) => {
+                this._dialogoService.confirm(mensaje, {
+                    titulo: 'Stock Insuficiente',
+                    btnAceptar: 'Continuar Aún Así',
+                    btnCancela: 'Entendido'
+                }).subscribe(result => {
+                    if (result) {
+                        resolve(true);
+                    } else {
+                        // Si cancela, ajustamos la cantidad al stock disponible
+                        if (itemExistente) {
+                            // En edición, reducir la cantidad del formulario
+                            // Esto se hará en el componente ya que necesita acceso al form
+                        }
+                        resolve(false);
+                    }
+                });
+            });
+        }
+
+        return true;
+    }
+
+    async agregarItemConVerificacion(form: FormGroup, productoActual: any | null): Promise<boolean> {
+
+        if (!this.validarFormulario(form)) {
+            return false;
+        }
+
+        if (this.estado.isEditing) {
+            this._alertService.info('Primero termine de editar el item actual', undefined, 3000);
+            return false;
+        }
+
+        const formValue: FormItemValues = form.value;
+        const cantidad = Number(formValue.cantidad);
+        const unitario = Number(formValue.unitario);
+
+        // Verificar stock antes de agregar
+        if (productoActual) {
+            const tieneStock = await this.verificarStock(productoActual, cantidad);
+            if (!tieneStock) {
+                return false;
+            }
+        }
+
+        let nuevoItem: ItemComprobante;
+        if (productoActual) {
+            nuevoItem = this._comprobanteService.crearItemDesdeProducto(productoActual, cantidad, false);
+        } else {
+            nuevoItem = this._comprobanteService.crearItemDesdeDescripcion(
+                formValue.codigo,
+                cantidad,
+                unitario
+            );
+        }
+
+        this._comprobanteService.agregarItem(nuevoItem, cantidad, unitario);
+        return true;
+    }
+
+    async actualizarItemConVerificacion(form: FormGroup): Promise<boolean> {
+
+        if (!this.estado.isEditing || this.estado.editingIndex === null) {
+            this._alertService.info('No hay ningún item en edición', undefined, 3000);
+            return false;
+        }
+
+        if (!this.validarFormulario(form)) {
+            return false;
+        }
+
+        const formValue: FormItemValues = form.value;
+        const cantidad = Number(formValue.cantidad);
+        const unitario = Number(formValue.unitario);
+
+        const itemsOriginales = this._itemsService.getItemsArray();
+        if (this.estado.editingIndex >= itemsOriginales.length) {
+            this._alertService.info('Error: índice de item inválido', undefined, 3000);
+            return false;
+        }
+
+        const itemOriginal = itemsOriginales[this.estado.editingIndex];
+
+        // Verificar stock solo si el producto tiene datos (esto depende de cómo manejas tus productos)
+        // Aquí asumimos que el itemOriginal tiene acceso al producto original
+        // Puedes necesitar ajustar esta parte según tu estructura de datos
+        if (itemOriginal.id) { // o como identifiques el producto
+            // Necesitas obtener el producto actualizado para verificar datos
+            // Esto dependerá de tu implementación específica
+            // Por ahora, usamos el itemOriginal para verificar
+            const tieneStock = await this.verificarStock(itemOriginal, cantidad, itemOriginal);
+            if (!tieneStock) {
+                // Si se canceló, intentamos volver a la cantidad anterior
+                form.patchValue({ cantidad: itemOriginal.cantidad });
+                return false;
+            }
+        }
+
+        const nuevoNeto = (this._comprobanteService as any)['calcularNeto'](unitario, itemOriginal.ivaPor) * cantidad
+        const nuevoTotal = cantidad * unitario;
+
+        const itemActualizado: ItemComprobante = {
+            ...itemOriginal,
+            descripcion: formValue.codigo,
+            cantidad: cantidad,
+            unitario: unitario,
+            neto: nuevoNeto,
+            total: nuevoTotal
+        };
+
+        this._itemsService.actualizarItem(itemOriginal.id, itemActualizado, cantidad, unitario);
+        return true;
+    }
+
+
+    // ==========================================================================
     // MÉTODOS PÚBLICOS - VALIDACIÓN
     // ==========================================================================
 
@@ -109,7 +266,7 @@ export class ComprobanteItemsHelper {
      * Valida los valores del formulario antes de agregar/actualizar
      * @param form El FormGroup del componente
      * @returns boolean true si es válido, false si hay errores
-     * 
+     *
      * Cambios: La validación estaba dispersa en agregarItem() y actualizarItem()
      * Ahora está centralizada para evitar código duplicado
      */
@@ -139,8 +296,8 @@ export class ComprobanteItemsHelper {
      * @param form El FormGroup con los datos del item
      * @param productoActual Producto seleccionado desde búsqueda (opcional)
      * @returns boolean true si se agregó correctamente
-     * 
-     * Cambios: 
+     *
+     * Cambios:
      * - Antes: método agregarItem() en el componente (60+ líneas)
      * - Ahora: método centralizado que solo se enfoca en la lógica de negocio
      * - El componente solo llama a este método y maneja UI (focus, reset, etc.)
@@ -187,7 +344,7 @@ export class ComprobanteItemsHelper {
      * Actualiza un item existente en modo edición
      * @param form El FormGroup con los datos actualizados
      * @returns boolean true si se actualizó correctamente
-     * 
+     *
      * Cambios:
      * - Antes: método actualizarItem() en el componente (50+ líneas)
      * - Ahora: lógica extraída manteniendo la misma funcionalidad
@@ -248,7 +405,7 @@ export class ComprobanteItemsHelper {
      * Elimina un item con confirmación del usuario
      * @param descripcion Descripción del item para mostrar en el diálogo
      * @param onConfirm Callback que se ejecuta si el usuario confirma
-     * 
+     *
      * Cambios:
      * - Antes: método borraItem() en el componente con lógica de diálogo
      * - Ahora: el helper maneja la confirmación y delega la acción al callback
@@ -268,7 +425,7 @@ export class ComprobanteItemsHelper {
     /**
      * Elimina un item directamente (sin confirmación)
      * @param index Índice del item a eliminar
-     * 
+     *
      * Uso: Cuando ya se confirmó la eliminación o no se requiere confirmación
      */
     borrarItemDirecto(index: number): void {
@@ -284,7 +441,7 @@ export class ComprobanteItemsHelper {
      * @param item El item a editar
      * @param index El índice del item en el array
      * @param form El FormGroup del componente para cargar los valores
-     * 
+     *
      * Cambios:
      * - Antes: método cargarItemParaEdicion() en el componente (25+ líneas)
      * - Ahora: centralizado en el helper con misma funcionalidad
@@ -309,7 +466,7 @@ export class ComprobanteItemsHelper {
     /**
      * Cancela/sale del modo edición
      * @param form El FormGroup del componente para resetear y habilitar campos
-     * 
+     *
      * Cambios:
      * - Antes: método cierraEditar() en el componente
      * - Ahora: centralizado con misma funcionalidad
@@ -336,7 +493,7 @@ export class ComprobanteItemsHelper {
     /**
      * Obtiene el array completo de items de la factura
      * @returns ItemFactura[] Array de items actuales
-     * 
+     *
      * Cambios: Proxy al servicio para mantener encapsulamiento
      */
     getItems(): ItemComprobante[] {
