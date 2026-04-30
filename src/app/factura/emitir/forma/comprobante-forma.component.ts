@@ -50,6 +50,7 @@ import { getTipoComprobante, } from '@serv/arca/afip.interfase';
 
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
+import { Console } from 'console';
 
 @Component({
   selector: 'app-comprobante-forma',
@@ -97,7 +98,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   clienteComprobante: any;
 
   cuentaDato: any;
-
 
   // ===========================================================================
   // NUEVO: Inyección del helper de items
@@ -247,10 +247,10 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   /**
    * Actualiza el item existente
    */
-  actualizarItem(): void {
+  async actualizarItem(): Promise<void> {
     console.log('Actualizando item en edición');
 
-    const exito = this._itemsHelper.actualizarItem(this.comprobanteForm);
+    const exito = await this._itemsHelper.actualizarItem(this.comprobanteForm);
 
     if (exito) {
       this.cierraEditar();
@@ -267,14 +267,15 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   /**
    * Agrega un nuevo item (o actualiza si estamos en edición)
    */
-  agregarItem(): void {
+  async agregarItem(): Promise<void> {
+
     // Si estamos en edición, debería llamar a actualizarItem
     if (this._itemsHelper.isEditing()) {
-      this.actualizarItem();
+      await this.actualizarItem();
       return;
     }
 
-    const exito = this._itemsHelper.agregarItem(this.comprobanteForm, this.productoActual);
+    const exito = await this._itemsHelper.agregarItem(this.comprobanteForm, this.productoActual);
 
     if (exito) {
       this.productoActual = null;
@@ -438,8 +439,11 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   }
 
   private agregarProductoAutomatico(producto: any, cantidad: number = 1, esBalanza: boolean = false): void {
+
+    // genera los datos de los items
     const nuevoItem = this._comprobanteService.crearItemDesdeProducto(producto, cantidad, esBalanza);
-    this._comprobanteService.agregarItem(nuevoItem, cantidad, producto.precioPublico);
+
+    this._comprobanteService.agregarItem(nuevoItem, cantidad, producto);
     this.resetearFormulario();
     setTimeout(() => {
       this.cmpCodigo.nativeElement.focus();

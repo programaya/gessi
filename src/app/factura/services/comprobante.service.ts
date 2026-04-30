@@ -7,6 +7,7 @@ import { alicuotas } from '@serv/arca/afip.interfase';
 import { ProductoService } from '@dbIx/producto.service';
 import { map, Observable } from 'rxjs';
 
+
 @Injectable({
     providedIn: 'root'
 })
@@ -55,7 +56,8 @@ export class ComprobanteService {
             neto: netoTotal,
 
             servicio: producto.tipo === 'servicio',
-            esBalanza: esBalanza
+            esBalanza: esBalanza,
+            datos: producto.datos
         };
     }
 
@@ -95,27 +97,41 @@ export class ComprobanteService {
         };
     }
 
-    agregarItem(item: ItemComprobante, cantidad: number, unitario: number): void {
+    // agrega un item pero si este existe lo combina con uno existente para que aparezca en una sola linea
+    agregarItem(item: ItemComprobante, cantidad: number, producto: any): void {
+
+        // ✅ CASO 1: Ítems NO combinables (balanza, fraccionarios o servicios)
+        // Se agregan directamente sin verificar duplicados por SKU
         if (item.esBalanza || !Number.isInteger(item.cantidad) || item.servicio) {
-            this.itemsService.agregaItem(item, cantidad, unitario);
+            this.itemsService.agregaItem(item, cantidad, producto);
+
+            // ✅ CASO 2: Ítems combinables (productos estándar con cantidad entera)
         } else {
+            // Busca si ya existe un ítem con el mismo SKU que pueda combinarse
             const itemExistenteIndex = this.itemsService.getItemIndexCombinableBySku(item.codSKU);
 
+            // 🔹 SUBCASO 2.1: El ítem YA existe → Actualizar cantidad y recalcular precios
             if (itemExistenteIndex !== -1) {
                 const itemsActuales = this.itemsService.getItemsArray();
                 const itemExistente = itemsActuales[itemExistenteIndex];
                 const nuevaCantidad = itemExistente.cantidad + item.cantidad;
 
+                // Obtiene el nuevo precio unitario según la cantidad acumulada (descuentos por volumen)
                 this.obtenerPrecioUnitarioPorProductoYSku(
                     item.codSKU,
                     nuevaCantidad,
-                    false)
+                    false) // false = no forzar precio base
                     .subscribe((nuevoPrecioUnitario: number) => {
+
+                        // Prepara el código de IVA para cálculos fiscales
                         const alicuota = this.prepararIvaParaGuardar(itemExistente.ivaCod);
+
+                        // Cálculos financieros paso a paso:
                         const subtotalConIva = nuevoPrecioUnitario * nuevaCantidad;
                         const nuevoNeto = this.calcularNetoTotal(subtotalConIva, alicuota.porcentaje);
                         const nuevoIvaImp = this.redondear(subtotalConIva - nuevoNeto);
 
+                        // Construye el objeto actualizado con todos los campos recalculados
                         const itemActualizado = {
                             ...itemExistente,
                             cantidad: nuevaCantidad,
@@ -125,15 +141,18 @@ export class ComprobanteService {
                             total: this.redondear(nuevoPrecioUnitario * nuevaCantidad)
                         };
 
+                        // Actualiza el ítem en el servicio y notifica cambios al UI/PDF
                         this.itemsService.actualizarItem(
                             itemExistente.id,
                             itemActualizado,
                             nuevaCantidad,
-                            nuevoPrecioUnitario
+                            producto
                         );
                     });
+
+                // 🔹 SUBCASO 2.2: El ítem NO existe → Agregar como nuevo
             } else {
-                this.itemsService.agregaItem(item, cantidad, unitario);
+                this.itemsService.agregaItem(item, cantidad, producto);
             }
         }
     }
