@@ -51,6 +51,7 @@ import { getTipoComprobante, } from '@serv/arca/afip.interfase';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
+
 @Component({
   selector: 'app-comprobante-forma',
   templateUrl: './comprobante-forma.component.html',
@@ -98,7 +99,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
   cuentaDato: any;
 
-
   // ===========================================================================
   // NUEVO: Inyección del helper de items
   // ===========================================================================
@@ -145,9 +145,11 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   // ===========================================================================
 
   ngOnInit(): void {
-    this._comprobanteService.itemsService.getTotal().subscribe((total: number) => {
+
+    this._itemsService.getTotal().subscribe((total: number) => {
       this.total = total;
-    });
+    }
+    );
 
     this._itemsService.total$.subscribe((total: number) => {
       this.total = total;
@@ -166,15 +168,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
       })
     );
-
-    // this.subscription.add(
-    //   this._comprobanteEstadoService.cuenta$.subscribe(cuenta => {
-
-    //     console.log("************", cuenta)
-    //     this.cuentaDato = cuenta;
-
-    //   })
-    // );
 
     // Datos de cuenta
     this._usuarioService.cuenta$
@@ -201,7 +194,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
    * Carga los datos del item en el formulario y activa el modo edición
    */
   private cargarItemParaEdicion(item: ItemComprobante, index: number): void {
-    console.log('Cargando item para edición:', item, 'en índice:', index);
 
     this._itemsHelper.cargarItemParaEdicion(item, index, this.comprobanteForm);
 
@@ -218,7 +210,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
    * Cierra el modo edición y resetea el formulario
    */
   cierraEditar(): void {
-    console.log('Cancelando edición');
     this._itemsHelper.cancelarEdicion(this.comprobanteForm);
 
     // Solo mantenemos la lógica de UI (focus)
@@ -231,7 +222,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
    * Confirma y borra el item en edición
    */
   borraItem(): void {
-    console.log('Confirmando borrado del item en edición');
 
     const descripcion = this.comprobanteForm.get('codigo')?.value || 'item';
 
@@ -247,10 +237,9 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   /**
    * Actualiza el item existente
    */
-  actualizarItem(): void {
-    console.log('Actualizando item en edición');
+  async actualizarItem(): Promise<void> {
 
-    const exito = this._itemsHelper.actualizarItem(this.comprobanteForm);
+    const exito = await this._itemsHelper.actualizaDatosItem(this.comprobanteForm);
 
     if (exito) {
       this.cierraEditar();
@@ -267,14 +256,15 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   /**
    * Agrega un nuevo item (o actualiza si estamos en edición)
    */
-  agregarItem(): void {
+  async agregarItem(): Promise<void> {
+
     // Si estamos en edición, debería llamar a actualizarItem
     if (this._itemsHelper.isEditing()) {
-      this.actualizarItem();
+      await this.actualizarItem();
       return;
     }
 
-    const exito = this._itemsHelper.agregarItem(this.comprobanteForm, this.productoActual);
+    const exito = await this._itemsHelper.nuevoItem(this.comprobanteForm, this.productoActual);
 
     if (exito) {
       this.productoActual = null;
@@ -332,6 +322,7 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
           this.actualizarItem();
           break;
       }
+
     } else {
       switch (campo) {
         case 'codigo':
@@ -362,27 +353,61 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Procesa el código ingresado por lector de barras para buscar y agregar un producto al comprobante.
+   *
+   * @description
+   * Este método se ejecuta tras la captura de un código (EAN, SKU o código de balanza) y coordina:
+   * - La validación inicial del código ingresado
+   * - La búsqueda asíncrona del producto mediante {@link ProductoBusquedaService}
+   * - La determinación inteligente de cantidad según el origen del código (balanza vs manual)
+   * - La adición automática del producto al comprobante mediante
+   * - El manejo de errores y retroalimentación visual al usuario
+   *
+   */
   private procesarCodigoLectorBarra(): void {
+    // Obtener el valor del campo 'codigo' del formulario
     const codigo = this.comprobanteForm.get('codigo')?.value;
+
+    // Validar que exista código y no sea solo espacios en blanco
     if (codigo && codigo.trim()) {
+
+      // Ejecutar búsqueda asíncrona del producto por código escaneado
       this.productoBusquedaService.buscarProducto(codigo).subscribe({
+
+        // ✅ Caso exitoso: producto encontrado
         next: (resultado: ProductoBusquedaResultado) => {
           if (resultado.producto) {
-            const cantidad = resultado.tipoBusqueda === 'balanza' ? resultado.cantidad || 1 : 1;
+            // Determinar cantidad: usar peso de balanza si aplica, sino 1 unidad
+            const cantidad = resultado.tipoBusqueda === 'balanza'
+              ? resultado.cantidad || 1
+              : 1;
+
+            // Flag para identificar si el producto proviene de balanza (pesable)
             const esBalanza = resultado.tipoBusqueda === 'balanza';
+
+            // Agregar producto al comprobante con cantidad y tipo calculados
             this.agregarProductoAutomatico(resultado.producto, cantidad, esBalanza);
+
           } else {
+            // ❌ Producto no encontrado en BD: notificar y limpiar campo
             this._alertService.info('Producto no encontrado', undefined, 3000);
             this.limpiarCampoCodigo();
           }
         },
+
+        // ❌ Caso de error en la búsqueda (red, servidor, etc.)
         error: (error) => {
+          // Registrar error técnico para diagnóstico (no visible al usuario)
           console.error('Error buscando producto:', error);
+
+          // Notificar al usuario con mensaje genérico y limpiar campo para reintentar
           this._alertService.info('Producto no encontrado', undefined, 3000);
           this.limpiarCampoCodigo();
         }
       });
     }
+    // Si el código está vacío, no se ejecuta ninguna acción (silencio esperado)
   }
 
   private procesarCodigoNormal(): void {
@@ -394,7 +419,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
         next: (resultado: ProductoBusquedaResultado) => {
           this.buscandoProducto = false;
 
-          console.log('procesarCodigoNormal', resultado);
 
           if (resultado.producto) {
             this.completarProductoNormal(resultado.producto);
@@ -437,10 +461,37 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     }, 100);
   }
 
-  private agregarProductoAutomatico(producto: any, cantidad: number = 1, esBalanza: boolean = false): void {
+  /**
+   * Agrega un producto al comprobante de forma automática tras una búsqueda exitosa.
+   *
+   * @description
+   * Este método coordina el flujo completo de incorporación de un producto al comprobante:
+   * 1. Transforma los datos del producto en un item válido para el comprobante
+   * 2. Agrega el item a la lista mediante el servicio especializado
+   * 3. Restablece el formulario para permitir una nueva captura
+   * 4. Devuelve el foco al campo de código para continuidad en el escaneo
+   *
+   */
+  private agregarProductoAutomatico(
+    producto: any,
+    cantidad: number = 1,
+    esBalanza: boolean = false
+  ): void {
+
+    // 🔄 Paso 1: Transformar los datos del producto en un item válido para el comprobante
+    // El servicio se encarga de mapear campos, calcular totales y aplicar reglas de negocio
     const nuevoItem = this._comprobanteService.crearItemDesdeProducto(producto, cantidad, esBalanza);
-    this._comprobanteService.agregarItem(nuevoItem, cantidad, producto.precioPublico);
+
+    // ➕ Paso 2: Agregar el item procesado a la lista del comprobante
+    // Este método actualiza el array de items y notifica cambios para re-renderizado
+    this._comprobanteService.agregarItem(nuevoItem, cantidad, producto);
+
+    // 🧹 Paso 3: Resetear el formulario de búsqueda para preparar la siguiente captura
     this.resetearFormulario();
+
+    // ⚡ Paso 4: Devolver el foco al campo de código tras breve delay
+    // El setTimeout permite que Angular complete el ciclo de detección de cambios
+    // antes de manipular el DOM nativo, asegurando que el elemento esté disponible
     setTimeout(() => {
       this.cmpCodigo.nativeElement.focus();
     }, 100);
@@ -520,7 +571,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
   }
 
   private _letraComprobante(cliente: any): string {
-    console.log("letra comprobante ******************", this.cuentaDato)
     const ivaEmisor = this.cuentaDato.fiscal.iva;
     const ivaCliente = cliente.iva;
 
