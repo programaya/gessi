@@ -7,6 +7,7 @@ import { alicuotas } from '@serv/arca/afip.interfase';
 import { ProductoService } from '@dbIx/producto.service';
 import { map, Observable } from 'rxjs';
 import { ComprobanteItemsHelper } from '../emitir/forma/helpers/comprobante-items.helper';
+import { ComprobanteEstadoService } from './comprobante-estado.service';
 
 
 @Injectable({
@@ -17,6 +18,7 @@ export class ComprobanteService {
     constructor(
         private _itemsService: CompItemsService,
         private _productoService: ProductoService,
+        private _comprobanteEstadoService: ComprobanteEstadoService,
         //       private _itemHelper: ComprobanteItemsHelper
     ) { }
 
@@ -140,8 +142,11 @@ export class ComprobanteService {
     // agrega un item pero si este existe lo combina con uno existente para que aparezca en una sola linea
     async agregarItem(item: ItemComprobante, cantidad: number, producto: any): Promise<void> {
 
+        // ✅ Obtener tipo desde ComprobanteEstadoService
+        const tipoActual = this._comprobanteEstadoService.getTipo();
+
         // Verifica si hay suficiente existencia sino cancela
-        if (!await this._itemsService.verificarStock(producto, cantidad)) {
+        if (!await this._itemsService.verificarStock(producto, cantidad, tipoActual)) {
             return;
         }
 
@@ -162,7 +167,7 @@ export class ComprobanteService {
                 const nuevaCantidad = itemExistente.cantidad + item.cantidad;
 
                 // Verifica si hay suficiente existencia sino cancela
-                if (!await this._itemsService.verificarStock(producto, nuevaCantidad)) {
+                if (!await this._itemsService.verificarStock(producto, nuevaCantidad, tipoActual)) {
                     return;
                 }
 
@@ -196,7 +201,8 @@ export class ComprobanteService {
                             itemExistente.id,
                             itemActualizado,
                             nuevaCantidad,
-                            producto
+                            producto,
+                            tipoActual
                         );
                     });
 

@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { TipoService } from '@base/src/app/stock/share/tipo/tipo-stock.service';
 import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
 import { DipsAlertaService } from '../../common/service/alerta/dips-alerta.service';
+import { ComprobanteEstadoService } from './comprobante-estado.service';
 
 
 export interface ItemComprobante {
@@ -126,10 +127,17 @@ export class CompItemsService {
   }
 
   // Actualizar un item existente (recibe valores ya calculados)
-  async actualizarItem(id: string, item: ItemComprobante, cantidad: number, producto: any) {
+  async actualizarItem(
+    id: string,
+    item: ItemComprobante,
+    cantidad: number,
+    producto: any,
+    tipoComprobante?: string | null
+  ) {
+
 
     // Verifica si hay suficiente existencia sino cancela
-    if (!await this.verificarStock(producto, cantidad)) {
+    if (!await this.verificarStock(producto, cantidad, tipoComprobante)) {
       return;
     }
 
@@ -211,7 +219,17 @@ export class CompItemsService {
   // Método auxiliar para verificar stock
   async verificarStock(
     producto: any,
-    nuevaCantidad: number): Promise<boolean> {
+    nuevaCantidad: number,
+    tipoComprobante?: string | null
+  ): Promise<boolean> {
+
+    // ✅ Verificación de tipo: solo facturas (F) y débitos (D) verifican stock
+    if (tipoComprobante) {
+      const letra = tipoComprobante.charAt(0); // 'F' de 'FB', 'D' de 'DB', etc.
+      if (letra !== 'F' && letra !== 'D') {
+        return true; // Saltar verificación para otros tipos (ej: presupuestos)
+      }
+    }
 
     // Verificamos si el producto maneja stock
     let gestionaStock = false;

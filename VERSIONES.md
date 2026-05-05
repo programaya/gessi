@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.05.03  05/05/26    Stock Negativo
 - 19.05.02  27/04/26    Tutorial de Empresa
 - 19.05.01  23/04/26    Tutorial Inicial
 - 19.05.00  20/04/26    LANZAMIENTO BETA

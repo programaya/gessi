@@ -26,6 +26,7 @@ import { CompItemsService, ItemComprobante } from '../../../services/comprobante
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service';
 import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
 import { TipoService } from '@base/src/app/stock/share/tipo/tipo-stock.service';
+import { ComprobanteEstadoService } from '../../../services/comprobante-estado.service';
 
 /**
  * Interface para el estado de edición de items
@@ -60,6 +61,8 @@ export class ComprobanteItemsHelper {
     private _alertaService = inject(DipsAlertaService);
     private _dialogoService = inject(DipsDialogoService);
     private _tipoService = inject(TipoService);
+    private _comprobanteEstadoService = inject(ComprobanteEstadoService);
+
 
     // ==========================================================================
     // ESTADO DE EDICIÓN
@@ -172,9 +175,13 @@ export class ComprobanteItemsHelper {
         const cantidad = Number(formValue.cantidad);
         const unitario = Number(formValue.unitario);
 
+        // ✅ Obtener tipo desde ComprobanteEstadoService y pasar a verificarStock
+        const tipoActual = this._comprobanteEstadoService.getTipo();
+
+
         // Verificar stock antes de agregar
         if (productoActual) {
-            const tieneStock = await this._itemsService.verificarStock(productoActual, cantidad);
+            const tieneStock = await this._itemsService.verificarStock(productoActual, cantidad, tipoActual);
             if (!tieneStock) {
                 return false;
             }
@@ -246,7 +253,10 @@ export class ComprobanteItemsHelper {
         // Verificar stock si hay producto actual o si el item original tiene producto
         const productoParaVerificar = productoActual || itemOriginal;
         if (productoParaVerificar) {
-            const tieneStock = await this._itemsService.verificarStock(productoParaVerificar, cantidad);
+            // ✅ Obtener tipo y pasar a verificarStock
+            const tipoActual = this._comprobanteEstadoService.getTipo();
+
+            const tieneStock = await this._itemsService.verificarStock(productoParaVerificar, cantidad, tipoActual);
             if (!tieneStock) {
                 // Si se canceló, restauramos la cantidad anterior
                 form.patchValue({ cantidad: itemOriginal.cantidad });
