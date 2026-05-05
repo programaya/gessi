@@ -57,7 +57,7 @@ export class ComprobanteItemsHelper {
     // ==========================================================================
     private _comprobanteService = inject(ComprobanteService);
     private _itemsService = inject(CompItemsService);
-    private _alertService = inject(DipsAlertaService);
+    private _alertaService = inject(DipsAlertaService);
     private _dialogoService = inject(DipsDialogoService);
     private _tipoService = inject(TipoService);
 
@@ -107,158 +107,6 @@ export class ComprobanteItemsHelper {
     // VERIFICACION STOCK
     // ==========================================================================
 
-    // Método auxiliar para verificar stock
-    async verificarStock(
-        producto: any,
-        nuevaCantidad: number,
-        itemExistente?: ItemComprobante
-    ): Promise<boolean> {
-
-        console.log("verificarStock")
-
-
-        // Verificamos si el producto maneja stock
-        let gestionaStock = false;
-        let stockNegativo = false;
-
-        if (producto.datos) {
-            gestionaStock = this._tipoService.tieneDatoPorNombre(producto.datos, 'gestionaStock');
-            stockNegativo = this._tipoService.tieneDatoPorNombre(producto.datos, 'stockNegativo');
-        }
-
-        // Si no gestiona stock o permite stock negativo, no verificamos
-        if (!gestionaStock || stockNegativo) {
-            return true;
-        }
-
-        // Obtener stock actual del producto (esto dependerá de tu modelo de datos)
-        const stockActual = producto.stock || 0;
-
-        // Para edición, consideramos la cantidad anterior
-        let stockDisponible = stockActual;
-        //? NO PORQUE TODAVIA NO DESCUENTA DE LA BASE DE DATOS if (itemExistente) {
-        //     // En edición, sumamos la cantidad anterior para obtener el stock real disponible
-        // ?    stockDisponible = stockActual + itemExistente.cantidad;
-        //? }
-
-        if (nuevaCantidad > stockDisponible) {
-            // Stock insuficiente
-            const mensaje = `La cantidad solicitada (${nuevaCantidad}) supera la existencia disponible (${stockDisponible}). ¿Desea continuar de todos modos?`;
-
-            return new Promise<boolean>((resolve) => {
-                this._dialogoService.confirm(mensaje, {
-                    titulo: 'Stock Insuficiente',
-                    btnAceptar: 'Continuar Aún Así',
-                    btnCancela: 'Entendido'
-                }).subscribe(result => {
-                    if (result) {
-                        resolve(true);
-                    } else {
-                        // Si cancela, ajustamos la cantidad al stock disponible
-                        if (itemExistente) {
-                            // En edición, reducir la cantidad del formulario
-                            // Esto se hará en el componente ya que necesita acceso al form
-                        }
-                        resolve(false);
-                    }
-                });
-            });
-        }
-
-        return true;
-    }
-
-    // async agregarItemConVerificacion(form: FormGroup, productoActual: any | null): Promise<boolean> {
-
-    //     if (!this.validarFormulario(form)) {
-    //         return false;
-    //     }
-
-    //     if (this.estado.isEditing) {
-    //         this._alertService.info('Primero termine de editar el item actual', undefined, 3000);
-    //         return false;
-    //     }
-
-    //     const formValue: FormItemValues = form.value;
-    //     const cantidad = Number(formValue.cantidad);
-    //     const unitario = Number(formValue.unitario);
-
-    //     // Verificar stock antes de agregar
-    //     if (productoActual) {
-    //         const tieneStock = await this.verificarStock(productoActual, cantidad);
-    //         if (!tieneStock) {
-    //             return false;
-    //         }
-    //     }
-
-    //     let nuevoItem: ItemComprobante;
-    //     if (productoActual) {
-    //         nuevoItem = this._comprobanteService.crearItemDesdeProducto(productoActual, cantidad, false);
-    //     } else {
-    //         nuevoItem = this._comprobanteService.crearItemDesdeDescripcion(
-    //             formValue.codigo,
-    //             cantidad,
-    //             unitario
-    //         );
-    //     }
-
-    //     this._comprobanteService.agregarItem(nuevoItem, cantidad, unitario);
-    //     return true;
-    // }
-
-    // async actualizarItemConVerificacion(form: FormGroup): Promise<boolean> {
-
-    //     if (!this.estado.isEditing || this.estado.editingIndex === null) {
-    //         this._alertService.info('No hay ningún item en edición', undefined, 3000);
-    //         return false;
-    //     }
-
-    //     if (!this.validarFormulario(form)) {
-    //         return false;
-    //     }
-
-    //     const formValue: FormItemValues = form.value;
-    //     const cantidad = Number(formValue.cantidad);
-    //     const unitario = Number(formValue.unitario);
-
-    //     const itemsOriginales = this._itemsService.getItemsArray();
-    //     if (this.estado.editingIndex >= itemsOriginales.length) {
-    //         this._alertService.info('Error: índice de item inválido', undefined, 3000);
-    //         return false;
-    //     }
-
-    //     const itemOriginal = itemsOriginales[this.estado.editingIndex];
-
-    //     // Verificar stock solo si el producto tiene datos (esto depende de cómo manejas tus productos)
-    //     // Aquí asumimos que el itemOriginal tiene acceso al producto original
-    //     // Puedes necesitar ajustar esta parte según tu estructura de datos
-    //     if (itemOriginal.id) { // o como identifiques el producto
-    //         // Necesitas obtener el producto actualizado para verificar datos
-    //         // Esto dependerá de tu implementación específica
-    //         // Por ahora, usamos el itemOriginal para verificar
-    //         const tieneStock = await this.verificarStock(itemOriginal, cantidad, itemOriginal);
-    //         if (!tieneStock) {
-    //             // Si se canceló, intentamos volver a la cantidad anterior
-    //             form.patchValue({ cantidad: itemOriginal.cantidad });
-    //             return false;
-    //         }
-    //     }
-
-    //     const nuevoNeto = (this._comprobanteService as any)['calcularNeto'](unitario, itemOriginal.ivaPor) * cantidad
-    //     const nuevoTotal = cantidad * unitario;
-
-    //     const itemActualizado: ItemComprobante = {
-    //         ...itemOriginal,
-    //         descripcion: formValue.codigo,
-    //         cantidad: cantidad,
-    //         unitario: unitario,
-    //         neto: nuevoNeto,
-    //         total: nuevoTotal
-    //     };
-
-    //     this._itemsService.actualizarItem(itemOriginal.id, itemActualizado, cantidad, unitario);
-    //     return true;
-    // }
 
 
     // ==========================================================================
@@ -276,14 +124,14 @@ export class ComprobanteItemsHelper {
     validarFormulario(form: FormGroup): boolean {
         // Validación 1: Formulario inválido según Angular Validators
         if (form.invalid) {
-            this._alertService.info('Formulario inválido', undefined, 3000);
+            this._alertaService.info('Formulario inválido', undefined, 3000);
             return false;
         }
 
         // Validación 2: Cantidad y precio deben ser mayores a cero
         const { cantidad, unitario } = form.value;
         if (cantidad <= 0 || unitario <= 0) {
-            this._alertService.info('Cantidad y precio deben ser mayores a cero', undefined, 3000);
+            this._alertaService.info('Cantidad y precio deben ser mayores a cero', undefined, 3000);
             return false;
         }
 
@@ -301,13 +149,13 @@ export class ComprobanteItemsHelper {
      * @returns boolean true si se agregó correctamente
      *
      * Cambios:
-     * - Antes: método agregarItem() en el componente (60+ líneas)
+     * - Antes: método () en el componente (60+ líneas)
      * - Ahora: método centralizado que solo se enfoca en la lógica de negocio
      * - El componente solo llama a este método y maneja UI (focus, reset, etc.)
      */
-    async agregarItem(form: FormGroup, productoActual: any | null): Promise<boolean> {
+    async nuevoItem(form: FormGroup, productoActual: any | null): Promise<boolean> {
 
-        console.log("agregarItem")
+        console.log("nuevoItem")
 
         // Validar primero
         if (!this.validarFormulario(form)) {
@@ -316,7 +164,7 @@ export class ComprobanteItemsHelper {
 
         // No permitir agregar si estamos en modo edición
         if (this.estado.isEditing) {
-            this._alertService.info('Primero termine de editar el item actual', undefined, 3000);
+            this._alertaService.info('Primero termine de editar el item actual', undefined, 3000);
             return false;
         }
 
@@ -326,7 +174,7 @@ export class ComprobanteItemsHelper {
 
         // Verificar stock antes de agregar
         if (productoActual) {
-            const tieneStock = await this.verificarStock(productoActual, cantidad);
+            const tieneStock = await this._itemsService.verificarStock(productoActual, cantidad);
             if (!tieneStock) {
                 return false;
             }
@@ -336,16 +184,21 @@ export class ComprobanteItemsHelper {
         let nuevoItem: ItemComprobante;
         if (productoActual) {
             nuevoItem = this._comprobanteService.crearItemDesdeProducto(productoActual, cantidad, false);
+
+            // Agregar al servicio de facturación
+            await this._comprobanteService.agregarItem(nuevoItem, cantidad, productoActual);
+
         } else {
             nuevoItem = this._comprobanteService.crearItemDesdeDescripcion(
                 formValue.codigo,
                 cantidad,
                 unitario
             );
-        }
 
-        // Agregar al servicio de facturación
-        this._comprobanteService.agregarItem(nuevoItem, cantidad, unitario);
+            // Agregar al servicio de facturación
+            await this._comprobanteService.agregarItem(nuevoItem, cantidad, unitario);
+
+        }
 
         return true;
     }
@@ -364,11 +217,11 @@ export class ComprobanteItemsHelper {
      * - Ahora: lógica extraída manteniendo la misma funcionalidad
      * - Se preserva la estructura original del item (id, codSKU, iva, etc.)
      */
-    async actualizarItem(form: FormGroup, productoActual?: any): Promise<boolean> {
+    async actualizaDatosItem(form: FormGroup, productoActual?: any): Promise<boolean> {
 
         // Validar que estemos en modo edición
         if (!this.estado.isEditing || this.estado.editingIndex === null) {
-            this._alertService.info('No hay ningún item en edición', undefined, 3000);
+            this._alertaService.info('No hay ningún item en edición', undefined, 3000);
             return false;
         }
 
@@ -384,7 +237,7 @@ export class ComprobanteItemsHelper {
         // Obtener el item original para preservar sus propiedades
         const itemsOriginales = this._itemsService.getItemsArray();
         if (this.estado.editingIndex >= itemsOriginales.length) {
-            this._alertService.info('Error: índice de item inválido', undefined, 3000);
+            this._alertaService.info('Error: índice de item inválido', undefined, 3000);
             return false;
         }
 
@@ -393,7 +246,7 @@ export class ComprobanteItemsHelper {
         // Verificar stock si hay producto actual o si el item original tiene producto
         const productoParaVerificar = productoActual || itemOriginal;
         if (productoParaVerificar) {
-            const tieneStock = await this.verificarStock(productoParaVerificar, cantidad, itemOriginal);
+            const tieneStock = await this._itemsService.verificarStock(productoParaVerificar, cantidad);
             if (!tieneStock) {
                 // Si se canceló, restauramos la cantidad anterior
                 form.patchValue({ cantidad: itemOriginal.cantidad });

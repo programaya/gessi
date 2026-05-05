@@ -99,6 +99,7 @@ export class ComprobanteEstadoService implements OnDestroy {
       console.log('Total actualizado:', total);
     });
 
+
     // Datos de cuenta
     this._usuarioService.cuenta$.subscribe((cuenta) => {
       this.cuentaDatos = cuenta
@@ -252,14 +253,12 @@ export class ComprobanteEstadoService implements OnDestroy {
   }
 
   private convertirDatosFiscales(cliente: any): any {
-    console.log('Convirtiendo datos fiscales:', cliente);
-
     return cliente as ClienteFactura;
   }
 
   // === ITEMS ===
   agregarItem(item: ItemComprobante, cantidad: number, unitario: number): void {
-    this._itemsService.agregaItem(item, cantidad, unitario);
+    this._itemsService.salvaItem(item, cantidad, unitario);
   }
 
   actualizarItem(id: string, item: ItemComprobante, cantidad: number, unitario: number): void {
@@ -288,7 +287,6 @@ export class ComprobanteEstadoService implements OnDestroy {
 
   // === TOTALES ===
   recalcularTotales(): void {
-    console.log("Recalculando totales...");
 
     const items = this._itemsService.getItemsArray();
     const actual = this.facturaSource.getValue();
@@ -342,16 +340,6 @@ export class ComprobanteEstadoService implements OnDestroy {
     const totalFinal = this.redondear(
       subtotalNeto + totalImpuestosInternos + totalIVA
     );
-
-    console.log("=========================");
-    console.log("ivaPorAlicuota:", ivaPorAlicuota);
-    console.log("netoIVA:", netoIVA);
-    console.log("iva:", iva);
-    console.log("totalIVA:", totalIVA);
-    console.log("subtotalNeto:", subtotalNeto);
-    console.log("totalImpuestosInternos:", totalImpuestosInternos);
-    console.log("totalFinal:", totalFinal);
-    console.log("=========================");
 
     const totalesActualizados: Factura['totales'] = {
       total: totalFinal,
@@ -493,7 +481,7 @@ export class ComprobanteEstadoService implements OnDestroy {
     return `${año}${mes}${dia}`;
   }
 
-  // === Analizar si hay datos previos === 
+  // === Analizar si hay datos previos ===
 
   /**
    * Evalúa si hay un comprobante con datos no emitidos que podrían perderse

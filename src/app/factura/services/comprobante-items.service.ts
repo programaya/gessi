@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 import { TipoService } from '@base/src/app/stock/share/tipo/tipo-stock.service';
 import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service';
+import { DipsAlertaService } from '../../common/service/alerta/dips-alerta.service';
 
 
 export interface ItemComprobante {
@@ -38,8 +39,9 @@ export class CompItemsService {
 
   editarItemSubject = new Subject<{ item: ItemComprobante, index: number }>();
 
-  private _dialogoService = inject(DipsDialogoService);
+  //private _dialogoService = inject(DipsDialogoService);
   private _tipoService = inject(TipoService);
+  private _alertaService = inject(DipsAlertaService);
 
   constructor() { }
 
@@ -49,14 +51,9 @@ export class CompItemsService {
   }
 
   // Agregar un item
-  agregaItem(item: ItemComprobante, cantidad: number, producto: any) {
+  salvaItem(item: ItemComprobante, cantidad: number, producto: any) {
 
-    console.log("Verificacion stock", producto, cantidad)
-
-    // Verifica si hay suficiente existencia sino cancela
-    if (!this._verificarStock(producto, cantidad)) {
-      return;
-    }
+    console.log("3 - salvaItem", item, producto, cantidad)
 
     // ✅ FIX: Los valores (ivaImp, neto, total) YA VIENEN CALCULADOS como TOTALES
     // No multiplicar nuevamente por cantidad
@@ -129,10 +126,10 @@ export class CompItemsService {
   }
 
   // Actualizar un item existente (recibe valores ya calculados)
-  actualizarItem(id: string, item: ItemComprobante, cantidad: number, producto: any) {
+  async actualizarItem(id: string, item: ItemComprobante, cantidad: number, producto: any) {
 
     // Verifica si hay suficiente existencia sino cancela
-    if (!this._verificarStock(producto, cantidad)) {
+    if (!await this.verificarStock(producto, cantidad)) {
       return;
     }
 
@@ -140,6 +137,7 @@ export class CompItemsService {
     const index = currentItems.findIndex(i => i.id === id);
 
     if (index !== -1) {
+
       // ✅ FIX: Los valores ivaImp/neto/total YA VIENEN como TOTALES calculados
       // No multiplicar nuevamente por cantidad
       const itemActualizado: ItemComprobante = {
@@ -211,11 +209,9 @@ export class CompItemsService {
   }
 
   // Método auxiliar para verificar stock
-  private async _verificarStock(
+  async verificarStock(
     producto: any,
-    nuevaCantidad: number,
-    itemExistente?: ItemComprobante
-  ): Promise<boolean> {
+    nuevaCantidad: number): Promise<boolean> {
 
     // Verificamos si el producto maneja stock
     let gestionaStock = false;
@@ -225,9 +221,6 @@ export class CompItemsService {
       gestionaStock = this._tipoService.tieneDatoPorNombre(producto.datos, 'gestionaStock');
       stockNegativo = this._tipoService.tieneDatoPorNombre(producto.datos, 'stockNegativo');
     }
-
-    console.log("gestionaStock", gestionaStock);
-    console.log("stockNegativo", stockNegativo);
 
     // Si no gestiona stock o permite stock negativo, no verificamos
     if (!gestionaStock || stockNegativo) {
@@ -240,13 +233,7 @@ export class CompItemsService {
     const stockActual = producto.stock || 0;
 
     // Para edición, consideramos la cantidad anterior
-    let stockDisponible = stockActual;
-    //? NO PORQUE TODAVIA NO DESCUENTA DE LA BASE DE DATOS if (itemExistente) {
-    //     // En edición, sumamos la cantidad anterior para obtener el stock real disponible
-    // ?    stockDisponible = stockActual + itemExistente.cantidad;
-    //? }
-
-    if (nuevaCantidad <= stockDisponible) {
+    if (nuevaCantidad <= stockActual) {
       // Si llegamos hasta aquí, significa que no hubo necesidad de verificar stock
       // o que la cantidad solicitada era menor o igual al stock disponible.
       // Devolvemos directamente true o una promesa resuelta con true.
@@ -254,32 +241,12 @@ export class CompItemsService {
       return true;
 
     } else { // Stock insuficiente
-      const mensaje = `La cantidad solicitada (${nuevaCantidad}) supera la existencia disponible (${stockDisponible}). ¿Desea continuar de todos modos?`;
 
       // Creamos la promesa que maneja la interacción con el usuario
-      const promesaConfirmacion = new Promise<boolean>((resolve) => {
-        this._dialogoService.confirm(mensaje, {
-          titulo: 'Stock Insuficiente',
-          btnAceptar: 'Continuar Aún Así',
-          btnCancela: 'Entendido'
-        }).subscribe(result => {
-          // Aquí es donde realmente decidimos el resultado basado en la acción del usuario
-          if (result) {
-            resolve(true); // El usuario aceptó continuar
+      this._alertaService.warning('Stock Insuficiente', 'exclamation-triangle', 5000, true);
+      return false;
 
-          } else {
-            resolve(false); // El usuario canceló
-
-          }
-        });
-      });
-
-      // Retornamos la promesa. La función async esperará a que esta promesa se resuelva
-      // y devolverá el valor (true o false) al caller.
-      // console.log("despues de aceptar", promesaConfirmacion)
-      return promesaConfirmacion;
     }
-
 
   }
 }

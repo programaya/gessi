@@ -75,8 +75,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     this.subscription.add(
       this._comprobanteEstadoService.getComprobanteObservable().subscribe(comprobante => {
         this.datosComprobante = comprobante;
-        console.log("datosComprobante", this.datosComprobante)
-
       })
     );
 
@@ -133,8 +131,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       this._comprobanteEstadoService.setPuntoVenta(this.puntoVenta);   // Punto de Venta
       this.comprobanteActual = this._comprobanteEstadoService.getComprobanteActual(); // Datos actuales de la factura
 
-      console.log('Comprobante actual:', this.comprobanteActual);
-
       this._validarFactura();
 
       // 1. Determinar concepto (productos/servicios)
@@ -150,16 +146,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         ivaAgrupado,
         impTrib
       } = this._calcularTotales(this.items);
-
-      console.log('+++++++Totales calculados:', {
-        impNeto,
-        impIVA,
-        impTotal,
-        impTotConc,
-        impOpEx,
-        ivaAgrupado,
-        impTrib
-      });
 
       // 3. Procesar datos del cliente
       const { tipoDocumento, nroDocumento } = this._procesarDatosCliente();
@@ -203,11 +189,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         CondIVAReceptorId: this.datosComprobante.cliente.ivaCod
       };
 
-      console.log('Factura ARCA preparada para envío:', this.facturaARCA);
-
       await this._arcaService.enviarFactura(this.credenciales, this.facturaARCA).subscribe({
         next: (response) => {
-          console.log('Factura emitida:', response, response.numero);
 
           if (response.success) {
             this._comprobanteEstadoService.setFacturaEmitida(response);
@@ -221,8 +204,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
           const msg = err.error?.message || 'Error desconocido';
           const msg2 = err.error?.details.split(':') || err.error?.details;
-
-          console.log("array ", msg2, msg2.length)
 
           // arma mensaje
           this._atencionDialogoRef = this._matDialog.open(DipsDialogo, {
@@ -317,12 +298,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
         this._comprobanteEstadoService.setQR(this.datosComprobante);
 
-        console.log('[QR] Datos adjuntos para impresión:', {
-          hasQR: !!this.datosComprobante.qrImage,
-          cae: this.datosComprobante.cae,
-          numero: this.datosComprobante.numeroComprobante
-        });
-
       } else {
         console.warn('[QR] No se recibió imagen QR, continuando sin él');
       }
@@ -379,17 +354,11 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
   private _procesarDatosCliente(): { tipoDocumento: number; nroDocumento: number } {
 
-    console.log("this.comprobanteActual", this.comprobanteActual)
-
     const cuitOriginal = this.comprobanteActual.cliente.cuit || '1';
     const cuitLimpio = cuitOriginal.replace(/\D/g, '');
 
     // Determinar tipo de documento
     const tipoDocumento = cuitLimpio.length === 11 ? 80 : 96; // 80=CUIT, 96=DNI
-
-    console.log("cuitLimpio", cuitLimpio)
-    console.log("tipoDocumento", tipoDocumento)
-    console.log("cuitOriginal", cuitOriginal)
 
     return {
       tipoDocumento,
@@ -512,7 +481,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   }
 
   private async _tipoComprobante(): Promise<number> {
-    console.log("determinando tipo de comprobante...", this.comprobanteActual, this.cuentaDatos)
 
     // Obtener datos de la factura actual
     const cuitCliente = this.comprobanteActual.cliente.ivaCod || null;

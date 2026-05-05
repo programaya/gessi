@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { alicuotas } from '@serv/arca/afip.interfase';
 import { ProductoService } from '@dbIx/producto.service';
 import { map, Observable } from 'rxjs';
+import { ComprobanteItemsHelper } from '../emitir/forma/helpers/comprobante-items.helper';
 
 
 @Injectable({
@@ -14,8 +15,9 @@ import { map, Observable } from 'rxjs';
 export class ComprobanteService {
 
     constructor(
-        public itemsService: CompItemsService,
-        private _productoService: ProductoService
+        private _itemsService: CompItemsService,
+        private _productoService: ProductoService,
+        //       private _itemHelper: ComprobanteItemsHelper
     ) { }
 
     // ✅ Helper para redondeo consistente (2 decimales)
@@ -23,40 +25,78 @@ export class ComprobanteService {
         return Math.round(valor * 100) / 100;
     }
 
-    crearItemDesdeProducto(producto: Producto, cantidad: number = 1, esBalanza: boolean = false): ItemComprobante {
+    /**
+     * Crea un objeto {@link ItemComprobante} a partir de un producto, aplicando reglas fiscales y de negocio.
+     *
+     * @description
+     * Este método es el núcleo de transformación de datos para la generación de comprobantes fiscales.
+     * Convierte un objeto {@link Producto} en un item estructurado listo para ser incluido en un comprobante,
+     * calculando automáticamente:
+     * - Precios unitarios según tipo de producto (balanza, servicio, estándar)
+     * - Alicuotas de IVA normalizadas para AFIP
+     * - Importes netos, IVA y totales con redondeo fiscal adecuado
+     * - Metadatos requeridos para documentación electrónica (AFIP)
+     *
+     */
+    crearItemDesdeProducto(
+        producto: Producto,
+        cantidad: number = 1,
+        esBalanza: boolean = false
+    ): ItemComprobante {
+
+        console.log('1 - crearItemDesdeProducto', producto, cantidad);
+
+        // 💰 Paso 1: Obtener precio unitario aplicando reglas de negocio
+        // (descuentos por cantidad, listas de precio, flags de balanza, etc.)
         const precioUnitario = this.obtenerPrecioUnitario(producto, cantidad, esBalanza);
+
+        // 🧾 Paso 2: Normalizar alícuota de IVA a formato compatible con AFIP
+        // Convierte valor numérico (ej: 21) a objeto { codigo: 3, porcentaje: 21 }
         const alicuota = this.prepararIvaParaGuardar(producto.iva || 0);
 
-        // ✅ Calcular neto TOTAL para toda la cantidad
+        // ✅ Paso 3: Calcular subtotal bruto (con IVA incluido) para TODA la cantidad
         const subtotalConIva = precioUnitario * cantidad;
+
+        // ✅ Paso 4: Extraer base imponible (neto) desde el subtotal con IVA
+        // Fórmula: neto = total_con_iva / (1 + alicuota/100)
         const netoTotal = this.calcularNetoTotal(subtotalConIva, alicuota.porcentaje || 21);
 
-        // ✅ FIX: IVA = Total con IVA - Neto total (ambos para toda la cantidad)
+        // ✅ FIX CRÍTICO: Calcular IVA como diferencia (evita errores por redondeo acumulado)
+        // Esto garantiza que: neto + ivaImp === total (requisito AFIP)
         const ivaImpTotal = this.redondear(subtotalConIva - netoTotal);
 
+        // 📦 Paso 5: Construir y retornar el objeto ItemComprobante
         return {
+            // 🔑 Identificación única del item (para ediciones/eliminaciones posteriores)
             id: uuidv4(),
+
+            // 🏷️ Datos comerciales del producto
             codSKU: producto.sku,
             descripcion: producto.nombre,
+
+            // 📊 Cantidades y precios
             cantidad: cantidad,
             unitario: precioUnitario,
 
-            ivaCod: alicuota.codigo,
-            ivaPor: alicuota.porcentaje,
+            // 🧾 Datos fiscales de IVA (requeridos por AFIP)
+            ivaCod: alicuota.codigo,    // Código numérico AFIP (3=21%, 4=10.5%, etc.)
+            ivaPor: alicuota.porcentaje, // Porcentaje para visualización/cálculos
 
-            // ✅ FIX: ivaImp calculado correctamente como TOTAL
-            ivaImp: ivaImpTotal,
+            // 💵 Importes calculados con precisión fiscal
+            ivaImp: ivaImpTotal,        // Importe total de IVA para este item (redondeado)
+            descuento: 0,               // Placeholder para futura lógica de descuentos
+            impInt: this.redondear(producto.impIntI * cantidad) || 0, // Impuestos internos proporcionales
+            total: this.redondear(precioUnitario * cantidad),         // Importe final a cobrar
+            unidad: producto.unidVenta || 'unid.',                    // Unidad de medida (kg, unid, etc.)
 
-            descuento: 0,
-            impInt: this.redondear(producto.impIntI * cantidad) || 0,
-            total: this.redondear(precioUnitario * cantidad),
-            unidad: producto.unidVenta || 'unid.',
-
-            // ✅ neto es el TOTAL para toda la cantidad
+            // 🧮 Base imponible para este item (sobre la que se calcula IVA)
             neto: netoTotal,
 
-            servicio: producto.tipo === 'servicio',
-            esBalanza: esBalanza,
+            // 🚩 Flags de comportamiento
+            servicio: producto.tipo === 'servicio',  // No afecta stock, tratamiento fiscal especial
+            esBalanza: esBalanza,                    // Indica origen desde balanza (peso decimal)
+
+            // 📦 Datos extendidos del producto (para uso en PDF, reportes, etc.)
             datos: producto.datos
         };
     }
@@ -98,23 +138,33 @@ export class ComprobanteService {
     }
 
     // agrega un item pero si este existe lo combina con uno existente para que aparezca en una sola linea
-    agregarItem(item: ItemComprobante, cantidad: number, producto: any): void {
+    async agregarItem(item: ItemComprobante, cantidad: number, producto: any): Promise<void> {
+
+        // Verifica si hay suficiente existencia sino cancela
+        if (!await this._itemsService.verificarStock(producto, cantidad)) {
+            return;
+        }
 
         // ✅ CASO 1: Ítems NO combinables (balanza, fraccionarios o servicios)
         // Se agregan directamente sin verificar duplicados por SKU
         if (item.esBalanza || !Number.isInteger(item.cantidad) || item.servicio) {
-            this.itemsService.agregaItem(item, cantidad, producto);
+            this._itemsService.salvaItem(item, cantidad, producto);
 
             // ✅ CASO 2: Ítems combinables (productos estándar con cantidad entera)
         } else {
             // Busca si ya existe un ítem con el mismo SKU que pueda combinarse
-            const itemExistenteIndex = this.itemsService.getItemIndexCombinableBySku(item.codSKU);
+            const itemExistenteIndex = this._itemsService.getItemIndexCombinableBySku(item.codSKU);
 
             // 🔹 SUBCASO 2.1: El ítem YA existe → Actualizar cantidad y recalcular precios
             if (itemExistenteIndex !== -1) {
-                const itemsActuales = this.itemsService.getItemsArray();
+                const itemsActuales = this._itemsService.getItemsArray();
                 const itemExistente = itemsActuales[itemExistenteIndex];
                 const nuevaCantidad = itemExistente.cantidad + item.cantidad;
+
+                // Verifica si hay suficiente existencia sino cancela
+                if (!await this._itemsService.verificarStock(producto, nuevaCantidad)) {
+                    return;
+                }
 
                 // Obtiene el nuevo precio unitario según la cantidad acumulada (descuentos por volumen)
                 this.obtenerPrecioUnitarioPorProductoYSku(
@@ -142,7 +192,7 @@ export class ComprobanteService {
                         };
 
                         // Actualiza el ítem en el servicio y notifica cambios al UI/PDF
-                        this.itemsService.actualizarItem(
+                        this._itemsService.actualizarItem(
                             itemExistente.id,
                             itemActualizado,
                             nuevaCantidad,
@@ -152,7 +202,7 @@ export class ComprobanteService {
 
                 // 🔹 SUBCASO 2.2: El ítem NO existe → Agregar como nuevo
             } else {
-                this.itemsService.agregaItem(item, cantidad, producto);
+                this._itemsService.salvaItem(item, cantidad, producto);
             }
         }
     }
@@ -161,15 +211,48 @@ export class ComprobanteService {
         return !isNaN(cantidad) && !isNaN(unitario) && cantidad > 0 && unitario > 0;
     }
 
+    /**
+     * Determina el precio unitario aplicable para un producto según reglas de negocio y contexto de venta.
+     *
+     * @description
+     * Este método implementa la lógica de estratificación de precios para el sistema de facturación:
+     * - Productos de balanza: siempre usan precio público (el peso ya determina el importe final)
+     * - Productos con precio mayorista: aplican precio especial si se alcanza la cantidad mínima
+     * - Productos estándar: siempre usan precio público
+     *
+     * La prioridad de evaluación es:
+     * 1. ✅ Flag `esBalanza` → precio público (independiente de cantidad)
+     * 2. ✅ Cantidad ≥ `minimoxMayor` → precio mayorista (si está definido)
+     * 3. ✅ Caso por defecto → precio público
+     *
+     * ¿esBalanza?
+     *   ├─ SÍ → retornar producto.precioPublico ✅
+     *   └─ NO → ¿cantidadTotal >= producto.minimoxMayor?
+     *              ├─ SÍ → retornar producto.precioxMayor || producto.precioPublico ✅
+     *              └─ NO → retornar producto.precioPublico ✅
+     */
     private obtenerPrecioUnitario(
         producto: Producto,
         cantidadTotal: number,
         esBalanza: boolean
     ): number {
+
+        // 🏷️ CASO 1: Producto de balanza electrónica
+        // El precio por kg es fijo; el peso (cantidad) determina el total después.
+        // No se aplican descuentos por cantidad en productos pesables.
         if (esBalanza) return producto.precioPublico;
+
+        // 📦 CASO 2: Producto con precio mayorista y cantidad suficiente
+        // Si el producto tiene configurado un umbral de compra mayorista y
+        // la cantidad solicitada lo alcanza, se aplica el precio especial.
+        // Fallback: si precioxMayor no está definido, se usa precioPublico.
         if (producto.minimoxMayor && cantidadTotal >= producto.minimoxMayor) {
             return producto.precioxMayor || producto.precioPublico;
         }
+
+        // 🛒 CASO 3: Precio público por defecto
+        // Para productos estándar sin descuento por cantidad,
+        // o cuando no se alcanza el mínimo mayorista.
         return producto.precioPublico;
     }
 
@@ -183,7 +266,7 @@ export class ComprobanteService {
                 if (producto) {
                     return this.obtenerPrecioUnitario(producto, cantidadTotal, esBalanza);
                 } else {
-                    const item = this.itemsService.getItemsArray().find(i => i.codSKU === sku);
+                    const item = this._itemsService.getItemsArray().find(i => i.codSKU === sku);
                     return item?.unitario || 0;
                 }
             })
