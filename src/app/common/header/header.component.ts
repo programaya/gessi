@@ -422,8 +422,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     //? DATOS CUENTA DINAMICO
     private _cambioCuenta() {
 
-        console.log(" CUENTA ++++++++++++++++ ", this.cuentaDatos)
-
         // Sincronizacion
         this._lanzaSync()
 

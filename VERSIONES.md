@@ -11,6 +11,8 @@
 
 ## Version
 
+- 19.05.05  21/05/26    Ajuste de Beta
+- 19.05.04  21/05/26    Descarga stock al facturar
 - 19.05.03  05/05/26    Stock Negativo
 - 19.05.02  27/04/26    Tutorial de Empresa
 - 19.05.01  23/04/26    Tutorial Inicial
