@@ -205,7 +205,7 @@ export class ComprobanteEstadoService implements OnDestroy {
 
     this.facturaSource.next({
       ...actual,
-      qr: respuesta.qrImage
+      qr: respuesta.qr
     });
   }
 

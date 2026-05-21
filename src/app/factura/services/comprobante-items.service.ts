@@ -23,9 +23,10 @@ export interface ItemComprobante {
   unidad: string;
   neto: number;         // TOTAL, no unitario
   servicio: boolean;
-  esBalanza?: boolean;
-  datos?: number
+  esBalanza: boolean;
+  datos: number
 }
+
 
 @Injectable({
   providedIn: 'root'
@@ -77,7 +78,7 @@ export class CompItemsService {
       unidad: item.unidad || '',
       servicio: item.servicio || false,
       esBalanza: item.esBalanza || false,
-      datos: item.datos || 0
+      datos: item.datos ?? 0
     };
 
     const currentItems = this.itemsSubject.value;

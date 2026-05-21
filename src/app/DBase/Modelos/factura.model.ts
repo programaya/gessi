@@ -10,8 +10,7 @@ export interface Factura extends SyncItem {
   numero: number          // Número de factura
   fecha: Date             // Fecha de emisión
   docTipo: string         // Fac A, B, Nota de credito A B, etc.
-  docCod: number      // Codigo documento ARCA
-  docLetra: string        // Letra del documento
+  docCod: number          // Codigo documento ARCA
   observaciones: string   // Texto opcional
 
   // === Cliente ===
@@ -21,8 +20,8 @@ export interface Factura extends SyncItem {
     apellido: string
     empresa: string
     nombre: string          // Nombre del cliente
-    cuit: string          // cuit del cliente   
-    ivaCod: number       // Codigo CUIT o DNI de ARCA   
+    cuit: string          // cuit del cliente
+    ivaCod: number       // Codigo CUIT o DNI de ARCA
     ivaDesc: string
     email: string
     telefono: string
@@ -41,7 +40,6 @@ export interface Factura extends SyncItem {
     {
       id: string    // ID del producto
       codSKU: string    // código interno o SKU
-      //      barra: string
       descripcion: string
       cantidad: number
       unitario: number
@@ -54,6 +52,8 @@ export interface Factura extends SyncItem {
       unidad: string
       neto: number
       servicio: boolean
+      esBalanza: boolean
+      datos: number
     }
   >,
 
@@ -80,8 +80,7 @@ export interface Factura extends SyncItem {
   qr: Uint8Array,       // qr
   estado: String,      // "borrador", "emitida", "anulada", "pagada"
   creadoEn: Date,        // fecha de creación en el sistema
-  usuarioId: String       // quién registró la factura
-
+  usuarioId: String,       // quién registró la factura
 }
 
 //Esquema

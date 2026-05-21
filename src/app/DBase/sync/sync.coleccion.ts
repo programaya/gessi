@@ -13,6 +13,13 @@ export const SYNC_COLLECTIONS = [
       rol: 'admin'
     }
   },
+  {
+    name: 'facturas',
+    options: {
+      isGlobal: true,
+      rol: 'admin'
+    }
+  },
   // {
   //   name: 'categories',
   //   options: {

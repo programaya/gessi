@@ -66,6 +66,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
    #fb = inject(FormBuilder);
    #tipoService = inject(TipoService)
 
+
    // Propiedad para almacenar la configuración de los campos de esta pestaña
    camposConfig: { [nombreCampo: string]: ConfiguracionCampo } = {};
 

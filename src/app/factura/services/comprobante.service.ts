@@ -127,6 +127,8 @@ export class ComprobanteService {
             unidad: 'unid.',
             neto: netoTotal,
             servicio: true,
+            esBalanza: false,
+            datos: 0
         };
     }
 

@@ -17,7 +17,7 @@ export interface Producto extends SyncItem {
   subcategoria?: string; // Campo opcional
   categoriaDatos: number
   etiquetas?: string[]; // Campo opcional
-  tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
+  tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)
   usuario: string; // Usuario que creó o modificó el producto
@@ -58,8 +58,6 @@ export interface Producto extends SyncItem {
   ImpNac: number
   ImpMun: number
   ImpPrv: number
-
-
 
 
 }
@@ -114,7 +112,7 @@ export class Productos implements Producto {
   subcategoria?: string; // Campo opcional
   categoriaDatos: number
   etiquetas?: string[]; // Campo opcional
-  tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto  
+  tipo: 'producto' | 'servicio' | 'fabricado' | 'insumo'; // Tipo de Producto
   tipoDatos: number
   fechaCreacion: string; // Fecha de creación (ISO 8601)
   fechaModificacion: string; // Fecha de última modificación (ISO 8601)

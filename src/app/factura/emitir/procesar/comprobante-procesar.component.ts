@@ -1,12 +1,12 @@
 // src/app/facturas/emitir/facturar/comprobante-boton.component.ts
 import { NgClass } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service';
 import { ComprobanteEstadoService } from '../../services/comprobante-estado.service';
 import { TIPOS_COMPROBANTE, TIPOS_CONCEPTO } from '@serv/arca/services/factura/factura.service';
-import { Subscription } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
 
 import { CompItemsService, ItemComprobante } from '../../services/comprobante-items.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -24,6 +24,9 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DipsAlertaService } from '@serv/alerta/dips-alerta.service'
 import { ImprimirComprobanteService } from '../../services/imprimir.service';
 import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
+import { InventarioService } from './procesos/inventario.service';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { SyncService } from '@dbSync/sync.service'
 
 @Component({
   selector: 'app-comprobante-procesar',
@@ -58,6 +61,11 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   estaProcesando: boolean = false;
   private tipoProceso: string = '';
 
+  #syncService = inject(SyncService)
+  #dbService = inject(NgxIndexedDBService);
+  #alertaService = inject(DipsAlertaService);
+
+
   constructor(
     public themeService: CustomizerSettingsService,
     private _usuarioService: DipsUsuarioService,
@@ -67,7 +75,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     private _matDialog: MatDialog,
     private _arcaService: ArcaService,
     private _alertService: DipsAlertaService,
-    private _imprimirService: ImprimirComprobanteService
+    private _imprimirService: ImprimirComprobanteService,
+    private _inventarioService: InventarioService
   ) { }
 
   ngOnInit(): void {
@@ -273,6 +282,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
   }
 
+
   private async _terminarComprobante(response?: ArcaResponse): Promise<void> {
 
     try {
@@ -292,9 +302,9 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
       // Adjuntar QR al comprobante para que el servicio de impresión lo use
       if (qrData.qrBase64 || qrData.qrUrl) {
-        this.datosComprobante.qrImage = qrData.qrBase64 || qrData.qrUrl;
+        this.datosComprobante.qr = qrData.qrBase64 || qrData.qrUrl;
         this.datosComprobante.cae = cae;
-        this.datosComprobante.numeroComprobante = numeroComprobante;
+        this.datosComprobante.numero = numeroComprobante;
 
         this._comprobanteEstadoService.setQR(this.datosComprobante);
 
@@ -302,9 +312,23 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         console.warn('[QR] No se recibió imagen QR, continuando sin él');
       }
 
+      // ✅ Salvar Factura
+      this.datosComprobante = await this.#syncService.preparaParaSync(this.datosComprobante); // Prepara Sincronizacion
+
+      //!provisorio   hay que agregar la identificacion del usuario que hace la factura
+      this.datosComprobante.usuarioId = ""
+
+      const facturaGuardada = await lastValueFrom(
+        this.#dbService.add('factura', this.datosComprobante)
+      );
+
+      // ✅ Procesa Factura
+      await this._procesarFactura(facturaGuardada);
+
     } catch (qrError) {
-      console.warn('[QR] Excepción al generar QR, continuando sin él:', qrError);
-      // Continuamos sin QR para no bloquear el flujo de impresión
+      this.#alertaService.danger('Error al generar QR Comprobante', '', 3000, true);
+      throw qrError;
+
     } finally {
       this._alertService.cerrar(); // Cerrar loading de QR
     }
@@ -578,5 +602,19 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     }
   }
 
+  // ==========================================================================
+  // PROCESAR FACTURA
+  // ==========================================================================
+  // Procesos a realizar una vez terminada la factura antes de imprimir
+  private async _procesarFactura(facturaGuardada: any) {
+
+    console.log("facturaGuardada", facturaGuardada)
+
+    const esCredito = this.tipoProceso === 'C' ? true : false;
+
+    //* 1. Ajustar Stock Items
+    await this._inventarioService.procesarAjusteStock(facturaGuardada.items, esCredito)
+
+  }
 
 }
