@@ -51,26 +51,26 @@
                                     Emitir Facturas
                                 </a>
                             </li>
-                            <li class="sidemenu-item">
+                            <li *ngIf="!enProduccion" class="sidemenu-item">
                                 <a routerLink="/factura/emitir/C" routerLinkActive="active"
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     Nota de Crédito
                                 </a>
                             </li>
-                            <li class="sidemenu-item">
+                            <li *ngIf="!enProduccion" class="sidemenu-item">
                                 <a routerLink="/factura/emitir/D" routerLinkActive="active"
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     Nota de Débito
                                 </a>
                             </li>
                             <mat-divider></mat-divider>
-                            <li class="sidemenu-item">
+                            <li *ngIf="!enProduccion" class="sidemenu-item">
                                 <a routerLink="/factura/emitir/O" routerLinkActive="active"
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     Ordenes
                                 </a>
                             </li>
-                            <li class="sidemenu-item">
+                            <li *ngIf="!enProduccion" class="sidemenu-item">
                                 <a routerLink="/factura/emitir/P" routerLinkActive="active"
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     Presupuestos

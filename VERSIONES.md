@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.05.06  23/05-26    Se desactiva notas de credito para produccion
 - 19.05.05  21/05/26    Ajuste de Beta
 - 19.05.04  21/05/26    Descarga stock al facturar
 - 19.05.03  05/05/26    Stock Negativo
