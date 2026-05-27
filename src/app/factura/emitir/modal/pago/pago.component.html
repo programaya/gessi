@@ -1,0 +1,92 @@
+<h2 mat-dialog-title>Pagos para la Factura</h2>
+
+<div mat-dialog-content>
+    <p><strong>Total Factura:</strong> ${{ facturaTotal | number:'1.2-2' }}</p>
+    <p><strong>Restante:</strong> ${{ vuelto | number:'1.2-2' }} <span *ngIf="vuelto <= 0">Pagado</span></p>
+
+    <!-- Formulario para agregar un pago -->
+    <form [formGroup]="pagoForm" (ngSubmit)="onAddPago()">
+        <mat-form-field appearance="fill">
+            <mat-label>Método de Pago</mat-label>
+            <mat-select formControlName="pagoMetodo" (selectionChange)="updateSpecificFieldsVisibility($event.value)">
+                <mat-option *ngFor="let metodo of viablePagoMetodo" [value]="metodo.id">
+                    {{ metodo.nombre }}
+                </mat-option>
+            </mat-select>
+            <mat-error *ngIf="pagoForm.get('pagoMetodo')?.invalid">Selecciona un método.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+            <mat-label>Monto ($)</mat-label>
+            <input matInput type="number" step="0.01" formControlName="amount" placeholder="Ingrese el monto">
+            <mat-error *ngIf="pagoForm.get('amount')?.invalid">{{ getErrorMessage('amount') }}</mat-error>
+        </mat-form-field>
+
+        <!-- Campos específicos condicionales -->
+        <div
+            *ngIf="pagoForm.get('pagoMetodo')?.value === 'debit_card' || pagoForm.get('pagoMetodo')?.value === 'credit_card'">
+            <mat-form-field appearance="fill">
+                <mat-label>Número de Tarjeta</mat-label>
+                <input matInput formControlName="cardNumber" placeholder="XXXX XXXX XXXX XXXX">
+                <mat-error *ngIf="pagoForm.get('cardNumber')?.invalid">Requerido.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="fill">
+                <mat-label>Titular</mat-label>
+                <input matInput formControlName="cardHolder" placeholder="Nombre como figura en la tarjeta">
+                <mat-error *ngIf="pagoForm.get('cardHolder')?.invalid">Requerido.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="fill">
+                <mat-label>Vencimiento (MM/AA)</mat-label>
+                <input matInput formControlName="expiryDate" placeholder="MM/AA">
+                <mat-error *ngIf="pagoForm.get('expiryDate')?.invalid">Requerido.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="fill">
+                <mat-label>CVV</mat-label>
+                <input matInput formControlName="cvv" placeholder="XXX">
+                <mat-error *ngIf="pagoForm.get('cvv')?.invalid">Requerido.</mat-error>
+            </mat-form-field>
+        </div>
+
+        <div *ngIf="pagoForm.get('pagoMetodo')?.value === 'virtual_wallet'">
+            <mat-form-field appearance="fill">
+                <mat-label>ID/Usuario de la Billetera</mat-label>
+                <input matInput formControlName="walletId" placeholder="ID o usuario">
+                <mat-error *ngIf="pagoForm.get('walletId')?.invalid">Requerido.</mat-error>
+            </mat-form-field>
+        </div>
+
+        <div *ngIf="pagoForm.get('pagoMetodo')?.value === 'check'">
+            <mat-form-field appearance="fill">
+                <mat-label>Número de Cheque</mat-label>
+                <input matInput formControlName="checkNumber" placeholder="Número del cheque">
+                <mat-error *ngIf="pagoForm.get('checkNumber')?.invalid">Requerido.</mat-error>
+            </mat-form-field>
+        </div>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="!pagoForm.valid || vuelto <= 0">
+            Agregar Pago
+        </button>
+    </form>
+
+    <!-- Lista de pagos agregados -->
+    <div *ngIf="selectedPago.length > 0">
+        <h4>Pagos Ingresados:</h4>
+        <mat-list>
+            <mat-list-item *ngFor="let pago of selectedPago; let i = index">
+                <div matListItemTitle>{{ getMethodName(pago.pagoMetodo) }}</div>
+                <div matListItemLine>$ {{ pago.amount | number:'1.2-2' }}</div>
+                <button mat-icon-button color="warn" (click)="remuevePago(i)" matListItemIcon>
+                    <mat-icon>delete</mat-icon>
+                </button>
+            </mat-list-item>
+        </mat-list>
+    </div>
+
+</div>
+
+<div mat-dialog-actions align="end">
+    <button mat-button (click)="onNoClick()">Cancelar</button>
+    <button mat-raised-button color="accent" (click)="onSubmit()" [disabled]="vuelto > 0 || selectedPago.length === 0">
+        Confirmar Pagos
+    </button>
+</div>

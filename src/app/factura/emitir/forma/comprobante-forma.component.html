@@ -42,6 +42,14 @@
           <mat-icon>percent_discount</mat-icon>
         </button> -->
 
+        <!-- Botón Pago -->
+        <button mat-icon-button aria-label="Pago" (click)="abrirModalPago()" matTooltip="Pago de Comprobante"
+          tour="gessi-tutorial"
+          tourText="Emite comprobantes para clientes registrados (búsqueda por CUIT/DNI) o ocasionales (ingreso manual de datos básicos)."
+          tourTitle="Cliente" [tourPriority]="11">
+          <mat-icon>paid</mat-icon>
+        </button>
+
         <!-- Botón Scanner -->
         <button mat-icon-button *ngIf="flagScanner && !edicion" (click)="toggleBarra($event)" aria-label="Scanner"
           matTooltip="Activar/Desactivar Lector de Barra" class="text-hover-primary" tour="gessi-tutorial"

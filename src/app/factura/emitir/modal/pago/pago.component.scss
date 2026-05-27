@@ -1,0 +1,17 @@
+mat-form-field {
+    width: 100%;
+    margin-bottom: 16px;
+    /* Espacio entre campos */
+}
+
+.mat-mdc-list-item {
+    border-bottom: 1px solid #ccc;
+}
+
+.mat-mdc-list-item:last-child {
+    border-bottom: none;
+}
+
+button[mat-raised-button] {
+    margin-left: 8px;
+}

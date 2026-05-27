@@ -71,7 +71,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     private _usuarioService: DipsUsuarioService,
     private _comprobanteEstadoService: ComprobanteEstadoService,
     private _itemService: CompItemsService,
-    //    private snackBar: MatSnackBar,
+    private _dialog: MatDialog,
     private _matDialog: MatDialog,
     private _arcaService: ArcaService,
     private _alertService: DipsAlertaService,
@@ -164,6 +164,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
       const { fchServDesde, fchServHasta, fchVtoPago } = this._fechasServicio();
+
+
 
       // 5. Construir objeto FacturaElectronica
       this.facturaARCA = {
@@ -600,6 +602,40 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         throw new Error(`Error al obtener URL de descarga: ${error.message}`);
       }
     }
+  }
+
+  abrirModalPago(): void {
+    console.log('Abriendo modal de pago para monto:', this.comprobanteActual);
+    const dialogRef = this._dialog.open(PagoModalComponent, {
+      width: '800px',
+      maxWidth: '95vw',
+      data: {
+        montoTotal: this.comprobanteActual.totales.total
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((cliente: any) => {
+
+      if (cliente) {
+
+        this._comprobanteEstadoService.setCliente(cliente);
+
+        // const letra = this._letraComprobante(cliente);
+        // const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
+
+        // this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
+
+      } else {
+
+        this._comprobanteEstadoService.resetCliente();
+
+        const letra = 'B';  // Por defecto para consumidor final
+        //  const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
+
+        // this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
+
+      }
+    });
   }
 
   // ==========================================================================
