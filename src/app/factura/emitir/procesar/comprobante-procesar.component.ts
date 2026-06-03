@@ -28,6 +28,10 @@ import { InventarioService } from './procesos/inventario.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { SyncService } from '@dbSync/sync.service'
 
+import { ResultadoPago, Pagos } from '../modal/pago/pago.model'
+import { PagoModalService } from '../modal/pago/pago-modal.service';
+
+
 @Component({
   selector: 'app-comprobante-procesar',
   templateUrl: './comprobante-procesar.component.html',
@@ -38,6 +42,7 @@ import { SyncService } from '@dbSync/sync.service'
     NgxWebTourModule
   ],
 })
+
 export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   cuentaDatos: any;
   pathCertificado: string = '';
@@ -64,14 +69,13 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   #syncService = inject(SyncService)
   #dbService = inject(NgxIndexedDBService);
   #alertaService = inject(DipsAlertaService);
-
+  #pagoModalService = inject(PagoModalService);
 
   constructor(
     public themeService: CustomizerSettingsService,
     private _usuarioService: DipsUsuarioService,
     private _comprobanteEstadoService: ComprobanteEstadoService,
     private _itemService: CompItemsService,
-    private _dialog: MatDialog,
     private _matDialog: MatDialog,
     private _arcaService: ArcaService,
     private _alertService: DipsAlertaService,
@@ -111,6 +115,48 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   }
 
   async procesar(): Promise<void> {
+
+    // ✅  INGRESO DE PAGO
+    const montoTotal = this.datosComprobante.totales.total;
+
+    try {
+      // Espera a que el usuario interactúe con el modal
+      const resultado: ResultadoPago = await this.#pagoModalService.abrirModal(montoTotal);
+
+      console.log('Resultado del modal de pago:', resultado);
+
+      if (!resultado.cancelado && resultado.pagos.length > 0) {
+        console.log('Pagos recibidos:', resultado.pagos);
+        console.log('Monto total pagado:', resultado.montoTotal);
+        console.log('cancelado:', resultado.cancelado);
+
+        let pagos: Pagos[] = [];
+
+        resultado.pagos.forEach(pago => {
+          const nuevoPago: Pagos = {
+            descripcion: pago.descripcion,
+            monto: pago.monto
+          };
+
+          pagos.push(nuevoPago);
+
+        });
+
+        console.log('antes de setear pagos', this._comprobanteEstadoService.getComprobanteActual());
+
+        this._comprobanteEstadoService.setPagos(pagos); // asienta pagos
+
+        console.log('después de setear pagos', this._comprobanteEstadoService.getComprobanteActual());
+
+      } else {
+        // Volver a la pantalla anterior o manejar cancelación
+        return;
+      }
+    } catch (error) {
+      console.error('Error al abrir modal de pago:', error);
+      // Manejar el error según corresponda
+    }
+
     // Lógica para procesar el comprobante
     // Prevenir múltiples emisiones
     if (this.estaProcesando) return;
@@ -139,6 +185,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       // Validaciones iniciales
       this._comprobanteEstadoService.setPuntoVenta(this.puntoVenta);   // Punto de Venta
       this.comprobanteActual = this._comprobanteEstadoService.getComprobanteActual(); // Datos actuales de la factura
+
+      console.log("comprobanteActual", this.comprobanteActual)
 
       this._validarFactura();
 
@@ -604,44 +652,11 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     }
   }
 
-  abrirModalPago(): void {
-    console.log('Abriendo modal de pago para monto:', this.comprobanteActual);
-    const dialogRef = this._dialog.open(PagoModalComponent, {
-      width: '800px',
-      maxWidth: '95vw',
-      data: {
-        montoTotal: this.comprobanteActual.totales.total
-      }
-    });
-
-    dialogRef.afterClosed().subscribe((cliente: any) => {
-
-      if (cliente) {
-
-        this._comprobanteEstadoService.setCliente(cliente);
-
-        // const letra = this._letraComprobante(cliente);
-        // const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
-
-        // this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
-
-      } else {
-
-        this._comprobanteEstadoService.resetCliente();
-
-        const letra = 'B';  // Por defecto para consumidor final
-        //  const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
-
-        // this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
-
-      }
-    });
-  }
-
   // ==========================================================================
   // PROCESAR FACTURA
   // ==========================================================================
   // Procesos a realizar una vez terminada la factura antes de imprimir
+
   private async _procesarFactura(facturaGuardada: any) {
 
     console.log("facturaGuardada", facturaGuardada)

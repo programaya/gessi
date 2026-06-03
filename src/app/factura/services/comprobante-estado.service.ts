@@ -209,9 +209,13 @@ export class ComprobanteEstadoService implements OnDestroy {
     });
   }
 
-  // setCuenta(cuenta: Cuentas): void {
-  //   this.cuentaSubject.next(cuenta);
-  // }
+  setPagos(ingresos: Array<{
+    descripcion: string,
+    monto: number
+  }>): void {
+    const actual = this.facturaSource.getValue();
+    this.facturaSource.next({ ...actual, pagos: ingresos });
+  }
 
   // === CLIENTE ===
   setCliente(cliente: ClienteFactura | DatosFiscales): void {

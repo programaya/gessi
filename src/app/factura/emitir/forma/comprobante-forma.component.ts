@@ -559,40 +559,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     });
   }
 
-  abrirModalPago(): void {
-    console.log('Abriendo modal de pago para monto:', this.comprobanteActual);
-    const dialogRef = this._dialog.open(PagoModalComponent, {
-      width: '800px',
-      maxWidth: '95vw',
-      data: {
-        montoTotal: this.comprobanteActual.totales.total
-      }
-    });
-
-    dialogRef.afterClosed().subscribe((cliente: any) => {
-
-      if (cliente) {
-
-        this._comprobanteEstadoService.setCliente(cliente);
-
-        const letra = this._letraComprobante(cliente);
-        const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
-
-        this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
-
-      } else {
-
-        this._comprobanteEstadoService.resetCliente();
-
-        const letra = 'B';  // Por defecto para consumidor final
-        const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
-
-        this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
-
-      }
-    });
-  }
-
   emitirComprobante(): void {
     if (this._itemsHelper.getItems().length === 0) {
       this._alertService.info('Debe agregar al menos un item', undefined, 3000);
