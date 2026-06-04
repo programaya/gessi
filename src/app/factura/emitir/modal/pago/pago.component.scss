@@ -1,0 +1,221 @@
+.modal-container {
+    display: flex;
+    height: 600px;
+    max-height: 80vh;
+    width: 800px;
+    max-width: 95vw;
+    // background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    // background-color: #f5f5f5;
+    border-right: 1px solid #e0e0e0;
+    padding: 16px 0;
+    overflow-y: auto;
+
+    h3 {
+        padding: 0 16px 16px;
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    ::ng-deep .mat-mdc-list-item {
+        cursor: pointer;
+        border-radius: 0 24px 24px 0;
+        margin-right: 8px;
+
+        &.active {
+            // background-color: #e3f2fd;
+            color: #1976d2;
+
+            .mdc-list-item__primary-text {
+                color: #1976d2;
+                font-weight: 500;
+            }
+
+            mat-icon {
+                color: #1976d2;
+            }
+        }
+    }
+}
+
+/* Main Content */
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    h2 {
+        margin: 0;
+        font-size: 20px;
+        color: #333;
+    }
+}
+
+/* Form Area */
+.payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    // background: #fafafa;
+
+    /* Fila contenedora */
+    .form-row {
+        display: flex;
+        gap: 16px;
+        width: 100%;
+
+        /* Alinear contenido a la derecha (para el botón) */
+        &.form-row-end {
+            justify-content: flex-end;
+        }
+    }
+
+    /* Columna 50% de ancho */
+    .form-col-half {
+        flex: 1 1 50%;
+        min-width: 0;
+        /* Evita desbordamiento con flex */
+
+        mat-form-field {
+            width: 100%;
+        }
+    }
+
+    /* Columna pequeña para monto (~200px o 40%) */
+    .form-col-small {
+        flex: 0 1 200px;
+        /* Ancho fijo base, pero puede crecer si es necesario */
+        max-width: 40%;
+
+        mat-form-field {
+            width: 100%;
+        }
+    }
+
+    /* Botón */
+    .add-btn {
+        /* No necesita align-self porque el contenedor ya tiene justify-content: flex-end */
+    }
+}
+
+/* Responsive: en móviles, todo en una columna */
+@media (max-width: 600px) {
+    .payment-form {
+        .form-row {
+            flex-direction: column;
+        }
+
+        .form-col-half,
+        .form-col-small {
+            flex: 1 1 100%;
+            max-width: 100%;
+        }
+    }
+}
+
+/* Empty State */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: #999;
+
+    mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 16px;
+    }
+}
+
+/* Payments List */
+.payments-list {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 16px;
+
+    h4 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        color: #666;
+    }
+
+    .amount {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .no-data {
+        text-align: center;
+        color: #999;
+        font-style: italic;
+        padding: 24px;
+    }
+}
+
+/* Footer Totals */
+.footer-totals {
+    border-top: 2px solid #eee;
+    padding-top: 16px;
+    // background: #fff;
+
+    .total-row,
+    .change-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 16px;
+
+        .value {
+            font-weight: bold;
+
+            &.paid {
+                color: #1976d2;
+            }
+
+            &.change {
+                color: #2e7d32; // Verde para vuelto
+                font-size: 18px;
+            }
+        }
+    }
+
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 16px;
+    }
+}
+
+// Ajustes para inputs numéricos sin spinners
+::ng-deep input[type=number]::-webkit-inner-spin-button,
+::ng-deep input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

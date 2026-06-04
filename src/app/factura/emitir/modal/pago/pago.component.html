@@ -1,0 +1,111 @@
+<div class="modal-container">
+    <!-- Sidebar de Tipos de Pago -->
+    <aside class="sidebar">
+        <h3>Método de Pago</h3>
+        <mat-list role="list">
+            <mat-list-item *ngFor="let type of paymentTypes" role="listitem"
+                [class.active]="selectedType?.id === type.id" (click)="onTypeSelect(type)">
+                <mat-icon matListItemIcon>{{ type.icon }}</mat-icon>
+                <span matListItemTitle>{{ type.nombre }}</span>
+            </mat-list-item>
+        </mat-list>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="content">
+        <div class="header">
+            <h2>Registrar Pago</h2>
+            <button mat-icon-button color="warn" (click)="onClose()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+
+        <div class="payment-form" *ngIf="selectedType">
+            <form [formGroup]="paymentForm" (ngSubmit)="addPayment()">
+
+                <!-- Fila 1: Proveedor y Observación lado a lado -->
+                <div class="form-row">
+                    <mat-form-field appearance="outline" *ngIf="secondaryOptions.length > 0" class="form-col-half">
+                        <mat-label>Proveedor/Detalle</mat-label>
+                        <mat-select formControlName="secondaryOption">
+                            <mat-option *ngFor="let opt of secondaryOptions" [value]="opt.id">
+                                {{ opt.nombre }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="form-col-half">
+                        <mat-label>Observación (Opcional)</mat-label>
+                        <input matInput formControlName="description" placeholder="Ej: Cuota 1/3">
+                    </mat-form-field>
+                </div>
+
+                <!-- Fila 2: Monto (ancho reducido) -->
+                <div class="form-row">
+                    <mat-form-field appearance="outline" class="form-col-small">
+                        <mat-label>Monto</mat-label>
+                        <input matInput type="number" formControlName="amount" placeholder="0.00" step="0.01" min="0">
+                        <span matTextPrefix>$&nbsp;</span>
+                    </mat-form-field>
+                </div>
+
+                <!-- Fila 3: Botón a la derecha -->
+                <div class="form-row form-row-end">
+                    <button mat-raised-button color="primary" type="submit" [disabled]="paymentForm.invalid"
+                        class="add-btn">
+                        <mat-icon>add</mat-icon> Agregar Pago
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="empty-state" *ngIf="!selectedType">
+            <mat-icon color="primary">point_of_sale</mat-icon>
+            <p>Selecciona un método de pago para comenzar</p>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- Listado de Pagos Agregados -->
+        <div class="payments-list">
+            <h4>Pagos Registrados</h4>
+            <mat-list *ngIf="payments.length > 0; else noPayments">
+                <mat-list-item *ngFor="let payment of payments">
+                    <span matListItemTitle>{{ payment.descripcion }}</span>
+                    <span matListItemLine class="amount">${{ payment.monto | number:'1.2-2' }}</span>
+                    <button mat-icon-button color="warn" matListItemMeta (click)="removePayment(payment.id)">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </mat-list-item>
+            </mat-list>
+            <ng-template #noPayments>
+                <p class="no-data">No hay pagos registrados</p>
+            </ng-template>
+        </div>
+
+        <!-- Footer con Totales -->
+        <div class="footer-totals">
+            <div class="total-row">
+                <span>Total a Cobrar:</span>
+                <span class="value">${{ totalAmount | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row">
+                <span>Total Pagado:</span>
+                <span class="value paid">${{ totalPaid | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="change-row" *ngIf="isOverpaid">
+                <span>Vuelto:</span>
+                <span class="value change">${{ change | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="actions">
+                <button mat-button (click)="onClose()">Cancelar</button>
+                <button mat-raised-button color="accent" (click)="onContinue()" [disabled]="payments.length === 0">
+                    Continuar
+                </button>
+            </div>
+        </div>
+    </main>
+</div>

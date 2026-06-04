@@ -50,6 +50,7 @@ import { getTipoComprobante, } from '@serv/arca/afip.interfase';
 
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
+import { PagoModalComponent } from '../modal/pago/pago.component';
 
 
 @Component({
