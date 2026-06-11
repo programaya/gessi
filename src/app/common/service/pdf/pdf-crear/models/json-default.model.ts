@@ -8,6 +8,7 @@ export const estructuraConfiguracion: { [key in TipoTronco]: (TroncoGeneral | Tr
     id: "general",
     nombre: "General",
     tipo: "general",
+    tipoDocumento: 'standard',
     tamanoPapel: 'A4',
     orientacion: 'normal',
     fuente: 'Courier',
@@ -18,6 +19,7 @@ export const estructuraConfiguracion: { [key in TipoTronco]: (TroncoGeneral | Tr
     elementos: [
     ]
   },
+
   tabla: {
     id: "tabla",
     nombre: "Tabla",

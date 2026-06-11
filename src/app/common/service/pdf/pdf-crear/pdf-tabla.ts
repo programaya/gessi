@@ -14,6 +14,7 @@ import { ElementosPDFService } from './pdf-elementos';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { PdfGeneratorService } from './pdf-editor.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -23,12 +24,40 @@ export class TablaPDFService {
     #elementos = inject(ElementosPDFService);
     columnas: RamaColumna[] = [];
 
+    // largo Tabla
+    private _largoTabla = new BehaviorSubject<number>(0);
+    public largoTabla$ = this._largoTabla.asObservable();
+
+    // largo Ticket
+    private _largoTicket = new BehaviorSubject<number>(0);
+    public largoTicket$ = this._largoTicket.asObservable();
+
     constructor(
 
         public themeService: CustomizerSettingsService,
         private sanitizer: DomSanitizer,
 
     ) { }
+
+    // **********************************************************************
+    // SET GET datos
+    // **********************************************************************
+
+    setLargoTabla(_largoTabla: number): void {
+        this._largoTabla.next(_largoTabla);
+    }
+
+    get largoTabla(): number {
+        return this._largoTabla.getValue();
+    }
+
+    setLargoTicket(_largoTicket: number): void {
+        this._largoTicket.next(_largoTicket);
+    }
+
+    get largoTicket(): number {
+        return this._largoTicket.getValue();
+    }
 
     async armadoTabla(estructura: EstructuraJSON, page: PDFPage, pdfDoc: PDFDocument, dataPDF?: any): Promise<void> {
 
@@ -38,7 +67,7 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        ("dibujaTabla")
+        console.log("dibujaTabla")
         await this._dibujaTabla(tabla, page)
 
         console.log("armaTabla")
@@ -55,6 +84,14 @@ export class TablaPDFService {
 
     private async _dibujaTabla(tabla: TroncoTabla, page: PDFPage): Promise<void> {
 
+        let largoTabla = 0;
+
+        if (this._largoTabla.getValue() > 0) {
+            largoTabla = this._largoTabla.getValue();
+        } else {
+            largoTabla = tabla.alto;
+        }
+
         // 1. Dibuja Encabezado
         await this.#elementos.renderizarRectangulo(page, {
             x: tabla.x,
@@ -70,17 +107,19 @@ export class TablaPDFService {
             x: tabla.x,
             y: tabla.y,
             x2: tabla.x,
-            y2: tabla.y + tabla.alto - tabla.alturaCabecera,
+            y2: tabla.y + largoTabla - tabla.alturaCabecera,
             grosor: 0.5,
             color: tabla.headerColor,
         })
+
+        console.log('tabla', tabla.alturaCabecera, tabla.y, largoTabla);
 
         // 3. Dibuja borde izquierdo
         await this.#elementos.renderizarLinea(page, {
             x: tabla.x + tabla.ancho,
             y: tabla.y,
             x2: tabla.x + tabla.ancho,
-            y2: tabla.y + tabla.alto - tabla.alturaCabecera,
+            y2: tabla.y + largoTabla - tabla.alturaCabecera,
             grosor: 0.5,
             color: tabla.headerColor,
         })
@@ -88,9 +127,9 @@ export class TablaPDFService {
         // 4. Dibuja borde Inferior
         await this.#elementos.renderizarLinea(page, {
             x: tabla.x,
-            y: tabla.y + tabla.alto - tabla.alturaCabecera,
+            y: tabla.y + largoTabla - tabla.alturaCabecera,
             x2: tabla.x + tabla.ancho,
-            y2: tabla.y + tabla.alto - tabla.alturaCabecera,
+            y2: tabla.y + largoTabla - tabla.alturaCabecera,
             grosor: 5,
             color: tabla.headerColor,
             opacity: 0.5

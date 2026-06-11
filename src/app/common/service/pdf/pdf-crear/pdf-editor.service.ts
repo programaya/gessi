@@ -129,17 +129,17 @@ export class PdfGeneratorService {
 
       // ———————————————————————————————————————————————————————
       // 🖼️ Renderizado de Elementos Generales
-      // ———————————————————————————————————————————————————————   
+      // ———————————————————————————————————————————————————————
       await this.#elementos.armadoElementos(estructura.general, this.page, this.pdfDoc, dataPDF);
 
       // ———————————————————————————————————————————————————————
       // 📊 Renderizado de Tabla
-      // ———————————————————————————————————————————————————————    
+      // ———————————————————————————————————————————————————————
       await this.#tabla.armadoTabla(estructura, this.page, this.pdfDoc, dataPDF);
     }
     // ———————————————————————————————————————————————————————
     // 📤 Guardar y devolver PDF final
-    // ———————————————————————————————————————————————————————  
+    // ———————————————————————————————————————————————————————
     return await this.pdfDoc.save();
   }
 
@@ -148,7 +148,8 @@ export class PdfGeneratorService {
   // ———————————————————————————————————————————————————————
 
   private async _crearPagina(
-    estructura: EstructuraJSON
+    estructura: EstructuraJSON,
+    dataPDF?: any
   ): Promise<PDFPage> {
 
     // 🆕 Siempre creamos un PDF nuevo (para control total de tamaño/multipágina)
@@ -157,8 +158,8 @@ export class PdfGeneratorService {
     // ⚙️ Configurar metadata
     await this._configurarDocumento(estructura);
 
-    // 📄 Crear primera página 
-    this.page = await this._agregarPagina(this.pdfDoc, estructura); // sin plantilla
+    // 📄 Crear primera página
+    this.page = await this._agregarPagina(this.pdfDoc, estructura, dataPDF); // sin plantilla
 
 
     // ⚙️ Configuracion General - CON MAPEO DE FUENTES
@@ -214,18 +215,99 @@ export class PdfGeneratorService {
     return fontMap[fontName] || StandardFonts.Helvetica;
   }
 
+  // ———————————————————————————————————————————————————————
+  // 📏 Helper: Extraer ancho numérico de tamaños como '80mm', '58mm'
+  // ———————————————————————————————————————————————————————
+  private _extraerAnchoMm(tamanoPapel: string): number {
+    const match = tamanoPapel.match(/(\d+)mm/);
+    return match ? parseInt(match[1], 10) : 80; // Default 80mm si no encuentra
+  }
+
+  // ———————————————————————————————————————————————————————
+  // 📏 Helper: Calcular altura dinámica para tickets
+  // ———————————————————————————————————————————————————————
+  private _calcularAlturaTicket(estructura: EstructuraJSON, dataPDF?: any): number {
+    const general = estructura.general;
+    const tabla = estructura.tabla;
+
+    // Altura del encabezado
+    const alturaEncabezado = general.alturaEncabezado || 50;
+
+    // Altura de la tabla (cabecera + filas)
+    //const alturaCabecera = tabla?.alturaCabecera || 10;
+    const alturaFila = tabla?.alturaFila || 10;
+    const totalItems = dataPDF?.comprobante?.items?.length || 30;
+    const alturaTabla = (totalItems * alturaFila);
+
+    this.#tabla.setLargoTabla(alturaTabla);  // comparte altura tabla
+
+    // Altura del pie de página
+    const alturaPie = general.alturaPie || 60;
+
+    // // Márgenes superior e inferior
+    // const margenSuperior = 10;
+    // const margenInferior = 10;
+
+    // // Separaciones entre secciones
+    // const separaciones = 30; // 10px entre cada sección
+
+    // const alturaTotal = margenSuperior + alturaEncabezado + separaciones +
+    // alturaTabla + separaciones + alturaPie + margenInferior;
+    const alturaTicket = alturaEncabezado + alturaTabla + alturaPie;
+
+    console.log('📏 Altura calculada para ticket:', {
+      alturaEncabezado,
+      alturaTabla,
+      alturaPie,
+      alturaFila,
+      totalItems,
+      alturaTicket
+    });
+
+    return alturaTicket;
+  }
+
   private async _agregarPagina(
     pdfDoc: PDFDocument,
-    estructura: EstructuraJSON
+    estructura: EstructuraJSON,
+    dataPDF?: any
   ): Promise<PDFPage> {
-    const sizePapel = getPageSize(estructura.general.tamanoPapel as PageSizeName,
-      estructura.general.orientacion);
+    const tipoDocumento = estructura.general.tipoDocumento || 'standard';
+    const tamanoPapel = estructura.general.tamanoPapel;
 
-    if (!sizePapel) {
-      throw new Error(`Tamaño de papel desconocido: ${estructura.general.tamanoPapel}`);
+    let anchoPuntos: number;
+    let altoPuntos: number;
+    let largoTabla: number;
+
+    // 🎫 MODO TICKET: Altura dinámica
+    if (tipoDocumento === 'ticket') {
+      // Extraer el ancho del string '80mm' o '58mm'
+      const anchoMm = this._extraerAnchoMm(tamanoPapel);
+      anchoPuntos = mm2pt(anchoMm);
+
+      // Calcular altura dinámicamente basada en el contenido
+      altoPuntos = mm2pt(this._calcularAlturaTicket(estructura, dataPDF)); // Convertir a mm y luego a puntos
+
+      this.#tabla.setLargoTicket(altoPuntos);
+
+      console.log(`🎫 Creando página de ticket: ${anchoMm}mm x ${altoPuntos.toFixed(2)}mm`);
+
+    } else {
+      // 📄 MODO STANDARD: Usar tamaños predefinidos (A4, Letter, etc.)
+      const sizePapel = getPageSize(tamanoPapel as PageSizeName, estructura.general.orientacion);
+
+      if (!sizePapel) {
+        throw new Error(`Tamaño de papel desconocido: ${tamanoPapel}`);
+      }
+
+      anchoPuntos = sizePapel[0];
+      altoPuntos = sizePapel[1];
+
+      console.log(`📄 Creando página standard: ${tamanoPapel} (${anchoPuntos}pt x ${altoPuntos}pt)`);
     }
 
-    const page = pdfDoc.addPage(sizePapel);
+    // Crear la página con las dimensiones calculadas
+    const page = pdfDoc.addPage([anchoPuntos, altoPuntos]);
 
     return page;
   }
@@ -286,3 +368,4 @@ export class PdfGeneratorService {
 // ———————————————————————————————————————————————————————
 // 🎨 Helper:
 // ———————————————————————————————————————————————————————
+

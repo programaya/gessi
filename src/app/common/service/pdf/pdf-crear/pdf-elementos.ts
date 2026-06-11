@@ -37,7 +37,7 @@ export class ElementosPDFService {
     const { tabla, xPosicion, fila, renglon } = opciones || {};
 
     if (estructura.elementos) {
-      // 1. Ordenar los Elementos por orden  
+      // 1. Ordenar los Elementos por orden
       await this._ordenarEstructura(estructura);
 
       // 2. Procesar los elementos
@@ -100,7 +100,7 @@ export class ElementosPDFService {
 
     if (tabla) {
 
-      // 1. Medir texto para alineación 
+      // 1. Medir texto para alineación
       const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
       const textHeight = pt2mm(font.heightAtSize(tamanoFuente || 10));
 
@@ -123,6 +123,8 @@ export class ElementosPDFService {
 
     if (dataPDF) {    // en produccion
       textoAjustado = this.reemplazarMarcadores(dato, dataPDF, fila);
+
+      console.log("Texto reemplazado:", textoAjustado)
 
       if (elemento.longitud && elemento.longitud > 0) {
 
@@ -156,7 +158,7 @@ export class ElementosPDFService {
       color,
       colorNegativo } = elemento;
 
-    // 1. Validar valor numérico        
+    // 1. Validar valor numérico
     if (!dataPDF) { // Llamado desde diseño
       if (this._tieneMarcador(dato)) {
         dato = 0 // forzar 0 en diseño si hay marcador
@@ -191,7 +193,7 @@ export class ElementosPDFService {
       ? colorNegativo
       : color;
 
-    // 4. Formateo   
+    // 4. Formateo
     let textoValor = this.formatearNumero(
       valor,
       elemento.decimales,
@@ -207,7 +209,7 @@ export class ElementosPDFService {
       }
     }
 
-    // 5. Medir texto para alineación 
+    // 5. Medir texto para alineación
     const font = await page.doc.embedFont(fuente || StandardFonts.Helvetica);
     const fontSize = tamanoFuente;
 
@@ -218,7 +220,7 @@ export class ElementosPDFService {
     let yElemento = elemento.y // cambia se esta en tabla o en general
     let xElemento = 0;
 
-    // 7. Alineacion X e Y en tabla  
+    // 7. Alineacion X e Y en tabla
     if (tabla) {
       const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2
       yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto
@@ -366,7 +368,7 @@ export class ElementosPDFService {
 
     //    const width = page.getWidth();
     const height = page.getHeight();
-    //    const { color } = elemento; 
+    //    const { color } = elemento;
 
     const x = mm2pt(elemento.x);
     const y = height - mm2pt(elemento.y);
@@ -440,7 +442,7 @@ export class ElementosPDFService {
   }
 
   // ———————————————————————————————————————————————————————
-  // 🎨 Helper: 
+  // 🎨 Helper:
   // ———————————————————————————————————————————————————————
 
   /**
@@ -687,17 +689,21 @@ export class ElementosPDFService {
 
   /**
    * Reemplaza marcadores en una cadena de texto con valores de un objeto de datos.
-   * Soporta marcadores simples ({{titulo}}), anidados ({{cliente.nombre}}) y de arrays ({{productos.nombre}}).
-   * IMPORTANTE: Ahora reemplaza SOLO los marcadores {{...}}, dejando el texto circundante intacto.
-   * Si un marcador no tiene valor (null, undefined, ''), se omite completamente (cadena vacía).
-   * @param template La cadena de texto con marcadores (ej: "Hola {{nombre}}, tienes {{cantidad}} mensajes.").
-   * @param dataPDF El objeto de datos que contiene los valores.
-   * @param arrayIndex El índice del array a leer (solo para marcadores de arrays).
-   * @returns La cadena de texto con los marcadores reemplazados por sus valores, 
-   * o el texto original si falta algún valor (antes de la mejora), 
-   * o cadena vacía para marcadores sin valor (después de la mejora).
+   * Soporta marcadores simples ({{titulo}}), anidados ({{cliente.nombre}})
+   * y de arrays con índice explícito ({{productos[0].nombre}}, {{items[1].precio}}).
+   *
+   * Reglas de resolución de arrays:
+   * - Si el marcador tiene índice explícito: {{productos[0].nombre}} → usa ese índice
+   * - Si el marcador NO tiene índice y la propiedad es un array:
+   *   usa el parámetro arrayIndex (por defecto la fila actual en tablas)
+   *
+   * Si un marcador no tiene valor, se omite completamente (cadena vacía).
    */
-  reemplazarMarcadores(template: string, dataPDF: any, arrayIndex: number = 0): string {
+  reemplazarMarcadores(
+    template: string,
+    dataPDF: any,
+    arrayIndex: number = 0): string {
+
     if (!template || typeof template !== 'string') return template;
 
     const markerRegex = /{{\s*([^{}]+)\s*}}/g;
@@ -724,39 +730,75 @@ export class ElementosPDFService {
     });
   }
 
-
   /**
-   * Resuelve un path tipo "comprobante.items.descripcion" 
-   * manejando arrays en cualquier nivel del recorrido
+   * Resuelve un path tipo "comprobante.items.nombre", "cliente.direcciones[0].ciudad", "items[1].descripcion"
+   * manejando arrays con índices implícitos (pasados como parámetro arrayIndex) y explícitos (dentro del path).
+   * Prioriza el índice explícito si está presente.
    */
   private resolvePathWithArrays(path: string, data: any, arrayIndex: number = 0): any {
     if (!data || !path) return undefined;
 
-    const partes = path.split('.');
+    // Esta regex separa el path en partes manejando índices explícitos
+    const parts = path.split('.').flatMap(part => {
+      const match = part.match(/^([^\[\]]+)\[(\d+)\]$/);
+      if (match) {
+        // Retorna ['nombreArray', 'indice'] para índices explícitos
+        return [match[1], match[2]];
+      } else {
+        // Retorna ['nombrePropiedad'] para propiedades normales o arrays con índice implícito
+        return [part];
+      }
+    });
+
     let current: any = data;
     let i = 0;
 
-    while (i < partes.length) {
-      const parte = partes[i];
+    while (i < parts.length) {
+      const part = parts[i];
 
       if (current === null || current === undefined) {
         return undefined;
       }
 
-      // Si la propiedad actual es un array, accedemos al índice correspondiente
-      if (Array.isArray(current[parte])) {
-        const arrayToUse = current[parte];
-        if (arrayIndex >= 0 && arrayIndex < arrayToUse.length) {
-          // El siguiente acceso será sobre el elemento del array
-          current = arrayToUse[arrayIndex];
-          i++; // Avanzar al siguiente segmento del path
+      // Verificar si la parte actual es un número (índice explícito)
+      const explicitIndex = parseInt(part, 10);
+      if (!isNaN(explicitIndex)) {
+        // Este paso ocurre después de leer el nombre del array (p.ej., 'items')
+        // current debe ser un array para poder usar explicitIndex
+        if (Array.isArray(current)) {
+          if (explicitIndex >= 0 && explicitIndex < current.length) {
+            current = current[explicitIndex];
+            i++; // Avanzar al siguiente segmento del path (el que sigue al índice)
+          } else {
+            return undefined; // Índice explícito fuera de rango
+          }
         } else {
-          return undefined;
+          return undefined; // Se esperaba un array para el índice explícito
         }
       } else {
-        // Acceder normalmente a la propiedad
-        current = current[parte];
-        i++;
+        // Acceder normalmente a la propiedad (no es un índice explícito)
+        current = current[part];
+
+        // --- Lógica para índice implícito ---
+        // Si la propiedad accesada es un array Y el próximo segmento NO es un índice explícito,
+        // entonces usamos el arrayIndex implícito proporcionado.
+        if (Array.isArray(current) && i + 1 < parts.length) {
+          const nextPart = parts[i + 1];
+          const nextExplicitIndex = parseInt(nextPart, 10);
+          // Solo aplica índice implícito si el siguiente paso NO es un índice explícito
+          if (isNaN(nextExplicitIndex)) {
+            if (arrayIndex >= 0 && arrayIndex < current.length) {
+              current = current[arrayIndex];
+            } else {
+              return undefined; // Índice implícito fuera de rango
+            }
+          }
+          // Si el siguiente paso SÍ es un índice explícito, no se aplica el implícito aquí,
+          // la lógica del índice explícito lo manejará en la siguiente iteración del while.
+        }
+        // --- Fin lógica índice implícito ---
+
+        i++; // Avanzar al siguiente segmento del path
       }
     }
 
@@ -820,7 +862,7 @@ export class ElementosPDFService {
 
   /**
  * Formatea una fecha según el formato especificado.
- * Formatos soportados: 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 
+ * Formatos soportados: 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD',
  * 'DD/MM/YY', 'LARGO' (ej: "29 de marzo de 2026"), 'HORA' (HH:mm), etc.
  */
   formatearFecha(

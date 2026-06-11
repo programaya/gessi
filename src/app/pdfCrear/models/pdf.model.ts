@@ -11,13 +11,13 @@ export interface Submenu {
 }
 
 export interface GeneralParametros {
-    nombre: string
-    tamanoPapel: string
-    orientacion: string
-    fuente: string
-    tamanoFuente: number
-    color: string
-    alturaEncabezado: number
-    alturaPie: number
-
+    nombre: string;
+    tipoDocumento: 'standard' | 'ticket'; // Define el modo de diseño
+    tamanoPapel: string; // Ahora puede ser 'A4', 'A5', '80mm', '58mm'
+    orientacion: string;
+    fuente: string;
+    tamanoFuente: number;
+    color: string;
+    alturaEncabezado: number;
+    // alturaPie se ignora en tickets, el pie es dinámico
 }

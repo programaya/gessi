@@ -4,19 +4,34 @@
     <h6>Configuración General</h6>
 
     <mat-form-field appearance="fill" class="full-width">
-      <mat-label>Nombre</mat-label>
-      <input matInput formControlName="nombre" placeholder="Nombre de la configuración general">
+      <mat-label>Nombre del Diseño</mat-label>
+      <input matInput formControlName="nombre" placeholder="Ej: Factura A4 o Ticket 80mm">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Tipo de Documento</mat-label>
+      <mat-select formControlName="tipoDocumento">
+        @for (tipo of tipoDocumentoOptions; track tipo) {
+        <mat-option [value]="tipo">{{ tipo === 'standard' ? 'Hoja Estándar (A4, Carta)' : 'Ticket / Rollo Térmico'
+          }}</mat-option>
+        }
+      </mat-select>
     </mat-form-field>
 
     <mat-form-field appearance="fill" class="full-width">
       <mat-label>Tamaño de Papel</mat-label>
       <mat-select formControlName="tamanoPapel">
-        @for (papel of papelOptions; track papel) {
+        @for (papel of papelOptionsActuales; track papel) {
         <mat-option [value]="papel">{{ papel }}</mat-option>
         }
       </mat-select>
+      @if (formularioGeneral.get('tipoDocumento')?.value === 'ticket') {
+      <mat-hint class="alert-info" *ngIf="esTicket">El alto del papel será dinámico según el contenido.</mat-hint>
+      }
     </mat-form-field>
 
+    <!-- Solo mostrar orientación si es Standard -->
+    @if (formularioGeneral.get('tipoDocumento')?.value === 'standard') {
     <mat-form-field appearance="fill" class="full-width">
       <mat-label>Orientación</mat-label>
       <mat-select formControlName="orientacion">
@@ -25,14 +40,10 @@
         }
       </mat-select>
     </mat-form-field>
-
-    <!-- <mat-form-field appearance="fill" class="full-width">
-      <mat-label>Archivo (opcional)</mat-label>
-      <input matInput formControlName="archivo" placeholder="Ruta del archivo de plantilla">
-    </mat-form-field> -->
+    }
 
     <mat-form-field appearance="fill" class="full-width">
-      <mat-label>Fuente</mat-label>
+      <mat-label>Fuente Predeterminada</mat-label>
       <mat-select formControlName="fuente">
         @for (font of fontOptions; track font) {
         <mat-option [value]="font.value">{{ font.label }}</mat-option>
@@ -44,11 +55,6 @@
       <mat-label>Tamaño de Fuente</mat-label>
       <input matInput type="number" min="0" formControlName="tamanoFuente" placeholder="Tamaño de fuente">
     </mat-form-field>
-
-    <!-- <mat-form-field appearance="fill" class="full-width">
-      <mat-label>Color (#hex)</mat-label>
-      <input matInput formControlName="color" placeholder="Color en formato hexadecimal">
-    </mat-form-field> -->
 
     <!-- Nuevo campo con color picker -->
     <mat-form-field appearance="fill" class="full-width">
@@ -62,10 +68,16 @@
       <input matInput type="number" min="0" formControlName="alturaEncabezado" placeholder="Altura del encabezado">
     </mat-form-field>
 
+    @if (formularioGeneral.get('tipoDocumento')?.value === 'standard') {
     <mat-form-field appearance="fill" class="full-width">
-      <mat-label>Altura Pie de Página</mat-label>
-      <input matInput type="number" min="0" formControlName="alturaPie" placeholder="Altura del pie de página">
+      <mat-label>Altura Reserva Pie de Página</mat-label>
+      <input matInput type="number" min="0" formControlName="alturaPie" placeholder="30">
     </mat-form-field>
+    } @else {
+    <mat-hint class="alert-info" *ngIf="esTicket">En modo Ticket, el pie de página se dibuja automáticamente después del
+      último ítem de
+      la tabla.</mat-hint>
+    }
   </div>
 
   <div class="form-actions">

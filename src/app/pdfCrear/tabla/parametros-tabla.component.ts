@@ -1,5 +1,5 @@
 // parametros-tabla/parametros-tabla.component.ts
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
+import { DocumentoConfigService } from '../service/documento-general.service'
 
 // Importa el tipo de fuente estándar si necesitas usarlo en columnas
 type FuenteStandard =
@@ -45,12 +46,20 @@ interface FontOption {
     templateUrl: './parametros-tabla.component.html',
     styleUrls: ['./parametros-tabla.component.scss']
 })
-export class ParametrosTablaComponent implements OnChanges {
+export class ParametrosTablaComponent implements OnChanges, OnInit {
     @Input() parametros: any = {};
     @Output() parametrosChanged = new EventEmitter<any>();
 
     formularioTabla!: FormGroup;
 
+    // Inyectar el servicio global
+    private documentoConfigService = inject(DocumentoConfigService);
+
+    esTicket: boolean = false;
+    tamanoPapelNum: number = 210;
+
+
+    // Opciones separadas por tipo de documento
     fontOptions: FontOption[] = [
         { value: 'Helvetica', label: 'Helvetica' },
         { value: 'Helvetica-Bold', label: 'Helvetica Bold' },
@@ -71,6 +80,19 @@ export class ParametrosTablaComponent implements OnChanges {
     constructor(private fb: FormBuilder) {
         this.formularioTabla = this.crearFormulario();
     }
+
+    ngOnInit(): void {
+        this.documentoConfigService.esTicket$.subscribe(esTicket => {
+            this.esTicket = esTicket;
+        });
+
+        if (this.esTicket) {
+            this.documentoConfigService.tamanoPapelNum$.subscribe(tamanoPapelNum => {
+                this.tamanoPapelNum = tamanoPapelNum;
+            });
+        }
+    }
+
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['parametros'] && this.parametros) {
@@ -94,22 +116,6 @@ export class ParametrosTablaComponent implements OnChanges {
         });
     }
 
-    //    private crearFormulario(): FormGroup {
-    //     return this.fb.group({
-    //         x: [0, [Validators.min(0)]],
-    //         y: [0, [Validators.min(0)]],
-    //         ancho: [400, [Validators.required, Validators.min(1)]],
-    //         alto: [300, [Validators.required, Validators.min(1)]],
-    //         alturaFila: [20, [Validators.required, Validators.min(1)]],
-    //         alturaCabecera: [25, [Validators.required, Validators.min(1)]],
-    //         headerColor: ['#f0f0f0', [Validators.pattern(/^#[0-9A-F]{6}$/i)]],
-    //         bordeGrosor: [1, [Validators.min(0)]],
-    //         bordeColor: ['#000000', [Validators.pattern(/^#[0-9A-F]{6}$/i)]],
-    //         colorRelleno: ['#ffffff', [Validators.pattern(/^#[0-9A-F]{6}$/i)]],
-    //         maxRowsPerPage: [20]
-    //     });
-    // }
-
     private actualizarFormulario(): void {
         this.formularioTabla.patchValue({
             x: this.parametros.x ?? 0,
@@ -126,6 +132,11 @@ export class ParametrosTablaComponent implements OnChanges {
         }, { emitEvent: false }); // ← no dispara validación intermedia
 
         // Fuerza revalidación SIN disparar eventos innecesarios
+        this.formularioTabla.setValidators([
+            Validators.required,
+            Validators.min(1),
+            Validators.max(this.tamanoPapelNum)
+        ]);
         this.formularioTabla.updateValueAndValidity({ onlySelf: false, emitEvent: false });
     }
 

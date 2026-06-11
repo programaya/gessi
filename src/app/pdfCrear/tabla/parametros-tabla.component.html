@@ -3,6 +3,11 @@
     <div class="form-section">
         <h6>Configuración de Tabla</h6>
 
+        <div class="alert-info" *ngIf="esTicket">
+            <small>💡 <strong>Nota:</strong> El campo "Alto" se ignora.
+                La altura total se calculará dinámicamente: (Nº Ítems × Altura Fila) + Cabecera.</small>
+        </div>
+
         <div class="form-row">
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Posición X</mat-label>
@@ -10,40 +15,37 @@
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="form-field-half">
-                <mat-label>Posición Y</mat-label>
+                <mat-label>Posición Y (Inicio)</mat-label>
                 <input matInput type="number" min="0" formControlName="y" placeholder="Posición Y">
             </mat-form-field>
         </div>
 
         <div class="form-row">
             <mat-form-field appearance="fill" class="form-field-half">
-                <mat-label>Ancho</mat-label>
+                <mat-label>Ancho Total</mat-label>
                 <input matInput type="number" min="0" formControlName="ancho" placeholder="Ancho de la tabla">
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="form-field-half">
-                <mat-label>Alto</mat-label>
+                <mat-label>Alto (Solo Standard)</mat-label>
                 <input matInput type="number" min="0" formControlName="alto" placeholder="Alto de la tabla">
+                <mat-hint class="alert-info" *ngIf="esTicket">ALTURA. En tickets, es relativo al final del
+                    encabezado.</mat-hint>
             </mat-form-field>
         </div>
 
         <div class="form-row">
             <mat-form-field appearance="fill" class="form-field-half">
-                <mat-label>Altura Fila</mat-label>
-                <input matInput type="number" min="0" formControlName="alturaFila" placeholder="Altura de cada fila">
+                <mat-label>Altura por Fila</mat-label>
+                <input matInput type="number" min="0" formControlName="alturaFila" placeholder="20">
+                <mat-hint class="alert-info" *ngIf="esTicket">Crítico para cálculo dinámico en tickets.</mat-hint>
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="form-field-half">
                 <mat-label>Altura Cabecera</mat-label>
-                <input matInput type="number" min="0" formControlName="alturaCabecera"
-                    placeholder="Altura de la cabecera">
+                <input matInput type="number" min="0" formControlName="alturaCabecera" placeholder="25">
             </mat-form-field>
         </div>
-
-        <!-- <mat-form-field appearance="fill" class="full-width">
-            <mat-label>Color Cabecera</mat-label>
-            <input matInput formControlName="headerColor" placeholder="Color de la cabecera (#hex)">
-        </mat-form-field> -->
 
         <!-- Nuevo campo con color picker -->
         <mat-form-field appearance="fill" class="full-width">
@@ -68,7 +70,7 @@
 
         <mat-form-field appearance="fill" class="full-width">
             <mat-label>Color Relleno</mat-label>
-            <input matInput formControlName="colorRelleno" placeholder="Color de relleno (#hex)">
+            <input matInput type="color" formControlName="colorRelleno" placeholder="Color de relleno (#hex)">
         </mat-form-field>
 
         <div class="form-row">
@@ -77,6 +79,7 @@
                 <input matInput type="number" formControlName="maxRowsPerPage" placeholder="Máximo de filas por página">
             </mat-form-field>
         </div>
+
     </div>
 
     <div class="form-actions">
