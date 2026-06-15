@@ -112,8 +112,6 @@ export class TablaPDFService {
             color: tabla.headerColor,
         })
 
-        console.log('tabla', tabla.alturaCabecera, tabla.y, largoTabla);
-
         // 3. Dibuja borde izquierdo
         await this.#elementos.renderizarLinea(page, {
             x: tabla.x + tabla.ancho,

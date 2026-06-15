@@ -1,3 +1,4 @@
+import { fa } from '@faker-js/faker';
 import { Suscripcion } from '@plan/planes.service';
 
 // --------------------------------------------------------------------------------------
@@ -160,6 +161,31 @@ export class Cuentas {
 
     }
 }
+
+export const datosCuenta: any = {
+    // Flags              posicion    binario
+    impresoraTicket: 1 << 0,       // 1
+    facturaM: 1 << 1,       // 2
+
+    // CtaCte: 1 << 2, // 4
+    // Iva: 1 << 3,     // 8
+    // Sincro:     1 << 4,     // 16
+    // Configuracion: 1 << 5, // 32
+
+    // // Acciones
+    // Crear: 1 << 6,       // 64
+    // Editar: 1 << 7,      // 128
+    // Eliminar: 1 << 8,    // 256
+    // Ver: 1 << 9,         // 512
+
+
+}
+
+// Opcional: Tipo para los keys del objeto
+export type datosCuentaKey = keyof typeof datosCuenta;
+// Opcional: Tipo para los valores del objeto
+export type datosCuentaValue = typeof datosCuenta[datosCuentaKey];
+
 
 // --------------------------------------------------------------------------------------
 // OPCIONES

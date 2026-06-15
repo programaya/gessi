@@ -59,8 +59,6 @@ export class PdfGeneratorService {
       //? 1. Carga el JSON de la plantilla desde la URL (por ejemplo, 'pdf/precios.json')
       const estructuraJson = await this._loadJsonFromUrl(urlPlantilla);
 
-      console.log('datis =========', dataParaPDF)
-
       // Configurar paginación
       this.#elementos.totalItems = dataParaPDF.comprobante.items.length;
       this.#elementos.itemsPorPagina = estructuraJson.tabla?.maxRowsPerPage || 10;
@@ -71,6 +69,8 @@ export class PdfGeneratorService {
         itemsPorPagina: this.#elementos.itemsPorPagina,
         totalPaginas: this.#elementos.totalPaginas
       });
+
+      this.#elementos.esTicket = (estructuraJson.general.tipoDocumento === 'ticket'); // Configura el tipo de documento en ElementosPDFService
 
 
       //? 2. Genera el PDF usando la estructura y los datos proporcionados
@@ -124,8 +124,14 @@ export class PdfGeneratorService {
       }
 
       // Configurar índices para paginación
-      this.#elementos.itemActual = (this.#elementos.paginaActual - 1) * this.#elementos.itemsPorPagina;
-      const finItem = Math.min(this.#elementos.itemActual + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+      if (this.#elementos.esTicket) {
+        // En modo ticket, renderizamos TODO en una sola página (no paginamos)
+        this.#elementos.itemActual = 0;
+      } else {
+        this.#elementos.itemActual = (this.#elementos.paginaActual - 1) * this.#elementos.itemsPorPagina;
+        const finItem = Math.min(this.#elementos.itemActual + this.#elementos.itemsPorPagina, this.#elementos.totalItems);
+
+      }
 
       // ———————————————————————————————————————————————————————
       // 🖼️ Renderizado de Elementos Generales
@@ -236,7 +242,7 @@ export class PdfGeneratorService {
     // Altura de la tabla (cabecera + filas)
     //const alturaCabecera = tabla?.alturaCabecera || 10;
     const alturaFila = tabla?.alturaFila || 10;
-    const totalItems = dataPDF?.comprobante?.items?.length || 30;
+    const totalItems = dataPDF?.comprobante?.items?.length || 10;
     const alturaTabla = (totalItems * alturaFila);
 
     this.#tabla.setLargoTabla(alturaTabla);  // comparte altura tabla
@@ -244,16 +250,11 @@ export class PdfGeneratorService {
     // Altura del pie de página
     const alturaPie = general.alturaPie || 60;
 
-    // // Márgenes superior e inferior
-    // const margenSuperior = 10;
-    // const margenInferior = 10;
-
-    // // Separaciones entre secciones
-    // const separaciones = 30; // 10px entre cada sección
-
-    // const alturaTotal = margenSuperior + alturaEncabezado + separaciones +
-    // alturaTabla + separaciones + alturaPie + margenInferior;
+    // Altura total del ticket
     const alturaTicket = alturaEncabezado + alturaTabla + alturaPie;
+
+    this.#elementos.ticketPieReferencia = alturaEncabezado + (10 * alturaFila); // Configura la altura del pie en para 10 Items
+    this.#elementos.ticketPie = alturaEncabezado + alturaTabla; // Configura la altura del pie justo después de la tabla
 
     console.log('📏 Altura calculada para ticket:', {
       alturaEncabezado,

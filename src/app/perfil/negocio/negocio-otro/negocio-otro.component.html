@@ -1,0 +1,50 @@
+<form [formGroup]="datoGroup">
+    <div class="row" tour="gessi-tutorial" tourText="Contiene los datos básicos y generales de la compañía."
+        tourTitle="Información General" [tourPriority]="2" tourPosition="top">
+
+        <!-- Datos  otros -->
+        <div class="col-xxxl-3">
+            <mat-card class="daxa-card profile-card mb-25 border-radius bg-white border-none d-block">
+                <mat-card-header>
+                    <mat-card-title>
+                        <h5 class="mb-0">
+                            Otros Datos
+                        </h5>
+                    </mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+
+                    <!-- Ticket -->
+                    <div class="col-sm-4">
+                        <div class="row mb-5">
+                            <label class="main-label d-block lh-1 text-black">
+                                Ancho Impresora
+                            </label>
+                            <mat-button-toggle-group (change)="impresoraAncho($event)" formControlName="esTicket"
+                                aria-label="Ticket">
+                                <mat-button-toggle [value]="false">Standard</mat-button-toggle>
+                                <mat-button-toggle [value]="true">Ticket</mat-button-toggle>
+                            </mat-button-toggle-group>
+                        </div>
+                    </div>
+
+                    <!-- FACTURA M -->
+                    <div class="col-sm-4">
+                        <div class="row mb-5">
+                            <label class="main-label d-block lh-1 text-black">
+                                Facturación Tipo M
+                            </label>
+                            <mat-slide-toggle formControlName="facturaM" aria-label="Facturación Tipo M"
+                                (change)="cambioFacturaM($event)">Factura
+                                M</mat-slide-toggle>
+                        </div>
+                    </div>
+
+
+                </mat-card-content>
+            </mat-card>
+
+        </div>
+
+    </div>
+</form>

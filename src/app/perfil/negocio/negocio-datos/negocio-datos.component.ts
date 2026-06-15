@@ -44,7 +44,6 @@ import { CuitFormatPipe } from '@serv/arca/cuit/cuit-format.pipe';
 import { cuitValidator } from '@serv/arca/cuit/cuit.validator';
 import { PerfilSucursalesComponent } from "./sucursales/sucursales.component";
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { CuentaDatosService } from '../../share/cuenta-dato.service';
 import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
 
 @Component({
@@ -86,12 +85,7 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
     responsables: any = responsables
     responsablesConCuit: any = []
 
-    facturaM: boolean = false
-
     private _unsubscribeAll = new Subject<void>();
-
-    // injectar servicio
-    #cuentaDatoService = inject(CuentaDatosService)
 
     constructor(
         //public themeService: CustomizerSettingsService,
@@ -122,9 +116,6 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
                 this.cuentaDatos.nombre = this.cuentaDatos.nombre.trim()
                 this.cuentaDatos.email = this.cuentaDatos.email.trim()
                 this.cuentaDatos.busqueda = DipsUtils.buscaNombreMail(this.cuentaDatos.nombre, this.cuentaDatos.email)
-
-                this.facturaM = this.#cuentaDatoService.tieneDatoPorNombre(cuenta.datos, 'facturaM')
-
             })
 
         // //Traer datos
@@ -239,8 +230,6 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
                 retencion: new FormControl(),
             }),
 
-            facturaM: new FormControl(),
-
         });
 
     }
@@ -288,7 +277,6 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
                 retencion: [this.cuentaDatos.fiscal?.retencion ? this.cuentaDatos.fiscal.retencion : null],
             }),
 
-            facturaM: [this.cuentaDatos.facturaM],
         })
 
     }
@@ -327,11 +315,6 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
             percepcion: formData.fiscal?.percepcion || '',
             retencion: formData.fiscal?.retencion || '',
         };
-
-        // Actualizar el flag facturaM en el campo datos
-        const datosObj = this.#cuentaDatoService.getTipoObj(this.cuentaDatos.datos);
-        datosObj.facturaM = formData.facturaM || false;
-        this.cuentaDatos.datos = this.#cuentaDatoService.getDatosNumero(datosObj);
 
         console.log('cuentaDatos actualizado:', this.cuentaDatos);
     }

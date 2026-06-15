@@ -32,6 +32,7 @@ import { PerfilUsuarioDatosComponent } from './perfil/usuario/perfil-form/perfil
 import { PerfilNegocioComponent } from './perfil/negocio/perfil-negocio.component';
 import { NegocioDatosComponent } from './perfil/negocio/negocio-datos/negocio-datos.component';
 import { NegocioCertificadoComponent } from './perfil/negocio/negocio-certificado/negocio-certificado.component';
+import { NegocioOtroComponent } from './perfil/negocio/negocio-otro/negocio-otro.component';
 
 // Paginas
 import { StarterComponent } from './paginas/starter/starter.component';
@@ -144,6 +145,7 @@ export const routes: Routes = [
             { path: '', component: NegocioDatosComponent },
             { path: 'datos', component: NegocioDatosComponent },
             { path: 'certificado', component: NegocioCertificadoComponent, canActivate: [PerfilCredencialGuard] },
+            { path: 'otros', component: NegocioOtroComponent, canActivate: [PerfilCredencialGuard] },
 
 
         ]

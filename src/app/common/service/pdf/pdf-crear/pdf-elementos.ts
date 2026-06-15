@@ -18,6 +18,11 @@ export class ElementosPDFService {
   totalPaginas = 1;
   totalItems = 0;
 
+  // Datos para Ticket
+  esTicket = false;
+  ticketPieReferencia = 0;
+  ticketPie = 0;
+
   constructor(
     private _pdfImageService: PdfImageService
   ) { }
@@ -93,6 +98,12 @@ export class ElementosPDFService {
   async renderizarTexto(page: PDFPage, elemento: any, tabla?: TroncoTabla, fila: number = 0, renglon: number = 0, dataPDF?: any): Promise<void> {
 
     let yElemento = elemento.y; // cambia se esta en tabla o en general
+
+    // si es ticket y el elemento esta por debajo del ticketPieReferencia
+    if (this.esTicket && this.ticketPieReferencia < elemento.y) {
+      const diferencia = elemento.y - this.ticketPieReferencia;
+      yElemento = this.ticketPie + diferencia;
+    }
 
     const width = page.getWidth();
     const height = page.getHeight();
@@ -220,6 +231,12 @@ export class ElementosPDFService {
     let yElemento = elemento.y // cambia se esta en tabla o en general
     let xElemento = 0;
 
+    // si es ticket y el elemento esta por debajo del ticketPieReferencia
+    if (this.esTicket && this.ticketPieReferencia < elemento.y) {
+      const diferencia = elemento.y - this.ticketPieReferencia;
+      yElemento = this.ticketPie + diferencia;
+    }
+
     // 7. Alineacion X e Y en tabla
     if (tabla) {
       const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2
@@ -245,8 +262,6 @@ export class ElementosPDFService {
 
     const x = xElemento
     const y = height - mm2pt(yElemento)
-
-    console.log("++++++++++++", String(textoValor), y, yElemento, height)
 
     page.drawText(String(textoValor), {
       x: x,
@@ -313,6 +328,12 @@ export class ElementosPDFService {
     let yElemento = elemento.y;
     let xElemento = 0;
 
+    // si es ticket y el elemento esta por debajo del ticketPieReferencia
+    if (this.esTicket && this.ticketPieReferencia < elemento.y) {
+      const diferencia = elemento.y - this.ticketPieReferencia;
+      yElemento = this.ticketPie + diferencia;
+    }
+
     if (tabla) {
       const baseTexto = (tabla.alturaFila - pt2mm(textHeight)) / 2;
       yElemento = tabla.y + tabla.alturaFila + (tabla.alturaFila * renglon) - baseTexto;
@@ -351,10 +372,26 @@ export class ElementosPDFService {
     const height = page.getHeight();
     const { grosor, color } = elemento;
 
+    let yElemento = elemento.y;
+    let y2Elemento = elemento.y2;
+
+    // si es ticket y el elemento esta por debajo del ticketPieReferencia
+    // yElemento
+    if (this.esTicket && this.ticketPieReferencia < elemento.y) {
+      const diferencia = elemento.y - this.ticketPieReferencia;
+      yElemento = this.ticketPie + diferencia;
+    }
+
+    // y2Elemento
+    if (this.esTicket && this.ticketPieReferencia < elemento.y2) {
+      const diferencia = elemento.y2 - this.ticketPieReferencia;
+      y2Elemento = this.ticketPie + diferencia;
+    }
+
     const x1 = mm2pt(elemento.x);
-    const y1 = height - mm2pt(elemento.y);
+    const y1 = height - mm2pt(yElemento);
     const x2 = mm2pt(elemento.x2);
-    const y2 = height - mm2pt(elemento.y2);
+    const y2 = height - mm2pt(y2Elemento);
 
     page.drawLine({
       start: { x: x1, y: y1 },
@@ -370,10 +407,18 @@ export class ElementosPDFService {
     const height = page.getHeight();
     //    const { color } = elemento;
 
+    // si es ticket y el elemento esta por debajo del ticketPieReferencia
+    let yElemento = elemento.y;
+    if (this.esTicket && this.ticketPieReferencia < elemento.y) {
+      const diferencia = elemento.y - this.ticketPieReferencia;
+      yElemento = this.ticketPie + diferencia;
+    }
+
+
     const x = mm2pt(elemento.x);
-    const y = height - mm2pt(elemento.y);
+    const y = height - mm2pt(yElemento);
     const ancho = mm2pt(elemento.ancho || 210);
-    const alto = mm2pt(elemento.alto || elemento.y);
+    const alto = mm2pt(elemento.alto || yElemento);
 
     page.drawRectangle({
       x: x,
@@ -427,7 +472,15 @@ export class ElementosPDFService {
     const width = page.getWidth();
 
     const x = mm2pt(elemento.x);
-    const y = height - mm2pt(elemento.y);
+
+    let yElemento = elemento.y;
+    // en el caso de un ticket
+    if (this.esTicket && this.ticketPieReferencia < elemento.y) {
+      const diferencia = elemento.y - this.ticketPieReferencia;
+      yElemento = this.ticketPie + diferencia;
+    }
+
+    const y = height - mm2pt(yElemento);
 
     if (embeddedImage == null || embeddedImage == undefined) { return }
 
