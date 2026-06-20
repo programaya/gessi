@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.05.09  19/06/26    diseño ticket
 - 19.05.08  11/06/26    impresion pago, ticket
 - 19.05.07  03/06/26    pagos en factura
 - 19.05.06  23/05-26    Se desactiva notas de credito para produccion
