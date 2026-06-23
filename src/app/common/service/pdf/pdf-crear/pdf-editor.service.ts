@@ -105,7 +105,7 @@ export class PdfGeneratorService {
     estructura.general.alturaEncabezado = estructura.general.alturaEncabezado || 50;
     estructura.general.alturaPie = estructura.general.alturaPie || 10;
 
-    this.page = await this._crearPagina(estructura);
+    this.page = await this._crearPagina(estructura, dataPDF);
 
     // ———————————————————————————————————————————————————————
     // 📐 Modo Depuración: Reglas y Cuadricula
@@ -243,7 +243,7 @@ export class PdfGeneratorService {
     //const alturaCabecera = tabla?.alturaCabecera || 10;
     const alturaFila = tabla?.alturaFila || 10;
     const totalItems = dataPDF?.comprobante?.items?.length || 10;
-    const alturaTabla = (totalItems * alturaFila);
+    const alturaTabla = ((totalItems + 1) * alturaFila);
 
     this.#tabla.setLargoTabla(alturaTabla);  // comparte altura tabla
 

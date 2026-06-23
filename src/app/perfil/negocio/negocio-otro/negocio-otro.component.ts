@@ -240,7 +240,7 @@ export class NegocioOtroComponent implements OnInit, OnDestroy {
     }
 
     impresoraAncho(event: MatButtonToggleChange): void {
-        if (event.value === 'Standard') {
+        if (event.value === false) {
             this.cuentaDatos.datos = this.#cuentaDatoService.clearFlag(this.cuentaDatos.datos, 1) // Limpia el flag de impresoraTicket
         } else {
             this.cuentaDatos.datos = this.#cuentaDatoService.setFlag(this.cuentaDatos.datos, 1) // Activa el flag de impresoraTicket

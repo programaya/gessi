@@ -123,6 +123,16 @@ export class TablaPDFService {
         })
 
         // 4. Dibuja borde Inferior
+        console.log("bonde Interior", {
+            x: tabla.x,
+            y: tabla.y + largoTabla - tabla.alturaCabecera,
+            x2: tabla.x + tabla.ancho,
+            y2: tabla.y + largoTabla - tabla.alturaCabecera,
+            grosor: 5,
+            color: tabla.headerColor,
+            opacity: 0.5
+        })
+
         await this.#elementos.renderizarLinea(page, {
             x: tabla.x,
             y: tabla.y + largoTabla - tabla.alturaCabecera,

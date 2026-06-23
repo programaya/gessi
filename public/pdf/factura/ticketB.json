@@ -842,7 +842,7 @@
             "colorNegativo": "#FF0000",
             "orden": 0,
             "miles": true,
-            "cerosIzquierda": 6
+            "cerosIzquierda": 0
           }
         ],
         "x": 0,
