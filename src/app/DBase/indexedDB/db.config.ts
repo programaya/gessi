@@ -10,7 +10,7 @@ import { facturaEsquema } from '@dbTabla/factura.model'
 
 export const DB_CONFIG: DBConfig = {
   name: environment.DBNombre,
-  version: 3,
+  version: 3.1,
   objectStoresMeta: [
 
     // Esquemas

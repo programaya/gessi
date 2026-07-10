@@ -82,10 +82,12 @@ export interface Factura extends SyncItem {
   creadoEn: Date,        // fecha de creación en el sistema
   usuarioId: String,       // quién registró la factura
 
-  pagos: Array<{
-    descripcion: string; // Ejemplo: 'efectivo', 'tarjeta', etc.
-    monto: number;
-  }>
+  pagos: Array<
+    {
+      descripcion: string; // Ejemplo: 'efectivo', 'tarjeta', etc.
+      monto: number;
+    }
+  >
 }
 
 //Esquema

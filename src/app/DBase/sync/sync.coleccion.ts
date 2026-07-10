@@ -14,7 +14,7 @@ export const SYNC_COLLECTIONS = [
     }
   },
   {
-    name: 'facturas',
+    name: 'factura',
     options: {
       isGlobal: true,
       rol: 'admin'

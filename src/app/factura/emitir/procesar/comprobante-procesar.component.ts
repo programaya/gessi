@@ -123,12 +123,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       // Espera a que el usuario interactúe con el modal
       const resultado: ResultadoPago = await this.#pagoModalService.abrirModal(montoTotal);
 
-      console.log('Resultado del modal de pago:', resultado);
-
       if (!resultado.cancelado && resultado.pagos.length > 0) {
-        console.log('Pagos recibidos:', resultado.pagos);
-        console.log('Monto total pagado:', resultado.montoTotal);
-        console.log('cancelado:', resultado.cancelado);
 
         let pagos: Pagos[] = [];
 
@@ -142,11 +137,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
         });
 
-        console.log('antes de setear pagos', this._comprobanteEstadoService.getComprobanteActual());
-
         this._comprobanteEstadoService.setPagos(pagos); // asienta pagos
-
-        console.log('después de setear pagos', this._comprobanteEstadoService.getComprobanteActual());
 
       } else {
         // Volver a la pantalla anterior o manejar cancelación
@@ -212,8 +203,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
       const { fchServDesde, fchServHasta, fchVtoPago } = this._fechasServicio();
-
-
 
       // 5. Construir objeto FacturaElectronica
       this.facturaARCA = {
@@ -370,6 +359,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
       const facturaGuardada = await lastValueFrom(
         this.#dbService.add('factura', this.datosComprobante)
+
       );
 
       // ✅ Procesa Factura
@@ -659,13 +649,19 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
   private async _procesarFactura(facturaGuardada: any) {
 
-    console.log("facturaGuardada", facturaGuardada)
-
     const esCredito = this.tipoProceso === 'C' ? true : false;
 
     //* 1. Ajustar Stock Items
     await this._inventarioService.procesarAjusteStock(facturaGuardada.items, esCredito)
 
+    //* 2. Asiento de caja
+
+    //* 3. Asiento de Cta. Cte.
+
+    //* 4. Asiento de IVA
+
+    //? colocar aca la sincronizacion
+    this.#syncService.notificarCambio();  // Notificación de cambio para iniciar sincronización
   }
 
 }
