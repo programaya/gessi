@@ -30,6 +30,9 @@ import { SyncService } from '@dbSync/sync.service'
 
 import { ResultadoPago, Pagos } from '../modal/pago/pago.model'
 import { PagoModalService } from '../modal/pago/pago-modal.service';
+import { CajaService } from '@base/src/app/DBase/indexedDB/caja.service';
+import { AsientoCajaService } from './procesos/asiento-caja.service';
+import { FacturaService } from '@base/src/app/DBase/indexedDB/factura.service';
 
 
 @Component({
@@ -70,6 +73,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   #dbService = inject(NgxIndexedDBService);
   #alertaService = inject(DipsAlertaService);
   #pagoModalService = inject(PagoModalService);
+  #cajaService = inject(CajaService);
+  #asientoCajaService = inject(AsientoCajaService);
 
   constructor(
     public themeService: CustomizerSettingsService,
@@ -88,6 +93,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     this.subscription.add(
       this._comprobanteEstadoService.getComprobanteObservable().subscribe(comprobante => {
         this.datosComprobante = comprobante;
+        this.datosComprobante.idCaja = null
       })
     );
 
@@ -129,6 +135,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
         resultado.pagos.forEach(pago => {
           const nuevoPago: Pagos = {
+            tipo: pago.tipo,
             descripcion: pago.descripcion,
             monto: pago.monto
           };
@@ -358,9 +365,11 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       this.datosComprobante.usuarioId = ""
 
       const facturaGuardada = await lastValueFrom(
-        this.#dbService.add('factura', this.datosComprobante)
+        await this.#dbService.add('factura', this.datosComprobante)
 
       );
+
+      console.log('[Factura] Guardada en IndexedDB con ID:', facturaGuardada);
 
       // ✅ Procesa Factura
       await this._procesarFactura(facturaGuardada);
@@ -655,6 +664,13 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     await this._inventarioService.procesarAjusteStock(facturaGuardada.items, esCredito)
 
     //* 2. Asiento de caja
+    const idCaja = await this.#asientoCajaService.procesarCaja(facturaGuardada.pagos, facturaGuardada.puntoVenta);
+
+    facturaGuardada.idCaja = idCaja; // Guardar idCaja en datosComprobante para referencia futura
+
+    await lastValueFrom(
+      this.#dbService.update('factura', facturaGuardada)
+    );
 
     //* 3. Asiento de Cta. Cte.
 

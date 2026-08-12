@@ -210,6 +210,7 @@ export class ComprobanteEstadoService implements OnDestroy {
   }
 
   setPagos(ingresos: Array<{
+    tipo: string,
     descripcion: string,
     monto: number
   }>): void {

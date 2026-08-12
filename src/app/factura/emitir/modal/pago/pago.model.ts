@@ -13,6 +13,7 @@ export interface facturaPago {
 }
 
 export interface Pagos {
+    tipo: string; // Ejemplo: 'efectivo', 'tarjeta', etc.
     descripcion: string; // Ejemplo: 'efectivo', 'tarjeta', etc.
     monto: number;
 }
