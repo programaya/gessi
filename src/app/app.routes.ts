@@ -46,7 +46,12 @@ import { EquipoComponent } from './perfil/usuarios-equipo/equipo/equipo.componen
 import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/invitacion.component';
 import { LegalComponent } from './legal/legal.component';
 
+//Caja
+import { ArqueoCajaComponent } from './caja/arqueo-caja.component';
+
+//PDF Crear
 import { PDFCrearComponent } from './pdfCrear/pdfCrear.component'
+import { ArqueoComponent } from './caja/arqueo/arqueo.component';
 
 export const routes: Routes = [
 
@@ -107,6 +112,13 @@ export const routes: Routes = [
     {
         path: 'pricing-page',
         component: PricingPageComponent,
+        canActivate: [SesionGuard]
+    },
+
+    //Caja
+    {
+        path: 'arqueo',
+        component: ArqueoComponent,
         canActivate: [SesionGuard]
     },
 

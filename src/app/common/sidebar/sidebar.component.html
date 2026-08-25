@@ -109,6 +109,35 @@
                         </ul>
                     </mat-expansion-panel>
 
+                    <!-- CAJA -->
+                    <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                <i class="material-symbols-outlined">
+                                    inventory
+                                </i>
+                                <span class="title">
+                                    Caja
+                                </span>
+                            </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <ul class="sidebar-sub-menu">
+                            <!-- <li class="sidemenu-item">
+                                <a routerLink="/ecommerce-page" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    Products Grid
+                                </a>
+                            </li> -->
+                            <li class="sidemenu-item">
+                                <a routerLink="/arqueo" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    caja
+                                </a>
+                            </li>
+
+
+                        </ul>
+                    </mat-expansion-panel>
+
                     <!-- CLIENTES -->
                     <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">
                         <mat-expansion-panel-header>

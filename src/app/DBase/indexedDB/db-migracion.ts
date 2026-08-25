@@ -3,7 +3,8 @@ export function Migracion() {
         // Rutinas que se ejecutan SÓLO si el usuario viene de una versión anterior y sube a la v4
         4: (db: IDBDatabase, transaction: IDBTransaction) => {
             migrar3a4(db, transaction);
-        }
+        },
+
     };
 }
 

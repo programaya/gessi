@@ -12,6 +12,7 @@ export interface Caja extends SyncItem {
   fechaApertura: Date;
   fechaCierre: Date;
   montoInicial: number;
+  montoCierre: number
   totales: {
     movimientos: number;
     efectivo: number;
@@ -78,6 +79,7 @@ export class Cajas implements Caja {
   fechaApertura: Date;
   fechaCierre: Date;
   montoInicial: number;
+  montoCierre: number;
   totales: {
     movimientos: number;
     efectivo: number;
@@ -115,6 +117,7 @@ export class Cajas implements Caja {
     this.fechaApertura = dato.fechaApertura || new Date().toISOString();
     this.fechaCierre = dato.fechaCierre || new Date().toISOString();
     this.montoInicial = dato.montoInicial || 0;
+    this.montoCierre = dato.montoCierre || 0;
     this.totales = dato.totales || {
       movimientos: 0,
       efectivo: 0,
