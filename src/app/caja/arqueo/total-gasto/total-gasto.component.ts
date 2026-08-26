@@ -28,6 +28,7 @@ export class TotalGastoComponent {
         });
 
         dialogRef.afterClosed().subscribe((cajaActualizada: Caja | undefined) => {
+            console.log('Modal cerrado. Caja actualizada:', cajaActualizada);
             if (cajaActualizada) {
                 this.cajaModificada.emit(cajaActualizada);
             }

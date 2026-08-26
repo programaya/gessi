@@ -16,6 +16,7 @@ import { TotalChequeComponent } from './total-cheque/total-cheque.component';
 import { TotalTransferenciaComponent } from './total-transferencia/total-transferencia.component';
 import { TotalCtacteComponent } from './total-ctacte/total-ctacte.component';
 import { TotalGastoComponent } from './total-gasto/total-gasto.component';
+import { MontoInicialComponent } from './monto-inicial/monto-inicial.component';
 
 @Component({
     selector: 'app-arqueo',
@@ -32,7 +33,8 @@ import { TotalGastoComponent } from './total-gasto/total-gasto.component';
         TotalChequeComponent,
         TotalTransferenciaComponent,
         TotalCtacteComponent,
-        TotalGastoComponent
+        TotalGastoComponent,
+        MontoInicialComponent,
 
     ],
     templateUrl: './arqueo.component.html',
@@ -143,11 +145,11 @@ export class ArqueoComponent {
                 );
 
                 // Actualizamos el ID en el objeto de la caja local
-                caja.id = idGenerado.id;
-                this.cajaIdActual.set(String(idGenerado.id));
+                caja.id = idGenerado;
+                this.cajaIdActual.set(String(idGenerado));
                 this.cajaData.set({ ...caja });
 
-                return String(idGenerado.id);
+                return String(idGenerado);
 
             } else {
                 await firstValueFrom(this.#dbService.update('caja', caja));
@@ -181,27 +183,3 @@ export class ArqueoComponent {
         this.guardarCambiosCaja();
     }
 }
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////
-
-
-// import { Component, model } from '@angular/core';
-// import { FormsModule } from '@angular/forms'; // Necesario para usar [(ngModel)]
-
-// @Component({
-//   selector: 'app-total-customers',
-//   imports: [FormsModule],
-//   template: `
-//     <div class="card">
-//       <label>Efectivo en Caja:</label>
-//       <!-- El input modifica directamente el model, notificando al padre al instante -->
-//       <input type="number" [(ngModel)]="efectivo" />
-//     </div>
-//   `
-// })
-// export class TotalCustomersComponent {
-//   // Define un enlace bidireccional automático
-//   efectivo = model<number>(0);
-// }
