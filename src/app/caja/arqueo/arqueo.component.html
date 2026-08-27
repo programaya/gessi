@@ -73,12 +73,12 @@
         <div class="row">
             <div class="col-md-5 col-xxxl-12">
 
-                <!-- Total prueba -->
-                <app-monto-inicial />
+                <!-- Monto Inicial -->
+                <!-- Enlace bidireccional usando la propiedad calculada de la caja en el padre -->
+                <app-monto-inicial [cajaData]="cajaData()" [(total)]="cajaData()!.montoInicial"
+                    (totalChange)="guardarCambiosCaja()">
+                </app-monto-inicial>
 
-                <!-- <app-total-revenue
-                    [(efectivo)]="cajaData().totales.efectivo"
-                    (efectivoChange)="guardarCambiosCaja()"/> -->
 
             </div>
             <div class="col-md-7 col-xxxl-12">

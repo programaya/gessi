@@ -6,10 +6,54 @@
                     h5 {
                         margin-bottom: 10px;
                     }
+
                     .number {
                         font-size: 26px;
+
+                        // 👇 Estilos para el span clickeable (modo visualización)
+                        span[title="Click para editar"] {
+                            cursor: pointer;
+                            transition: color 0.15s ease;
+
+                            &:hover {
+                                color: #1976d2;
+                            }
+                        }
+
+                        // 👇 Estilos para el icono $ delante del input
+                        i.material-symbols-outlined {
+                            font-size: 26px;
+                            color: #1976d2;
+                            transform: none;
+                            position: static;
+                            margin-top: 0;
+                            top: auto;
+                            right: auto;
+                            left: auto;
+                        }
+
+                        // 👇 Estilos para el input de edición
+                        .monto-input {
+                            font-family: inherit;
+                            font-size: inherit;
+                            font-weight: inherit;
+                            line-height: inherit;
+                            color: inherit;
+                            border: none;
+                            border-bottom: 2px solid #1976d2;
+                            background: transparent;
+                            outline: none;
+                            padding: 2px 4px;
+                            width: 140px;
+                            transition: border-color 0.2s ease;
+
+                            &:focus {
+                                border-bottom-color: #0d47a1;
+                            }
+                        }
                     }
                 }
+
                 .icon {
                     width: 75px;
                     height: 75px;
@@ -24,6 +68,7 @@
                         left: 0;
                     }
                 }
+
                 .info {
                     margin-top: 23px;
 
@@ -46,16 +91,28 @@
                     .title {
                         .number {
                             font-size: 22px;
+
+                            // 👇 Ajuste responsive para el icono $
+                            i.material-symbols-outlined {
+                                font-size: 22px;
+                            }
+
+                            // 👇 Ajuste responsive para el input
+                            .monto-input {
+                                width: 110px;
+                            }
                         }
                     }
+
                     .icon {
                         width: 65px;
                         height: 65px;
-    
+
                         i {
                             font-size: 35px;
                         }
                     }
+
                     .info {
                         margin-top: 15px;
                     }
