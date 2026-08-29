@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { TotalRevenueComponent } from './total-revenue/total-revenue.component';
 
 import { DipsUsuarioService } from '@serv/usuario/usuario.service'
 import { NgxIndexedDBService } from 'ngx-indexed-db';
@@ -17,13 +16,17 @@ import { TotalTransferenciaComponent } from './total-transferencia/total-transfe
 import { TotalCtacteComponent } from './total-ctacte/total-ctacte.component';
 import { TotalGastoComponent } from './total-gasto/total-gasto.component';
 import { MontoInicialComponent } from './monto-inicial/monto-inicial.component';
+import { MontoArqueoComponent } from './monto-arqueo/monto-arqueo.component';
+import { MatButtonModule } from '@angular/material/button';
+import { NgIf } from '@angular/common';
 
 @Component({
     selector: 'app-arqueo',
     imports: [
 
         MatDialogModule,
-        TotalRevenueComponent,
+        MatButtonModule,
+        NgIf,
 
         // Totales
         TotalEfectivoComponent,
@@ -35,10 +38,11 @@ import { MontoInicialComponent } from './monto-inicial/monto-inicial.component';
         TotalCtacteComponent,
         TotalGastoComponent,
         MontoInicialComponent,
+        MontoArqueoComponent
 
     ],
     templateUrl: './arqueo.component.html',
-    styleUrl: './arqueo.component.scss'
+    styleUrls: ['./arqueo.component.scss']
 })
 export class ArqueoComponent {
 
@@ -181,5 +185,21 @@ export class ArqueoComponent {
     actualizarCaja(nuevaCaja: Caja) {
         this.cajaData.set({ ...nuevaCaja });
         this.guardarCambiosCaja();
+    }
+
+    actualizarMontoInicial(nuevoMonto: number) {
+        const caja = this.cajaData();
+        if (caja) {
+            this.cajaData.set({ ...caja, montoInicial: nuevoMonto });
+            this.guardarCambiosCaja();
+        }
+    }
+
+    actualizarMontoCierre(nuevoMonto: number) {
+        const caja = this.cajaData();
+        if (caja) {
+            this.cajaData.set({ ...caja, montoCierre: nuevoMonto });
+            this.guardarCambiosCaja();
+        }
     }
 }

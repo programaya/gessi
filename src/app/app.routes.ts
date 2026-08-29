@@ -47,11 +47,12 @@ import { InvitacionComponent } from './perfil/usuarios-equipo/equipo/invitacion/
 import { LegalComponent } from './legal/legal.component';
 
 //Caja
-import { ArqueoCajaComponent } from './caja/arqueo-caja.component';
+import { ArqueoCajaComponent } from './caja/viejo/arqueo-caja.component';
+import { ArqueoComponent } from './caja/arqueo/arqueo.component';
+import { GestorCajaIndependienteComponent } from './caja/gestor/gestor.component';
 
 //PDF Crear
 import { PDFCrearComponent } from './pdfCrear/pdfCrear.component'
-import { ArqueoComponent } from './caja/arqueo/arqueo.component';
 
 export const routes: Routes = [
 
@@ -115,11 +116,29 @@ export const routes: Routes = [
         canActivate: [SesionGuard]
     },
 
+    //Arqueo
+    {
+        path: 'caja/arqueo',
+        component: ArqueoComponent,
+        canActivate: [SesionGuard],
+
+
+    },
+
     //Caja
     {
-        path: 'arqueo',
-        component: ArqueoComponent,
-        canActivate: [SesionGuard]
+        path: 'caja/viejo',
+        component: ArqueoCajaComponent,
+        canActivate: [SesionGuard],
+
+    },
+
+    //gestor
+    {
+        path: 'caja/gestor',
+        component: GestorCajaIndependienteComponent,
+        canActivate: [SesionGuard],
+
     },
 
     //Legal

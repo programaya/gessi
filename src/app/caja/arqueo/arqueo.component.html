@@ -2,7 +2,7 @@
     <!-- Breadcrumb -->
     <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
         <h5 class="mb-0">
-            Listado de Productos
+            Arqueo de Caja
         </h5>
         <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
             <li class="breadcrumb-item position-relative">
@@ -12,10 +12,10 @@
                 </a>
             </li>
             <li class="breadcrumb-item position-relative">
-                Stock
+                Cajas
             </li>
             <li class="breadcrumb-item position-relative">
-                Productos
+                Arqueo
             </li>
         </ol>
     </div>
@@ -74,20 +74,21 @@
             <div class="col-md-5 col-xxxl-12">
 
                 <!-- Monto Inicial -->
-                <!-- Enlace bidireccional usando la propiedad calculada de la caja en el padre -->
-                <app-monto-inicial [cajaData]="cajaData()" [(total)]="cajaData()!.montoInicial"
-                    (totalChange)="guardarCambiosCaja()">
+                <app-monto-inicial [cajaData]="cajaData()" [total]="cajaData()?.montoInicial ?? 0"
+                    (totalChange)="actualizarMontoInicial($event)">
                 </app-monto-inicial>
-
 
             </div>
             <div class="col-md-7 col-xxxl-12">
 
-                <!-- Sales Overview -->
-                <app-total-revenue />
-
+                <!-- Monto Arqueo -->
+                <app-monto-arqueo [cajaData]="cajaData()" [total]="cajaData()?.montoCierre ?? 0"
+                    (totalChange)="actualizarMontoCierre($event)">
+                </app-monto-arqueo>
             </div>
+
         </div>
     </div>
-
+    <button *ngIf="cajaData()?.cerrada === false" mat-flat-button class="d-block text-center w-100">Cerrar Caja</button>
+    <button *ngIf="cajaData()?.cerrada === true" mat-flat-button class="d-block text-center w-100">Salir</button>
 </div>

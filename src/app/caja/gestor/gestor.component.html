@@ -1,0 +1,69 @@
+<mat-card class="gestor-caja-card shadow-sm">
+  <mat-card-header>
+    <mat-card-title class="d-flex align-items-center gap-2">
+      <mat-icon class="text-primary">
+        {{ cajaActual()?.cerrada ? 'lock' : 'lock_open' }}
+      </mat-icon>
+      Gestión de Caja
+    </mat-card-title>
+    <mat-card-subtitle>
+      @if (cajaActual()?.cerrada) {
+      Caja Cerrada
+      } @else if (cajaActual()) {
+      Caja Abierta
+      } @else {
+      Sin Caja Activa
+      }
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (cargando()) {
+    <div class="text-center py-4">
+      <mat-icon class="spin">refresh</mat-icon>
+      <p class="mt-2 text-muted">Cargando información...</p>
+    </div>
+    } @else {
+    @if (cajaActual()) {
+    <div class="info-caja mt-3">
+      <div class="row">
+        <div class="col-md-6">
+          <p class="mb-1"><strong>ID:</strong> {{ cajaActual()?.id }}</p>
+          <p class="mb-1"><strong>Apertura:</strong> {{ cajaActual()?.fechaApertura | date:'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+        <div class="col-md-6">
+          @if (cajaActual()?.cerrada && cajaActual()?.fechaCierre) {
+          <p class="mb-1"><strong>Cierre:</strong> {{ cajaActual()?.fechaCierre | date:'dd/MM/yyyy HH:mm' }}</p>
+          }
+          <p class="mb-1"><strong>Monto Inicial:</strong> ${{ cajaActual()?.montoInicial || 0 | number:'1.2-2':'es-AR'
+            }}</p>
+        </div>
+      </div>
+    </div>
+    } @else {
+    <div class="text-center py-4">
+      <mat-icon class="text-muted" style="font-size: 48px;">inventory_2</mat-icon>
+      <p class="text-muted mt-2">No hay cajas registradas para este punto de venta</p>
+    </div>
+    }
+    }
+  </mat-card-content>
+
+  <mat-card-actions class="d-flex justify-content-end gap-2 p-3">
+    <!-- Botón Abrir: Se muestra si no hay caja o si la última está cerrada -->
+    @if (!cajaActual() || cajaActual()?.cerrada) {
+    <button mat-raised-button color="primary" (click)="abrirCaja()" [disabled]="cargando()">
+      <mat-icon>add_circle_outline</mat-icon>
+      Abrir Nueva Caja
+    </button>
+    }
+
+    <!-- Botón Cerrar: Se muestra solo si hay una caja abierta -->
+    @if (cajaActual() && !cajaActual()?.cerrada) {
+    <button mat-raised-button color="warn" (click)="confirmarCierre()" [disabled]="cargando()">
+      <mat-icon>lock</mat-icon>
+      Cerrar Caja
+    </button>
+    }
+  </mat-card-actions>
+</mat-card>

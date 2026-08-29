@@ -128,13 +128,23 @@
                                 </a>
                             </li> -->
                             <li class="sidemenu-item">
-                                <a routerLink="/arqueo" routerLinkActive="active"
+                                <a routerLink="/caja/arqueo" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    arqueo
+                                </a>
+                            </li>
+                            <li class="sidemenu-item">
+                                <a routerLink="/caja/viejo" routerLinkActive="active"
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     caja
                                 </a>
                             </li>
-
-
+                            <li class="sidemenu-item">
+                                <a routerLink="/caja/gestor" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    gestor
+                                </a>
+                            </li>
                         </ul>
                     </mat-expansion-panel>
 
