@@ -147,7 +147,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
       if (tipoEnServicio === tipoNuevo && !hayDatosPendientes) {
         // Solo alertar si el usuario ya había interactuado antes (no en primera carga)
         if (this._tipoAnterior !== null) {
-          this._alertaService.info('Comprobante listo para nuevo ingreso', 'check', 2000);
+          this._alertaService.info('Comprobante listo para nuevo ingreso', 'check', 5000);
           this.#comprobanteEstado.resetFactura();
         }
         this.#comprobanteEstado.setTipo(tipoNuevo);
@@ -306,4 +306,4 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
     }
   }
 
-}  
+}

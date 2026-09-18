@@ -22,7 +22,7 @@ import { DipsDialogo } from '@serv/dialogo/dips-dialogo.component';
 export class CuitService {
 
   // OBJETOS
-  //     private datoContribuyente: BehaviorSubject<any> = new BehaviorSubject<any>("");  
+  //     private datoContribuyente: BehaviorSubject<any> = new BehaviorSubject<any>("");
   private _sexoRespuesta: Subject<any> = new Subject<any>();
   private _cuitArmado: Subject<any> = new Subject<any>();
 
@@ -57,7 +57,7 @@ export class CuitService {
 
   async buscarEnAfip(cuit: string): Promise<void> {
     if (!cuit || cuit.length !== 11) {
-      this._dipsAlertaService.danger('Debe ingresar un CUIT válido de 11 dígitos');
+      this._dipsAlertaService.danger('Debe ingresar un CUIT válido de 11 dígitos', '', 5000, true);
       return;
     }
 
@@ -145,7 +145,7 @@ export class CuitService {
       // });
     } catch (error: any) {
       console.error('Error al preparar la consulta:', error);
-      this._dipsAlertaService.danger(error.message || 'Error al preparar la consulta');
+      this._dipsAlertaService.danger(error.message || 'Error al preparar la consulta', '', 5000, false);
       //    this.datosFiscalesRecibidos.emit(null);
     }
   }
@@ -172,10 +172,10 @@ export class CuitService {
   }
 
   /** armaCUIT
-   * 
+   *
    * esta funcion arma el CUIT a partir de un DNI
-   * 
-   * @param idPersona 
+   *
+   * @param idPersona
    */
   async armaCUIT(idPersona: any): Promise<void> {
     let respuesta: any;
@@ -189,7 +189,7 @@ export class CuitService {
       if (esValido) {
         this.setCuitArmado(idPersona);
       } else {
-        this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
+        this._dipsAlertaService.warning('CUIT incorrecto', '', 5000, true);
       }
 
     } else if (idPersona.length <= 8 && idPersona.length > 0) {
@@ -226,24 +226,24 @@ export class CuitService {
         if (esValido) {
           this.setCuitArmado(respuesta);
         } else {
-          this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
+          this._dipsAlertaService.warning('CUIT incorrecto', '', 5000, true);
         }
       } catch (error) {
         console.error('Diálogo cancelado o falló:', error);
       }
     } else {
       console.log('ERROR longitud:', idPersona.length);
-      this._dipsAlertaService.warning('Longitud incorrecta de DNI o CUIT', '', 3000, true);
+      this._dipsAlertaService.warning('Longitud incorrecta de DNI o CUIT', '', 5000, true);
 
     }
   }
 
   /** cerosIzquierda
-   * 
+   *
    * si la longitud del DNI es menor a 8 agrega los ceros faltantes
-   * 
-   * @param long 
-   * @param num 
+   *
+   * @param long
+   * @param num
    */
   private _cerosIzquierda(long: number, num: any): any {
     return (long <= num.length) ? num : this._cerosIzquierda(long, "0" + num);
@@ -304,7 +304,7 @@ export class CuitService {
 
     // Validar longitud y formato
     if (!/^\d{11}$/.test(cuitLimpio)) {
-      this._dipsAlertaService.warning('CUIT incorrecto', '', 3000, true);
+      this._dipsAlertaService.warning('CUIT incorrecto', '', 5000, true);
       return false;
     }
 

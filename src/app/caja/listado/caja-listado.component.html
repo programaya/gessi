@@ -1,0 +1,55 @@
+<div class="col-12">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
+        <h5 class="mb-0">
+            Listados de Cajas
+        </h5>
+        <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
+            <li class="breadcrumb-item position-relative">
+                <a routerLink="/" class="d-inline-block position-relative">
+                    <i class="ri-home-8-line"></i>
+                    Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item position-relative">
+                Cajas
+            </li>
+        </ol>
+    </div>
+
+    <div class="row">
+        <!-- 1: Boton -->
+        <div class="col-sm-6 col-lg-3">
+            <app-boton-caja [cajaIdActual]="cajaIdActual()" />
+        </div>
+
+        <!-- 2: Total Efectivo -->
+        <div class="col-sm-6 col-lg-3">
+            <app-total-efectivo [total]="totalEfectivo() || 0" />
+        </div>
+
+        <!-- 3: Total Ventas -->
+        <div class="col-sm-6 col-lg-3">
+            <app-total-ventas [total]="totalVentas() || 0" />
+        </div>
+
+        <!-- 4: Total Gastos -->
+        <div class="col-sm-6 col-lg-3">
+            <app-total-gastos [total]="totalGastos() || 0" />
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 col-xxxl-9">
+
+        <!-- All Projects -->
+        <app-arqueos-list />
+
+    </div>
+    <div class="col-lg-4 col-xxxl-3">
+
+        <app-grafico-caja [moneda]="cajaData()" />
+
+    </div>
+</div>

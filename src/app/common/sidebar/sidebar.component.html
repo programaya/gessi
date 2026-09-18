@@ -80,6 +80,15 @@
                         </ul>
                     </mat-expansion-panel>
 
+                    <!-- CAJA -->
+                    <a routerLink="/caja/listado" class="sidebar-menu-link" routerLinkActive="active"
+                        [routerLinkActiveOptions]="{exact: true}">
+                        <i class="material-symbols-outlined">
+                            payments
+                        </i>
+                        <span class="title">Caja</span>
+                    </a>
+
                     <!-- STOCK -->
                     <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">
                         <mat-expansion-panel-header>
@@ -106,45 +115,6 @@
                             </li>
 
 
-                        </ul>
-                    </mat-expansion-panel>
-
-                    <!-- CAJA -->
-                    <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">
-                        <mat-expansion-panel-header>
-                            <mat-panel-title>
-                                <i class="material-symbols-outlined">
-                                    inventory
-                                </i>
-                                <span class="title">
-                                    Caja
-                                </span>
-                            </mat-panel-title>
-                        </mat-expansion-panel-header>
-                        <ul class="sidebar-sub-menu">
-                            <!-- <li class="sidemenu-item">
-                                <a routerLink="/ecommerce-page" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
-                                    Products Grid
-                                </a>
-                            </li> -->
-                            <li class="sidemenu-item">
-                                <a routerLink="/caja/arqueo" routerLinkActive="active"
-                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
-                                    arqueo
-                                </a>
-                            </li>
-                            <li class="sidemenu-item">
-                                <a routerLink="/caja/viejo" routerLinkActive="active"
-                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
-                                    caja
-                                </a>
-                            </li>
-                            <li class="sidemenu-item">
-                                <a routerLink="/caja/gestor" routerLinkActive="active"
-                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
-                                    gestor
-                                </a>
-                            </li>
                         </ul>
                     </mat-expansion-panel>
 

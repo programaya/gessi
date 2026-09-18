@@ -4,11 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { Caja } from '@base/src/app/DBase/Modelos/caja.model';
 
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 
 @Component({
     selector: 'app-monto-arqueo',
-    imports: [MatCardModule, FormsModule, MatIcon, DatePipe],
+    imports: [MatCardModule, FormsModule, MatIcon, DatePipe, DecimalPipe],
     templateUrl: './monto-arqueo.component.html',
     styleUrl: './monto-arqueo.component.scss'
 })
@@ -35,9 +35,9 @@ export class MontoArqueoComponent {
 
             // Calculo de diferencia
             this.diferencia.set(
-                (this.cajaData()?.totales.efectivo || 0) +
+                (this.total() || 0) -
+                (this.cajaData()?.totales.efectivo || 0) -
                 (this.cajaData()?.montoInicial || 0) -
-                (this.total() || 0) +
                 (this.cajaData()?.gastos.reduce((acc, gasto) => acc + gasto.monto, 0) || 0) // gastos
             );
         });

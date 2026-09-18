@@ -26,6 +26,25 @@ function migrar3a4(db: IDBDatabase, transaction: IDBTransaction): void {
             return record;
         });
     }
+
+    // Caja
+    if (db.objectStoreNames.contains('caja')) {
+        const cajaStore = transaction.objectStore('caja');
+
+        // 1- Agregar nuevo índice de forma síncrona
+        if (!cajaStore.indexNames.contains('cajaIndex')) {
+            cajaStore.createIndex('cajaIndex', ['puntoVenta', 'cerrada'], { unique: false });
+        }
+
+        // 2- Migrar datos existentes usando el flujo síncrono por eventos
+        migrateRecords(cajaStore, (record) => {
+            if (!record.idCaja) {
+                record.idCaja = '';
+            }
+            return record;
+        });
+    }
+
 }
 
 /**

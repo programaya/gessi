@@ -31,6 +31,7 @@ export interface Caja extends SyncItem {
     }
   >
   datos: number;
+  usuario: string;
 
 }
 
@@ -41,7 +42,7 @@ export let cajaEsquema = {
 
   storeConfig: {
     keyPath: 'id',
-    autoIncrement: true
+    autoIncrement: false
   },
 
   storeSchema: [
@@ -58,6 +59,11 @@ export let cajaEsquema = {
     {
       name: 'puntoVentaIndex',
       keypath: 'puntoVenta',
+      options: { unique: false }
+    },
+    {
+      name: 'cajaIndex',
+      keypath: ['puntoVenta', 'cerrada'],
       options: { unique: false }
     },
 
@@ -95,6 +101,7 @@ export class Cajas implements Caja {
     monto: number;
   }[];
   datos: number;
+  usuario: string;
 
   //Sincronizacion
   createdAt!: '';
@@ -135,6 +142,7 @@ export class Cajas implements Caja {
       }
     ];
     this.datos = dato.datos || 0;
+    this.usuario = dato.usuario || '';
 
     // Sincronizacion
     this.createdAt = dato.createdAt || '';

@@ -251,7 +251,7 @@ export class ClienteBusquedaComponent implements OnInit {
             const resultado = await this._verificarCampoDuplicadoConId('clientes', 'cuitIndex', cuit, idActual);
 
             if (resultado && !this.flagFactura) {
-                this.#alertaService.warning('CUIT ya existe.', '', 3000, true);
+                this.#alertaService.warning('CUIT ya existe.', '', 5000, true);
             }
 
             return resultado;

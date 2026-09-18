@@ -200,7 +200,7 @@ export class ClienteModalComponent implements OnInit {
 
         } catch (error) {
             console.error('Error al obtener datos del cliente duplicado:', error);
-            this.alertaService.danger('Error al cargar datos del cliente existente', '', 3000, true);
+            this.alertaService.danger('Error al cargar datos del cliente existente', '', 5000, true);
         } finally {
             this.cargandoClienteDuplicado = false;
         }
@@ -263,7 +263,7 @@ export class ClienteModalComponent implements OnInit {
      * Maneja errores desde el componente de búsqueda
      */
     onClienteError(error: string): void {
-        this.alertaService.warning(error, '', 3000, true);
+        this.alertaService.warning(error, '', 5000, true);
     }
 
     /**
@@ -271,7 +271,7 @@ export class ClienteModalComponent implements OnInit {
      */
     guardar(): void {
         if (this.clienteForm.invalid) {
-            this.alertaService.info('Por favor, complete todos los campos obligatorios.', '', 3000, true);
+            this.alertaService.info('Por favor, complete todos los campos obligatorios.', '', 5000, true);
             return;
         }
 

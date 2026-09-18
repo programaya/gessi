@@ -109,7 +109,7 @@ export class ComprobanteItemsHelper {
         }
 
         if (this.estado.isEditing) {
-            this._alertService.info('Primero termine de editar el item actual', undefined, 3000);
+            this._alertService.info('Primero termine de editar el item actual', undefined, 5000);
             return false;
         }
 
@@ -145,7 +145,7 @@ export class ComprobanteItemsHelper {
      */
     async actualizarItem(form: FormGroup, productoActual?: any): Promise<boolean> {
         if (!this.estado.isEditing || this.estado.editingIndex === null) {
-            this._alertService.info('No hay ningún item en edición', undefined, 3000);
+            this._alertService.info('No hay ningún item en edición', undefined, 5000);
             return false;
         }
 
@@ -159,7 +159,7 @@ export class ComprobanteItemsHelper {
 
         const itemsOriginales = this._itemsService.getItemsArray();
         if (this.estado.editingIndex >= itemsOriginales.length) {
-            this._alertService.info('Error: índice de item inválido', undefined, 3000);
+            this._alertService.info('Error: índice de item inválido', undefined, 5000);
             return false;
         }
 
@@ -208,13 +208,13 @@ export class ComprobanteItemsHelper {
 
     validarFormulario(form: FormGroup): boolean {
         if (form.invalid) {
-            this._alertService.info('Formulario inválido', undefined, 3000);
+            this._alertService.info('Formulario inválido', undefined, 5000);
             return false;
         }
 
         const { cantidad, unitario } = form.value;
         if (cantidad <= 0 || unitario <= 0) {
-            this._alertService.info('Cantidad y precio deben ser mayores a cero', undefined, 3000);
+            this._alertService.info('Cantidad y precio deben ser mayores a cero', undefined, 5000);
             return false;
         }
 

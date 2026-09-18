@@ -19,7 +19,10 @@ export class TotalGastoComponent {
     #dialog = inject(MatDialog);
 
     abrirModalGastos() {
-        if (!this.caja()) return;
+        // Regla 1: Si cajaData es null (el padre envía null cuando id es 'todoCerrado'), SÍ permite editar.
+        //if (caja === null) {
+
+        if (this.caja()?.cerrada) return;
 
         const dialogRef = this.#dialog.open(ModalGastosComponent, {
             width: '500px',

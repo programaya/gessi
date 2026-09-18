@@ -1,0 +1,23 @@
+<mat-card class="daxa-card total-orders-card mb-25 border-radius bg-info border-none d-block">
+    <button type="button"
+        class="position-absolute top-0 start-0 w-100 h-100 border-none bg-transparent cursor-pointer boton-capa-invisible"
+        (click)="toggleCaja()" style="z-index: 2; border-radius: inherit;">
+    </button>
+    <mat-card-content>
+        <div class="d-flex justify-content-between">
+            <div class="title">
+                <h1 *ngIf="estaCerrada()" class="text-danger">
+                    Caja Cerrada
+                </h1>
+                <h1 *ngIf="!estaCerrada()" class="text-success">
+                    Caja Abierta
+                </h1>
+                <div class="fw-medium lh-1 d-inline-flex align-items-start">
+                    <span *ngIf="estaCerrada()"> Click para Abrir Caja </span>
+                    <span *ngIf="!estaCerrada()"> Click para Arqueo </span>
+                </div>
+
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>

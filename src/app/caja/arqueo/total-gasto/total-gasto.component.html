@@ -1,6 +1,6 @@
-<mat-card class="daxa-card total-orders-card mb-25 border-radius border-none d-block" [class.bg-info]="!caja()?.cerrada"
-    [class.bg-secondary]="caja()?.cerrada" (click)="abrirModalGastos()"
-    [style.cursor]="caja()?.cerrada ? 'not-allowed' : 'pointer'" role="button" tabindex="0">
+<mat-card class="daxa-card total-orders-card mb-25 border-radius border-none d-block bg-info"
+    (click)="abrirModalGastos()" [style.cursor]="caja()?.cerrada ? 'not-allowed' : 'pointer'" role="button"
+    tabindex="0">
 
     <mat-card-content>
         <div class="d-flex justify-content-between">
@@ -18,7 +18,7 @@
         <div class="info d-flex align-items-center justify-content-between">
             <span class="sub-title d-block text-body text-center">
                 <!-- Cambia el texto si está cerrada -->
-                {{ caja()?.cerrada ? 'Caja Cerrada' : 'Click para Editar' }}
+                {{ caja()?.cerrada ? '' : 'Click para Editar' }}
             </span>
         </div>
     </mat-card-content>

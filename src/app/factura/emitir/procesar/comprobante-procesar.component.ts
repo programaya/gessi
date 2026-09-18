@@ -375,7 +375,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       await this._procesarFactura(facturaGuardada);
 
     } catch (qrError) {
-      this.#alertaService.danger('Error al generar QR Comprobante', '', 3000, true);
+      this.#alertaService.danger('Error al generar QR Comprobante', '', 5000, true);
       throw qrError;
 
     } finally {
@@ -402,7 +402,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
     } else {
       // otros Comprobantes: salir del flujo de emision
-      this._alertService.success('Salir', 'check', 3000)
+      this._alertService.success('Salir', 'check', 5000)
     }
 
   }

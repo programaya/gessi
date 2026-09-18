@@ -4,13 +4,11 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon'; // 👈 Nuevo: Para el ícono de cerrar
+import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
-import { CommonModule } from '@angular/common';
-import { Caja } from '@dbTabla/caja.model';
-
-import { registerLocaleData } from '@angular/common';
+import { CommonModule, registerLocaleData } from '@angular/common';
 import localeEsAr from '@angular/common/locales/es-AR';
+import { Caja } from '@dbTabla/caja.model';
 
 registerLocaleData(localeEsAr, 'es-AR');
 
@@ -24,7 +22,7 @@ registerLocaleData(localeEsAr, 'es-AR');
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
-        MatIconModule, // 👈 Registrado aquí
+        MatIconModule,
         MatTableModule
     ],
     templateUrl: './modal-gastos.component.html',
@@ -32,33 +30,34 @@ registerLocaleData(localeEsAr, 'es-AR');
 })
 export class ModalGastosComponent implements OnInit {
     dialogRef = inject(MatDialogRef<ModalGastosComponent>);
-    data = inject<{ caja: Caja }>(MAT_DIALOG_DATA);
+    data = inject<{ caja: Caja | null }>(MAT_DIALOG_DATA);
     #fb = inject(FormBuilder);
 
     cajaClonada!: Caja;
-    gastoForm!: FormGroup;
+
+    // Inicialización inmediata del formulario (solución del error anterior)
+    gastoForm: FormGroup = this.#fb.group({
+        descripcion: ['', [Validators.required]],
+        monto: [null, [Validators.required]]
+    });
+
     columnasTabla: string[] = ['descripcion', 'monto'];
     dataSource = new MatTableDataSource<any>([]);
 
     ngOnInit(): void {
-        this.cajaClonada = JSON.parse(JSON.stringify(this.data.caja));
+        // ✅ FALLBACK ROBUSTO: Si data.caja es null o undefined, usamos un objeto vacío
+        const cajaBase = this.data?.caja || {};
+        this.cajaClonada = JSON.parse(JSON.stringify(cajaBase));
 
         if (!this.cajaClonada.gastos) {
             this.cajaClonada.gastos = [];
         } else {
-            // 👈 Limpieza preventiva: ahora permite montos negativos, solo filtra datos corruptos
             this.cajaClonada.gastos = this.cajaClonada.gastos.filter(
                 (g: any) => g && g.descripcion && g.descripcion.trim() !== '' && !isNaN(Number(g.monto))
             );
         }
 
         this.dataSource.data = this.cajaClonada.gastos;
-
-        this.gastoForm = this.#fb.group({
-            descripcion: ['', [Validators.required]],
-            // 👈 Se eliminó Validators.min(0.01) para permitir montos negativos
-            monto: [null, [Validators.required]]
-        });
     }
 
     agregarGasto(primerInput?: HTMLInputElement) {
@@ -71,7 +70,6 @@ export class ModalGastosComponent implements OnInit {
         const descripcionLimpia = descripcion ? descripcion.trim() : '';
         const montoNumerico = Number(monto);
 
-        // 👈 Validación ajustada: solo rechazamos si no es un número válido
         if (!descripcionLimpia || isNaN(montoNumerico)) {
             return;
         }
@@ -80,6 +78,14 @@ export class ModalGastosComponent implements OnInit {
             descripcion: descripcionLimpia,
             monto: montoNumerico
         };
+
+        // ✅ Doble verificación de seguridad por si acaso
+        if (!this.cajaClonada) {
+            this.cajaClonada = {} as Caja;
+        }
+        if (!this.cajaClonada.gastos) {
+            this.cajaClonada.gastos = [];
+        }
 
         this.cajaClonada.gastos = [...this.cajaClonada.gastos, nuevoGasto];
         this.dataSource.data = this.cajaClonada.gastos;
@@ -95,5 +101,4 @@ export class ModalGastosComponent implements OnInit {
     cerrarYGuardar() {
         this.dialogRef.close(this.cajaClonada);
     }
-
 }
