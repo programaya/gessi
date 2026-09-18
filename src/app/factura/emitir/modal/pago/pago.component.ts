@@ -167,11 +167,39 @@ export class PagoModalComponent implements OnInit {
     onContinue(): void {
         if (this.payments.length === 0) return;
 
-        // Aquí podrías validar si se permite sobre-pago o no
+        // Crear una copia de los pagos para no modificar el original
+        let finalPayments = this.payments.map(p => ({ ...p }));
+        let finalTotal = this.totalPaid;
+        let finalChange = this.change;
+
+        // Si hay vuelto positivo, descontarlo del efectivo
+        if (this.isOverpaid) {
+            let changeToDeduct = this.change;
+
+            for (let i = finalPayments.length - 1; i >= 0 && changeToDeduct > 0; i--) {
+                if (finalPayments[i].tipo === 'efectivo') {
+                    const payment = finalPayments[i];
+
+                    if (payment.monto <= changeToDeduct) {
+                        changeToDeduct -= payment.monto;
+                        finalPayments.splice(i, 1);
+                    } else {
+                        const originalAmount = payment.monto;
+                        payment.monto -= changeToDeduct;
+                        // Actualizar descripción para reflejar el ajuste
+                        payment.descripcion += ` [Ajuste vuelto: $${changeToDeduct.toFixed(2)}]`;
+                        changeToDeduct = 0;
+                    }
+                }
+            }
+
+            finalTotal = finalPayments.reduce((sum, p) => sum + p.monto, 0);
+        }
+
         this.dialogRef.close({
-            pagos: this.payments,
-            montoTotal: this.totalPaid,
-            cancelado: this.change
+            pagos: finalPayments,
+            montoTotal: finalTotal,
+            cancelado: finalChange
         });
     }
 }

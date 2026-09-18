@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.06.00  18/09/26    caja
 - 19.05.11  10/06/26    sincronizacion factura
 - 19.05.10  23/06/26    ajuste fino de ticket
 - 19.05.09  19/06/26    diseño ticket
