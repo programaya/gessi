@@ -22,6 +22,7 @@ export interface TroncoGeneral extends NodoBase { // Extiende de NodoBase
   tipo: TipoTronco; // o específicamente 'general' si es más preciso: tipo: 'general';
 
   tamanoPapel: 'A4' | 'A5' | 'A6' | 'Letter' | 'Legal';
+  tipoDocumento: 'standard' | 'ticket';
   orientacion: 'normal' | 'apaisada';
   archivo?: string;
   fuente: keyof typeof StandardFonts;

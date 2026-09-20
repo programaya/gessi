@@ -75,9 +75,19 @@
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     Presupuestos
                                 </a>
+
                             </li>
                         </ul>
                     </mat-expansion-panel>
+
+                    <!-- CAJA -->
+                    <a routerLink="/caja/listado" class="sidebar-menu-link" routerLinkActive="active"
+                        [routerLinkActiveOptions]="{exact: true}">
+                        <i class="material-symbols-outlined">
+                            payments
+                        </i>
+                        <span class="title">Caja</span>
+                    </a>
 
                     <!-- STOCK -->
                     <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">

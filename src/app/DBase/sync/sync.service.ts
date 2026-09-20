@@ -1,11 +1,11 @@
-/* 
+/*
 Este servicio permite:
     - Sincronización bidireccional (local ↔ remoto).
     - Resolución automática o manual de conflictos.
     - Soporte multi-sucursales y multi-dispositivo.
     - Manejo robusto de errores y reintentos.
     - Fallback automático si no hay conexión.
-    - Integración con RxJS y Firebase Firestore. 
+    - Integración con RxJS y Firebase Firestore.
 */
 import { Injectable } from '@angular/core';
 import { Observable, of, EMPTY, forkJoin, defer, Subject, Subscription } from 'rxjs';
@@ -259,11 +259,9 @@ export class SyncService {
       lastSyncTime: startTime
     };
 
-    console.log("Resultado ", result)
-
     const collectionRef = this._getCollectionReference(collectionName, options);
 
-    console.log("Referencia firestore", collectionRef)
+    console.log(" Referencia firestore", collectionName)
 
     return forkJoin({
       upload: this._syncFromIndexedDBToFirestore(collectionName, collectionRef, options),
@@ -282,6 +280,15 @@ export class SyncService {
         localStorage.setItem(`lastSync_${collectionName}`, result.lastSyncTime);
       }),
       catchError(error => {
+
+        // 🔥 LOG IMPORTANTE 🔥
+        //        console.error(`❌ Error CRUDO al subir ${item.id}:`, error);
+        console.error(`❌ Mensaje del error:`, error.message); // <-- ESTE ES CLAVE
+        console.error(`❌ Código del error (si existe):`, error.code);
+        console.error(`❌ Detalles del error (si existen):`, error.details);
+        //        console.error(`❌ Payload enviado a Firestore:`, itemToUpload); // <-- Ver qué se envió exactamente
+        // Fin LOG
+
         console.error('❌ Error en sincronización:', error);
         result.errors.push(error.message);
         return of(result);
@@ -294,7 +301,6 @@ export class SyncService {
       })
     );
   }
-
 
 
   // ===================================================================
@@ -742,9 +748,9 @@ export class SyncService {
   /**
    *  Prepara los datos para sincronizacion
    * agregando los datos necesarios
-   * 
+   *
    * @param item datos a los que se le van a agregar los de sincronizacion
-   * @returns 
+   * @returns
    */
   public preparaParaSync<T extends SyncItem>(item: T): T {
 

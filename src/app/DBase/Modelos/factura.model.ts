@@ -82,10 +82,15 @@ export interface Factura extends SyncItem {
   creadoEn: Date,        // fecha de creación en el sistema
   usuarioId: String,       // quién registró la factura
 
-  pagos: Array<{
-    descripcion: string; // Ejemplo: 'efectivo', 'tarjeta', etc.
-    monto: number;
-  }>
+  // Pagos
+  idCaja: string, // ID de la caja donde se registró el pago
+  pagos: Array<
+    {
+      tipo: string; // Ejemplo: 'efectivo', 'tarjeta', etc.
+      descripcion: string; // Ejemplo: 'efectivo', 'tarjeta', etc.
+      monto: number;
+    }
+  >
 }
 
 //Esquema
@@ -117,6 +122,11 @@ export let facturaEsquema = {
     {
       name: 'fechaIndex',
       keypath: 'fecha',
+      options: { unique: false }
+    },
+    {
+      name: 'cajaIndex',
+      keypath: 'idCaja',
       options: { unique: false }
     },
 

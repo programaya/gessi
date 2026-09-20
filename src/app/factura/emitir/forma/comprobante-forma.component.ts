@@ -392,7 +392,7 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
           } else {
             // ❌ Producto no encontrado en BD: notificar y limpiar campo
-            this._alertService.info('Producto no encontrado', undefined, 3000);
+            this._alertService.info('Producto no encontrado', undefined, 5000);
             this.limpiarCampoCodigo();
           }
         },
@@ -403,7 +403,7 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
           console.error('Error buscando producto:', error);
 
           // Notificar al usuario con mensaje genérico y limpiar campo para reintentar
-          this._alertService.info('Producto no encontrado', undefined, 3000);
+          this._alertService.info('Producto no encontrado', undefined, 5000);
           this.limpiarCampoCodigo();
         }
       });
@@ -561,7 +561,7 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
   emitirComprobante(): void {
     if (this._itemsHelper.getItems().length === 0) {
-      this._alertService.info('Debe agregar al menos un item', undefined, 3000);
+      this._alertService.info('Debe agregar al menos un item', undefined, 5000);
       return;
     }
     // Lógica de emisión de comprobante

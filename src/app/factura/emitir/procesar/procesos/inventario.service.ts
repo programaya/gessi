@@ -21,8 +21,6 @@ export class InventarioService {
   #alertaService = inject(DipsAlertaService);
   #tipoService = inject(TipoService);
 
-
-
   constructor(private _productoService: ProductoService) { }
 
   /**
@@ -32,12 +30,8 @@ export class InventarioService {
    */
   async procesarAjusteStock(itemComprobante: ItemComprobante[], esCredito: boolean) {
 
-    console.log("itemComprobante", itemComprobante)
-    console.log("esCredito", esCredito)
-
     // Crear array de observables
     const ajustes$ = itemComprobante.map(item => {
-      console.log("item", item);
 
       return this._productoService.getProductoBySku(item.codSKU).pipe(
         switchMap((producto) => {
@@ -85,7 +79,7 @@ export class InventarioService {
 
           return this.#dbService.update('productos', productoActualizado).pipe(
             tap(() => {
-              console.log(`[Stock] Ajustado ${producto['codSKU']}: ${producto.stock} → ${nuevoStock}`);
+              console.log(`[Stock] Ajustado ${producto['codSKU']}: ${producto['stock']} → ${nuevoStock}`);
             })
           );
         }),

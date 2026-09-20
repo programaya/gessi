@@ -65,7 +65,7 @@ export class SesionService {
 
       } else {
 
-        this.#alertaService.danger('No se obtuvo información del usuario', '', 3000, true);
+        this.#alertaService.danger('No se obtuvo información del usuario', '', 5000, true);
 
         return {
           success: false,
@@ -76,7 +76,7 @@ export class SesionService {
 
     } catch (error: any) {
 
-      this.#alertaService.danger('Error en autenticación', '', 3000, true);
+      this.#alertaService.danger('Error en autenticación', '', 5000, true);
 
       return {
         success: false,
@@ -158,7 +158,7 @@ export class SesionService {
     } catch (e) {
       console.error('Error al guardar usuario en Firestore', e);
 
-      this.#alertaService.danger('No se pudo guardar la sesión', '', 3000, true);
+      this.#alertaService.danger('No se pudo guardar la sesión', '', 5000, true);
       throw new Error('No se pudo guardar la sesión');
     }
 

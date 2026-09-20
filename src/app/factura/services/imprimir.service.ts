@@ -1,10 +1,10 @@
-import { Injectable, OnInit } from '@angular/core';
+import { inject, Injectable, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 // Service
 import { resolverIVA } from '@serv/arca/afip.interfase';
 import { NumerosALetrasService } from '@serv/letras-numero/letras-numero.service'
-
+import { CuentaDatosService } from '@dbTabla/cuenta-datos.service'
 
 // PDF
 import { PdfModalService } from '@serv/pdf/pdf-viewer/pdf-modal.service';
@@ -20,6 +20,9 @@ export class ImprimirComprobanteService {
   private _cuentaDato: any;
   private _datosPDF: any;
 
+  #cuentaDatosService = inject(CuentaDatosService);
+
+  private _esTicket: boolean = false;
 
   constructor(
     private _pdfService: PdfGeneratorService,
@@ -35,9 +38,23 @@ export class ImprimirComprobanteService {
     let filePDF = ''
     let nombrePDF = ''
 
+    this._esTicket = this.#cuentaDatosService.hasFlag(cuenta.datos, 1)
+
     switch (comprobante.docTipo) {
       // Comprobantes A
       case 'FA':
+        if (this._esTicket) {
+          jsonFile = 'pdf/factura/ticketA.json';
+        } else {
+          jsonFile = 'pdf/factura/facturaA.json';
+        }
+
+        nombrePDF = 'Factura A';
+        filePDF = 'facturaA.pdf';
+
+        break;
+
+      case 'CA':
         jsonFile = 'pdf/factura/facturaA.json';
         nombrePDF = 'Factura A';
         filePDF = 'facturaA.pdf';
@@ -55,10 +72,17 @@ export class ImprimirComprobanteService {
 
       // Comprobantes B
       case 'FB':
-        jsonFile = 'pdf/factura/facturaB.json';
+        if (this._esTicket) {
+          jsonFile = 'pdf/factura/ticketB.json';
+        } else {
+          jsonFile = 'pdf/factura/facturaB.json';
+        }
+
         nombrePDF = 'Factura B';
         filePDF = 'facturaB.pdf';
+
         break;
+
       case 'CB':
         jsonFile = 'pdf/factura/notacreditoB.json';
         nombrePDF = 'Nota de Crédito B';
@@ -84,8 +108,6 @@ export class ImprimirComprobanteService {
         console.error('Tipo de comprobante no válido:', comprobante.docTipo);
         return;
     }
-
-    console.log("datos para pdf:", this._datosPDF)
 
     const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)
 

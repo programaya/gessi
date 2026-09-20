@@ -67,7 +67,7 @@ export class SesionInvitadoService {
         // 1 - Analizamos Equipo
         const verificaEquipo = await this._analizaEquipo(result.user, idCuenta, token);
         if (!verificaEquipo) {
-          this.#alertasService.danger('Acceso denegado', '', 3000, true);
+          this.#alertasService.danger('Acceso denegado', '', 5000, true);
 
           return {
             success: false,
@@ -79,7 +79,7 @@ export class SesionInvitadoService {
         // 2 - Analizamos Usuario
         const verificaUsuario = await this._analizaUsuario(result.user, idCuenta, token);
         if (!verificaUsuario) {
-          this.#alertasService.danger('Acceso denegado', '', 3000, true);
+          this.#alertasService.danger('Acceso denegado', '', 5000, true);
           return {
             success: false,
             error: 'Acceso denegado',
@@ -96,7 +96,7 @@ export class SesionInvitadoService {
 
       }
 
-      this.#alertasService.danger('Acceso denegado', '', 3000, true);
+      this.#alertasService.danger('Acceso denegado', '', 5000, true);
       return {
         success: false,
         error: 'Acceso denegado',
@@ -105,7 +105,7 @@ export class SesionInvitadoService {
 
     } catch (error: any) {
       console.error('Error en autenticación:', error);
-      this.#alertasService.danger('Error en autenticación', '', 3000, true);
+      this.#alertasService.danger('Error en autenticación', '', 5000, true);
 
       return {
         success: false,
@@ -166,7 +166,7 @@ export class SesionInvitadoService {
         }
 
       } else {  // Es invitado
-        return true; // ✅ Acceso permitido        
+        return true; // ✅ Acceso permitido
       }
     }
   }
@@ -209,7 +209,7 @@ export class SesionInvitadoService {
 
         // Guarda Usuario
         await this._salvaUsuario(datos)
-        return true; // ✅ Acceso permitido 
+        return true; // ✅ Acceso permitido
       }
 
     } else { // Usuario no existe es un ingreso normal - hay que crearlo
@@ -219,7 +219,7 @@ export class SesionInvitadoService {
       const verificaCuenta = await getDoc(cuentaRef)
 
       if (!verificaCuenta.exists()) {    // Si no existe la cuenta
-        this.#alertasService.danger('La cuenta asociada a este usuario no existe', '', 3000, true);
+        this.#alertasService.danger('La cuenta asociada a este usuario no existe', '', 5000, true);
         return false; // ❌ Acceso denegado
       }
       const datosCuenta = verificaCuenta.data() as Cuentas;
@@ -238,7 +238,7 @@ export class SesionInvitadoService {
         emailCuenta: datosCuenta.email,
         estado: 'Activo',
 
-        // Generales    
+        // Generales
         fechaCreacion: new Date(),
         fechaUltimoIngreso: new Date(),
         // fechaVencimiento: this.sumarDias(new Date(usuario.metadata.creationTime), 30),
@@ -251,7 +251,7 @@ export class SesionInvitadoService {
 
       // Guarda Usuario
       await this._salvaUsuario(datos)
-      return true; // ✅ Acceso permitido 
+      return true; // ✅ Acceso permitido
     }
 
   }
@@ -276,14 +276,14 @@ export class SesionInvitadoService {
 
     await setDoc(this._equipoRef, actualizaEquipo);
 
-    // Actualiza datos en servicio y local  
+    // Actualiza datos en servicio y local
     this._usuarioService.setUsuario(usuario) // salva usuario nuevo
     this._actualizaLocal(usuario)
   }
 
   private _actualizaLocal(datos: any) {
 
-    //* 1 se verifica que si ha usado antes en este dipositivo    
+    //* 1 se verifica que si ha usado antes en este dipositivo
     const item = this._local.getItem<Local>('gessi')
 
     if (item == null) {  // dispositivo nuevo
@@ -323,4 +323,4 @@ export class SesionInvitadoService {
   }
 
 
-}  
+}

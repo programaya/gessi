@@ -30,6 +30,9 @@ import { SyncService } from '@dbSync/sync.service'
 
 import { ResultadoPago, Pagos } from '../modal/pago/pago.model'
 import { PagoModalService } from '../modal/pago/pago-modal.service';
+import { CajaService } from '@base/src/app/DBase/indexedDB/caja.service';
+import { AsientoCajaService } from './procesos/asiento-caja.service';
+import { FacturaService } from '@base/src/app/DBase/indexedDB/factura.service';
 
 
 @Component({
@@ -70,6 +73,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   #dbService = inject(NgxIndexedDBService);
   #alertaService = inject(DipsAlertaService);
   #pagoModalService = inject(PagoModalService);
+  #cajaService = inject(CajaService);
+  #asientoCajaService = inject(AsientoCajaService);
 
   constructor(
     public themeService: CustomizerSettingsService,
@@ -88,6 +93,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     this.subscription.add(
       this._comprobanteEstadoService.getComprobanteObservable().subscribe(comprobante => {
         this.datosComprobante = comprobante;
+        this.datosComprobante.idCaja = null
       })
     );
 
@@ -123,17 +129,13 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       // Espera a que el usuario interactúe con el modal
       const resultado: ResultadoPago = await this.#pagoModalService.abrirModal(montoTotal);
 
-      console.log('Resultado del modal de pago:', resultado);
-
       if (!resultado.cancelado && resultado.pagos.length > 0) {
-        console.log('Pagos recibidos:', resultado.pagos);
-        console.log('Monto total pagado:', resultado.montoTotal);
-        console.log('cancelado:', resultado.cancelado);
 
         let pagos: Pagos[] = [];
 
         resultado.pagos.forEach(pago => {
           const nuevoPago: Pagos = {
+            tipo: pago.tipo,
             descripcion: pago.descripcion,
             monto: pago.monto
           };
@@ -142,11 +144,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
         });
 
-        console.log('antes de setear pagos', this._comprobanteEstadoService.getComprobanteActual());
-
         this._comprobanteEstadoService.setPagos(pagos); // asienta pagos
-
-        console.log('después de setear pagos', this._comprobanteEstadoService.getComprobanteActual());
 
       } else {
         // Volver a la pantalla anterior o manejar cancelación
@@ -212,8 +210,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const fechaStr = fechaActual.toISOString().split('T')[0].replace(/-/g, '');
 
       const { fchServDesde, fchServHasta, fchVtoPago } = this._fechasServicio();
-
-
 
       // 5. Construir objeto FacturaElectronica
       this.facturaARCA = {
@@ -369,14 +365,17 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       this.datosComprobante.usuarioId = ""
 
       const facturaGuardada = await lastValueFrom(
-        this.#dbService.add('factura', this.datosComprobante)
+        await this.#dbService.add('factura', this.datosComprobante)
+
       );
+
+      console.log('[Factura] Guardada en IndexedDB con ID:', facturaGuardada);
 
       // ✅ Procesa Factura
       await this._procesarFactura(facturaGuardada);
 
     } catch (qrError) {
-      this.#alertaService.danger('Error al generar QR Comprobante', '', 3000, true);
+      this.#alertaService.danger('Error al generar QR Comprobante', '', 5000, true);
       throw qrError;
 
     } finally {
@@ -403,7 +402,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
     } else {
       // otros Comprobantes: salir del flujo de emision
-      this._alertService.success('Salir', 'check', 3000)
+      this._alertService.success('Salir', 'check', 5000)
     }
 
   }
@@ -659,13 +658,26 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
   private async _procesarFactura(facturaGuardada: any) {
 
-    console.log("facturaGuardada", facturaGuardada)
-
     const esCredito = this.tipoProceso === 'C' ? true : false;
 
     //* 1. Ajustar Stock Items
     await this._inventarioService.procesarAjusteStock(facturaGuardada.items, esCredito)
 
+    //* 2. Asiento de caja
+    const idCaja = await this.#asientoCajaService.procesarCaja(facturaGuardada.pagos, facturaGuardada.puntoVenta);
+
+    facturaGuardada.idCaja = idCaja; // Guardar idCaja en datosComprobante para referencia futura
+
+    await lastValueFrom(
+      this.#dbService.update('factura', facturaGuardada)
+    );
+
+    //* 3. Asiento de Cta. Cte.
+
+    //* 4. Asiento de IVA
+
+    //? colocar aca la sincronizacion
+    this.#syncService.notificarCambio();  // Notificación de cambio para iniciar sincronización
   }
 
 }

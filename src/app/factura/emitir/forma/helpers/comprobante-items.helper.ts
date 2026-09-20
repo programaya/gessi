@@ -127,14 +127,14 @@ export class ComprobanteItemsHelper {
     validarFormulario(form: FormGroup): boolean {
         // Validación 1: Formulario inválido según Angular Validators
         if (form.invalid) {
-            this._alertaService.info('Formulario inválido', undefined, 3000);
+            this._alertaService.info('Formulario inválido', undefined, 5000);
             return false;
         }
 
         // Validación 2: Cantidad y precio deben ser mayores a cero
         const { cantidad, unitario } = form.value;
         if (cantidad <= 0 || unitario <= 0) {
-            this._alertaService.info('Cantidad y precio deben ser mayores a cero', undefined, 3000);
+            this._alertaService.info('Cantidad y precio deben ser mayores a cero', undefined, 5000);
             return false;
         }
 
@@ -167,7 +167,7 @@ export class ComprobanteItemsHelper {
 
         // No permitir agregar si estamos en modo edición
         if (this.estado.isEditing) {
-            this._alertaService.info('Primero termine de editar el item actual', undefined, 3000);
+            this._alertaService.info('Primero termine de editar el item actual', undefined, 5000);
             return false;
         }
 
@@ -228,7 +228,7 @@ export class ComprobanteItemsHelper {
 
         // Validar que estemos en modo edición
         if (!this.estado.isEditing || this.estado.editingIndex === null) {
-            this._alertaService.info('No hay ningún item en edición', undefined, 3000);
+            this._alertaService.info('No hay ningún item en edición', undefined, 5000);
             return false;
         }
 
@@ -244,7 +244,7 @@ export class ComprobanteItemsHelper {
         // Obtener el item original para preservar sus propiedades
         const itemsOriginales = this._itemsService.getItemsArray();
         if (this.estado.editingIndex >= itemsOriginales.length) {
-            this._alertaService.info('Error: índice de item inválido', undefined, 3000);
+            this._alertaService.info('Error: índice de item inválido', undefined, 5000);
             return false;
         }
 

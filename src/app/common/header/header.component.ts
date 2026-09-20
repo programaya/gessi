@@ -233,6 +233,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // ====================================================
 
     private _lanzaSync() {
+
         if (this.cuentaDatos?.plan?.permisos !== undefined &&
             this._permisoService.tienePermiso(this.cuentaDatos.plan.permisos, 16)) {
 
@@ -324,6 +325,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
      */
     private _syncTodasColecciones(): Observable<{ results: SyncResult[], errors: string[] }> {
 
+        console.log("+++++++++++++++++++++++++++++++++++++++ sincro")
         const observables = SYNC_COLLECTIONS.map(config =>
 
             this._syncService.performFullSync(config.name, config.options)//.pipe(

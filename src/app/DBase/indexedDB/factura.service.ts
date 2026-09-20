@@ -22,17 +22,17 @@ export class FacturaService {
 
     // Usando el tipo genérico <Factura> en getAll()
     getAllFacturas(): Observable<Factura[]> {
-        return from(this._dbService.getAll<Factura>('facturas'));
+        return from(this._dbService.getAll<Factura>('factura'));
     }
 
     //Usando el tipo genérico <Factura> en getByKey()
     getFacturaById(id: string): Observable<Factura> {
-        return from(this._dbService.getByKey<Factura>('facturas', id));
+        return from(this._dbService.getByKey<Factura>('factura', id));
     }
 
     // Nuevo método: Buscar factura por numero
     getFacturaByNumero(numero: number): Observable<Factura | undefined> {
-        return from(this._dbService.getAllByIndex<Factura>('facturas', 'numeroIndex', IDBKeyRange.only(numero)))
+        return from(this._dbService.getAllByIndex<Factura>('factura', 'numeroIndex', IDBKeyRange.only(numero)))
             .pipe(
                 map(result => result && result.length > 0 ? result[0] : undefined)
             );
@@ -40,7 +40,7 @@ export class FacturaService {
 
     // Nuevo método: Buscar factura por CUIT
     getFacturaByCuit(cuit: string): Observable<Factura | undefined> {
-        return from(this._dbService.getAllByIndex<Factura>('facturas', 'cuitIndex', IDBKeyRange.only(cuit)))
+        return from(this._dbService.getAllByIndex<Factura>('factura', 'cuitIndex', IDBKeyRange.only(cuit)))
             .pipe(
                 map(result => result && result.length > 0 ? result[0] : undefined)
             );
@@ -48,22 +48,22 @@ export class FacturaService {
 
     // Usando el tipo genérico <Factura> en getAllByIndex() para nombre
     getFacturaByNombre(nombre: string): Observable<Factura[]> {
-        return from(this._dbService.getAllByIndex<Factura>('facturas', 'nombreIndex', IDBKeyRange.only(nombre)));
+        return from(this._dbService.getAllByIndex<Factura>('factura', 'nombreIndex', IDBKeyRange.only(nombre)));
     }
 
     // Usando el tipo genérico <Factura> en getAllByIndex() para fecha
     getFacturaByFecha(fecha: Date): Observable<Factura[]> {
-        return from(this._dbService.getAllByIndex<Factura>('facturas', 'fechaIndex', IDBKeyRange.only(fecha)));
+        return from(this._dbService.getAllByIndex<Factura>('factura', 'fechaIndex', IDBKeyRange.only(fecha)));
     }
 
     // Ejemplo de cómo los métodos add/update también se benefician del genérico
     async updateFactura(factura: Factura): Promise<any> {
-        return await this._dbService.update<Factura>('facturas', factura);
+        return await this._dbService.update<Factura>('factura', factura);
     }
 
     async addFactura(factura: Factura): Promise<any> {
         console.log("add", factura);
-        const res = await this._dbService.add<Factura>('facturas', factura);
+        const res = await this._dbService.add<Factura>('factura', factura);
         console.log("respuesta", res);
     }
 

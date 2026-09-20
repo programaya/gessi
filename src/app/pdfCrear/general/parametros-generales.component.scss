@@ -22,6 +22,15 @@
         margin-bottom: 0;
       }
     }
+
+    .ticket-hint {
+      color: #1976d2;
+      font-size: 12px;
+      font-style: italic;
+      margin-top: -8px;
+      margin-bottom: 16px;
+      display: block;
+    }
   }
 
   .form-actions {
@@ -45,10 +54,31 @@
         border-bottom-color: #444;
         color: #bbb;
       }
+
+      .ticket-hint {
+        color: #64b5f6;
+      }
     }
 
     .form-actions {
       border-top-color: #444;
     }
   }
+}
+
+.alert-info {
+  background-color: #e3f2fd;
+  border-left: 4px solid #2196f3;
+  padding: 12px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  color: #0d47a1;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.component-dark-theme .alert-info {
+  background-color: #1e3a5f;
+  border-left-color: #64b5f6;
+  color: #e3f2fd;
 }

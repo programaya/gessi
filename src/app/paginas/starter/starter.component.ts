@@ -5,9 +5,6 @@ import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 
-//Db
-//import { IndexedDbService } from '../DBase/indexedDB/stock/stock.indexedDb.service';
-
 @Component({
     selector: 'app-starter',
     imports: [
@@ -22,14 +19,11 @@ import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 export class StarterComponent {
 
     private _dipsUsuarioService = inject(DipsUsuarioService);
+    private _tourService = inject(TourService);
+
     usuario: any
 
-    constructor(
-        private _tourService: TourService
-
-        // private _dipsUsuarioService: DipsUsuarioService,
-        //       private indexedDbService: IndexedDbService
-    ) {
+    constructor() {
         this.usuario = this._dipsUsuarioService.getUsuario;
         console.log('Usuario en starter: ', this.usuario.nombre);
 
@@ -46,3 +40,4 @@ export class StarterComponent {
     }
 
 }
+
