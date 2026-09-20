@@ -14,11 +14,16 @@ import { Caja } from '@dbTabla/caja.model';
 import { firstValueFrom } from 'rxjs';
 import { CajaGestorService } from './service/gestor-caja.service';
 
+// Tour
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
+
+
 @Component({
     selector: 'app-caja-listado',
     imports: [
         GraficoCajaComponent, BotonCajaComponent, ArqueosListComponent,
-        TotalEfectivoComponent, TotalGastosComponent, TotalVentasComponent
+        TotalEfectivoComponent, TotalGastosComponent, TotalVentasComponent,
+        NgxWebTourModule
     ],
     templateUrl: './caja-listado.component.html',
     styleUrls: ['./caja-listado.component.scss']

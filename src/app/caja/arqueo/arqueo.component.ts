@@ -24,13 +24,17 @@ import { IdGeneratorService } from '@serv/uid/id-generador.service';
 import { CajaGestorService } from '../listado/service/gestor-caja.service';
 import { DipsDialogoService } from '@serv/dialogo/dips-dialog.service'
 
+// Tour
+import { NgxWebTourModule } from '@abbasmgz/ngx-web-tour';
+
 @Component({
     selector: 'app-arqueo',
     imports: [
         MatDialogModule, MatButtonModule, NgIf,
         TotalEfectivoComponent, TotalDebitoComponent, TotalCreditoComponent,
         TotalBilleteraComponent, TotalChequeComponent, TotalTransferenciaComponent,
-        TotalCtacteComponent, TotalGastoComponent, MontoInicialComponent, MontoArqueoComponent
+        TotalCtacteComponent, TotalGastoComponent, MontoInicialComponent, MontoArqueoComponent,
+        NgxWebTourModule
     ],
     templateUrl: './arqueo.component.html',
     styleUrls: ['./arqueo.component.scss']
