@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.06.01  20/09/26    Tour de caja
 - 19.06.00  18/09/26    caja
 - 19.05.11  10/06/26    sincronizacion factura
 - 19.05.10  23/06/26    ajuste fino de ticket
