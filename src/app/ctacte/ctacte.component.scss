@@ -1,0 +1,74 @@
+// Replica los selectores de clientes-list; los colores, fuentes y superficies
+// provienen del tema global Daxa, sin introducir una paleta paralela.
+.mat-mdc-card {
+  &.daxa-card {
+    &.products-list-card {
+      .mat-mdc-card-header {
+        .search-box { width: 300px; }
+      }
+      .mat-mdc-card-content {
+        margin: { left: -20px; right: -20px; }
+        .products-list-table {
+          .mat-mdc-table {
+            .mat-mdc-header-cell, .mat-mdc-cell {
+              &:first-child { padding-right: 0; }
+              &:last-child { text-align: right; }
+            }
+            .info a { cursor: pointer; }
+            .fila-seleccionada { background-color: var(--hoverColor); }
+            .mat-mdc-row { cursor: pointer; }
+          }
+        }
+      }
+    }
+  }
+}
+.ctacte-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 25px;
+  > .mat-mdc-card { min-width: 0; }
+}
+.ctacte-resumen { margin-top: 25px; }
+@media only screen and (max-width: 991px) {
+  .ctacte-layout { grid-template-columns: 1fr; }
+}
+@media only screen and (max-width: 767px) {
+  .mat-mdc-card.daxa-card.products-list-card .mat-mdc-card-header .search-box { width: 100%; }
+  .ctacte-layout { gap: 0; }
+}
+
+// Controles dentro del encabezado del listado, como en clientes-list.
+.mat-mdc-card.daxa-card.products-list-card .mat-mdc-card-header.ctacte-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  .ctacte-list-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+  .search-box { width: 260px; }
+  .ctacte-filter-label { white-space: nowrap; }
+  .ctacte-filter {
+    min-height: 40px;
+    padding: 7px 32px 7px 12px;
+    border: 1px solid #d5d9e2;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #333;
+    font: inherit;
+    cursor: pointer;
+  }
+}
+@media only screen and (max-width: 767px) {
+  .mat-mdc-card.daxa-card.products-list-card .mat-mdc-card-header.ctacte-list-header {
+    align-items: stretch;
+    .ctacte-list-tools { width: 100%; }
+    .search-box { width: 100%; }
+  }
+}

@@ -20,7 +20,7 @@ export interface Cliente extends SyncItem {
   pais: string;         // País
   tel: string;          // Teléfono
   noIngBruto: string;   // Número de inscripción en ingresos brutos
-  datos: number;        // Campo para flags de configuración
+  datos: number;        // Campo para flags de Datos adicionales
   categoria?: 'Consumidor Final' | 'Minorista' | 'Mayorista' | 'Distribuidor';   // Campo opcional
   etiquetas?: string[]; // Campo opcional
   fechaCreacion: string; // Fecha de creación (ISO 8601)
@@ -33,6 +33,7 @@ export interface Cliente extends SyncItem {
   diasCredito: number;    // Días de crédito
   condicionPago: 'contado' | 'credito' | 'otro'; // Condición de pago
   descuento: number;      // Descuento por defecto
+  saldo: number;         // Saldo actual del cliente
 
   // Estado
   activo: boolean;        // Indica si el cliente está activo

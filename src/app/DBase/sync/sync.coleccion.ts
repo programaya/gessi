@@ -26,5 +26,12 @@ export const SYNC_COLLECTIONS = [
       isGlobal: true,
       rol: 'admin'
     }
+  },
+  {
+    name: 'ctacte_pagos',
+    options: {
+      isGlobal: true,
+      rol: 'admin'
+    }
   }
 ];

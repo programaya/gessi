@@ -16,8 +16,12 @@ import { StockPageComponent } from './stock/stock-page.component';
 import { ProductosListComponent } from './stock/productos-list/productos-list.component';
 import { ProductosFormComponent } from './stock/productos-form/productos-form.component';
 
+// CtaCte
+import { CtaCteClienteComponent } from './ctacte/cliente/ctacte-cliente.component';
+import { CtaCteDashboardComponent } from './ctacte/dashboard/ctacte-dashboard.component';
+import { CtacteComponent } from './ctacte/ctacte.component'
+
 // Clientes
-import { ClientesPageComponent } from './clientes/clientes-page.component';
 import { ClientesListComponent } from './clientes/clientes-list/clientes-list.component';
 import { ClientesFormComponent } from './clientes/clientes-form/clientes-form.component';
 
@@ -99,12 +103,22 @@ export const routes: Routes = [
     // Clientes
     {
         path: 'clientes',
-        component: ClientesPageComponent,
         canActivate: [SesionGuard],
         children: [
             { path: 'listado', component: ClientesListComponent },
             { path: 'edita-cliente/:id', component: ClientesFormComponent },
 
+        ]
+    },
+
+    // CtaCte
+    {
+        path: 'ctacte',
+        canActivate: [SesionGuard],
+        children: [
+            { path: 'listado', component: CtaCteClienteComponent },
+            { path: 'dashboard', component: CtaCteDashboardComponent },
+            { path: 'ctacte', component: CtacteComponent }
         ]
     },
 
