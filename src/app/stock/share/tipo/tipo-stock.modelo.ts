@@ -1,46 +1,32 @@
+/** GESSI-DEV-001: compatibilidad pública de Stock. Máscaras compartidas en common/flags. */
 // src/app/path/to/modelo/tipo-stock.modelo.ts
 
 // flags Tipo Producto
-export const FlagsTipoProducto = {
-  gestionaStock:        1 << 0,  // 1
-  esServicio:           1 << 1,  // 2
-  esFabricado:          1 << 2,  // 4
-  esMateriaPrima:       1 << 3,  // 8 
-  inactivo:             1 << 4,  // 16  
-  eanBalanza:           1 << 5,  // 32
-  balanzaUnid:          1 << 6,  // 64
-  pesoGr:               1 << 7,  // 128
-  enDolares:            1 << 8,  // 256
-  mayorista:            1 << 9,  // 512
-  actualizaPrecio:      1 << 10, // 1024
-  stockNegativo:        1 << 11, // 2048
+import { FlagsTipoProducto } from '@comun/flags/flags-producto';
+import { FlagsUtils } from '@comun/flags/flags.utils';
+export { FlagsTipoProducto } from '@comun/flags/flags-producto';
 
-
-  // requiereVencimiento:  1 << 12, // 4096 
-  // esDigital:            1 << 13, // 8192
-} as const;
-
-// DATOS TIPO 
+// DATOS TIPO
 export interface DatosTipoProducto {
-  gestionaStock:        boolean
-  esServicio:           boolean
-  esFabricado:          boolean
-  esMateriaPrima:       boolean
-  inactivo:             boolean
-  eanBalanza:           boolean
-  balanzaUnid:          boolean
-  pesoGr:               boolean
-  enDolares:            boolean
-  mayorista:            boolean 
-  actualizaPrecio:      boolean
-  stockNegativo:        boolean
+  gestionaStock: boolean
+  esServicio: boolean
+  esFabricado: boolean
+  esMateriaPrima: boolean
+  inactivo: boolean
+  eanBalanza: boolean
+  balanzaUnid: boolean
+  pesoGr: boolean
+  enDolares: boolean
+  mayorista: boolean
+  actualizaPrecio: boolean
+  stockNegativo: boolean
 
 }
-  
+
 
 // Tipo para las claves de los flags
 export type FlagTipoProductoKey = keyof typeof FlagsTipoProducto;
-  
+
 // Tipo para el valor numérico de los flags
 export type FlagsTipoProductoValue = typeof FlagsTipoProducto[keyof typeof FlagsTipoProducto];
 
@@ -93,7 +79,7 @@ export class TipoProductoUtils {
     let result = 0;
     for (const [key, isActive] of Object.entries(datosObj)) {
       const flagKey = key as FlagTipoProductoKey;
-      
+
       if (isActive && FlagsTipoProducto[flagKey] !== undefined) {
         result |= FlagsTipoProducto[flagKey];
       }
@@ -106,6 +92,6 @@ export class TipoProductoUtils {
    * Verifica si un valor de datosTipo tiene activo un flag específico
    */
   static estaActivo(datoNumber: number, dato: FlagsTipoProductoValue): boolean {
-    return (datoNumber & dato) !== 0;
+    return FlagsUtils.tiene(datoNumber, dato);
   }
 }

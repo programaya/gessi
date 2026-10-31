@@ -1,3 +1,8 @@
+/** GESSI-DEV-001: Modelo persistido de Clientes.
+ * saldo es contable: NO modificar desde formularios generales.
+ * datos almacena flags independientes de activo.
+ * No se altera el esquema IndexedDB: saldo no requiere índice.
+ */
 // app/DBase/Modelos/cliente.model.ts
 import { SyncItem, EsquemaSyncVersion, EsquemaSyncPendiente, EsquemaSyncConflicto, EsquemaSyncBranch } from '@dbSync/sync.interface'
 
@@ -108,6 +113,7 @@ export class Clientes implements Cliente {
   diasCredito: number;
   condicionPago: 'contado' | 'credito' | 'otro';
   descuento: number;
+  saldo: number; // Saldo persistido: solo movimientos de cuenta corriente lo modifican.
 
   // Estado
   activo: boolean;
@@ -154,6 +160,8 @@ export class Clientes implements Cliente {
     this.diasCredito = dato.diasCredito || 0;
     this.condicionPago = dato.condicionPago || 'contado';
     this.descuento = dato.descuento || 0;
+    // Compatibilidad con clientes anteriores a la incorporación del saldo.
+    this.saldo = Number.isFinite(Number(dato.saldo)) ? Math.round(Number(dato.saldo) * 100) / 100 : 0;
 
     // Estado
     this.activo = dato.activo !== undefined ? dato.activo : true;
