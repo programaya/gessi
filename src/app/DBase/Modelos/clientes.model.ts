@@ -1,3 +1,8 @@
+/** GESSI-DEV-001: Modelo persistido de Clientes.
+ * saldo es contable: NO modificar desde formularios generales.
+ * datos almacena flags independientes de activo.
+ * No se altera el esquema IndexedDB: saldo no requiere índice.
+ */
 // app/DBase/Modelos/cliente.model.ts
 import { SyncItem, EsquemaSyncVersion, EsquemaSyncPendiente, EsquemaSyncConflicto, EsquemaSyncBranch } from '@dbSync/sync.interface'
 
@@ -20,7 +25,7 @@ export interface Cliente extends SyncItem {
   pais: string;         // País
   tel: string;          // Teléfono
   noIngBruto: string;   // Número de inscripción en ingresos brutos
-  datos: number;        // Campo para flags de configuración
+  datos: number;        // Campo para flags de Datos adicionales
   categoria?: 'Consumidor Final' | 'Minorista' | 'Mayorista' | 'Distribuidor';   // Campo opcional
   etiquetas?: string[]; // Campo opcional
   fechaCreacion: string; // Fecha de creación (ISO 8601)
@@ -33,6 +38,7 @@ export interface Cliente extends SyncItem {
   diasCredito: number;    // Días de crédito
   condicionPago: 'contado' | 'credito' | 'otro'; // Condición de pago
   descuento: number;      // Descuento por defecto
+  saldo: number;         // Saldo actual del cliente
 
   // Estado
   activo: boolean;        // Indica si el cliente está activo
@@ -107,6 +113,7 @@ export class Clientes implements Cliente {
   diasCredito: number;
   condicionPago: 'contado' | 'credito' | 'otro';
   descuento: number;
+  saldo: number; // Saldo persistido: solo movimientos de cuenta corriente lo modifican.
 
   // Estado
   activo: boolean;
@@ -153,6 +160,8 @@ export class Clientes implements Cliente {
     this.diasCredito = dato.diasCredito || 0;
     this.condicionPago = dato.condicionPago || 'contado';
     this.descuento = dato.descuento || 0;
+    // Compatibilidad con clientes anteriores a la incorporación del saldo.
+    this.saldo = Number.isFinite(Number(dato.saldo)) ? Math.round(Number(dato.saldo) * 100) / 100 : 0;
 
     // Estado
     this.activo = dato.activo !== undefined ? dato.activo : true;

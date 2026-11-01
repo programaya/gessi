@@ -1,11 +1,13 @@
-import { ApplicationConfig, 
-         provideZoneChangeDetection, 
-         isDevMode, 
-         InjectionToken,
-         APP_INITIALIZER, 
-         importProvidersFrom, 
-         inject } from '@angular/core';
-         
+import {
+  ApplicationConfig,
+  provideZoneChangeDetection,
+  isDevMode,
+  InjectionToken,
+  APP_INITIALIZER,
+  importProvidersFrom,
+  inject
+} from '@angular/core';
+
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -48,52 +50,52 @@ const SERVER_INDEXED_DB = new InjectionToken<IDBFactory>('Server Indexed Db');
 // ---------------------------------------------------
 
 export const appConfig: ApplicationConfig = {
-    providers: [
-      provideZoneChangeDetection({ eventCoalescing: true }), 
-      provideRouter(routes), 
-      provideClientHydration(), 
-      provideAnimationsAsync(), 
-      provideFirebaseApp(() => initializeApp(
-        environment.firebase
-      )), 
-      provideAuth(() => getAuth()), 
-      provideFirestore(() => getFirestore()), 
-      provideDatabase(() => getDatabase()), 
-      provideMessaging(() => getMessaging()), 
-      provideStorage(() => getStorage()), 
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes),
+    provideClientHydration(),
+    provideAnimationsAsync(),
+    provideFirebaseApp(() => initializeApp(
+      environment.firebase
+    )),
+    provideAuth(() => getAuth()),
+    provideFirestore(() => getFirestore()),
+    provideDatabase(() => getDatabase()),
+    provideMessaging(() => getMessaging()),
+    provideStorage(() => getStorage()),
 
-      // functions
-      provideFunctions(() => getFunctions()),
+    // functions
+    provideFunctions(() => getFunctions()),
 
-      // Service Worker
-      provideServiceWorker('ngsw-worker.js', {
+    // Service Worker
+    provideServiceWorker('ngsw-worker.js', {
 
-        enabled: !isDevMode(),
-            registrationStrategy: 'registerWhenStable:30000'
-          }),
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000'
+    }),
 
-      provideHttpClient(),
+    provideHttpClient(),
 
-      importProvidersFrom(NgxWebTourModule),
+    importProvidersFrom(NgxWebTourModule),
 
-      // IndexedDB
-      provideIndexedDb(DB_CONFIG),
+    // IndexedDB
+    provideIndexedDb(DB_CONFIG),
 
-      // Paginador en español
-      { provide: MatPaginatorIntl, useClass: MatPaginatorIntlService },
+    // Paginador en español
+    { provide: MatPaginatorIntl, useClass: MatPaginatorIntlService },
 
-      { provide: MAT_DATE_LOCALE, useValue: 'es-AR' },
+    { provide: MAT_DATE_LOCALE, useValue: 'es-AR' },
 
-      //todo ver migracion mas adelante
-      // Inicialización del servicio de migración
-      // {
-      //   provide: APP_INITIALIZER,
-      //   useValue: () => {
-      //     const migrationService = inject(IndexedDbService);
-      //     return migrationService.initializeApp();
-      //   },
-      //   multi: true
-      // }
+    //todo ver migracion mas adelante
+    // Inicialización del servicio de migración
+    // {
+    //   provide: APP_INITIALIZER,
+    //   useValue: () => {
+    //     const migrationService = inject(IndexedDbService);
+    //     return migrationService.initializeApp();
+    //   },
+    //   multi: true
+    // }
 
-    ]
+  ]
 };

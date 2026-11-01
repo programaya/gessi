@@ -1,0 +1,52 @@
+:host { display: block; }
+mat-card-content { padding-top: 20px; }
+
+.ctacte-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+}
+
+.ctacte-estado,
+.ctacte-credito {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    min-width: 0;
+}
+
+.ctacte-saldo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 20px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    color: var(--daxaColor);
+}
+
+.ctacte-saldo-label { font-weight: 600; }
+.ctacte-saldo-valor {
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+[role='alert'] { color: var(--dangerColor); }
+
+@media (max-width: 767px) {
+    .ctacte-columnas { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+
+
+.ctacte-campo { width: 100%; max-width: 280px; }
+.ctacte-saldo-decimales {
+    font-size: 0.5em;
+    vertical-align: super;
+    position: static;
+    line-height: 0;
+}

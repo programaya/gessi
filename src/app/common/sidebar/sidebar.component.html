@@ -141,6 +141,41 @@
                         </ul>
                     </mat-expansion-panel>
 
+                    <!-- CTACTE -->
+                    <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = true">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                <i class="material-symbols-outlined">
+                                    shopping_cart
+                                </i>
+                                <span class="title">
+                                    Cuenta Corriente
+                                </span>
+                            </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <ul class="sidebar-sub-menu">
+
+                            <li class="sidemenu-item">
+                                <a routerLink="/ctacte/listado" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link  link-destacado">
+                                    listado
+                                </a>
+                            </li>
+                            <li class="sidemenu-item">
+                                <a routerLink="/ctacte/dashboard" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    dashboard
+                                </a>
+                            </li>
+                            <li class="sidemenu-item">
+                                <a routerLink="/ctacte/ctacte" routerLinkActive="active"
+                                    [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
+                                    CtaCte
+                                </a>
+                            </li>
+                        </ul>
+                    </mat-expansion-panel>
+
                     <a *ngIf="!enProduccion" routerLink="/pdf-crear" class="sidebar-menu-link" routerLinkActive="active"
                         [routerLinkActiveOptions]="{exact: true}">
                         <i class="material-symbols-outlined">

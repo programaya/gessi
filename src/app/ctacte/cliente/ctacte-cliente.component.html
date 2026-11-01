@@ -1,0 +1,34 @@
+<div class="breadcrumb-card mb-25 d-flex justify-content-between align-items-center">
+  <h5 class="mb-0">Cuenta corriente · {{ resumen()?.cliente?.nombre || 'Cliente' }}</h5>
+  <button mat-stroked-button (click)="recargar()" [disabled]="cargando()"><mat-icon>refresh</mat-icon> Actualizar</button>
+</div>
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+@if (exito()) { <div class="alert alert-success" role="status">{{ exito() }}</div> }
+@if (resumen(); as r) {
+  <div class="kpis">
+    <mat-card class="daxa-card"><mat-card-content><span>Saldo deudor</span><strong>{{ r.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
+    <mat-card class="daxa-card"><mat-card-content><span>Facturado a crédito</span><strong>{{ r.facturado | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
+    <mat-card class="daxa-card"><mat-card-content><span>Pagos recibidos</span><strong>{{ r.cobrado | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
+    <mat-card class="daxa-card"><mat-card-content><span>Crédito disponible</span><strong>{{ r.disponible | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
+  </div>
+  <mat-card class="daxa-card mb-25"><mat-card-header><mat-card-title>Registrar pago</mat-card-title></mat-card-header>
+    <mat-card-content><form [formGroup]="form" (ngSubmit)="registrar()" class="pago-form">
+      <mat-form-field appearance="outline"><mat-label>Monto</mat-label><input matInput type="number" min="0.01" step="0.01" formControlName="monto"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Medio</mat-label><mat-select formControlName="medio"><mat-option value="efectivo">Efectivo</mat-option><mat-option value="transferencia">Transferencia</mat-option><mat-option value="tarjeta">Tarjeta</mat-option><mat-option value="cheque">Cheque</mat-option><mat-option value="otro">Otro</mat-option></mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Referencia</mat-label><input matInput formControlName="referencia"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Observaciones</mat-label><input matInput formControlName="observaciones"></mat-form-field>
+      <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || guardando() || r.saldo <= 0">{{ guardando() ? 'Guardando...' : 'Registrar pago' }}</button>
+    </form></mat-card-content>
+  </mat-card>
+  <mat-card class="daxa-card"><mat-card-header><mat-card-title>Movimientos</mat-card-title></mat-card-header><mat-card-content>
+    <div class="table-wrap"><table mat-table [dataSource]="movimientos()" class="w-100">
+      <ng-container matColumnDef="fecha"><th mat-header-cell *matHeaderCellDef>Fecha</th><td mat-cell *matCellDef="let m">{{ m.fecha | date:'dd/MM/yyyy HH:mm' }}</td></ng-container>
+      <ng-container matColumnDef="concepto"><th mat-header-cell *matHeaderCellDef>Concepto</th><td mat-cell *matCellDef="let m">{{ m.concepto }}</td></ng-container>
+      <ng-container matColumnDef="debe"><th mat-header-cell *matHeaderCellDef>Debe</th><td mat-cell *matCellDef="let m">{{ m.debe ? (m.debe | currency:'ARS':'symbol':'1.2-2':'es-AR') : '—' }}</td></ng-container>
+      <ng-container matColumnDef="haber"><th mat-header-cell *matHeaderCellDef>Haber</th><td mat-cell *matCellDef="let m">{{ m.haber ? (m.haber | currency:'ARS':'symbol':'1.2-2':'es-AR') : '—' }}</td></ng-container>
+      <ng-container matColumnDef="saldo"><th mat-header-cell *matHeaderCellDef>Saldo</th><td mat-cell *matCellDef="let m">{{ m.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td></ng-container>
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr><tr mat-row *matRowDef="let row; columns: columnas"></tr>
+    </table></div>
+    @if (!movimientos().length) { <p class="empty">Sin movimientos registrados.</p> }
+  </mat-card-content></mat-card>
+} @else if (cargando()) { <p>Cargando cuenta corriente...</p> }

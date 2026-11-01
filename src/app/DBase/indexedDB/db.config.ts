@@ -7,6 +7,7 @@ import { productoEsquema } from '@dbTabla/producto.model'
 import { clienteEsquema } from '@dbTabla/clientes.model'
 import { facturaEsquema } from '@dbTabla/factura.model'
 import { cajaEsquema } from '@dbTabla/caja.model'
+import { ctacteEsquema } from '@base/src/app/DBase/Modelos/ctacte.model'
 
 // Extendemos DBConfig para que acepte la propiedad requerida por ngx-indexed-db
 export const DB_CONFIG: DBConfig & { migrationFactory?: Function } = {
@@ -18,6 +19,7 @@ export const DB_CONFIG: DBConfig & { migrationFactory?: Function } = {
     clienteEsquema,
     facturaEsquema,
     cajaEsquema,
+    ctacteEsquema
   ],
   migrationFactory: Migracion
 };
