@@ -18,6 +18,15 @@
       font-size: 3rem !important; // Tamaño mucho más grande para el total
       font-weight: bold !important;
       color: var(--daxaColor) !important;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+
+      .total-centavos {
+        font-size: 0.5em;
+        vertical-align: super;
+        position: static;
+        line-height: 0;
+      }
     }
 
     // Contenido del formulario

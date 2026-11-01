@@ -1,0 +1,729 @@
+# GESSI — REGLAS DE DESARROLLO Y DECISIONES FUNCIONALES
+
+Actualizado: 31/10/2026
+
+## Propósito
+
+Este documento conserva las reglas de negocio y las decisiones
+de arquitectura acordadas para el proyecto Gessi.
+
+IMPORTANTE:
+Las reglas documentadas no necesariamente están implementadas.
+
+Antes de modificar código, comprobar el estado real del proyecto.
+No considerar implementada una funcionalidad solo porque figura aquí.
+
+---
+
+# 1. CONTEXTO TÉCNICO
+
+Gessi es una aplicación Angular que utiliza:
+
+- Angular Material.
+- Plantilla Daxa.
+- SCSS.
+- IndexedDB.
+- Servicios de sincronización.
+- Formularios y servicios propios del proyecto.
+
+La versión exacta de Angular y las dependencias deben
+verificarse en package.json.
+
+Se debe conservar la arquitectura existente y evitar
+modificaciones innecesarias.
+
+---
+
+# 2. MODELO CLIENTES
+
+## 2.1 Campo activo
+
+El campo activo representa exclusivamente el estado del cliente.
+
+activo = true:
+Cliente activo.
+
+activo = false:
+Cliente inactivo.
+
+No indica si la cuenta corriente está habilitada o bloqueada.
+
+## 2.2 Campo datos
+
+El campo datos es un entero utilizado para almacenar flags.
+
+Los flags de cuenta corriente son:
+
+export const FlagsCliente = {
+    CtaCte:          1 << 0, // 1
+    CtaCteBloqueada: 1 << 1, // 2
+} as const;
+
+Antes de utilizarlos en datos existentes, verificar que
+esos bits no estén ocupados por funcionalidades anteriores.
+
+## 2.3 Alta de clientes
+
+Un cliente nuevo tendrá inicialmente:
+
+activo = true
+datos = 0
+saldo = 0
+
+Por defecto:
+
+- Cuenta corriente deshabilitada.
+- Cuenta corriente no bloqueada.
+- Saldo cero.
+
+La cuenta corriente solo se habilita expresamente
+por decisión del operario.
+
+## 2.4 Campo saldo
+
+El saldo estará almacenado en la tabla Clientes.
+
+Saldo positivo:
+El cliente tiene deuda.
+
+Saldo cero:
+El cliente no tiene deuda ni crédito a favor.
+
+Saldo negativo:
+El cliente tiene crédito a favor.
+
+El saldo no se modifica desde el formulario de Clientes.
+
+Los cambios de saldo deben realizarse mediante movimientos
+de cuenta corriente registrados y auditables.
+
+Los clientes antiguos sin campo saldo deben tratarse
+de manera compatible, sin sobrescribir saldos legítimos.
+
+---
+
+# 3. FLAGS DE CUENTA CORRIENTE
+
+## 3.1 CtaCte
+
+Indica que el cliente está habilitado para operar
+con cuenta corriente.
+
+Si está desactivado, no se permiten nuevas compras
+a cuenta corriente.
+
+## 3.2 CtaCteBloqueada
+
+Indica que la cuenta corriente está bloqueada
+para nuevas compras a crédito.
+
+No elimina la deuda existente.
+
+No impide:
+
+- Recibir pagos.
+- Emitir notas de crédito cuando corresponda.
+- Consultar movimientos.
+- Realizar correcciones administrativas autorizadas.
+
+## 3.3 Deshabilitar cuenta corriente
+
+REGLA OBLIGATORIA:
+
+Solo se permite deshabilitar CtaCte cuando saldo = 0.
+
+No se permite si:
+
+saldo > 0
+saldo < 0
+
+Es decir, tampoco puede deshabilitarse cuando existe
+un crédito a favor del cliente.
+
+Si se deshabilita CtaCte, también debe desactivarse
+CtaCteBloqueada.
+
+## 3.4 Bloquear cuenta corriente
+
+El operario puede bloquear una cuenta corriente
+para impedir nuevas compras a crédito.
+
+Bloquear o desbloquear no modifica el saldo.
+
+La alerta por vencimiento y el bloqueo son independientes.
+
+No se bloqueará automáticamente por mora
+sin una decisión funcional expresa.
+
+---
+
+# 4. MOVIMIENTOS DE CUENTA CORRIENTE
+
+## 4.1 Operaciones
+
+FACTURA A CUENTA CORRIENTE:
+Suma al saldo.
+
+NOTA DE DÉBITO:
+Suma al saldo cuando corresponde a cuenta corriente.
+
+NOTA DE CRÉDITO:
+Resta del saldo cuando corresponde a cuenta corriente.
+
+PAGO / COBRO:
+Resta del saldo.
+
+AJUSTE POSITIVO:
+Suma al saldo.
+
+AJUSTE NEGATIVO:
+Resta del saldo.
+
+FACTURA DE CONTADO:
+No modifica el saldo de cuenta corriente.
+
+EDICIÓN DE DATOS GENERALES:
+No modifica el saldo.
+
+## 4.2 Comprobantes fiscales
+
+No se debe implementar la anulación directa
+de facturas fiscales ya emitidas.
+
+Para corregir una factura emitida se utilizan
+los comprobantes fiscales correspondientes.
+
+Nota de crédito:
+Reduce o revierte el importe de una factura.
+
+Puede utilizarse para compensar totalmente una factura
+cuando corresponde su reversión.
+
+Nota de débito:
+Incrementa el importe facturado cuando corresponde.
+
+También puede utilizarse para contrarrestar una
+nota de crédito cuando corresponda.
+
+Conservar la relación y trazabilidad entre comprobantes.
+
+Verificar la normativa fiscal aplicable antes
+de implementar su emisión.
+
+## 4.3 Movimiento AJUSTE
+
+Se incorpora el movimiento administrativo AJUSTE.
+
+Puede tener importe positivo o negativo.
+
+Su finalidad es corregir diferencias de cuenta corriente,
+incluidos residuos mínimos de redondeo.
+
+Ejemplo:
+
+Saldo anterior: -$0,01
+Ajuste positivo: +$0,01
+Saldo posterior: $0,00
+
+Cada ajuste debe registrar:
+
+- Identificador único.
+- Cliente.
+- Fecha y hora.
+- Operario responsable.
+- Motivo obligatorio.
+- Importe con signo.
+- Saldo anterior.
+- Saldo posterior.
+
+El ajuste debe quedar registrado en el historial.
+
+No modifica ni elimina comprobantes fiscales originales.
+
+No reemplaza notas de crédito o débito cuando
+corresponda emitir un comprobante fiscal.
+
+PENDIENTE:
+Definir permisos específicos y controles de auditoría.
+
+---
+
+# 5. INTEGRIDAD DEL SALDO
+
+El saldo se almacena en Clientes.
+
+Su actualización debe centralizarse en un servicio
+de cuenta corriente.
+
+Requisitos:
+
+- Registrar movimientos.
+- Actualizar saldo de forma coherente.
+- Utilizar precisión de centavos.
+- Evitar errores de coma flotante.
+- Evitar duplicar movimientos durante sincronización.
+- Contemplar operaciones concurrentes.
+- Preservar historial.
+- Permitir conciliación entre saldo y movimientos.
+
+IMPORTANTE:
+
+La edición del formulario de Clientes no debe
+sobrescribir un saldo actualizado por otro proceso.
+
+No cambiar el esquema de IndexedDB ni la sincronización
+sin analizar primero su funcionamiento real.
+
+PENDIENTE:
+Diseñar e implementar la estrategia transaccional
+conforme a los servicios existentes.
+
+---
+
+# 6. LÍMITE DE CRÉDITO
+
+## 6.1 Campo limiteCredito
+
+Representa el máximo saldo deudor permitido.
+
+Ejemplo:
+
+Límite de crédito: $500.000
+Deuda actual: $350.000
+Crédito disponible: $150.000
+
+Una nueva compra a cuenta corriente no debe
+hacer que la deuda supere el límite.
+
+## 6.2 Validaciones
+
+Antes de autorizar una nueva compra a cuenta corriente:
+
+- Verificar que el cliente esté activo.
+- Verificar que CtaCte esté habilitada.
+- Verificar que CtaCteBloqueada esté desactivada.
+- Verificar que el saldo resultante no supere limiteCredito.
+
+Las operaciones que reducen deuda deben poder
+registrarse aunque el cliente haya excedido el límite.
+
+PENDIENTE:
+
+Definir el tratamiento de:
+
+- limiteCredito = 0.
+- Notas de débito correctivas.
+- Pagos mixtos.
+- Operaciones concurrentes.
+
+No asumir que limiteCredito = 0 significa
+crédito ilimitado sin una decisión expresa.
+
+---
+
+# 7. DÍAS DE CRÉDITO
+
+## 7.1 Campo diaCredito
+
+Representa la cantidad de días utilizada
+para controlar la deuda pendiente.
+
+La política general acordada toma como referencia
+el último cobro recibido.
+
+Si existe deuda pendiente y se supera el plazo,
+el sistema deberá alertar al operario.
+
+## 7.2 Pago parcial
+
+REGLA CONFIRMADA:
+
+Por defecto, cualquier pago parcial reinicia
+el contador de días desde el último cobro.
+
+EXCEPCIÓN:
+
+En el momento de registrar un cobro,
+el operario podrá decidir mantener la antigüedad
+de la deuda para ese caso particular.
+
+La elección deberá quedar registrada.
+
+Ejemplo:
+
+Deuda: $100.000
+Días de crédito: 30
+Antigüedad actual: 25 días
+Pago recibido: $1.000
+
+Comportamiento predeterminado:
+Reiniciar el contador de 30 días.
+
+Comportamiento excepcional:
+Conservar la antigüedad anterior.
+
+PENDIENTE:
+
+Diseñar cómo almacenar la fecha base
+y la decisión del operario.
+
+También debe resolverse el cálculo cuando:
+
+- Existen varias facturas pendientes.
+- Hay varios pagos parciales.
+- El cliente nunca realizó un pago.
+
+## 7.3 Alertas
+
+Se proponen los siguientes estados:
+
+- Sin deuda.
+- Al día.
+- Próximo a vencer.
+- Vencido.
+- Bloqueado.
+
+Las alertas no deben modificar automáticamente
+el flag CtaCteBloqueada.
+
+PENDIENTE:
+
+- Definir el umbral de aviso previo al vencimiento.
+- Se propusieron cinco días, pero no está confirmado.
+- Definir dónde se muestran las alertas.
+- Implementar cálculo con datos reales.
+
+---
+
+# 8. FORMULARIO DE CLIENTES
+
+## 8.1 Arquitectura
+
+Debe reproducir el patrón existente de Stock:
+
+- Componente padre.
+- Componentes hijos por pestaña.
+- Servicio compartido del formulario.
+
+El componente padre coordina:
+
+- Carga del cliente.
+- Estado del formulario.
+- Validaciones generales.
+- Guardado.
+- Navegación.
+- Comunicación entre pestañas.
+
+Los componentes hijos administran
+su sección del formulario.
+
+No deben realizar guardados independientes
+que puedan provocar inconsistencias.
+
+## 8.2 Pestaña General
+
+Debe conservar los campos y funcionalidades
+existentes en el formulario original de Clientes.
+
+No eliminar:
+
+- Validaciones existentes.
+- Búsquedas.
+- Integración con AFIP, si está presente.
+- Eventos y comportamiento del formulario.
+- Estilos originales sin necesidad.
+
+## 8.3 Pestaña Cta. Cte.
+
+Debe contener:
+
+- Habilitación de cuenta corriente.
+- Bloqueo de cuenta corriente.
+- Límite de crédito.
+- Días de crédito.
+- Saldo actual, solo lectura.
+
+Validar que no pueda deshabilitarse CtaCte
+si el saldo es distinto de cero.
+
+No permitir editar saldo desde esta pestaña.
+
+Mantener el estilo Daxa/Angular Material.
+
+## 8.4 Archivos
+
+Mantener archivos separados:
+
+- .ts
+- .html
+- .scss
+
+Respetar los nombres, selectores, rutas
+y dependencias reales del proyecto.
+
+---
+
+# 9. FLAGS COMPARTIDOS
+
+La lógica genérica de flags debe ubicarse
+en una carpeta común, por ejemplo:
+
+src/app/common/flags/
+
+Las operaciones genéricas incluyen:
+
+- Consultar un flag.
+- Activar un flag.
+- Desactivar un flag.
+- Alternar un flag.
+
+Los flags específicos de Stock y Clientes
+deben permanecer separados.
+
+## 9.1 Notación obligatoria
+
+GESSI-DEV-002:
+
+Utilizar siempre:
+
+1 << n
+
+Acompañado por su valor decimal.
+
+Ejemplo:
+
+export const FlagsTipoProducto = {
+    gestionaStock:   1 << 0,  // 1
+    esServicio:      1 << 1,  // 2
+    esFabricado:     1 << 2,  // 4
+    esMateriaPrima:  1 << 3,  // 8
+} as const;
+
+Conservar todos los bits originales de Stock,
+incluidos los no mostrados en este ejemplo.
+
+No renumerar posiciones existentes.
+
+Mantener compatibilidad con importaciones anteriores.
+
+---
+
+# 10. DASHBOARD Y LISTADOS
+
+Funcionalidades propuestas:
+
+- Listado de clientes con saldo.
+- Búsqueda por datos básicos.
+- Filtro por cuenta corriente.
+- Filtro por saldo.
+- Filtro por bloqueados.
+- Filtro por vencidos.
+- Filtro por próximos a vencer.
+- Movimientos ordenados del más reciente al más antiguo.
+
+Indicadores propuestos:
+
+- Deuda total.
+- Clientes con deuda.
+- Crédito disponible.
+- Clientes vencidos.
+- Clientes próximos a vencer.
+- Cuentas bloqueadas.
+- Clientes excedidos del límite.
+- Créditos a favor.
+
+PENDIENTE:
+Comprobar qué indicadores y filtros ya existen
+en el código actual.
+
+---
+
+# 11. NORMAS PERMANENTES
+
+## GESSI-DEV-001
+
+Todo código creado o modificado debe documentarse.
+
+Incluir:
+
+- Propósito y responsabilidades.
+- JSDoc para funciones relevantes.
+- Parámetros y resultados.
+- Reglas de negocio.
+- Dependencias importantes.
+- Advertencias de compatibilidad.
+- Cambios significativos.
+
+Durante desarrollo incluir trazas útiles:
+
+- console.debug
+- console.log
+- console.warn
+- console.error
+
+Utilizar prefijos:
+
+[GESSI][CLIENTES]
+[GESSI][CTACTE]
+[GESSI][STOCK]
+
+No registrar datos sensibles.
+
+Evitar trazas excesivas en producción.
+
+## GESSI-DEV-002
+
+Todos los flags deben utilizar:
+
+1 << n
+
+Indicar el valor decimal mediante comentarios.
+
+No cambiar posiciones existentes sin migración.
+
+---
+
+# 12. FUNCIONALIDADES PENDIENTES
+
+- Confirmar asignación definitiva de bits en Clientes.
+- Completar y verificar la arquitectura padre/hijos.
+- Proteger saldo durante edición de Clientes.
+- Revisar IndexedDB y sincronización.
+- Implementar servicio centralizado de movimientos.
+- Integrar facturas a cuenta corriente.
+- Integrar notas de crédito y débito.
+- Integrar pagos.
+- Implementar ajustes administrativos.
+- Aplicar límite de crédito.
+- Implementar control de diaCredito.
+- Permitir elección del operario en pagos parciales.
+- Implementar alertas.
+- Completar dashboard y filtros.
+- Probar sincronización y operaciones concurrentes.
+
+Estas tareas deben revisarse contra el código real:
+algunas podrían estar parcialmente implementadas.
+
+---
+
+# 13. MANTENIMIENTO DEL DOCUMENTO
+
+Al finalizar cada etapa:
+
+1. Registrar fecha.
+2. Enumerar archivos modificados.
+3. Describir funcionalidades implementadas.
+4. Registrar decisiones nuevas.
+5. Registrar pruebas realizadas.
+6. Mantener pendientes actualizados.
+
+No marcar una funcionalidad como implementada
+sin verificarla en el repositorio.
+
+Este documento debe acompañar la evolución de Gessi.
+---
+
+## Registro de implementación — 31/10/2026: formulario de Clientes
+
+### Archivos afectados
+
+- `src/app/clientes/clientes-form/clientes-form.component.ts` y `.html`: padre coordinador; conserva selector y ruta, agrega pestañas y guardado único.
+- `src/app/clientes/clientes-form/clientes.form.service.ts`: nuevo estado por instancia, registro de formularios y composición de campos editables.
+- `src/app/clientes/clientes-form/form-gral/clientes-form-gral.component.ts`, `.html`, `.scss`: nueva sección General extraída del formulario existente; control estable de etiquetas y restauración del tipo persona/empresa.
+- `src/app/clientes/clientes-form/form-ctacte/clientes-form-ctacte.component.ts`, `.html`, `.scss`: nueva sección con flags, límite, `diasCredito` y saldo solo lectura.
+- `src/app/DBase/indexedDB/clientes.service.ts`: nuevo `guardarFormulario`, con lectura/composición/escritura en una transacción local; confirma antes de notificar sincronización. Mantiene contratos anteriores para otros consumidores.
+- `src/app/common/flags/flags-cliente.ts`: comentarios decimales y comprobación estricta de saldo cero, rechazando también saldos no finitos o ausentes.
+- `src/app/clientes/clientes-form/clientes.form.service.spec.ts`: pruebas de validación de secciones, flags, saldo positivo/negativo, saldo concurrente y registros históricos.
+
+### Alcance y compatibilidad
+
+- Se conserva el campo persistido `diasCredito` (plural); corresponde a `diaCredito` mencionado en las reglas. No se renombra ni migra.
+- Los hijos no guardan registros. El servicio compartido excluye saldo del parche editable y aplica máscaras sobre los flags del registro vigente.
+- La actualización transaccional preserva el saldo local vigente; NO resuelve todavía conflictos remotos ni las escrituras completas realizadas por SyncService.
+- Los clientes con saldo ausente/no finito o con `condicionPago = credito` sin flag CtaCte conservan los interruptores sin edición, hasta resolver compatibilidad y conciliación. Es una protección provisional, no una migración de reglas históricas.
+- El formulario no cambia `condicionPago`, no recalcula saldos y no agrega alertas. Los flags se guardan como preferencias; la integración operativa con facturación/cobros continúa pendiente.
+- La búsqueda CUIT/DNI conserva su conexión existente. No se activa el autocompletado fiscal que estaba desconectado.
+- El índice único de CUIT rechaza duplicados dentro de la transacción; no se usa la antigua comprobación asíncrona que devolvía false anticipadamente.
+- No se modificaron esquema, versión IndexedDB, dependencias, Stock ni protocolo de sincronización.
+
+### Verificación y prueba manual
+
+- TypeScript de aplicación: `tsc -p tsconfig.app.json --noEmit --incremental false`, correcto.
+- Build de desarrollo: `npm run build -- --configuration development`, correcto; advertencias de imports, Sass y configuración SSR presentes en el proyecto.
+- Karma/ChromeHeadless: no ejecutó pruebas; el sandbox rechazó abrir el puerto 9876 y no se autorizó ejecución fuera del sandbox.
+- Comprobación TypeScript aislada del nuevo spec: correcta (no equivale a ejecutar sus pruebas).
+- Comprobación general de specs: errores en specs existentes de padrón (`API_URL`, `DatosFisicas`) y sonido (`SonidoService`), ajenos a este cambio.
+- Prueba manual pendiente: iniciar con `npm start`, abrir `/clientes/edita-cliente/nuevo`, completar persona y empresa, editar etiquetas, recorrer ambas pestañas y guardar. Reabrir y comprobar persistencia.
+- Comprobar CUIT duplicado, activo independiente de flags, bloqueo/desbloqueo sin cambio de saldo, deshabilitación con saldo cero y rechazo con deuda/crédito a favor. Usar datos de prueba para revisar saldos; nunca editarlos desde este formulario.
+
+### Pendientes
+
+- Ejecutar las pruebas automatizadas y realizar QA visual/interactivo en sesión autenticada.
+- Confirmar ocupación histórica de bits y política de conversión de `condicionPago`.
+- Conciliar saldos persistidos/calculados y definir tratamiento de saldos ausentes.
+- Revisar desfase `ctacte`/`ctacte_pagos`, concurrencia remota e idempotencia de movimientos.
+- Integrar flags con facturación y cobros, decidir límite cero y demás reglas pendientes; no se consideran implementadas por agregar la pestaña.
+
+
+## Ajuste visual — 31/10/2026: barra de acciones de Clientes
+
+- Archivos: `src/app/clientes/clientes-form/clientes-form.component.html` y `.ts`.
+- Se incorpora una tarjeta Angular Material con las clases Daxa existentes alrededor de las acciones, encima de las pestañas.
+- SALVAR se alinea al extremo derecho mediante flex, con el espaciado interno de la tarjeta.
+- Se importa MatCardModule en el padre standalone. No cambian reglas de negocio ni persistencia.
+- Verificación: build de desarrollo Angular correcto; git diff --check sin errores. Comprobación visual en la sesión del usuario pendiente.
+
+
+## Corrección — 31/10/2026: activación de Cta. Cte. en clientes históricos
+
+- Archivos: `form-ctacte/clientes-form-ctacte.component.ts` y `.html`, y `clientes.form.service.spec.ts`, dentro de `src/app/clientes/clientes-form/`.
+- Se retira la restricción provisional que impedía editar los interruptores por saldo ausente o por `condicionPago = credito` sin flag. Esta corrección reemplaza esa protección descrita en el registro anterior.
+- Activar CtaCte es una acción explícita del operario, permitida para clientes anteriores sin modificar ni inicializar su saldo ni convertir automáticamente condicionPago.
+- La deshabilitación sigue exigiendo saldo finito exactamente cero, tanto en memoria como sobre el registro vigente al guardar. Saldo desconocido no equivale a cero.
+- El bloqueo se puede editar en cuentas habilitadas; no cambia saldo ni activo.
+- Se informa saldo desconocido sin bloquear la activación y sin presentar un cero ficticio.
+- Se añade regresión para activar un cliente histórico con crédito, bits ajenos y saldo ausente, verificando su conservación y el rechazo de deshabilitación. Se crea también `form-ctacte/clientes-form-ctacte.component.spec.ts` para comprobar los interruptores reales.
+- La comprobación TypeScript aislada de ambos specs es correcta; no equivale a ejecutarlos.
+- Verificación: build de desarrollo correcto y git diff --check sin errores. Pruebas Karma pendientes por la restricción ya documentada; no se vuelve a solicitar ejecución fuera del sandbox.
+
+
+## Ajuste visual — 31/10/2026: distribución de Cta. Cte.
+
+- Archivos: `src/app/clientes/clientes-form/form-ctacte/clientes-form-ctacte.component.ts`, `.html` y `.scss`.
+- Interruptores en columna izquierda, habilitación arriba y bloqueo debajo; límite y días de crédito apilados en columna derecha. En pantallas pequeñas se usa una sola columna.
+- Se retiran párrafos explicativos permanentes y se incorporan tooltips Material sobre los controles y el saldo; los errores de validación continúan visibles.
+- SALDO aparece en un recuadro informativo con tipografía grande y color Daxa, sin control editable. Un saldo histórico desconocido se muestra como «No disponible», sin asignarle cero.
+- No se modifican reglas de negocio, flags ni persistencia.
+- Verificación: build Angular de desarrollo correcto y git diff --check sin errores; revisión visual en la sesión del usuario pendiente.
+
+
+## Decisiones y cambios — 31/10/2026: migración gradual de saldo y presentación responsive
+
+### Reglas confirmadas por el usuario
+
+- Al abrir un cliente existente para editarlo, si no posee el campo saldo, se crea y persiste saldo = 0 automáticamente. Esto reemplaza el tratamiento anterior de «No disponible» para campos ausentes.
+- La migración ocurre al abrir, aunque se abandone el formulario sin guardar otros cambios. No afecta saldos existentes, positivos, negativos ni cero.
+- Límite y días de crédito son opcionales. Se muestran vacíos si no se ingresaron o su valor persistido es cero. Al vaciarlos se conserva el contrato numérico existente persistiendo cero; esto NO define crédito ilimitado ni implementa autorización de compras.
+- Todas las pantallas del proyecto deben ser responsive. Esta obligación se incorpora también a AGENTS.md para trabajo futuro; no implica que se haya auditado toda la aplicación en esta etapa.
+
+### Archivos y comportamiento
+
+- `src/app/DBase/indexedDB/clientes.service.ts`: `abrirClienteParaEdicion` relee y migra dentro de una transacción readwrite, confirma antes de devolver el registro y prepara/notifica sincronización únicamente cuando agrega saldo. Es idempotente localmente. Un saldo presente inválido produce error, nunca se reemplaza silenciosamente por cero.
+- `src/app/clientes/clientes-form/clientes-form.component.ts`: usa la apertura con migración antes de inicializar las secciones.
+- `src/app/clientes/clientes-form/form-ctacte/clientes-form-ctacte.component.ts`, `.html`, `.scss`: controles opcionales y de hasta 280px, con ancho adaptable; saldo con enteros grandes y centavos pequeños en superíndice, formato argentino y monto completo accesible.
+- `src/app/DBase/indexedDB/clientes-saldo.spec.ts`: pruebas de ausencia, conservación exacta, idempotencia y rechazo de valores inválidos.
+- `src/app/clientes/clientes-form/form-ctacte/clientes-form-ctacte.component.spec.ts`: casos adicionales de controles vacíos y presentación del saldo negativo.
+- No se cambia versión/esquema IndexedDB ni protocolo remoto. La protección local no resuelve las limitaciones previas de reconciliación entre dispositivos.
+
+### Verificación
+
+- Build Angular de desarrollo correcto; compilación TypeScript aislada de los specs correcta; git diff --check sin errores. Karma no ejecutado por la restricción previamente documentada.
+- QA pendiente en móvil, tablet y escritorio. Probar abrir un cliente sin saldo, reabrir sin guardar y comprobar saldo cero persistido; verificar que clientes con saldo existente lo conserven.
+
+
+## Ajuste visual — 31/10/2026: centavos del total en Factura
+
+- Archivos: `src/app/factura/emitir/forma/comprobante-forma.component.html` y `.scss`.
+- El total principal conserva el formato y redondeo existentes (`toFixed(2)`); sus centavos aparecen a mitad de tamaño y en superíndice, con monto completo accesible.
+- Se conserva el color del tema y se permite ajustar el texto al ancho disponible. No cambian cálculo, importes, pagos ni emisión fiscal.
+- Verificación: build de desarrollo correcto y git diff --check sin errores; revisión visual en sesión autenticada pendiente.

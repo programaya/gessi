@@ -4,7 +4,10 @@
 
   <mat-card-header>
     <mat-card-title class="mat-mdc-card-title text-daxa-hover">
-      <h1 class="text-primary total-grande">$ {{ total.toFixed(2) }}</h1>
+      <!-- Se separan los centavos solo para presentación; el cálculo del total no cambia. -->
+      <h1 class="text-primary total-grande" [attr.aria-label]="'Total: $ ' + total.toFixed(2)">
+        <span aria-hidden="true">$ {{ total.toFixed(2).split('.')[0] }}</span><sup class="total-centavos" aria-hidden="true">.{{ total.toFixed(2).split('.')[1] }}</sup>
+      </h1>
     </mat-card-title>
     <!-- <div class="cliente-domicilio text-center"> -->
     <!-- <div>cliente</div>
