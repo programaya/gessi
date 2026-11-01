@@ -100,6 +100,7 @@
                 <span class="value change">${{ change | number:'1.2-2' }}</span>
             </div>
 
+            <p *ngIf="errorPago" role="alert">{{ errorPago }}</p>
             <div class="actions">
                 <button mat-button (click)="onClose()">Cancelar</button>
                 <button mat-raised-button color="accent" (click)="onContinue()" [disabled]="payments.length === 0">

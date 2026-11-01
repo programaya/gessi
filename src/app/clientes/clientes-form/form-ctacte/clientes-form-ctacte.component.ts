@@ -7,6 +7,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Subject, takeUntil } from 'rxjs';
@@ -16,7 +17,7 @@ import { ClientesFormService } from '../clientes.form.service';
 
 @Component({
     selector: 'app-clientes-form-ctacte', standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule, MatTooltipModule],
+    imports: [CommonModule, ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule, MatTooltipModule, MatCheckboxModule],
     templateUrl: './clientes-form-ctacte.component.html', styleUrl: './clientes-form-ctacte.component.scss'
 })
 export class ClientesFormCtacteComponent implements OnInit, OnDestroy {
@@ -28,6 +29,8 @@ export class ClientesFormCtacteComponent implements OnInit, OnDestroy {
         limiteCredito: this.fb.control<number | null>(null, [Validators.min(0)]),
         diasCredito: this.fb.control<number | null>(null, [Validators.min(0), Validators.pattern(/^\d+$/)])
     });
+    limitarCredito = false;
+    limitarDias = false;
     error = '';
 
     /** Separa enteros y centavos según formato argentino sin alterar el importe.
@@ -54,6 +57,10 @@ export class ClientesFormCtacteComponent implements OnInit, OnDestroy {
         this.form.setValue({ habilitada,
             bloqueada: FlagsUtils.tiene(cliente.datos ?? 0, FlagsCliente.CtaCteBloqueada),
             limiteCredito: cliente.limiteCredito || null, diasCredito: cliente.diasCredito || null }, { emitEvent: false });
+        this.limitarCredito = (cliente.limiteCredito ?? 0) > 0;
+        this.limitarDias = (cliente.diasCredito ?? 0) > 0;
+        this.configurarLimite('limiteCredito', this.limitarCredito);
+        this.configurarLimite('diasCredito', this.limitarDias);
         this.actualizarBloqueo();
         this.service.registrarForm('ctacte', this.form);
         this.form.controls.habilitada.valueChanges.pipe(takeUntil(this.fin)).subscribe(() => this.publicarFlags());
@@ -62,6 +69,25 @@ export class ClientesFormCtacteComponent implements OnInit, OnDestroy {
             const valor = this.form.getRawValue();
             if (this.form.valid) this.service.actualizarCredito(valor.limiteCredito ?? 0, valor.diasCredito ?? 0);
         });
+    }
+
+    /** Cero significa sin restricción. Activar exige un valor positivo; desactivar
+     * elimina la restricción y publica cero sin introducir campos persistidos nuevos.
+     */
+    configurarLimite(campo: 'limiteCredito' | 'diasCredito', habilitado: boolean): void {
+        const control = this.form.controls[campo];
+        if (campo === 'limiteCredito') this.limitarCredito = habilitado;
+        else this.limitarDias = habilitado;
+        control.setValidators(habilitado
+            ? [Validators.required, Validators.min(campo === 'diasCredito' ? 1 : 0.01),
+                ...(campo === 'diasCredito' ? [Validators.pattern(/^\d+$/)] : [])]
+            : []);
+        if (habilitado) control.enable();
+        else {
+            control.setValue(null, { emitEvent: false });
+            control.disable();
+        }
+        control.updateValueAndValidity();
     }
 
     /** Solo una acción sobre los interruptores solicita cambiar flags.

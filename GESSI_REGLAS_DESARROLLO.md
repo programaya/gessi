@@ -1,6 +1,6 @@
 # GESSI — REGLAS DE DESARROLLO Y DECISIONES FUNCIONALES
 
-Actualizado: 31/10/2026
+Actualizado: 01/11/2026
 
 ## Propósito
 
@@ -311,13 +311,11 @@ PENDIENTE:
 
 Definir el tratamiento de:
 
-- limiteCredito = 0.
 - Notas de débito correctivas.
-- Pagos mixtos.
 - Operaciones concurrentes.
 
-No asumir que limiteCredito = 0 significa
-crédito ilimitado sin una decisión expresa.
+Decisión confirmada el 01/11/2026: limiteCredito = 0 significa sin límite.
+Solo la porción financiada de un pago mixto incrementa la deuda.
 
 ---
 
@@ -727,3 +725,98 @@ Este documento debe acompañar la evolución de Gessi.
 - El total principal conserva el formato y redondeo existentes (`toFixed(2)`); sus centavos aparecen a mitad de tamaño y en superíndice, con monto completo accesible.
 - Se conserva el color del tema y se permite ajustar el texto al ancho disponible. No cambian cálculo, importes, pagos ni emisión fiscal.
 - Verificación: build de desarrollo correcto y git diff --check sin errores; revisión visual en sesión autenticada pendiente.
+
+
+## Implementación — 01/11/2026: facturas, pagos mixtos y límites opcionales
+
+### Decisiones confirmadas
+
+- Se conserva el saldo existente; únicamente las nuevas facturas incrementan saldo. No se reconstruye ni se migra deuda histórica desde comprobantes.
+- La selección inicial del modal es Cta. Cte. para clientes activos con flag habilitado y sin bloqueo; efectivo para los demás. Seleccionar no confirma ni agrega automáticamente una línea.
+- En una factura mixta solo la parte Cta. Cte. aumenta saldo. Las compras totales se consultan desde las facturas existentes: debe total, haber pagado al emitir por otros medios; contado se compensa totalmente. No se duplican comprobantes ni se crean cobros ficticios persistidos.
+- `limiteCredito = 0` significa sin límite y `diasCredito = 0` significa sin control de plazo. Esta decisión reemplaza las reservas anteriores sobre cero. No se implementa mora sin fecha base acordada.
+- En Clientes cada tilde activa su campo y exige un valor positivo (días enteros). Sin tilde el campo queda desactivado y se guarda cero. Se conservan los nombres persistidos.
+
+### Archivos afectados
+
+- `src/app/DBase/indexedDB/factura-saldo.service.ts` (nuevo): validación comercial previa, conversión a centavos, guardado atómico local de factura/saldo y cobro/saldo. La inserción con ID único evita reaplicar una factura existente; falla sin cambiar el saldo. No hay cambio de esquema ni versión.
+- `src/app/DBase/indexedDB/factura-saldo.service.spec.ts` (nuevo): autorización, límite cero, parte financiada, bloqueo, aliases y centavos.
+- `src/app/factura/emitir/procesar/comprobante-procesar.component.ts`: entrega cliente al modal, valida antes de emitir e integra guardado atómico para facturas tipo F. Una factura ya autorizada se registra aunque cambie el límite después de la validación; no se pierde su deuda ni se propone emitirla nuevamente ante un fallo posterior.
+- `src/app/factura/emitir/modal/pago/pago-modal.service.ts`: consulta cliente vigente, selecciona preferencia y elimina logs con pagos completos.
+- `src/app/factura/emitir/modal/pago/pago.component.ts`, `.html`, `.scss`: selección inicial, cobertura completa, vuelto solo contra efectivo, redondeo de líneas a centavos, errores visibles y distribución móvil.
+- `src/app/DBase/indexedDB/ctacte.service.ts`: flags en lugar de condicionPago, aliases de Cta. Cte., compras totales/pagos inmediatos, cobros atómicos y acumulado conciliado con saldo persistido. La diferencia histórica aparece expresamente como apertura informativa sin conciliar; no constituye un movimiento persistido ni un ajuste administrativo. Se retira el cálculo de mora aproximado por fecha de factura, contrario a la regla del último cobro.
+- `src/app/ctacte/cliente/ctacte-cliente.component.html`: Total facturado y disponible «Sin límite» para cero.
+- `src/app/clientes/clientes-form/form-ctacte/clientes-form-ctacte.component.ts`, `.html`, `.scss`, `.spec.ts`: tildes, campos condicionales y regresiones de validación.
+
+### Verificación y pruebas manuales
+
+- TypeScript aplicación e inspección de diff; build Angular de desarrollo correcto (advertencias existentes de Angular/Sass).
+- Compilación TypeScript aislada de ambos specs correcta. Karma no ejecutó pruebas: EPERM al abrir puerto 9876; ejecución fuera del sandbox rechazada por el usuario.
+- QA pendiente con datos de prueba: saldo inicial 50, factura 100 con 30 efectivo/70 Cta. Cte. debe terminar en saldo 120 y mostrar debe 100/haber 30. Otra factura 100 de contado debe conservar 120. Un cobro 20 debe terminar en 100.
+- Verificar bloqueo, inactivo, límite 120 frente a deuda resultante 120/120,01, límite cero, cobertura insuficiente, vuelto sin efectivo y tildes vacías/cero/positivas. Revisar móvil, tablet y escritorio en sesión autenticada.
+
+### Límites y pendientes reales
+
+- Atomicidad e inserción única son locales. SyncService aún sincroniza clientes completos: no hay garantía de conciliación del saldo entre dispositivos concurrentes. No se aplica nuevamente una factura al descargarla, pero una escritura remota de cliente puede reemplazar saldo. Se requiere diseño específico del protocolo antes de afirmar integridad distribuida.
+- Persiste el desfase existente entre tabla `ctacte` y colección de sincronización `ctacte_pagos`; no se cambia el protocolo ni se migran cobros históricos en esta etapa.
+- El historial se deriva de facturas tipo F y cobros locales; no es un nuevo libro inmutable de movimientos. La apertura informativa requiere conciliación histórica si se pretende auditar saldos anteriores.
+- No se integran notas de crédito/débito ni ajustes administrativos; no se implementan alertas ni fechas base de cobros. El campo vencido permanece sin cálculo hasta definir su regla con datos reales.
+- La autorización fiscal y los procesos posteriores (QR, stock, caja) conservan el flujo existente: no existe transacción distribuida con ARCA ni recuperación automática de una factura autorizada cuyo guardado local falle. Nunca volver a emitir sin comprobar el comprobante autorizado.
+- Falta ejecutar pruebas transaccionales en navegador (rollback, ID duplicado y escrituras locales concurrentes) y QA visual/autenticado. Las pruebas nuevas de reglas no sustituyen esas verificaciones.
+
+## Base del histórico — 01/11/2026: estructura local, sin integración operativa
+
+### Alcance de esta etapa
+
+Se crean las tablas vacías del histórico. No se reconstruyen registros anteriores,
+no se cambia Cliente.saldo ni se conectan nuevas escrituras a facturación/cobros.
+El flujo existente continúa utilizando sus tablas actuales.
+
+### Archivos afectados
+
+- `src/app/DBase/Modelos/ctacte-historico.model.ts` (nuevo): contratos de movimientos de factura/cobro, estados de factura, imputaciones, índices y función de derivación del estado.
+- `src/app/DBase/Modelos/ctacte-historico.model.spec.ts` (nuevo): estados válidos/inválidos y prueba nativa de upgrade aditivo conservando datos de prueba.
+- `src/app/DBase/indexedDB/db.config.ts`: versión 5 y registro de ambos esquemas.
+- `GESSI_REGLAS_DESARROLLO.md`: diseño, compatibilidad, verificación y pendientes de esta etapa.
+
+### Estructura
+
+`ctacte_movimientos`:
+- `id`, `clienteId`, `fecha` (ISO con hora y zona), `operarioId`, `concepto`.
+- `tipo`: factura o cobro. `origenId`: identificador del comprobante/cobro original, sin copiar el documento completo.
+- `debeCentavos`, `haberCentavos`, `saldoAnteriorCentavos`, `saldoPosteriorCentavos`: enteros seguros, en la misma unidad monetaria que saldo de Clientes; no introduce conversión de divisas.
+- Factura: `estado` (adeudada, pago_parcial, saldada), `pendienteCentavos`, `pagosInmediatos` con tipo de medio e importe en centavos.
+- Cobro: `medio`, `referencia`. No tiene estado de deuda de factura.
+- Metadatos existentes de SyncItem, reservados para una integración posterior.
+- Índices por cliente, cliente/fecha, cliente/estado y origen único (tipo/origenId), además de metadatos de sincronización. El índice de estado incluye únicamente registros que posean ese campo.
+
+`ctacte_imputaciones`:
+- `id`, `clienteId`, `cobroMovimientoId`, `facturaMovimientoId`, `montoCentavos`, `fecha`, `operarioId` y SyncItem.
+- Índices por cliente, cobro y factura; pareja cobro/factura única. Permite repartir un cobro o aplicar varios cobros a una factura.
+- No se adopta aún una política automática de asignación. La propuesta de factura más antigua sigue pendiente de confirmación.
+
+### Reglas del contrato para la próxima etapa
+
+- Una factura de 800 con 300 pagados al emitir nace con debe 800, haber 300, pendiente 500 y estado pago_parcial. El cambio neto de saldo es 500.
+- Pendiente igual al total: adeudada; pendiente entre cero y total: pago_parcial; pendiente cero: saldada. El estado es una proyección del pendiente, nunca una opción editable independiente.
+- La función `estadoFacturaCtaCte` valida total positivo y pendiente dentro de rango en centavos enteros. No admite facturas de total cero ni importes inválidos.
+- Un cobro reduce saldo una sola vez. Su imputación posterior solo reduce el pendiente de la factura, sin volver a reducir saldo del cliente.
+- Saldo anterior/posterior representa la secuencia local al registrar el movimiento; no garantiza un orden global entre dispositivos.
+- IndexedDB no aplica claves foráneas ni valida estos contratos TypeScript. El futuro servicio de escritura deberá comprobar mismo cliente, existencia de referencias, disponibilidad del cobro, pendiente, importes, estado y saldos, en una transacción. Los índices únicos son protección parcial, no sustituyen ese servicio.
+- Los tipos de ajustes y notas fiscales, correcciones de imputaciones y sus estados siguen pendientes; no se implementan ni se asigna un estado fiscal de anulación.
+
+### Plan de migración y compatibilidad
+
+1. Subir DB_CONFIG de 4 a 5. ngx-indexed-db crea los stores ausentes y sus índices desde objectStoresMeta durante onupgradeneeded (comportamiento comprobado en la dependencia instalada).
+2. No hace falta una rutina de transformación en db-migracion.ts: no hay registros nuevos que convertir. Se conserva intacta la migración anterior a v4 para instalaciones antiguas.
+3. Instalación nueva: crea todas las tablas; actualización desde v4: añade únicamente las dos nuevas tablas vacías. No se borra, renombra, copia ni recorre información de clientes, factura, caja o ctacte.
+4. Cerrar/recargar otras pestañas de Gessi si una conexión antigua bloquea el upgrade. No eliminar la base para actualizar.
+5. No registrar aún estas tablas en SYNC_COLLECTIONS. No se modifica el protocolo ni el desfase legado ctacte/ctacte_pagos. Los metadatos preparan el contrato, pero no significan que exista sincronización del histórico.
+6. Una base abierta en v5 no admite volver a un ejecutable que solicita v4: no se promete downgrade automático. Conservar versión 5 si se retira la integración en un despliegue posterior, manteniendo estas tablas.
+
+### Verificación
+
+- TypeScript de aplicación y compilación aislada del spec correctos. Build Angular de desarrollo correcto, con advertencias existentes de Angular/Sass. git diff --check correcto.
+- Comprobación ejecutada en Node sobre el código transpilado: tres estados, cinco casos de importes inválidos e índices únicos correctos.
+- Spec de migración nativa añadido para navegador: comprueba conservación de saldo/cobro de v4 y tablas nuevas vacías. Su ejecución y las pruebas de índices duplicados/rollback quedan pendientes; no se vuelve a pedir ejecución de Karma fuera del sandbox, anteriormente rechazada.
+- Validación manual pendiente: abrir datos de prueba en la nueva versión; inspeccionar IndexedDB en DevTools, comprobar versión 5 y ambos stores vacíos, verificar que clientes, saldos y cobros anteriores se conservan. No emitir comprobantes para probar solo el esquema.

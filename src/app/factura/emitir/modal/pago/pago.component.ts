@@ -1,3 +1,4 @@
+/** Presenta y compone pagos mixtos; selecciona el medio preferido del cliente. */
 import { Component, Inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -26,6 +27,7 @@ interface PaymentEntry {
 
 interface FacturaImporte {
     montoTotal: number;
+    preferirCtaCte?: boolean;
 }
 
 @Component({
@@ -63,6 +65,7 @@ export class PagoModalComponent implements OnInit {
     ];
 
     selectedType: PaymentType | null = null;
+    errorPago = '';
 
     // Opciones dinámicas para selects secundarios
     walletOptions = [
@@ -89,11 +92,14 @@ export class PagoModalComponent implements OnInit {
         });
     }
 
+    /** Selecciona la preferencia sin agregar una línea ni confirmar pagos. */
     ngOnInit(): void {
 
         this.totalAmount = this.data.montoTotal;
+        this.onTypeSelect(this.paymentTypes.find(t => t.tipo === (this.data.preferirCtaCte ? 'cta_cte' : 'efectivo'))!);
     }
 
+    /** Selecciona un medio y limpia el ingreso pendiente. */
     onTypeSelect(type: PaymentType): void {
         this.selectedType = type;
         this.paymentForm.reset({
@@ -110,8 +116,9 @@ export class PagoModalComponent implements OnInit {
         return [];
     }
 
+    /** Agrega una línea positiva sin confirmar el cobro. */
     addPayment(): void {
-        if (this.paymentForm.invalid || !this.selectedType) return;
+        if (this.paymentForm.invalid || !this.selectedType || !Number.isFinite(Number(this.paymentForm.value.amount))) return;
 
         const formValue = this.paymentForm.value;
         let description = this.selectedType.nombre;
@@ -132,7 +139,7 @@ export class PagoModalComponent implements OnInit {
             id: Date.now().toString(),
             tipo: this.selectedType.tipo,
             descripcion: description,
-            monto: parseFloat(formValue.amount)
+            monto: Math.round(Number(formValue.amount) * 100) / 100
         };
 
         this.payments.push(newPayment);
@@ -143,12 +150,13 @@ export class PagoModalComponent implements OnInit {
         });
     }
 
+    /** Retira una línea antes de confirmar. */
     removePayment(id: string): void {
         this.payments = this.payments.filter(p => p.id !== id);
     }
 
     get totalPaid(): number {
-        return this.payments.reduce((sum, p) => sum + p.monto, 0);
+        return this.payments.reduce((sum, p) => sum + Math.round(p.monto * 100), 0) / 100;
     }
 
     get change(): number {
@@ -164,8 +172,18 @@ export class PagoModalComponent implements OnInit {
         this.dialogRef.close();
     }
 
+    /** Exige cobertura total y descuenta vuelto exclusivamente del efectivo. */
     onContinue(): void {
-        if (this.payments.length === 0) return;
+        this.errorPago = '';
+        if (this.payments.length === 0 || Math.round(this.totalPaid * 100) < Math.round(this.totalAmount * 100)) {
+            this.errorPago = 'Completá el total del comprobante con uno o más medios de pago.';
+            return;
+        }
+        const efectivo = this.payments.filter(p => p.tipo === 'efectivo').reduce((s, p) => s + Math.round(p.monto * 100), 0);
+        if (Math.round(this.change * 100) > efectivo) {
+            this.errorPago = 'El vuelto no puede superar el efectivo recibido. Revisá los importes.';
+            return;
+        }
 
         // Crear una copia de los pagos para no modificar el original
         let finalPayments = this.payments.map(p => ({ ...p }));
@@ -185,7 +203,7 @@ export class PagoModalComponent implements OnInit {
                         finalPayments.splice(i, 1);
                     } else {
                         const originalAmount = payment.monto;
-                        payment.monto -= changeToDeduct;
+                        payment.monto = Math.round((payment.monto - changeToDeduct) * 100) / 100;
                         // Actualizar descripción para reflejar el ajuste
                         payment.descripcion += ` [Ajuste vuelto: $${changeToDeduct.toFixed(2)}]`;
                         changeToDeduct = 0;

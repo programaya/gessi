@@ -44,10 +44,26 @@ describe('ClientesFormCtacteComponent: clientes históricos', () => {
         expect(component.form.valid).toBeTrue();
         expect(service.cliente.limiteCredito).toBe(0);
         expect(service.cliente.diasCredito).toBe(0);
+        component.configurarLimite('diasCredito', true);
+        expect(component.form.valid).toBeFalse();
         component.form.controls.diasCredito.setValue(-1);
         expect(component.form.valid).toBeFalse();
         component.form.controls.diasCredito.setValue(1.5);
         expect(component.form.valid).toBeFalse();
+    });
+
+    it('exige un importe positivo al activar y elimina la restricción al desactivar', () => {
+        expect(component.form.controls.limiteCredito.disabled).toBeTrue();
+        component.configurarLimite('limiteCredito', true);
+        expect(component.form.valid).toBeFalse();
+        component.form.controls.limiteCredito.setValue(0);
+        expect(component.form.valid).toBeFalse();
+        component.form.controls.limiteCredito.setValue(100);
+        expect(component.form.valid).toBeTrue();
+        expect(service.cliente.limiteCredito).toBe(100);
+        component.configurarLimite('limiteCredito', false);
+        expect(component.form.controls.limiteCredito.disabled).toBeTrue();
+        expect(service.cliente.limiteCredito).toBe(0);
     });
 
     it('separa enteros negativos y centavos para el superíndice', () => {

@@ -1,9 +1,13 @@
+/** Consultas del historial comercial y cobros heredados. El saldo vigente
+ * se guarda en Clientes; muestra diferencias históricas como apertura informativa. */
 import { Injectable, inject } from '@angular/core';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { firstValueFrom } from 'rxjs';
 import { Cliente } from '../Modelos/clientes.model';
 import { Factura } from '../Modelos/factura.model';
 import { CtaCte } from '../Modelos/ctacte.model';
+import { FacturaSaldoService, esPagoCtaCte, centavos } from './factura-saldo.service';
+import { FlagsCliente } from '../../common/flags/flags-cliente';
 import { SyncService } from '../sync/sync.service';
 
 export interface CtaCteMovimiento {
@@ -30,12 +34,13 @@ export interface CtaCteResumen {
 
 @Injectable({ providedIn: 'root' })
 export class CtaCteService {
+  private movimientosSaldo = inject(FacturaSaldoService);
   private db = inject(NgxIndexedDBService);
   private sync = inject(SyncService);
 
-  // IMPORTANTE: adaptar aquí si Gessi usa un bit específico en cliente.datos.
+  /** La visibilidad de la cuenta depende del flag, no de condicionPago histórico. */
   habilitado(cliente: Cliente): boolean {
-    return cliente.activo !== false && cliente.condicionPago === 'credito';
+    return !!(cliente.datos & FlagsCliente.CtaCte);
   }
 
   async clientes(): Promise<Cliente[]> {
@@ -55,18 +60,18 @@ export class CtaCteService {
     return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
   }
 
-  // Se considera a crédito una factura emitida que contenga pago de tipo 'ctacte'.
-  // Si el flujo de facturación utiliza otra convención, ajustar esta función.
+  /** Obtiene solamente la porción financiada, reconociendo medios históricos. */
   private importeCredito(f: Factura): number {
     if (String(f.estado).toLowerCase() === 'anulada' || String(f.estado).toLowerCase() === 'borrador') return 0;
     const pagos = f.pagos || [];
-    const tieneCta = pagos.some(p => ['ctacte', 'cuenta corriente', 'cuenta_corriente'].includes(String(p.tipo).toLowerCase()));
+    const tieneCta = pagos.some(p => esPagoCtaCte(p.tipo));
     if (!tieneCta) return 0;
     // Si existe una línea de pago ctacte, representa exactamente la parte financiada.
-    return this.numero(pagos.filter(p => ['ctacte', 'cuenta corriente', 'cuenta_corriente'].includes(String(p.tipo).toLowerCase()))
+    return this.numero(pagos.filter(p => esPagoCtaCte(p.tipo))
       .reduce((a, p) => a + this.numero(p.monto), 0));
   }
 
+  /** Registra un cobro sin impedirlo por bloqueo comercial; confirma saldo atómicamente. */
   async registrarPago(clienteId: string, monto: number, medio: string, referencia = '', observaciones = ''): Promise<CtaCte> {
     const cliente = (await this.clientes()).find(c => c.id === clienteId);
     if (!cliente || !this.habilitado(cliente)) throw new Error('El cliente no está habilitado para cuenta corriente.');
@@ -78,10 +83,11 @@ export class CtaCteService {
       id: crypto.randomUUID(), clienteId, fecha: new Date().toISOString(), monto: importe,
       medio, referencia: referencia.trim(), observaciones: observaciones.trim(), anulado: false
     } as CtaCte);
-    await firstValueFrom(this.db.add('ctacte', nuevo));
+    await this.movimientosSaldo.guardarCobro(nuevo);
     return nuevo;
   }
 
+  /** Compone compras totales y pagos inmediatos; reconcilia la apertura con saldo persistido. */
   async resumenCliente(clienteId: string, facturas?: Factura[], pagos?: CtaCte[], clientes?: Cliente[]): Promise<CtaCteResumen> {
     const cs = clientes ?? await this.clientes();
     const cliente = cs.find(c => c.id === clienteId);
@@ -90,18 +96,18 @@ export class CtaCteService {
     const ps = pagos ?? await this.pagos();
     const movimientos: CtaCteMovimiento[] = [];
     let vencido = 0;
-    const hoy = new Date();
-    for (const f of fs.filter(x => x.cliente?.id === clienteId)) {
-      const debe = this.importeCredito(f);
+    for (const f of fs.filter(x => x.cliente?.id === clienteId && String(x.docTipo).startsWith('F'))) {
+      if (['anulada', 'borrador'].includes(String(f.estado).toLowerCase())) continue;
+      const credito = this.importeCredito(f);
+      const debe = centavos(f.totales.total) / 100;
+      const haber = (centavos(debe) - centavos(credito)) / 100;
       if (!debe) continue;
       const fecha = new Date(f.fecha);
       if (!Number.isFinite(fecha.getTime())) continue;
-      const dias = Math.max(0, Number(cliente.diasCredito) || 0);
-      const vence = new Date(fecha.getTime() + dias * 86400000);
-      if (vence < hoy) vencido += debe; // vencimiento aproximado, no asignación de cobros por factura
+      // No se infiere mora: falta definir fecha base de cobros históricos.
       movimientos.push({
         id: `f-${f.id}`, clienteId, fecha, concepto: `Factura ${f.puntoVenta}-${f.numero}`,
-        tipo: 'factura', debe, haber: 0, saldo: 0, referencia: f.id
+        tipo: 'factura', debe, haber, saldo: 0, referencia: f.id
       });
     }
     for (const p of ps.filter(x => x.clienteId === clienteId && !x.anulado)) {
@@ -113,16 +119,24 @@ export class CtaCteService {
       });
     }
     movimientos.sort((a, b) => a.fecha.getTime() - b.fecha.getTime() || a.id.localeCompare(b.id));
-    let saldo = 0;
+    const variacion = movimientos.reduce((s, m) => s + centavos(m.debe) - centavos(m.haber), 0);
+    // Se conserva la diferencia histórica como apertura informativa, nunca como ajuste persistido.
+    const inicial = (centavos(cliente.saldo) - variacion) / 100;
+    let saldo = inicial;
     for (const m of movimientos) { saldo = this.numero(saldo + m.debe - m.haber); m.saldo = saldo; }
     const facturado = this.numero(movimientos.reduce((s, m) => s + m.debe, 0));
     const cobrado = this.numero(movimientos.reduce((s, m) => s + m.haber, 0));
+    if (inicial !== 0) movimientos.unshift({
+      id: 'saldo-inicial', clienteId, fecha: movimientos[0]?.fecha ?? new Date(),
+      concepto: 'Saldo inicial / diferencia histórica sin conciliar', tipo: 'factura',
+      debe: Math.max(0, inicial), haber: Math.max(0, -inicial), saldo: inicial
+    });
     const limite = this.numero(cliente.limiteCredito);
-    // Sin imputación por factura, los pagos se aplican a la deuda más antigua a efectos del vencimiento agregado.
-    vencido = Math.max(0, this.numero(vencido - cobrado));
+    // Mora pendiente de diseño: no se calculan alertas desde fechas de factura.
     return { cliente, facturado, cobrado, saldo, vencido, limite, disponible: this.numero(limite - Math.max(0, saldo)), movimientos };
   }
 
+  /** Carga datos una vez para resumir las cuentas habilitadas. */
   async resumenes(): Promise<CtaCteResumen[]> {
     const [cs, fs, ps] = await Promise.all([this.clientes(), this.facturas(), this.pagos()]);
     return Promise.all(cs.filter(c => this.habilitado(c)).map(c => this.resumenCliente(c.id, fs, ps, cs)));

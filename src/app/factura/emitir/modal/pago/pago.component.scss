@@ -219,3 +219,10 @@
     -webkit-appearance: none;
     margin: 0;
 }
+@media (max-width: 600px) {
+    .modal-container { flex-direction: column; width: 100%; height: auto; max-height: 85dvh; }
+    .sidebar { width: 100%; max-height: 180px; flex-shrink: 0; border-right: 0; border-bottom: 1px solid #e0e0e0; }
+    .content { padding: 16px; min-width: 0; }
+    .header { flex-wrap: wrap; gap: 8px; }
+    .footer-totals .actions { flex-wrap: wrap; }
+}

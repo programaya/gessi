@@ -1,3 +1,5 @@
+/** Coordina emisión fiscal, pagos y procesos posteriores. Valida crédito antes
+ * de emitir y guarda factura/deuda atómicamente conservando saldos históricos. */
 // src/app/facturas/emitir/facturar/comprobante-boton.component.ts
 import { NgClass } from '@angular/common';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
@@ -32,6 +34,7 @@ import { ResultadoPago, Pagos } from '../modal/pago/pago.model'
 import { PagoModalService } from '../modal/pago/pago-modal.service';
 import { CajaService } from '@base/src/app/DBase/indexedDB/caja.service';
 import { AsientoCajaService } from './procesos/asiento-caja.service';
+import { FacturaSaldoService } from '@base/src/app/DBase/indexedDB/factura-saldo.service';
 import { FacturaService } from '@base/src/app/DBase/indexedDB/factura.service';
 
 
@@ -69,6 +72,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   estaProcesando: boolean = false;
   private tipoProceso: string = '';
 
+  #facturaSaldo = inject(FacturaSaldoService);
   #syncService = inject(SyncService)
   #dbService = inject(NgxIndexedDBService);
   #alertaService = inject(DipsAlertaService);
@@ -120,6 +124,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
   }
 
+  /** Recoge pagos y valida crédito antes de invocar la emisión fiscal. */
   async procesar(): Promise<void> {
 
     // ✅  INGRESO DE PAGO
@@ -127,7 +132,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
     try {
       // Espera a que el usuario interactúe con el modal
-      const resultado: ResultadoPago = await this.#pagoModalService.abrirModal(montoTotal);
+      const resultado: ResultadoPago = await this.#pagoModalService.abrirModal(montoTotal, this.datosComprobante.cliente?.id);
 
       if (!resultado.cancelado && resultado.pagos.length > 0) {
 
@@ -144,6 +149,9 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
         });
 
+        if ((this._comprobanteEstadoService.getTipo() || 'F') === 'F') {
+          await this.#facturaSaldo.validar(this.datosComprobante.cliente?.id, pagos);
+        }
         this._comprobanteEstadoService.setPagos(pagos); // asienta pagos
 
       } else {
@@ -151,7 +159,9 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         return;
       }
     } catch (error) {
-      console.error('Error al abrir modal de pago:', error);
+      console.warn('[GESSI][CTACTE] Pago rechazado antes de emitir');
+      this._alertService.danger(error instanceof Error ? error.message : 'No se pudo validar el pago', 'error', 6000);
+      return;
       // Manejar el error según corresponda
     }
 
@@ -184,7 +194,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       this._comprobanteEstadoService.setPuntoVenta(this.puntoVenta);   // Punto de Venta
       this.comprobanteActual = this._comprobanteEstadoService.getComprobanteActual(); // Datos actuales de la factura
 
-      console.log("comprobanteActual", this.comprobanteActual)
 
       this._validarFactura();
 
@@ -329,6 +338,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
   }
 
 
+  /** Guarda la factura autorizada y su deuda en una transacción antes de procesos posteriores. */
   private async _terminarComprobante(response?: ArcaResponse): Promise<void> {
 
     try {
@@ -364,18 +374,13 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       //!provisorio   hay que agregar la identificacion del usuario que hace la factura
       this.datosComprobante.usuarioId = ""
 
-      const facturaGuardada = await lastValueFrom(
-        await this.#dbService.add('factura', this.datosComprobante)
-
-      );
-
-      console.log('[Factura] Guardada en IndexedDB con ID:', facturaGuardada);
+      const facturaGuardada = await this.#facturaSaldo.guardar(this.datosComprobante, this.tipoProceso === 'F');
 
       // ✅ Procesa Factura
       await this._procesarFactura(facturaGuardada);
 
     } catch (qrError) {
-      this.#alertaService.danger('Error al generar QR Comprobante', '', 5000, true);
+      this.#alertaService.danger('No se completó el registro del comprobante. Verifique la factura autorizada antes de volver a emitir.', '', 5000, true);
       throw qrError;
 
     } finally {

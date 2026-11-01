@@ -7,9 +7,9 @@
 @if (resumen(); as r) {
   <div class="kpis">
     <mat-card class="daxa-card"><mat-card-content><span>Saldo deudor</span><strong>{{ r.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
-    <mat-card class="daxa-card"><mat-card-content><span>Facturado a crédito</span><strong>{{ r.facturado | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
+    <mat-card class="daxa-card"><mat-card-content><span>Total facturado</span><strong>{{ r.facturado | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
     <mat-card class="daxa-card"><mat-card-content><span>Pagos recibidos</span><strong>{{ r.cobrado | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
-    <mat-card class="daxa-card"><mat-card-content><span>Crédito disponible</span><strong>{{ r.disponible | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></mat-card-content></mat-card>
+    <mat-card class="daxa-card"><mat-card-content><span>Crédito disponible</span><strong>{{ r.limite === 0 ? 'Sin límite' : (r.disponible | currency:'ARS':'symbol':'1.2-2':'es-AR') }}</strong></mat-card-content></mat-card>
   </div>
   <mat-card class="daxa-card mb-25"><mat-card-header><mat-card-title>Registrar pago</mat-card-title></mat-card-header>
     <mat-card-content><form [formGroup]="form" (ngSubmit)="registrar()" class="pago-form">

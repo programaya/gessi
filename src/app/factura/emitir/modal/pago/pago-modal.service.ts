@@ -1,4 +1,9 @@
+/** Abre pagos mixtos con preferencia tomada del cliente persistido vigente. */
 // services/pago-modal.service.ts
+import { firstValueFrom } from 'rxjs';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { Cliente } from '@dbTabla/clientes.model';
+import { FlagsCliente } from '@comun/flags/flags-cliente';
 import { Injectable } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { PagoModalComponent } from './pago.component';
@@ -12,10 +17,12 @@ export class PagoModalService {
 
   constructor(
     private _dialog: MatDialog,
+    private db: NgxIndexedDBService,
     private _alertService: DipsAlertaService
   ) { }
 
-  async abrirModal(montoTotal: number): Promise<ResultadoPago> {
+  /** Prioriza crédito solo para clientes activos, habilitados y sin bloqueo. */
+  async abrirModal(montoTotal: number, clienteId?: string): Promise<ResultadoPago> {
 
 
     // 🔒 Validación: Si el monto es 0 o negativo, no abrir modal
@@ -28,20 +35,23 @@ export class PagoModalService {
       });
     }
 
+    const cliente = clienteId ? await firstValueFrom(this.db.getByKey<Cliente>('clientes', clienteId)) : undefined;
+    const preferirCtaCte = !!cliente && cliente.activo && !!(cliente.datos & FlagsCliente.CtaCte) && !(cliente.datos & FlagsCliente.CtaCteBloqueada);
     const dialogRef: MatDialogRef<PagoModalComponent, ResultadoPago | undefined> = this._dialog.open(PagoModalComponent, {
       width: '800px',
       maxWidth: '95vw',
       data: {
-        montoTotal: montoTotal
+        montoTotal: montoTotal,
+        preferirCtaCte
       }
     });
 
     return new Promise((resolve) => {
       dialogRef.afterClosed().subscribe((pagosResult: ResultadoPago | undefined) => {
-        console.log('Modal de pago cerrado. Resultado:', pagosResult);
+
 
         if (pagosResult !== undefined) {
-          console.log('Pagos recibidos:', pagosResult);
+
 
           // Se recibieron pagos válidos
           const montoTotalPagos = this.calcularMontoTotal(pagosResult.pagos);
@@ -62,6 +72,7 @@ export class PagoModalService {
     });
   }
 
+  /** Suma las líneas aceptadas por el modal. */
   private calcularMontoTotal(pagos: facturaPago[]): number {
     return pagos.reduce((total, pago) => {
       return total + pago.monto;
