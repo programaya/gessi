@@ -1,0 +1,11 @@
+@use '../ctacte-cliente.shared';
+.customer-card { margin: 12px 0 24px; }
+.customer-summary { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.customer-summary > .module-title { flex: 1 1 250px; }
+.customer-summary > div > strong, .customer-summary > div > .badge { display: block; margin-top: 8px; }
+.balance { color: var(--daxaColor); font-size: 24px; font-variant-numeric: tabular-nums; }
+.inner-toolbar { margin-top: 24px; }
+table { min-width: 1080px; }
+.date { white-space: nowrap; }
+.reference { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .customer-summary > div { flex: 1 1 100%; } }

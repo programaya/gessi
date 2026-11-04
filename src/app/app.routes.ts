@@ -1,3 +1,4 @@
+/** Rutas de Gessi: conserva módulos existentes y añade la gestión de Cta. Cte. con sesión requerida. */
 import { Routes } from '@angular/router';
 
 // Guards
@@ -16,10 +17,13 @@ import { StockPageComponent } from './stock/stock-page.component';
 import { ProductosListComponent } from './stock/productos-list/productos-list.component';
 import { ProductosFormComponent } from './stock/productos-form/productos-form.component';
 
+// Gestión de Cta. Cte.
+import { CtacteClienteComponent } from './ctacte-cliente/ctacte-cliente.component';
+
 // CtaCte
-import { CtaCteClienteComponent } from './ctacte/cliente/ctacte-cliente.component';
-import { CtaCteDashboardComponent } from './ctacte/dashboard/ctacte-dashboard.component';
-import { CtacteComponent } from './ctacte/ctacte.component'
+import { CtaCteClienteComponent } from './ctacte VIEJO/cliente/ctacte-cliente.component';
+import { CtaCteDashboardComponent } from './ctacte VIEJO/dashboard/ctacte-dashboard.component';
+import { CtacteComponent } from './ctacte VIEJO/ctacte.component'
 
 // Clientes
 import { ClientesListComponent } from './clientes/clientes-list/clientes-list.component';
@@ -110,6 +114,8 @@ export const routes: Routes = [
 
         ]
     },
+
+    { path: 'ctacte-cliente', component: CtacteClienteComponent, canActivate: [SesionGuard] },
 
     // CtaCte
     {

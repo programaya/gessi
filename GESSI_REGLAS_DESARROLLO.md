@@ -820,3 +820,65 @@ El flujo existente continúa utilizando sus tablas actuales.
 - Comprobación ejecutada en Node sobre el código transpilado: tres estados, cinco casos de importes inválidos e índices únicos correctos.
 - Spec de migración nativa añadido para navegador: comprueba conservación de saldo/cobro de v4 y tablas nuevas vacías. Su ejecución y las pruebas de índices duplicados/rollback quedan pendientes; no se vuelve a pedir ejecución de Karma fuera del sandbox, anteriormente rechazada.
 - Validación manual pendiente: abrir datos de prueba en la nueva versión; inspeccionar IndexedDB en DevTools, comprobar versión 5 y ambos stores vacíos, verificar que clientes, saldos y cobros anteriores se conservan. No emitir comprobantes para probar solo el esquema.
+
+
+## Pantallas de Cta. Cte. de clientes — 01/11/2026
+
+### Alcance y arquitectura
+
+- Se interpreta la referencia visual según el flujo pedido 2 → 3 → 4: Clientes, Movimientos de un cliente y Análisis de cartera. No se crea el Dashboard general (pantalla 1) en esta etapa.
+- Carpeta nueva `src/app/ctacte-cliente/`. Padre standalone con tres hijos de pestaña y servicio compartido provisto por instancia, siguiendo la separación padre/hijos/estado del patrón Stock.
+- Se conservan el shell/sidebar reales y el tema Daxa/Angular Material. No se reproduce un segundo sidebar dentro del módulo.
+- Nueva ruta autenticada `/ctacte-cliente`; acceso sidebar Cuenta Corriente → Clientes · gestión. Se preservan las rutas anteriores y las importaciones de `ctacte VIEJO` que ya estaban en el archivo al iniciar este trabajo.
+- Selección del cliente, filtros de cartera y pestañas permanecen en memoria mientras el padre siga abierto. La selección no se persiste en URL ni al recargar la aplicación.
+
+### Archivos de esta etapa
+
+- `src/app/ctacte-cliente/ctacte-cliente.component.ts`, `.html`, `.scss`: padre, cabecera, progreso/error, actualización y pestañas.
+- `src/app/ctacte-cliente/ctacte-cliente.service.ts`: carga de clientes e histórico local, filtros, selección, estados comerciales e indicadores actuales. Sin escrituras, migraciones ni normalización de saldos.
+- `src/app/ctacte-cliente/_ctacte-cliente.shared.scss`: estilos homogéneos de tarjetas, filtros, tablas, indicadores y estados; breakpoints móvil/tablet/escritorio y scroll contenido en tablas.
+- `src/app/ctacte-cliente/ctacte-cliente.export.ts`: exportación CSV local con escape de campos y neutralización de fórmulas en textos.
+- `src/app/ctacte-cliente/clientes/ctacte-clientes.component.ts`, `.html`, `.scss`: cartera con búsqueda por campos existentes, filtros por estado/saldo, paginación, exportación filtrada y acceso al detalle.
+- `src/app/ctacte-cliente/movimientos/ctacte-movimientos.component.ts`, `.html`, `.scss`: ficha del cliente, subpestañas Movimientos/Resumen/Gráficos, filtros por texto/tipo/fechas, exportación y detalle de cada movimiento.
+- `src/app/ctacte-cliente/analisis/ctacte-analisis.component.ts`, `.html`, `.scss`: deuda/créditos actuales, distribución por estado, ranking de cinco mayores deudores y cantidades mensuales del histórico. Selección de 3/6/12 meses solo para actividad, no para saldo actual.
+- `src/app/app.routes.ts`: ruta nueva y descripción de responsabilidad; conserva las modificaciones previas del usuario.
+- `src/app/common/sidebar/sidebar.component.html`: entrada nueva, conservando el módulo anterior.
+- `GESSI_REGLAS_DESARROLLO.md`: registro de alcance, decisiones de presentación y pendientes.
+
+### Reglas de consulta y límites
+
+- La cartera usa el flag CtaCte. También permite consultar cuentas de clientes inactivos o bloqueados.
+- Estado comercial principal con precedencia de presentación: cliente inactivo, cuenta bloqueada, saldo desconocido, excede límite, crédito a favor, con deuda o sin saldo. No representa una nueva autorización comercial; los flags y el saldo no se modifican. La mora sigue pendiente y no se muestra Al día/Vencido ficticio.
+- Saldo desconocido se muestra Sin informar y se excluye de totales monetarios; se informa cuántas cuentas no integran los totales.
+- Antigüedad muestra Sin referencia. Distribución por antigüedad y evolución de deuda/gráfico individual tienen espacios explicativos hasta disponer de fechas base y registro continuo conciliado.
+- Histórico se lee exclusivamente de `ctacte_movimientos`. No se reconstruye desde facturas ni cobros legados; no se insertan filas de ejemplo. Si la tabla está vacía, se informa explícitamente.
+- Se presentan los tipos ya soportados por el modelo nuevo: factura y cobro. No se inventan registros de ajustes o notas fiscales.
+- Estado de factura Adeudada/Pago parcial/Saldada es distinto del estado comercial del cliente. El detalle muestra pendiente y medios inmediatos disponibles en el registro.
+- Acciones Pago y Ajuste se muestran desactivadas con explicación: integrar nuevas escrituras queda fuera de esta etapa visual. No se usa el cobro legado para simular un registro en el histórico nuevo.
+- CSV de cartera y de movimientos sí funciona sobre sus filtros visibles. No se generan archivos automáticamente al cargar ni se transmiten datos.
+
+### Prueba manual propuesta
+
+1. Entrar desde Cuenta Corriente → Clientes · gestión y comprobar el mismo shell Daxa y las tres pestañas.
+2. Buscar cliente, combinar filtros y recorrer páginas. Abrirlo con su nombre o el ojo.
+3. Comprobar la ficha del cliente y el saldo persistido; alternar Movimientos/Resumen/Gráficos y volver a la cartera conservando filtros.
+4. Si hay movimientos nuevos registrados, probar texto, tipo y fechas, rango invertido, detalle de factura/cobro y CSV. Si no los hay, verificar el estado vacío sin deuda ficticia.
+5. Abrir Análisis y cambiar el período; verificar que deuda actual no cambie por el período y que el ranking abra el cliente seleccionado.
+6. Revisar móvil, tablet, escritorio y tema oscuro; las tablas deben desplazarse dentro de su contenedor sin ensanchar la página.
+
+### Verificación y pendientes
+
+- TypeScript de aplicación correcto; build Angular de desarrollo correcto, con advertencias existentes de Angular/Sass; git diff --check correcto. No se ejecutaron pruebas Karma ni QA visual autenticado en esta etapa de pantallas.
+- La herramienta de navegador no dispone de host de acceso ni sesión accesible: QA visual/interactivo autenticado pendiente. No se modificó autenticación para revisar las pantallas.
+- Pendiente acordar ajustes visuales con el usuario, activar Pago/Ajuste mediante servicios transaccionales del histórico, definir antigüedad y series conciliadas. No se considera implementada sincronización nueva por crear estas pantallas.
+
+
+## Fixtures de Cta. Cte. — 02/11/2026
+
+- Archivos nuevos: `scripts/generar-ctacte-demo.mjs`, `scripts/generar-ctacte-demo.test.mjs` y `scripts/CTACTE-DEMO.md`.
+- Generador Node con Faker existente, semilla reproducible y cargador manual de DevTools. Por defecto 48 clientes, 66 movimientos e imputaciones explícitas en el histórico nuevo. No modifica componentes, esquema, dependencias ni sincronización.
+- Escenarios: sin cuenta (saldo cero), habilitada vacía, deuda, saldada, crédito a favor, bloqueada, inactiva y excedida. Los fixtures de saldo e histórico se insertan juntos, conciliados en centavos; no se modifica saldo desde formularios ni se registran documentos fiscales.
+- Carga limitada a localhost y base existente `Gessi-prueba`. Comprueba tablas comerciales vacías y usa una transacción con add; errores o repetición abortan sin sobrescribir. No hay carga automática ni borrado.
+- Metadatos con `_pendingSync: false`; se requiere perfil aislado sin sincronización real, ya que posteriores ediciones pueden marcar registros para subir. No constituye aislamiento de seguridad de Firebase.
+- Verificación: generador ejecutado (archivo `/tmp/gessi-ctacte-demo.js`), pruebas Node correctas para reproducibilidad, conciliación, referencias, estados e inválidos; diff sin errores de whitespace. No cambió código Angular.
+- Pendiente: ejecutar carga IndexedDB en navegador y QA de las pantallas con estos fixtures. No se afirma probada la transacción nativa por las pruebas puras del generador. Instrucciones en `scripts/CTACTE-DEMO.md`.

@@ -1,0 +1,24 @@
+@use '../ctacte-cliente.shared';
+.distribution { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
+.donut { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+.donut-hole { width: 124px; height: 124px; border-radius: 50%; background: var(--whiteColor, #fff); color: var(--blackColor, #1f2430); display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.donut-hole strong { font-size: 30px; }
+.donut-hole span { font-size: 12px; }
+.legend { padding: 0; list-style: none; flex: 1; min-width: 180px; margin: 0; }
+.legend li { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 12px; }
+.legend li strong { margin-left: auto; }
+.dot { display: inline-block; height: 9px; width: 9px; border-radius: 3px; background: var(--daxaColor); flex-shrink: 0; }
+.green { background: #36a57d !important; }
+.activity-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; }
+.activity-legend span { display: flex; align-items: center; gap: 5px; }
+.chart-empty { padding: 24px 10px; }
+.chart-empty p { font-size: 13px; }
+.evolution { grid-column: 1 / -1; }
+.activity { overflow: auto; padding-top: 18px; }
+.months { display: flex; gap: 16px; justify-content: space-around; min-width: max-content; padding-bottom: 12px; }
+.month { min-width: 45px; text-align: center; }
+.columns { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 155px; margin-bottom: 10px; }
+.column { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; font-size: 10px; }
+.column-bar { width: 15px; background: var(--daxaColor); border-radius: 3px 3px 0 0; }
+.footer-note { margin: 24px 0 0; }
+table { min-width: 450px; }

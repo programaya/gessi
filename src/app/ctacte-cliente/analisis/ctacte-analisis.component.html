@@ -1,0 +1,37 @@
+<div class="tab-content">
+    <mat-card class="daxa-card border-radius bg-white border-none"><mat-card-content>
+        <div class="section-heading"><div><h4>Análisis de cartera</h4><p class="muted">Saldos actuales y actividad registrada de clientes con cuenta corriente.</p></div>
+            <mat-form-field appearance="outline"><mat-label>Período de actividad</mat-label><mat-select [ngModel]="meses()" (ngModelChange)="meses.set($event)"><mat-option [value]="3">Últimos 3 meses</mat-option><mat-option [value]="6">Últimos 6 meses</mat-option><mat-option [value]="12">Últimos 12 meses</mat-option></mat-select></mat-form-field>
+        </div>
+        <div class="kpis">
+            <div class="metric"><span>Deuda total actual</span><strong class="negative">{{ estado.deuda() | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></div>
+            <div class="metric"><span>Clientes con deuda</span><strong>{{ deudores() }}</strong></div>
+            <div class="metric"><span>Créditos a favor</span><strong class="positive">{{ estado.favor() | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></div>
+            <div class="metric"><span>Clientes con Cta. Cte.</span><strong>{{ estado.cuentas().length }}</strong></div>
+        </div>
+        @if (estado.desconocidos()) { <p class="notice">{{ estado.desconocidos() }} clientes tienen saldo sin informar y no se incluyen en los totales monetarios.</p> }
+        <div class="chart-grid">
+            <section class="chart-panel"><h5>Clientes por estado</h5>
+                <div class="distribution"><div class="donut" [style.background]="gradiente()" role="img" [attr.aria-label]="estado.cuentas().length + ' clientes; distribución detallada en la leyenda'"><div class="donut-hole"><strong>{{ estado.cuentas().length }}</strong><span>Clientes</span></div></div>
+                    <ul class="legend">@for (e of distribucion(); track e.valor) { <li><span class="dot" [style.background]="e.color"></span><span>{{ e.texto }}</span><strong>{{ e.cantidad }}</strong></li> }</ul>
+                </div><p class="muted">Estado principal: inactivo, bloqueada, excedida y situación del saldo. Sin clasificación de mora.</p>
+            </section>
+            <section class="chart-panel"><h5>Saldo por antigüedad</h5><div class="empty chart-empty"><mat-icon>event_note</mat-icon><h4>Antigüedad pendiente de definir</h4><p>Se incorporará cuando esté acordada la fecha de referencia para la deuda.</p></div></section>
+            <section class="chart-panel"><h5>Top 5 · Clientes con mayor deuda</h5>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Clientes con mayor deuda"><table><thead><tr><th>#</th><th>Cliente</th><th class="amount">Saldo</th><th class="amount">% deuda</th></tr></thead><tbody>
+                    @for (c of top(); track c.id; let i = $index) { <tr><td>{{ i + 1 }}</td><td><button class="name-button" (click)="estado.abrirCliente(c.id)">{{ c.nombre }}</button></td><td class="amount">{{ c.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td><td class="amount">{{ c.saldo / estado.deuda() | percent:'1.1-1':'es-AR' }}</td></tr> }
+                    @empty { <tr><td colspan="4" class="empty">No hay clientes con deuda registrada.</td></tr> }
+                </tbody></table></div>
+            </section>
+            <section class="chart-panel"><div class="section-heading"><h5>Actividad del histórico</h5><div class="activity-legend"><span><i class="dot"></i> Facturas</span><span><i class="dot green"></i> Cobros</span></div></div>
+                @if (tieneActividad()) {
+                    <div class="activity" role="img" aria-label="Cantidad de facturas y cobros por mes"><div class="months">
+                        @for (m of actividad(); track m.etiqueta) { <div class="month"><div class="columns"><div class="column"><span>{{ m.facturas }}</span><div class="column-bar" [style.height.px]="m.facturas / maxActividad() * 130"></div></div><div class="column"><span>{{ m.cobros }}</span><div class="column-bar green" [style.height.px]="m.cobros / maxActividad() * 130"></div></div></div><small>{{ m.etiqueta }}</small></div> }
+                    </div></div>
+                } @else { <div class="empty chart-empty"><mat-icon>bar_chart</mat-icon><h4>Sin actividad en este período</h4><p>Los gráficos usarán los movimientos que se registren en el nuevo histórico.</p></div> }
+            </section>
+            <section class="chart-panel evolution"><h5>Evolución de la deuda</h5><div class="empty chart-empty"><mat-icon>show_chart</mat-icon><h4>Evolución pendiente de integración</h4><p>El saldo actual está disponible. La serie histórica requiere el registro continuo de movimientos y un saldo de apertura conciliado.</p></div></section>
+        </div>
+        <p class="muted footer-note">Los saldos corresponden a la cartera actual. El selector de período aplica únicamente a la actividad del histórico.</p>
+    </mat-card-content></mat-card>
+</div>

@@ -1,0 +1,41 @@
+<div class="tab-content">
+    <mat-card class="daxa-card border-radius bg-white border-none">
+        <mat-card-content>
+            <div class="section-heading"><div><h4>Clientes con cuenta corriente</h4><p class="muted">Consultá saldos y seleccioná un cliente para ver sus movimientos.</p></div>
+                <span class="badge">{{ estado.filtrados().length }} clientes</span>
+            </div>
+            <div class="toolbar">
+                <mat-form-field class="search" appearance="outline"><mat-label>Buscar cliente</mat-label>
+                    <mat-icon matPrefix>search</mat-icon><input matInput [ngModel]="estado.busqueda()" (ngModelChange)="estado.busqueda.set($event); pagina.set(0)" placeholder="Nombre, identificador o CUIT">
+                </mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Estado</mat-label><mat-select [ngModel]="estado.filtroEstado()" (ngModelChange)="estado.filtroEstado.set($event); pagina.set(0)">
+                    <mat-option value="todos">Todos</mat-option>@for (e of estados; track e.valor) { <mat-option [value]="e.valor">{{ e.texto }}</mat-option> }
+                </mat-select></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Saldo</mat-label><mat-select [ngModel]="estado.filtroSaldo()" (ngModelChange)="estado.filtroSaldo.set($event); pagina.set(0)">
+                    <mat-option value="todos">Todos</mat-option><mat-option value="deudor">Deudor</mat-option><mat-option value="favor">A favor</mat-option><mat-option value="cero">Cero</mat-option>
+                </mat-select></mat-form-field>
+                <div class="actions">
+                    <span matTooltip="El registro de pagos se incorporará en una próxima etapa."><button mat-flat-button disabled><mat-icon>add</mat-icon> Pago</button></span>
+                    <span matTooltip="Los ajustes administrativos están pendientes de implementación."><button mat-stroked-button disabled><mat-icon>tune</mat-icon> Ajuste</button></span>
+                    <button mat-stroked-button (click)="exportar()" [disabled]="!estado.filtrados().length || estado.cargando() || !!estado.error()"><mat-icon>file_download</mat-icon> Exportar</button>
+                </div>
+            </div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Listado de clientes con cuenta corriente">
+                <table><thead><tr><th>Identificador</th><th>Cliente</th><th class="amount">Límite de crédito</th><th class="amount">Saldo</th><th>Antigüedad</th><th>Estado</th><th>Detalle</th></tr></thead>
+                    <tbody>@for (c of filas(); track c.id) {
+                        <tr><td><span class="code" [matTooltip]="c.id">{{ c.id }}</span></td>
+                            <td><button class="name-button" (click)="estado.abrirCliente(c.id)">{{ c.nombre }}</button></td>
+                            <td class="amount">{{ c.limiteCredito === 0 ? 'Sin límite' : (c.limiteCredito | currency:'ARS':'symbol':'1.2-2':'es-AR') }}</td>
+                            <td class="amount" [class.negative]="c.saldo > 0" [class.positive]="c.saldo < 0">{{ estado.saldoValido(c) ? (c.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR') : 'Sin informar' }}</td>
+                            <td><span class="muted" matTooltip="La referencia de antigüedad de deuda está pendiente de definición.">Sin referencia</span></td>
+                            <td><span class="badge" [attr.data-state]="clasificar(c)">{{ estado.estadoTexto(c) }}</span></td>
+                            <td><button mat-icon-button (click)="estado.abrirCliente(c.id)" [attr.aria-label]="'Ver movimientos de ' + c.nombre" matTooltip="Ver movimientos"><mat-icon>visibility</mat-icon></button></td>
+                        </tr>
+                    } @empty { <tr><td colspan="7"><div class="empty"><mat-icon>people_outline</mat-icon><h4>{{ estado.cargando() ? 'Cargando clientes…' : estado.error() ? 'Listado no disponible' : 'No hay clientes para mostrar' }}</h4><p>{{ estado.error() ? 'Reintentá la carga para consultar la cartera.' : 'Probá cambiar los filtros o habilitá la cuenta corriente desde el formulario de Clientes.' }}</p></div></td></tr> }
+                    </tbody>
+                </table>
+            </div>
+            <mat-paginator [length]="estado.filtrados().length" [pageIndex]="indice()" [pageSize]="cantidad()" [pageSizeOptions]="[10, 25, 50]" (page)="paginar($event)" showFirstLastButtons aria-label="Paginación de clientes" />
+        </mat-card-content>
+    </mat-card>
+</div>

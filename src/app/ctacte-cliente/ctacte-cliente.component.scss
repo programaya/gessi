@@ -1,0 +1,4 @@
+@use './ctacte-cliente.shared';
+mat-tab-group { min-width: 0; }
+mat-icon { vertical-align: middle; }
+:host ::ng-deep .mat-mdc-tab .mdc-tab__content { gap: 8px; }

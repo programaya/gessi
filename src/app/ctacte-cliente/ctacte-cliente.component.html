@@ -1,0 +1,25 @@
+<div class="breadcrumb-card mb-25 page-heading">
+    <div><h5 class="mb-0">Cuentas corrientes</h5><span class="muted">Clientes · movimientos · análisis</span></div>
+    <a routerLink="/" class="home-link"><mat-icon>home</mat-icon> Inicio</a>
+</div>
+<mat-card class="daxa-card border-radius bg-white border-none module-header">
+    <mat-card-content class="page-heading">
+        <div class="module-title"><span class="module-icon"><mat-icon>account_balance_wallet</mat-icon></span>
+            <div><h4>Cuenta corriente de clientes</h4><span class="muted">Gestión y seguimiento de la cartera</span></div>
+        </div>
+        <button mat-stroked-button (click)="estado.cargar()" [disabled]="estado.cargando()"><mat-icon>refresh</mat-icon> Actualizar</button>
+    </mat-card-content>
+</mat-card>
+@if (estado.cargando()) { <mat-progress-bar mode="indeterminate" aria-label="Cargando cuentas corrientes" /> }
+@if (estado.error()) { <div class="notice error" role="alert">{{ estado.error() }}</div> }
+<mat-tab-group [selectedIndex]="estado.tab()" (selectedIndexChange)="estado.tab.set($event)" [preserveContent]="true" animationDuration="150ms">
+    <mat-tab><ng-template mat-tab-label><mat-icon>people_outline</mat-icon> Clientes ({{ estado.cuentas().length }})</ng-template>
+        <app-ctacte-clientes />
+    </mat-tab>
+    <mat-tab><ng-template mat-tab-label><mat-icon>receipt_long</mat-icon> Movimientos</ng-template>
+        <app-ctacte-movimientos />
+    </mat-tab>
+    <mat-tab><ng-template mat-tab-label><mat-icon>bar_chart</mat-icon> Análisis</ng-template>
+        <app-ctacte-analisis />
+    </mat-tab>
+</mat-tab-group>
