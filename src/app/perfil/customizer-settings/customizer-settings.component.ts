@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de customizer-settings.component dentro de src/app/perfil/customizer-settings.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component } from '@angular/core';
 import { CustomizerSettingsService } from './customizer-settings.service';
 import { NgClass, NgForOf, TitleCasePipe } from '@angular/common';  // ✅ Agregar TitleCasePipe
@@ -157,7 +161,6 @@ export class CustomizerSettingsComponent {
      * Guarda explícitamente la paleta
      */
     savePalette(): void {
-        console.log('Paleta guardada:', this.currentPalette);
     }
 
     /**

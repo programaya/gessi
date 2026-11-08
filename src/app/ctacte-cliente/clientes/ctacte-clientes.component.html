@@ -14,16 +14,12 @@
                 <mat-form-field appearance="outline"><mat-label>Saldo</mat-label><mat-select [ngModel]="estado.filtroSaldo()" (ngModelChange)="estado.filtroSaldo.set($event); pagina.set(0)">
                     <mat-option value="todos">Todos</mat-option><mat-option value="deudor">Deudor</mat-option><mat-option value="favor">A favor</mat-option><mat-option value="cero">Cero</mat-option>
                 </mat-select></mat-form-field>
-                <div class="actions">
-                    <span matTooltip="El registro de pagos se incorporará en una próxima etapa."><button mat-flat-button disabled><mat-icon>add</mat-icon> Pago</button></span>
-                    <span matTooltip="Los ajustes administrativos están pendientes de implementación."><button mat-stroked-button disabled><mat-icon>tune</mat-icon> Ajuste</button></span>
-                    <button mat-stroked-button (click)="exportar()" [disabled]="!estado.filtrados().length || estado.cargando() || !!estado.error()"><mat-icon>file_download</mat-icon> Exportar</button>
-                </div>
+
             </div>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Listado de clientes con cuenta corriente">
-                <table><thead><tr><th>Identificador</th><th>Cliente</th><th class="amount">Límite de crédito</th><th class="amount">Saldo</th><th>Antigüedad</th><th>Estado</th><th>Detalle</th></tr></thead>
+                <table matSort [matSortActive]="orden().active" [matSortDirection]="orden().direction" (matSortChange)="ordenar($event)"><thead><tr><th mat-sort-header="nombre">Cliente</th><th class="amount" mat-sort-header="limite" arrowPosition="before">Límite de crédito</th><th class="amount" mat-sort-header="saldo" arrowPosition="before">Saldo</th><th>Antigüedad</th><th mat-sort-header="estado">Estado</th><th>Detalle</th></tr></thead>
                     <tbody>@for (c of filas(); track c.id) {
-                        <tr><td><span class="code" [matTooltip]="c.id">{{ c.id }}</span></td>
+                        <tr>
                             <td><button class="name-button" (click)="estado.abrirCliente(c.id)">{{ c.nombre }}</button></td>
                             <td class="amount">{{ c.limiteCredito === 0 ? 'Sin límite' : (c.limiteCredito | currency:'ARS':'symbol':'1.2-2':'es-AR') }}</td>
                             <td class="amount" [class.negative]="c.saldo > 0" [class.positive]="c.saldo < 0">{{ estado.saldoValido(c) ? (c.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR') : 'Sin informar' }}</td>
@@ -31,7 +27,7 @@
                             <td><span class="badge" [attr.data-state]="clasificar(c)">{{ estado.estadoTexto(c) }}</span></td>
                             <td><button mat-icon-button (click)="estado.abrirCliente(c.id)" [attr.aria-label]="'Ver movimientos de ' + c.nombre" matTooltip="Ver movimientos"><mat-icon>visibility</mat-icon></button></td>
                         </tr>
-                    } @empty { <tr><td colspan="7"><div class="empty"><mat-icon>people_outline</mat-icon><h4>{{ estado.cargando() ? 'Cargando clientes…' : estado.error() ? 'Listado no disponible' : 'No hay clientes para mostrar' }}</h4><p>{{ estado.error() ? 'Reintentá la carga para consultar la cartera.' : 'Probá cambiar los filtros o habilitá la cuenta corriente desde el formulario de Clientes.' }}</p></div></td></tr> }
+                    } @empty { <tr><td colspan="6"><div class="empty"><mat-icon>people_outline</mat-icon><h4>{{ estado.cargando() ? 'Cargando clientes…' : estado.error() ? 'Listado no disponible' : 'No hay clientes para mostrar' }}</h4><p>{{ estado.error() ? 'Reintentá la carga para consultar la cartera.' : 'Probá cambiar los filtros o habilitá la cuenta corriente desde el formulario de Clientes.' }}</p></div></td></tr> }
                     </tbody>
                 </table>
             </div>

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de getImageForPDF dentro de functions/src/imagenes.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/imagenes/getImageForPDF.ts
 
 import { onRequest } from "firebase-functions/v2/https";
@@ -11,7 +15,6 @@ if (!admin.apps.length) {
 const bucket = admin.storage().bucket();
 
 export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res: Response) => {
-  console.log("🖼️ Llamada recibida a getImageForPDF");
 
   // Solo permitimos POST
   if (req.method !== "POST") {
@@ -21,7 +24,6 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
 
   const { imageUrl, uid } = req.body;
 
-  console.log("🖼️ Datos recibidos:", { imageUrl, uid });
 
   // Validaciones básicas
   if (!imageUrl) {
@@ -56,7 +58,6 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
     }
 
     const filePath = decodeURIComponent(pathMatch[1]);
-    console.log(`📁 Descargando archivo: ${filePath}`);
 
     // Descargar el archivo desde el bucket
     const file = bucket.file(filePath);
@@ -80,7 +81,6 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
     // Convertir a Base64
     const base64 = contents.toString("base64");
 
-    console.log(`✅ Imagen procesada: ${contents.length} bytes`);
 
     res.status(200).json({
       success: true,
@@ -89,7 +89,6 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
       size: contents.length,
     });
   } catch (error: unknown) {
-    console.error("🔥 Error en getImageForPDF:", error);
     const message = error instanceof Error ? error.message : "Error desconocido";
 
     res.status(500).json({

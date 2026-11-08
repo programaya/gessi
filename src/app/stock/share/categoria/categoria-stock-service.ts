@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de categoria-stock-service dentro de src/app/stock/share/categoria.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 
@@ -33,7 +37,6 @@ export class CategoriaService {
   tieneDatoPorNombre(datoNumber: number, datoNombre: keyof DatosCategoriaProducto): boolean {
     const flag = (FlagsCategoriaProducto as any)[datoNombre.toUpperCase()];
     if (flag === undefined) {
-      console.warn(`Dato desconocido: ${datoNombre}`);
       return false;
     }
     return CategoriaProductoUtils.estaActivo(datoNumber, flag);

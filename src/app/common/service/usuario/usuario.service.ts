@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de usuario.service dentro de src/app/common/service/usuario.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -82,16 +86,13 @@ export class DipsUsuarioService {
     // 1. Fusionar con el estado actual
     this.setUsuario(nuevoUsuario);
 
-    console.log("salvaUsuario", usuarioActual.uid)
 
     // 2. actualizar en Firestore SOLO los campos modificados
     try {
       //const cuentaRef = doc(this._db, this.coleccionUsuarios, this._usuario.getValue().uid!);
       await updateDoc(doc(this._db, this.coleccionUsuarios, usuarioActual.uid!), nuevoUsuario);
-      console.log('✅ Usuario actualizado en Firestore:', nuevoUsuario);
 
     } catch (error) {
-      console.error('❌ Error actualizando Usuario en Firestore:', error);
 
     }
 
@@ -118,10 +119,8 @@ export class DipsUsuarioService {
     try {
       const cuentaRef = doc(this._db, this.coleccionCuentas, cuentaActual.uid!);
       await updateDoc(cuentaRef, nuevaCuenta);
-      console.log('✅ Cuenta actualizada en Firestore:', nuevaCuenta);
 
     } catch (error) {
-      console.error('❌ Error actualizando cuenta en Firestore:', error);
 
     }
 
@@ -148,7 +147,6 @@ export class DipsUsuarioService {
     const cuentaActual = this._cuenta.getValue();
 
     if (!cuentaActual.uid) {
-      console.error('❌ UID no disponible para actualizar cuenta');
       return;
     }
 
@@ -160,7 +158,6 @@ export class DipsUsuarioService {
         'fiscal.vencimientoFE': nuevoVencimiento
       });
 
-      console.log('✅ vencimientoFE actualizado en Firestore:', nuevoVencimiento);
 
       // Opcional: también actualiza el estado local
       this.setCuenta({
@@ -171,7 +168,6 @@ export class DipsUsuarioService {
       });
 
     } catch (error) {
-      console.error('❌ Error actualizando vencimientoFE en Firestore:', error);
     }
   }
 

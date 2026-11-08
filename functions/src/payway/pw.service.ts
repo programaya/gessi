@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pw.service dentro de functions/src/payway.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/payway/payway.service.ts
 
 import axios, { AxiosInstance, AxiosError } from "axios";
@@ -91,7 +95,6 @@ export class PaywayService {
         auto_return: "approved",
       };
 
-      console.log("💳 [Payway] Creando checkout:", JSON.stringify(payload, null, 2));
 
       const response = await this.client.post("/rest/api/v1/checkout", payload);
 

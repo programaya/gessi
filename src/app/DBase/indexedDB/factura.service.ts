@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de factura.service dentro de src/app/DBase/indexedDB.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // app/DBase/servicios/cliente.service.ts
 import { Injectable } from '@angular/core';
 import { Observable, catchError, from, throwError } from 'rxjs';
@@ -62,18 +66,14 @@ export class FacturaService {
     }
 
     async addFactura(factura: Factura): Promise<any> {
-        console.log("add", factura);
         const res = await this._dbService.add<Factura>('factura', factura);
-        console.log("respuesta", res);
     }
 
     salvaFactura(factura: Factura): Observable<any> {
         const nuevo = !factura.id;
         const updatedFactura = this._syncService.preparaParaSync(factura);
 
-        if (nuevo) {
-            // updatedCliente.id = this._syncService.generaId();
-        }
+
 
         return from(
             nuevo
@@ -81,7 +81,6 @@ export class FacturaService {
                 : this.updateFactura(updatedFactura)
         ).pipe(
             catchError(err => {
-                console.error('Error al guardar en IndexedDB:', err);
                 return throwError(() => err);
             })
         );

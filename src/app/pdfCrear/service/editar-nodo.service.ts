@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de editar-nodo.service dentro de src/app/pdfCrear/service.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { estructuraConfiguracion } from '@base/src/app/common/service/pdf/pdf-crear/models/json-default.model';
@@ -33,7 +37,6 @@ export class EditarNodoService {
   inicializarEstructura(nuevaEstructura: typeof estructuraConfiguracion): void {
     this.estructura = JSON.parse(JSON.stringify(nuevaEstructura));
     this.estructuraSubject.next(this.estructura); // Emitir la nueva estructura
-    console.log('Estructura inicializada con nueva configuración:', this.estructura);
   }
 
   /**
@@ -42,7 +45,6 @@ export class EditarNodoService {
   limpiarEstructura(): void {
     this.estructura = JSON.parse(JSON.stringify(estructuraConfiguracion));
     this.estructuraSubject.next(this.estructura); // Emitir la estructura limpia
-    console.log('Estructura limpiada y restablecida a la configuración estándar:', this.estructura);
   }
 
   /**
@@ -71,9 +73,7 @@ export class EditarNodoService {
       nuevosDatos.id = id;
       Object.assign(referencia.nodo, nuevosDatos);
       this.estructuraSubject.next(this.estructura); // Emitir la estructura actualizada
-      console.log(`Nodo con ID ${id} actualizado.`);
     } else {
-      console.warn(`No se pudo actualizar. Nodo con ID ${id} no encontrado.`);
     }
   }
 
@@ -86,7 +86,6 @@ export class EditarNodoService {
     if (referencia) {
       if (referencia.tipo === 'general_tronco' || referencia.tipo === 'tabla_tronco') {
         // No se pueden eliminar los troncos principales según tus especificaciones
-        console.warn(`No se puede eliminar el tronco principal con ID ${id}.`);
         return;
       }
 
@@ -96,16 +95,13 @@ export class EditarNodoService {
         if (index !== -1) {
           referencia.padreArray.splice(index, 1);
           this.estructuraSubject.next(this.estructura); // Emitir la estructura actualizada
-          console.log(`Nodo con ID ${id} eliminado.`);
         }
       } else if (referencia.padreObjeto && referencia.clave) {
         // Si es una propiedad directa de un objeto, eliminar la propiedad
         delete (referencia.padreObjeto as any)[referencia.clave];
         this.estructuraSubject.next(this.estructura); // Emitir la estructura actualizada
-        console.log(`Nodo con ID ${id} eliminado.`);
       }
     } else {
-      console.warn(`No se pudo eliminar. Nodo con ID ${id} no encontrado.`);
     }
   }
 
@@ -116,13 +112,11 @@ export class EditarNodoService {
   eliminarColumna(idColumna: string): void {
     const troncoTabla = this.estructura.tabla;
     if (!this.isTroncoTabla(troncoTabla)) {
-      console.error("Error interno: 'tabla' no es un TroncoTabla.");
       return;
     }
 
     const indice = troncoTabla.columnas.findIndex(col => col.id === idColumna);
     if (indice === -1) {
-      console.warn(`No se pudo eliminar. Columna con ID ${idColumna} no encontrada.`);
       return;
     }
 
@@ -139,7 +133,6 @@ export class EditarNodoService {
     });
 
     this.estructuraSubject.next(this.estructura); // Emitir la estructura actualizada
-    console.log(`Columna con ID ${idColumna} eliminada y estructura recalculada.`);
   }
 
   /**
@@ -153,10 +146,8 @@ export class EditarNodoService {
       if (index !== -1) {
         referencia.padreArray.splice(index, 1);
         this.estructuraSubject.next(this.estructura); // Emitir la estructura actualizada
-        console.log(`Elemento con ID ${idElemento} eliminado de la columna.`);
       }
     } else {
-      console.warn(`No se pudo eliminar. Elemento con ID ${idElemento} no encontrado o no pertenece a una columna.`);
     }
   }
 
@@ -168,7 +159,6 @@ export class EditarNodoService {
    * @returns El ID del nodo recién creado.
    */
   crearNodo(tipoPadre: string, tipoElemento?: TipoElemento): string {
-    console.log("1a. crearNodo", tipoPadre, tipoElemento)
     // Generar ID basado en tipo y número aleatorio
     const id = this.generarIdUnico(tipoElemento || 'nodo'); // 'nodo' como fallback para columnas
 
@@ -187,7 +177,6 @@ export class EditarNodoService {
         nuevoNodo = this.crearNodoPorTipo(id, 'elemento', tipoElemento);
         troncoGeneral.elementos.push(nuevoNodo);
       } else {
-        console.error("Error interno: 'general' no es un TroncoGeneral.");
         return ''; // o lanzar un error
       }
     } else if (tipoPadre === 'tabla') {
@@ -203,25 +192,21 @@ export class EditarNodoService {
         nuevoNodo.xFin = nuevoNodo.xInicio + nuevoNodo.ancho;
         troncoTabla.columnas.push(nuevoNodo);
       } else {
-        console.error("Error interno: 'tabla' no es un TroncoTabla.");
         return ''; // o lanzar un error
       }
     } else {
       // Buscar si tipoPadre es el ID de una columna existente para agregar un elemento a su array
-      console.log("2a. crearNodo", tipoPadre)
       const columnaPadre = this.encontrarNodoInterno(tipoPadre);
       if (columnaPadre && columnaPadre.tipo === 'columna') {
         if (!columnaPadre.nodo.elementos) columnaPadre.nodo.elementos = [];
         nuevoNodo = this.crearNodoPorTipo(id, 'elemento', tipoElemento, columnaPadre.nodo);
         columnaPadre.nodo.elementos.push(nuevoNodo);
       } else {
-        console.warn(`No se pudo crear nodo. Padre con ID ${tipoPadre} no encontrado o no es una columna.`);
         return ''; // o lanzar un error
       }
     }
 
     this.estructuraSubject.next(this.estructura); // Emitir la estructura actualizada tras crear el nodo
-    console.log(`Nuevo nodo creado con ID ${id}.`);
     return id;
   }
 
@@ -245,19 +230,16 @@ export class EditarNodoService {
   private encontrarNodoInterno(id: string): { nodo: any; tipo: string; padreArray?: any[]; padreObjeto?: any; clave?: string } | null {
     const estructura = this.estructura;
 
-    console.log("encontrarNodoInterno", estructura, id)
 
     // Buscar en troncos
     for (const key in estructura) {
       const tronco = estructura[key as keyof typeof estructura]; // Usar keyof
       if (tronco.id === id) {
-        console.log("tronco", tronco)
         return { nodo: tronco, tipo: `${key}_tronco`, padreObjeto: estructura, clave: key };
       }
 
       // Buscar en elementos de 'general'
       if (this.isTroncoGeneral(tronco) && tronco.elementos) { // Usar type guard
-        console.log("tronco.elementos", tronco.elementos)
         const index = tronco.elementos.findIndex(elem => elem.id === id);
         if (index !== -1) {
           return { nodo: tronco.elementos[index], tipo: 'elemento', padreArray: tronco.elementos };
@@ -266,7 +248,6 @@ export class EditarNodoService {
 
       // Buscar en columnas de 'tabla'
       if (this.isTroncoTabla(tronco) && tronco.columnas) { // Usar type guard
-        console.log("tronco.columnas", tronco.columnas)
         const colIndex = tronco.columnas.findIndex(col => col.id === id);
         if (colIndex !== -1) {
           return { nodo: tronco.columnas[colIndex], tipo: 'columna', padreArray: tronco.columnas };
@@ -274,11 +255,8 @@ export class EditarNodoService {
 
         // Buscar en elementos de las columnas de 'tabla'
         for (const col of tronco.columnas) {
-          console.log("col", col)
           if (col.elementos) {
-            console.log("col.elementos", col.elementos)
             const elemIndex = col.elementos.findIndex(elem => elem.id === id);
-            console.log("elemIndex", elemIndex)
             if (elemIndex !== -1) {
               return { nodo: col.elementos[elemIndex], tipo: 'elemento_columna', padreArray: col.elementos };
             }
@@ -300,9 +278,7 @@ export class EditarNodoService {
     const nombreDefault = tipoBase === 'columna' ? `Columna` : `${tipoElemento || 'Elemento'}`;
     let nodo: any;
 
-    if (nodoColumna) {
-      console.log("nodoColumna", nodoColumna)
-    }
+
     const xColumna = nodoColumna ? nodoColumna.xInicio : 0;
 
 
@@ -320,7 +296,6 @@ export class EditarNodoService {
       };
     } else { // 'elemento'
       if (!tipoElemento) {
-        console.error("Tipo de elemento no especificado para crear un nuevo elemento.");
         return {};
       }
       // Aquí defines los valores predeterminados para cada tipo de elemento
@@ -417,12 +392,10 @@ export class EditarNodoService {
           };
           break;
         default:
-          console.error(`Tipo de elemento desconocido: ${tipoElemento}`);
           nodo = {};
       }
     }
 
-    console.log("nodo", nodo)
     return nodo;
   }
 

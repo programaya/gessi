@@ -69,15 +69,14 @@ export class CtacteClienteService {
             ]);
             this.clientes.set(clientes);
             this.historico.set(historico);
-            if (isDevMode()) console.debug('[GESSI][CTACTE] Pantallas de consulta cargadas');
+
         } catch {
             this.error.set('No se pudo actualizar la cuenta corriente. Reintentá la carga.');
-            console.error('[GESSI][CTACTE] Falló la lectura de las pantallas de consulta');
         } finally { this.cargando.set(false); }
     }
 
-    /** Cambia al detalle conservando los filtros de la cartera en esta instancia. */
-    abrirCliente(id: string): void { this.seleccionadoId.set(id); this.tab.set(1); }
+    /** Abre Movimientos (índice 2), conservando los filtros de la cartera en esta instancia. */
+    abrirCliente(id: string): void { this.seleccionadoId.set(id); this.tab.set(2); }
     /** Presenta el nombre del estado comercial sin mezclarlo con el estado de factura. */
     estadoTexto(cliente: Cliente): string { return ESTADOS_CUENTA.find(e => e.valor === estadoCuenta(cliente))!.texto; }
     /** Expone saldo ausente como desconocido, nunca como cero. */

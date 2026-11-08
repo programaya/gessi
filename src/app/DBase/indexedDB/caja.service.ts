@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de caja.service dentro de src/app/DBase/indexedDB.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // app/DBase/servicios/producto.service.ts
 import { Injectable } from '@angular/core';
 import { Observable, catchError, defer, from, throwError, of } from 'rxjs';
@@ -36,7 +40,6 @@ export class CajaService {
   }
 
   async addCaja(caja: Caja): Promise<any> {
-    console.log("add", caja);
     return await this._dbService.add<Caja>('caja', caja);
   }
 
@@ -44,9 +47,7 @@ export class CajaService {
     const nuevo = !caja.id;
     const updatedCaja = this._syncService.preparaParaSync(caja);
 
-    if (nuevo) {
-      // updatedCaja.id = this._syncService.generaId();
-    }
+
 
     return from(
       nuevo
@@ -54,7 +55,6 @@ export class CajaService {
         : this.updateCaja(updatedCaja)
     ).pipe(
       catchError(err => {
-        console.error('Error al guardar en IndexedDB:', err);
         return throwError(() => err);
       })
     );
@@ -83,9 +83,7 @@ export class CajaService {
     };
 
     this.addCaja(nuevaCaja).then(id => {
-      console.log('Caja creada con ID:', id);
     }).catch(error => {
-      console.error('Error al crear la caja:', error);
     });
 
 

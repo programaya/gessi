@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de imprimir.service dentro de src/app/factura/services.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 
@@ -105,7 +109,6 @@ export class ImprimirComprobanteService {
         filePDF = 'presupuesto.pdf';
         break;
       default:
-        console.error('Tipo de comprobante no válido:', comprobante.docTipo);
         return;
     }
 
@@ -157,9 +160,7 @@ export class ImprimirComprobanteService {
     };
 
     const plantilla = plantillas[docTipo];
-    if (!plantilla) {
-      console.error('Tipo de comprobante no válido:', docTipo);
-    }
+
     return plantilla || null;
   }
 

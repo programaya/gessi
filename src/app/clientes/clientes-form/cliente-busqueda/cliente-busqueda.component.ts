@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de cliente-busqueda.component dentro de src/app/clientes/clientes-form/cliente-busqueda.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild, ElementRef, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PadronService, DatosFiscales } from '@serv/arca/services/padron/padron.service';
@@ -214,7 +218,6 @@ export class ClienteBusquedaComponent implements OnInit {
             this.clienteDuplicadoId.emit(idDuplicado);
 
         } catch (error) {
-            console.error('Error en onEnter:', error);
         } finally {
             this.isProcessing = false;
         }
@@ -236,7 +239,6 @@ export class ClienteBusquedaComponent implements OnInit {
 
             return null;
         } catch (error) {
-            console.error('Error al procesar CUIT:', error);
             return null;
         }
     }
@@ -256,7 +258,6 @@ export class ClienteBusquedaComponent implements OnInit {
 
             return resultado;
         } catch (error) {
-            console.error('Error verificando duplicado:', error);
             return null;
         }
     }
@@ -291,7 +292,6 @@ export class ClienteBusquedaComponent implements OnInit {
                         }
                     },
                     error: (error) => {
-                        console.error('Error verificando duplicado:', error);
                         reject(error);
                     }
                 });

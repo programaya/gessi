@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de comprobante-items.service dentro de src/app/factura/services.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // app/services/comprobante-items.service.ts
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -55,7 +59,6 @@ export class CompItemsService {
   // Agregar un item
   salvaItem(item: ItemComprobante, cantidad: number, producto: any) {
 
-    console.log("3 - salvaItem", item, producto, cantidad)
 
     // ✅ FIX: Los valores (ivaImp, neto, total) YA VIENEN CALCULADOS como TOTALES
     // No multiplicar nuevamente por cantidad
@@ -256,7 +259,6 @@ export class CompItemsService {
       // Si llegamos hasta aquí, significa que no hubo necesidad de verificar stock
       // o que la cantidad solicitada era menor o igual al stock disponible.
       // Devolvemos directamente true o una promesa resuelta con true.
-      console.log("Stock suficiente")
       return true;
 
     } else { // Stock insuficiente

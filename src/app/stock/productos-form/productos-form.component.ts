@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de productos-form.component dentro de src/app/stock/productos-form.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // stock/producto-form/productos-form.component.ts
 import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -131,7 +135,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
             this._productoDB.getProductoById(this.id)
                 .pipe(takeUntil(this._unsubscribeAll))
                 .subscribe((item) => {
-                    console.log("ITEM TRAIDO", item)
 
                     if (item == undefined) {    //Nuevo dato
                         this.datoNuevo = true
@@ -225,7 +228,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe(producto => {
 
-                console.log("PRODUCTO RECIBIDO", producto)
 
                 // Si el tipo ha cambiado, actualizamos la plantilla
                 if (producto.tipo !== this.tipoSeleccionado) {
@@ -245,7 +247,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
     onSave() {
         let producto = this.#formService.getProducto();
 
-        console.log('Guardando datos...', producto);
 
         // Verificar si el SKU o EAN ya existen (excepto para el producto actual si es una edición)
         this._verificarDuplicados(producto).then((resultadoVerificacion) => {
@@ -261,7 +262,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     mensajeError = 'Códigos SKU y EAN ya existen';
                 }
 
-                console.error('Error:', mensajeError);
 
                 this.#alertaService.info(mensajeError, '', 5000, true);
                 return; // Detener la operación de guardado
@@ -271,10 +271,8 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
             producto = this.#syncService.preparaParaSync(producto);
 
             if (this.datoNuevo) {
-                console.log('Producto nuevo, agregando...');
                 this.#dbService.add('productos', producto)
                     .subscribe((key) => {
-                        console.log('key: ', key);
                         this.#syncService.notificarCambio()  //Notificacion de cambio para iniciar syncronizacion
                         this._retornaPagAnterior();
                     });
@@ -286,7 +284,6 @@ export class ProductosFormComponent implements OnInit, OnDestroy {
                     });
             }
         }).catch((error) => {
-            console.error('Error verificando duplicados:', error);
             // Manejar el error de verificación
         });
     }

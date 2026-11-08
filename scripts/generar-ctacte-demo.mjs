@@ -2,7 +2,8 @@
  * No conecta a Firebase, no emite comprobantes y no modifica bases desde Node.
  */
 import { fakerES as faker } from '@faker-js/faker';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** Cubre escenarios comerciales con importes enteros en centavos e imputaciones
@@ -78,44 +79,88 @@ export function generarDemo(cantidad = 48, semilla = 20261102, fechaBase = '2026
     return tablas;
 }
 
-/** Se serializa al archivo para ejecutar en DevTools: solo localhost y base de
- * desarrollo existente. Una única transacción comprueba vacío e inserta con add;
- * cualquier colisión/error revierte todo. No crea ni actualiza esquemas.
+/** Se ejecuta en el navegador del origen local de Gessi, nunca desde Node.
+ * Agrega fixtures en una única transacción sin sobrescribir registros existentes.
+ * Las claves únicas rechazan una segunda carga de la misma semilla y revierten todo.
+ * No crea bases/tablas, no cambia versión y no accede a Firestore.
  */
 export async function cargarDemo(tablas) {
-    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) throw new Error('Solo localhost.');
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) throw new Error('Abrir desde el localhost donde se ejecuta Gessi.');
+    const nombres = ['clientes', 'ctacte_movimientos', 'ctacte_imputaciones'];
+    if (!tablas || nombres.some(nombre => !Array.isArray(tablas[nombre]))) throw new Error('Archivo de datos inválido.');
     const apertura = indexedDB.open('Gessi-prueba');
     apertura.onupgradeneeded = () => apertura.transaction.abort();
     const db = await new Promise((resolve, reject) => {
         apertura.onsuccess = () => resolve(apertura.result);
-        apertura.onerror = () => reject(new Error('Abrir primero Gessi en desarrollo para crear la base v5.'));
+        apertura.onerror = () => reject(new Error('Abrir primero Gessi en desarrollo para inicializar Gessi-prueba. No se creó ni modificó la base.'));
+        apertura.onblocked = () => reject(new Error('Cerrar otras pestañas que estén actualizando la base y volver a intentar.'));
     });
     try {
-        const nombres = ['clientes', 'factura', 'ctacte', 'ctacte_movimientos', 'ctacte_imputaciones'];
+        if (db.version !== 5 || nombres.some(nombre => !db.objectStoreNames.contains(nombre))) {
+            throw new Error('Se necesita Gessi-prueba versión 5 con clientes, ctacte_movimientos y ctacte_imputaciones. Abrir primero la aplicación actualizada.');
+        }
         await new Promise((resolve, reject) => {
             const tx = db.transaction(nombres, 'readwrite');
             tx.oncomplete = resolve;
-            tx.onabort = () => reject(new Error('Carga revertida: base no vacía, colisión o error de escritura.'));
-            let restantes = nombres.length;
+            tx.onabort = () => reject(new Error(tx.error?.name === 'ConstraintError'
+                ? 'Carga cancelada: esta demo ya existe o hay una clave repetida. No se sobrescribió ningún registro.'
+                : 'Carga revertida por un error de escritura. No se guardaron datos parciales.'));
             for (const nombre of nombres) {
-                const cuenta = tx.objectStore(nombre).count();
-                cuenta.onsuccess = () => {
-                    if (cuenta.result !== 0) { tx.abort(); return; }
-                    if (--restantes !== 0) return;
-                    for (const [tabla, filas] of Object.entries(tablas)) {
-                        for (const fila of filas) tx.objectStore(tabla).add(fila);
-                    }
-                };
+                for (const fila of tablas[nombre]) tx.objectStore(nombre).add(fila);
             }
         });
-        console.debug('[GESSI][CTACTE] Fixtures locales cargados', Object.fromEntries(
-            Object.entries(tablas).map(([tabla, filas]) => [tabla, filas.length])));
+        return Object.fromEntries(nombres.map(nombre => [nombre, tablas[nombre].length]));
     } finally { db.close(); }
 }
 
+/** Genera archivos temporales servidos por Angular y una página de carga explícita.
+ * Devuelve las rutas para que la terminal confirme qué se creó. No carga IndexedDB.
+ */
+export async function generarArchivos(cantidad = 48, semilla = 20261102, destino = 'public/gessi-demo/cargar.js') {
+    const tablas = generarDemo(cantidad, semilla);
+    const archivo = resolve(destino);
+    const carpeta = dirname(archivo);
+    await mkdir(carpeta, { recursive: true });
+    const json = resolve(carpeta, 'clientes-demo.json');
+    const pagina = resolve(carpeta, 'cargar.html');
+    // El JS sigue siendo utilizable como snippet, y su promesa devuelve el resumen.
+    await writeFile(archivo, `/* Fixtures locales de Gessi-prueba. */\n(${cargarDemo.toString()})(${JSON.stringify(tablas, null, 2)});\n`);
+    await writeFile(json, JSON.stringify(tablas, null, 2));
+    await writeFile(pagina, `<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clientes de prueba · Gessi</title>
+<style>body{font:16px system-ui;background:#f1f5f9;color:#172a3b;margin:0;padding:24px}main{max-width:760px;margin:30px auto;background:white;padding:clamp(18px,4vw,36px);border-radius:16px}button,a{font:inherit}button{padding:12px 18px;background:#0f79f3;color:white;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;padding:16px}li{margin:10px 0}nav{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px}</style>
+<main><h1>Clientes de prueba</h1><p>Destino: <strong>IndexedDB → Gessi-prueba → clientes</strong>, con su histórico e imputaciones.</p>
+<p>Se agregarán <strong>${cantidad} clientes ficticios</strong> (semilla ${semilla}). No se borran ni sobrescriben registros. Repetir la misma carga se rechaza.</p>
+<ul><li>Sin cuenta corriente, saldo cero.</li><li>Con cuenta corriente vacía o saldada.</li><li>Con deuda o crédito a favor.</li><li>Bloqueados, inactivos y con límite excedido.</li></ul>
+<p>Usar en el mismo origen de Gessi (por ejemplo localhost:4200), en un perfil de pruebas sin sincronización con un negocio real. Primero abrir Gessi para inicializar su base. Los datos llevan _pendingSync: false; editarlos luego puede activar la sincronización existente.</p>
+<label><input type="checkbox" id="aislado"> Estoy en el perfil de pruebas sin sincronización real.</label><p><button id="cargar" disabled>Cargar clientes ficticios</button></p>
+<pre id="estado" role="status" aria-live="polite">Datos generados. Todavía no se cargaron en IndexedDB.</pre>
+<nav><a href="/clientes/listado">Ver clientes</a><a href="/ctacte-cliente">Ver cuentas corrientes</a><a href="clientes-demo.json" download>Descargar JSON</a></nav></main>
+<script type="module">
+const cargarDemo = ${cargarDemo.toString()};
+const boton = document.getElementById('cargar');
+const acuerdo = document.getElementById('aislado');
+const estado = document.getElementById('estado');
+acuerdo.addEventListener('change', () => { boton.disabled = !acuerdo.checked; });
+boton.addEventListener('click', async () => {
+    boton.disabled = true;
+    estado.textContent = 'Cargando en Gessi-prueba…';
+    try {
+        const respuesta = await fetch('./clientes-demo.json');
+        if (!respuesta.ok) throw new Error('No se encontró clientes-demo.json. Volver a ejecutar el generador.');
+        const datos = await respuesta.json();
+        const resumen = await cargarDemo(datos);
+        estado.textContent = 'Carga completada en Gessi-prueba.\\n' + JSON.stringify(resumen, null, 2) + '\\nAbrir Clientes o actualizar la pantalla de cuenta corriente.';
+    } catch (error) {
+        estado.textContent = 'No se completó la carga: ' + error.message;
+    } finally { boton.disabled = !acuerdo.checked; }
+});
+</script></html>`);
+    return { archivo, json, pagina };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const tablas = generarDemo(Number(process.argv[2] ?? 48), Number(process.argv[3] ?? 20261102));
-    const destino = process.argv[4] ?? '/tmp/gessi-ctacte-demo.js';
-    await writeFile(destino, `/* Datos ficticios: ejecutar solo en un perfil de pruebas sin sincronización. */\n(${cargarDemo.toString()})(${JSON.stringify(tablas, null, 2)}).catch(() => console.error('[GESSI][CTACTE] Carga rechazada o revertida; revisar base de pruebas vacía y versión 5.'));\n`);
-    console.info(`Generado ${destino}: ${tablas.clientes.length} clientes, ${tablas.ctacte_movimientos.length} movimientos.`);
+    const rutas = await generarArchivos(Number(process.argv[2] ?? 48), Number(process.argv[3] ?? 20261102), process.argv[4]);
+    process.stdout.write(`Archivos generados (todavía no cargados en IndexedDB):\n${Object.values(rutas).join('\n')}\n\nCon Gessi en desarrollo, abrir http://localhost:4200/gessi-demo/cargar.html y pulsar «Cargar clientes ficticios».\nEl archivo .test.mjs verifica los datos; no los carga.\n`);
 }

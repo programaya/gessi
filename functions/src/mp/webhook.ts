@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de webhook dentro de functions/src/mp.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { onRequest } from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as crypto from "crypto";
@@ -10,11 +14,9 @@ export const mpWebhook = onRequest(
         secrets: ["MP_ACCESS_TOKEN", "MP_WEBHOOK_SECRET"],
     },
     async (req: Request, res: Response) => {
-        console.log("📩 Webhook recibido de Mercado Pago");
 
         // 1. Verificar firma
         if (!verifySignature(req)) {
-            console.warn("❌ Firma inválida");
             res.status(401).send("Firma inválida");
             return;
         }
@@ -22,7 +24,6 @@ export const mpWebhook = onRequest(
         const topic = req.query.topic || req.body.type;
         const id = req.query.id || req.query["data.id"] || req.body.data?.id;
 
-        console.log(`📩 Topic: ${topic}, ID: ${id}`);
 
         try {
             if (topic === "payment" || topic === "merchant_order") {
@@ -33,7 +34,6 @@ export const mpWebhook = onRequest(
 
             res.status(200).send("OK");
         } catch (error) {
-            console.error("❌ Error procesando webhook:", error);
             res.status(500).send("Error");
         }
     }
@@ -70,7 +70,6 @@ function verifySignature(req: Request): boolean {
  * Procesa notificaciones de pago
  */
 async function handlePayment(paymentId: string) {
-    console.log(`💳 Procesando pago: ${paymentId}`);
 
     const mpService = new MpService({
         accessToken: process.env.MP_ACCESS_TOKEN!,
@@ -82,7 +81,6 @@ async function handlePayment(paymentId: string) {
     const externalRef = payment.external_reference as string;
 
     if (!externalRef?.startsWith("sub_")) {
-        console.log("⚠️ External reference no es de suscripción");
         return;
     }
 
@@ -94,7 +92,6 @@ async function handlePayment(paymentId: string) {
         .get();
 
     if (subsSnap.empty) {
-        console.warn(`⚠️ Suscripción no encontrada para: ${externalRef}`);
         return;
     }
 
@@ -111,7 +108,6 @@ async function handlePayment(paymentId: string) {
     });
 
     if (payment.status === "approved") {
-        console.log(`✅ Pago aprobado para suscripción: ${subRef.id}`);
 
         // Calcular fecha de expiración
         const months = sub.pricing?.months || 1;
@@ -142,9 +138,7 @@ async function handlePayment(paymentId: string) {
                 .update({ usedCount: admin.firestore.FieldValue.increment(1) });
         }
 
-        console.log(`✅ Suscripción activada: ${subRef.id}`);
     } else if (payment.status === "rejected") {
-        console.warn(`❌ Pago rechazado: ${paymentId}`);
         await subRef.update({ status: "rejected" });
     }
 }
@@ -153,7 +147,6 @@ async function handlePayment(paymentId: string) {
  * Procesa notificaciones de suscripción (Preapproval)
  */
 async function handlePreapproval(preapprovalId: string) {
-    console.log(`🔄 Procesando suscripción: ${preapprovalId}`);
 
     const mpService = new MpService({
         accessToken: process.env.MP_ACCESS_TOKEN!,
@@ -170,7 +163,6 @@ async function handlePreapproval(preapprovalId: string) {
         .get();
 
     if (subsSnap.empty) {
-        console.warn(`⚠️ Suscripción no encontrada para: ${preapprovalId}`);
         return;
     }
 
@@ -186,5 +178,4 @@ async function handlePreapproval(preapprovalId: string) {
     const newStatus = statusMap[preapproval.status] || preapproval.status;
 
     await subRef.update({ status: newStatus });
-    console.log(`✅ Suscripción actualizada: ${subRef.id} -> ${newStatus}`);
 }

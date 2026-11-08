@@ -1,0 +1,45 @@
+<div class="tab-content">
+    <mat-card class="daxa-card border-radius bg-white border-none"><mat-card-content>
+        <div class="section-heading dashboard-heading">
+            <div><h4>Dashboard de Cta. Cte.</h4><p class="muted">Resumen general de la cartera actual</p></div>
+            <button mat-stroked-button (click)="estado.tab.set(1)"><mat-icon>people_outline</mat-icon> Ver clientes</button>
+        </div>
+        @if (estado.cargando()) {
+            <p class="notice" role="status">Cargando el resumen de cuentas corrientes…</p>
+        } @else if (estado.error()) {
+            <p class="notice">El resumen no está disponible porque falló la carga de datos.</p>
+        } @else {
+            <div class="kpis">
+                <div class="summary-card red"><span class="summary-icon"><mat-icon>storage</mat-icon></span><div><span>Deuda total</span><strong>{{ estado.deuda() | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></div></div>
+                <div class="summary-card purple"><span class="summary-icon"><mat-icon>group</mat-icon></span><div><span>Clientes con deuda</span><strong>{{ deudores() }}</strong></div></div>
+                <div class="summary-card green"><span class="summary-icon"><mat-icon>payments</mat-icon></span><div><span>Créditos a favor</span><strong>{{ estado.favor() | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></div></div>
+                <div class="summary-card red"><span class="summary-icon"><mat-icon>warning_amber</mat-icon></span><div><span>Clientes vencidos</span><strong class="pending">Sin definir</strong><small>Regla de mora pendiente</small></div></div>
+                <div class="summary-card orange"><span class="summary-icon"><mat-icon>event</mat-icon></span><div><span>Próximos a vencer</span><strong class="pending">Sin definir</strong><small>Plazo de aviso pendiente</small></div></div>
+                <div class="summary-card purple"><span class="summary-icon"><mat-icon>lock_outline</mat-icon></span><div><span>Ctas. bloqueadas</span><strong>{{ bloqueadas() }}</strong></div></div>
+                <div class="summary-card red"><span class="summary-icon"><mat-icon>balance</mat-icon></span><div><span>Exceden límite</span><strong>{{ excedidas() }}</strong></div></div>
+                <div class="summary-card blue"><span class="summary-icon"><mat-icon>people_outline</mat-icon></span><div><span>Clientes Cta. Cte.</span><strong>{{ estado.cuentas().length }}</strong></div></div>
+            </div>
+            @if (estado.desconocidos()) { <p class="notice">{{ estado.desconocidos() }} clientes tienen saldo sin informar y no se incluyen en los totales monetarios.</p> }
+            @if (!estado.cuentas().length) { <p class="notice">No hay clientes con cuenta corriente habilitada.</p> }
+            <div class="chart-grid">
+                <section class="chart-panel"><h5>Evolución del saldo</h5>
+                    <div class="empty evolution-empty"><mat-icon>show_chart</mat-icon><h4>Serie histórica no disponible</h4><p>La evolución requiere un saldo de apertura conciliado y un registro continuo de movimientos.</p></div>
+                </section>
+                <section class="chart-panel"><h5>Composición de saldos</h5>
+                    <div class="distribution">
+                        <div class="donut" [style.background]="gradiente()" role="img" aria-label="Composición por importe de deuda y créditos a favor; valores en la leyenda">
+                            <div class="donut-hole"><mat-icon>account_balance_wallet</mat-icon><span>Cartera actual</span></div>
+                        </div>
+                        <ul class="legend">
+                            <li><span class="dot debt"></span><div>Deuda total <span class="muted">({{ composicion().proporcionDeuda | percent:'1.0-1':'es-AR' }})</span><strong>{{ estado.deuda() | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></div></li>
+                            <li><span class="dot credit"></span><div>Créditos a favor <span class="muted">({{ composicion().proporcionFavor | percent:'1.0-1':'es-AR' }})</span><strong>{{ estado.favor() | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></div></li>
+                        </ul>
+                    </div>
+                    @if (!composicion().total) { <p class="muted">No hay importes de saldo informados distintos de cero.</p> }
+                    <p class="muted">Participación por importe absoluto. Los créditos a favor se presentan separados de la deuda.</p>
+                </section>
+            </div>
+            <p class="muted footer-note">Datos consultados al ingresar al módulo. Los indicadores incluyen cuentas de clientes inactivos. Límite cero significa sin límite.</p>
+        }
+    </mat-card-content></mat-card>
+</div>

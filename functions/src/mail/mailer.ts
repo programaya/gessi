@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de mailer dentro de functions/src/mail.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/mail/mailer.ts
 
 import * as nodemailer from "nodemailer";
@@ -7,7 +11,6 @@ import * as nodemailer from "nodemailer";
 //   require('dotenv').config({ path: './.env.local' });
 // }
 
-console.log("📧 Configurando transporter de nodemailer...");
 
 // Configurar el transporter de nodemailer
 const transporter = nodemailer.createTransport({

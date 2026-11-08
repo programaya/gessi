@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de db-migracion dentro de src/app/DBase/indexedDB.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 export function Migracion() {
     return {
         // Rutinas que se ejecutan SÓLO si el usuario viene de una versión anterior y sube a la v4
@@ -75,6 +79,5 @@ function migrateRecords(
     };
 
     cursorRequest.onerror = () => {
-        console.error('Error migrando registros:', cursorRequest.error);
     };
 }

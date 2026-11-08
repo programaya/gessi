@@ -2,6 +2,34 @@
 
 Actualizado: 01/11/2026
 
+## 08/11/2026 — Dashboard de cuenta corriente de clientes
+
+- Archivos: `src/app/ctacte-cliente/dashboard/ctacte-dashboard.component.ts`, `.html`, `.scss` (nuevos); `src/app/ctacte-cliente/ctacte-cliente.component.ts`, `.html`; este documento.
+- El orden definitivo solicitado es Dashboard (0), Clientes (1), Movimientos (2) y Análisis (3). Dashboard se muestra al ingresar a `/ctacte-cliente`. Se actualizan los accesos a clientes, detalle y análisis para respetar estos índices.
+- El hijo consulta el snapshot del servicio compartido: no agrega lecturas, escrituras, cambios de modelos, esquema ni sincronización. Se conserva la carga única al ingresar.
+- Ocho tarjetas basadas en la referencia visual: deuda total, clientes con deuda, créditos a favor, vencidos, próximos a vencer, cuentas bloqueadas, excedidos y clientes con Cta. Cte. Los dos indicadores de vencimiento se presentan expresamente sin definir, conforme a las reglas pendientes de mora; no muestran cero ficticio.
+- Bloqueadas y excedidas son conteos independientes del estado principal y del campo activo. Límite cero significa sin límite. Los saldos ausentes/no finitos se excluyen de los importes y se informa su cantidad.
+- El gráfico circular compara magnitudes de deuda y crédito a favor, usando los totales existentes en centavos; no clasifica importes por vencimiento ni presenta deuda neta como deuda total. La evolución queda con explicación visible hasta disponer de apertura conciliada y registro continuo. No se agrega selector de período sin serie disponible.
+- Se agregan estados de carga, error y cartera vacía; estilos con cuatro, dos o una columna según ancho, compatibles con las variables del tema Daxa.
+- Prueba manual: ingresar al módulo, comprobar apertura en Dashboard, comparar totales con Análisis, usar Ver clientes, abrir un cliente y volver a Dashboard; revisar móvil, tablet y escritorio, además de cartera vacía y saldo desconocido.
+- Verificación: `npm run build -- --configuration development` generó correctamente bundles y 27 rutas prerenderizadas; advertencias existentes de imports, Sass, HttpClient SSR y caso duplicado en impresión. `git diff --check` sin errores. Sin ejecución de Karma ni QA visual autenticado.
+- Pendientes: QA visual en sesión autenticada; reglas de fecha base/aviso de mora e integración de la serie histórica conciliada. No se consideran implementadas por agregar el dashboard.
+
+## 06/11/2026 — Carga de consulta al ingresar a Cta. Cte. de clientes
+
+- Archivo modificado: `src/app/ctacte-cliente/ctacte-cliente.component.html`.
+- Se retira el botón Actualizar. La consulta de clientes y movimientos de IndexedDB se mantiene únicamente al ingresar a la pantalla, mediante el `ngOnInit` existente del padre; cambiar pestañas o filtros no vuelve a leer la base.
+- Para consultar cambios posteriores se debe salir de la pantalla y volver a ingresar. No cambia la persistencia ni la sincronización.
+- Verificación: build Angular de desarrollo correcto (con advertencias existentes del proyecto) y `git diff --check` sin errores en los archivos afectados.
+- Pendiente: comprobar visualmente en sesión autenticada la entrada, navegación entre pestañas y reingreso.
+
+## 06/11/2026 — Apertura de Chrome en desarrollo
+
+- Archivo: `package.json`, script `start`.
+- `npm start` ejecuta `BROWSER=google-chrome ng serve --open` para abrir la aplicación al quedar disponible el servidor de desarrollo tras la compilación inicial.
+- Se utiliza el soporte de apertura de Angular/Vite y el ejecutable `google-chrome`, comprobado en el entorno Linux actual; no se agregan dependencias. La asignación de variable utiliza sintaxis de shell POSIX (Linux/macOS); Windows requiere adaptación.
+- Verificación: JSON válido, opción `--open` y variable `BROWSER` comprobadas en las dependencias instaladas. Pendiente comprobar la apertura gráfica desde la terminal del usuario; no se inició una instancia adicional del servidor.
+
 ## Propósito
 
 Este documento conserva las reglas de negocio y las decisiones
@@ -552,7 +580,7 @@ Incluir:
 - Advertencias de compatibilidad.
 - Cambios significativos.
 
-Durante desarrollo incluir trazas útiles:
+Solo durante pruebas o depuración puntual se permiten trazas temporales; retirarlas al finalizar:
 
 - console.debug
 - console.log
@@ -882,3 +910,111 @@ El flujo existente continúa utilizando sus tablas actuales.
 - Metadatos con `_pendingSync: false`; se requiere perfil aislado sin sincronización real, ya que posteriores ediciones pueden marcar registros para subir. No constituye aislamiento de seguridad de Firebase.
 - Verificación: generador ejecutado (archivo `/tmp/gessi-ctacte-demo.js`), pruebas Node correctas para reproducibilidad, conciliación, referencias, estados e inválidos; diff sin errores de whitespace. No cambió código Angular.
 - Pendiente: ejecutar carga IndexedDB en navegador y QA de las pantallas con estos fixtures. No se afirma probada la transacción nativa por las pruebas puras del generador. Instrucciones en `scripts/CTACTE-DEMO.md`.
+
+
+## 04/11/2026 — Retiro de trazas de consola
+
+- Decisión del usuario: las llamadas a consola se utilizan únicamente durante pruebas y se retiran al finalizar.
+- Archivos afectados: aplicación en `src/`, servidor `server.ts`, backend `functions/src/`, scripts de demostración, copias JavaScript existentes y `AGENTS.md`. El listado detallado se conserva en `CAMBIOS_CONSOLA.md`.
+- Se retiran trazas sin cambiar contratos, validaciones, persistencia ni sincronización. Se mantienen los avisos de interfaz y los lanzamientos de errores existentes. Los ejemplos históricos en documentación Markdown no son código ejecutable.
+- Verificación del backend: el compilador instalado rechaza sintaxis de `functions/node_modules/@types/node/ffi.d.ts`; queda pendiente resolver esa compatibilidad en otra tarea, sin actualizar dependencias en esta limpieza.
+
+## 04/11/2026 — Prueba visual temporal
+
+- Solicitud: comparar una apariencia alternativa a Daxa, incluidos los colores.
+- Archivos: `src/_visual-preview.scss` (nuevo), `src/styles.scss`, `src/app/app.component.ts` y `.html`.
+- Vista experimental en verde petróleo, fondos claros, tarjetas redondeadas y tablas suaves; se respeta la estructura responsive y se contempla modo oscuro.
+- Activa por defecto exclusivamente en desarrollo mediante `isDevMode()`. Botón «Ver Daxa» / «Ver diseño de prueba» para comparar sin recargar. Estado solo en memoria: no sobrescribe la paleta ni preferencias guardadas. Producción mantiene Daxa.
+- Reversión completa: retirar el import de `visual-preview`, la clase vinculada, el botón y las dos propiedades de comparación. No requiere cambios en datos, dependencias, sincronización ni rutas.
+- Pendiente: revisión visual del usuario en sus pantallas y dispositivos; no constituye una sustitución completa de la plantilla Daxa.
+- Verificación: build Angular de desarrollo correcto; `git diff --check` correcto. Persisten advertencias Angular/Sass. QA visual en navegador autenticado pendiente.
+
+### 04/11/2026 — Ampliación de la prueba al diseño de página
+
+- Se amplía el alcance por pedido del usuario: nueva composición del shell mediante grilla, encabezado superior completo, menú flotante y área de trabajo con accesos horizontales a rutas existentes.
+- Listados con clase existente `products-list-card`: herramientas en columna lateral en escritorio y datos en panel principal. En tablet/móvil se conserva el apilado y menú desplegable existente. No se reordenan campos, registros ni operaciones de negocio.
+- Archivos de esta ampliación: `src/app/app.component.ts` (imports de navegación), `src/app/app.component.html` (encabezado y área de trabajo) y `src/_visual-preview.scss` (distribución responsive).
+- Sigue siendo una prueba en desarrollo, reversible con «Ver Daxa», sin modificar preferencias persistidas. Queda pendiente QA visual autenticado, variantes RTL/menú derecho y revisión del usuario; no se declara un rediseño individual completo de todos los módulos.
+- Verificación de la ampliación: build Angular de desarrollo correcto, con advertencias existentes; diff sin errores de whitespace. El host de acceso al navegador está indisponible, por lo que no se verificó visualmente esta distribución.
+
+## 04/11/2026 — Restauración de Daxa
+
+- A pedido del usuario, se retira por completo la prueba visual y de distribución. Las secciones anteriores documentan una prueba histórica ya retirada.
+- `src/app/app.component.html` y `src/styles.scss` vuelven a su contenido original; `src/app/app.component.ts` pierde únicamente los imports y propiedades de la prueba. Se retira `src/_visual-preview.scss`.
+- Se conservan la limpieza de consola y los demás cambios previos. No se modifican preferencias guardadas, datos ni rutas.
+
+## 04/11/2026 — Carga visible de clientes ficticios
+
+- Se comprueba que `environment.development.ts` usa la base IndexedDB `Gessi-prueba`, versión 5 en `db.config.ts`, con tabla `clientes` y clave `id`. El nombre de la base no es una carpeta ni una ruta remota.
+- Se corrige la experiencia del generador: antes solo generaba un snippet en `/tmp`, y el segundo `.mjs` era exclusivamente una prueba. Ahora genera `public/gessi-demo/cargar.html`, `clientes-demo.json` y `cargar.js`, y explica las rutas por stdout, sin reintroducir llamadas a consola.
+- La página temporal se abre bajo el mismo origen de Gessi y permite cargar mediante un botón con resultado/errores visibles. No hay carga al generar ni al abrir la página.
+- La carga agrega clientes e histórico ficticio mediante `add` en una transacción, conservando registros existentes; ya no exige tablas comerciales vacías. Colisiones revierten el lote completo. No modifica esquema, versión, datos existentes, Firebase ni documentos fiscales. Una segunda carga de la misma semilla se rechaza.
+- Se mantienen ocho escenarios: sin CtaCte con saldo cero, habilitada vacía, deuda, saldada, crédito a favor, bloqueada, inactiva y excedida. No se crea una cuenta deshabilitada con deuda, por incompatibilidad con las reglas vigentes.
+- Archivos: `scripts/generar-ctacte-demo.mjs`, `scripts/generar-ctacte-demo.test.mjs`, `scripts/CTACTE-DEMO.md`, `.gitignore`; archivos temporales generados en `public/gessi-demo/`, excluidos de Git.
+- Verificación: ejecución del generador y pruebas Node correctas (conciliación, escenarios, archivos/JS generado y contrato simulado de carga/abort). Diff sin errores de whitespace. Pendiente carga nativa y QA en el perfil local del usuario; no se afirma haber escrito su IndexedDB desde Node. No requiere compilar Angular porque no se cambió su código.
+- Los fixtures usan `_pendingSync: false`, que no constituye aislamiento de Firebase. La página requiere confirmar perfil de pruebas sin sincronización real; las ediciones posteriores siguen las reglas de sincronización existentes. Los recursos estáticos generados son temporales y no una función del producto.
+
+
+## 06/11/2026 — Presentación de la cartera de cuenta corriente
+
+- Archivos: `src/app/ctacte-cliente/clientes/ctacte-clientes.component.html` y `.scss`.
+- Se elimina la columna visible Identificador; se conserva el ID en búsqueda, selección y exportación, sin cambios en datos ni contratos.
+- La tabla de cartera usa fuente de 16 px, incluidos encabezados, estados y antigüedad. El encabezado replica los fondos del listado de Clientes: `#e7effd` en claro y `#2f353d` en oscuro.
+- Se conserva el desplazamiento horizontal dentro del contenedor en pantallas pequeñas y se reduce el ancho mínimo al retirar una columna.
+- Verificación: build Angular de desarrollo correcto, con advertencias existentes; `git diff --check` sin errores en los archivos afectados. Confirmada en código la búsqueda por `c.id`.
+- Pendiente: revisión visual en sesión autenticada, en móvil y escritorio, y búsqueda por identificador.
+
+## 06/11/2026 — Retiro del prototipo de comida rápida
+
+- A pedido del usuario, se retira la prueba de comida rápida: componente `.ts/.html/.scss`, ruta y acceso en Ventas del sidebar.
+- Se restaura el contenido previo de `src/app/app.routes.ts` y `src/app/common/sidebar/sidebar.component.html`. Se conserva el resto de los cambios del proyecto.
+- La prueba solo trabajaba en memoria; no requiere migraciones ni cambios en datos. La funcionalidad queda fuera del alcance actual.
+- Verificación: rutas y sidebar sin diferencias respecto de Git y sin referencias al componente retirado en `src/`; revisión de whitespace correcta. No se ejecuta una nueva compilación para esta reversión localizada.
+
+## 06/11/2026 — Ordenamiento de listados de Cta. Cte.
+
+- Regla acordada: todos los listados deben ofrecer ordenamiento con Angular Material (`matSort` / `mat-sort-header`) en sus columnas de datos. Se excluyen acciones y columnas sin información real. Esta etapa cubre las tres tablas de `ctacte-cliente`; no constituye una auditoría completada del resto del proyecto.
+- Archivos modificados: `src/app/ctacte-cliente/clientes/ctacte-clientes.component.ts` y `.html` (cartera: cliente, límite, saldo y estado; ordenamiento antes de paginar, regreso a primera página y CSV con el orden seleccionado); `movimientos/ctacte-movimientos.component.ts` y `.html` (fecha, referencia, tipo, concepto, debe, haber, saldo y estado; fecha descendente inicial); `analisis/ctacte-analisis.component.ts` y `.html` (puesto, cliente, saldo y porcentaje del Top 5).
+- Archivo nuevo: `src/app/ctacte-cliente/ctacte-cliente.sort.ts`, función de consulta que ordena copias, compara textos en español y valores numéricos sin modificar arreglos compartidos. Valores ausentes al final en ambas direcciones. Límite cero se compara como sin límite, sin modificar el valor persistido.
+- El Top 5 se selecciona por mayor deuda antes de ordenar su presentación; la posición original del ranking acompaña al cliente. Se conserva el scroll responsive existente y los filtros. Sin cambios en persistencia, saldos o sincronización.
+- Comprobaciones directas sobre la función real: ascendente, descendente, cancelación, preservación del arreglo original, límite infinito y texto con acentos correctos. Pendiente verificación visual autenticada de flechas, teclado, filtros y paginación en móvil/escritorio, y revisión progresiva de otros listados.
+- Verificación final: build Angular de desarrollo correcto, con advertencias preexistentes de Angular/Sass y caso duplicado fuera del módulo. `git diff --check` sin errores.
+
+## 08/11/2026 — Orden de pestañas de Cta. Cte.
+
+- Archivos: `ctacte-cliente.component.ts`, `.html`, `ctacte-cliente.service.ts`, `dashboard/ctacte-dashboard.component.html` y `movimientos/ctacte-movimientos.component.html`, dentro de `src/app/ctacte-cliente/`; este documento.
+- Orden: Dashboard → Clientes → Movimientos → Análisis. Se ajustan apertura inicial, selección de cliente y botones de regreso/análisis; no cambia la carga ni la persistencia.
+- Prueba manual: ingresar a Dashboard, pulsar Ver clientes, abrir un cliente, volver a Clientes y usar Ver análisis de cartera desde Gráficos.
+- Verificación: build Angular de desarrollo correcto, con advertencias existentes; `git diff --check` sin errores. Pendiente prueba visual autenticada.
+
+## 08/11/2026 — Acciones del listado en la cabecera superior
+
+- Archivos: `src/app/ctacte-cliente/ctacte-cliente.component.ts`, `.html`, `.scss`; `src/app/ctacte-cliente/clientes/ctacte-clientes.component.ts`, `.html`; este documento.
+- Pago, Ajuste y Exportar se trasladan a la derecha del panel superior «Cuenta corriente de clientes», visibles en la pestaña Clientes; se agrega Imprimir. En móvil las acciones se distribuyen en varias filas.
+- El padre delega Exportar/Imprimir al hijo mediante `viewChild`, conservando filtros y orden. Pago/Ajuste siguen deshabilitados con sus explicaciones existentes, sin incorporar escrituras.
+- Imprimir abre una vista local para el diálogo del navegador con todos los resultados filtrados, sin paginación ni shell, columnas Cliente/Límite/Saldo/Estado y fecha de emisión. Los textos se insertan mediante `textContent`; no se interpretan datos como HTML. Sin cambios en modelos, persistencia ni sincronización.
+- Prueba manual pendiente: abrir Clientes, verificar posición y ajuste móvil, filtrar/ordenar, exportar y abrir impresión; comparar filas e importes, comprobar saldo desconocido y límite cero.
+- Verificación: `npm run build -- --configuration development` correcto, con advertencias existentes del proyecto; `git diff --check` sin errores. No se realizó QA visual autenticado ni impresión física.
+
+## 08/11/2026 — Acciones con iconos y filtros compactos en Cta. Cte.
+
+- Archivos: `src/app/ctacte-cliente/ctacte-cliente.component.html`, `.scss`; `src/app/ctacte-cliente/clientes/ctacte-clientes.component.scss`; este documento.
+- Exportar e Imprimir pasan a botones de solo icono, con tooltip y nombre accesible; mantienen acciones y condiciones de habilitación.
+- Los filtros del listado se alinean a la derecha. Buscar tiene ancho de 300 px y no ocupa el espacio sobrante; en móvil los controles conservan ancho completo y varias filas.
+- No se modifican reglas, persistencia ni contratos. Prueba manual pendiente: revisar alineación en escritorio, controles en móvil y accesibilidad de ambos iconos.
+- Verificación: build Angular de desarrollo correcto con advertencias existentes y `git diff --check` sin errores. QA visual autenticado pendiente.
+
+## 08/11/2026 — Alineación de encabezados numéricos de Cta. Cte.
+
+- Archivos: `src/app/ctacte-cliente/_ctacte-cliente.shared.scss`, `clientes/ctacte-clientes.component.html`, `movimientos/ctacte-movimientos.component.html` y `analisis/ctacte-analisis.component.html`; este documento.
+- Se sustituye el atributo inoperante `sortHeaderPosition` por el input real `arrowPosition` de MatSortHeader, verificado en Angular Material instalado.
+- Se alinea a la derecha el contenedor flex interno de los encabezados numéricos, manteniendo la flecha antes del texto. Saldo, límite, debe, haber y porcentaje coinciden con el borde derecho de sus valores; los textos conservan alineación izquierda.
+- Estilos limitados al host de los componentes del módulo; sin cambios de datos ni ordenamiento. Se mantiene el desplazamiento responsive de tablas.
+- Prueba visual pendiente: comparar encabezados y valores en Clientes, Movimientos y ranking de Análisis, con orden ascendente/descendente, móvil y escritorio.
+- Verificación: build Angular de desarrollo correcto, con advertencias existentes; `git diff --check` sin errores. Sin QA visual autenticado.
+
+## 08/11/2026 — Icono de Cta. Cte. en el sidebar
+
+- Archivo: `src/app/common/sidebar/sidebar.component.html`.
+- La opción Cta. Cte. utiliza el símbolo Material `account_balance_wallet` para representar la cuenta con saldo, en lugar del carrito de compras. Se conservan clases, rutas y comportamiento responsive.
+- Verificación: cambio localizado del nombre del icono y `git diff --check` sin errores. Sin nueva compilación por tratarse de texto de una ligadura de icono; comprobación visual pendiente.

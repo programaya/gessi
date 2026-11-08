@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de perfil-negocio.component dentro de src/app/perfil/negocio.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -78,7 +82,6 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy {
     }
 
     clickCamara() {
-        console.log('clickCamara')
 
         this.modalTitle = 'Logotipo de la empresa';
         this.currentConfig = {
@@ -95,7 +98,6 @@ export class PerfilNegocioComponent implements OnInit, OnDestroy {
 
         this.showModal = false;
 
-        console.log('Imagen seleccionada:', file)
         const filePath = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/imagenes/${file.name}`;
         this.cuentaDatos.foto = await this.#subirArchivo.subirImagen(file, filePath)
 

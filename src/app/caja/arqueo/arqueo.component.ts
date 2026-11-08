@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de arqueo.component dentro de src/app/caja/arqueo.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, computed, inject, signal, Optional, Inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
@@ -82,7 +86,6 @@ export class ArqueoComponent implements OnInit {
 
     async procesarEstadoCaja(cajaIdEntrante?: string | null) {
         if (!cajaIdEntrante || cajaIdEntrante === "todoCerrado") {
-            console.log('[Caja] Estado: Todo cerrado. Esperando acción del usuario para abrir.');
             this.cajaIdActual.set("todoCerrado");
             this.cajaData.set(null);
             return;
@@ -97,12 +100,10 @@ export class ArqueoComponent implements OnInit {
                 this.cajaData.set({ ...cajaEncontrada });
                 this.cajaIdActual.set(cajaEncontrada.id);
             } else {
-                console.warn(`[Caja] No se encontró caja con ID: ${cajaIdEntrante}.`);
                 this.cajaIdActual.set("todoCerrado");
                 this.cajaData.set(null);
             }
         } catch (error) {
-            console.error('[Caja] Error al cargar la caja:', error);
             this.cajaIdActual.set("todoCerrado");
             this.cajaData.set(null);
         }
@@ -110,7 +111,6 @@ export class ArqueoComponent implements OnInit {
 
     async actualizarMontoInicial(nuevoMonto: number) {
         if (this.cajaIdActual() === 'todoCerrado' || !this.cajaIdActual()) {
-            console.log(`[Caja] Abriendo caja con monto inicial de: ${nuevoMonto}`);
             await this.abrirNuevaCaja(nuevoMonto, false);
         } else {
             const caja = this.cajaData();
@@ -128,7 +128,6 @@ export class ArqueoComponent implements OnInit {
     async actualizarGastos(cajaConGastos: Caja) {
         if (this.cajaIdActual() === 'todoCerrado' || !this.cajaIdActual()) {
             // ✅ Si está cerrada, abrimos nueva caja con los gastos
-            console.log('[Caja] Abriendo caja con gastos registrados desde modal');
             await this.abrirNuevaCajaConGastos(cajaConGastos);
         } else {
             // ✅ Si ya hay caja abierta, actualizamos los gastos
@@ -144,7 +143,6 @@ export class ArqueoComponent implements OnInit {
         try {
             const puntoVentaActual = this._usuarioService.getPuntoVentaActual;
             if (!puntoVentaActual) {
-                console.error('[Caja] No se puede abrir la caja: Punto de venta no asignado.');
                 return;
             }
 
@@ -175,20 +173,16 @@ export class ArqueoComponent implements OnInit {
             this.cajaData.set({ ...nuevaCaja });
             this.cajaIdActual.set(idString);
 
-            console.log(`[Caja] Nueva caja creada con gastos. ID: ${idString}, Total gastos: ${this.totalGastos()}`);
 
         } catch (error) {
-            console.error('[Caja] Error crítico al crear caja con gastos:', error);
         }
     }
 
     async abrirNuevaCaja(montoInicialForzado?: number, navegar: boolean = true) {
         try {
-            console.log('[Caja] Iniciando creación de nueva caja...');
 
             const puntoVentaActual = this._usuarioService.getPuntoVentaActual;
             if (!puntoVentaActual) {
-                console.error('[Caja] No se puede abrir la caja: Punto de venta no asignado.');
                 return;
             }
 
@@ -214,14 +208,12 @@ export class ArqueoComponent implements OnInit {
             this.cajaData.set({ ...nuevaCaja });
             this.cajaIdActual.set(idString);
 
-            console.log(`[Caja] Nueva caja creada y abierta exitosamente con ID: ${idString}`);
 
             if (navegar) {
                 this.#router.navigate(['/caja/listado']);
             }
 
         } catch (error) {
-            console.error('[Caja] Error crítico al crear la caja:', error);
         }
     }
 
@@ -232,7 +224,6 @@ export class ArqueoComponent implements OnInit {
                 await firstValueFrom(this.#dbService.update('caja', cajaActual));
                 this.#cajaGestor.notificarCambioEnCaja();
             } catch (error) {
-                console.error('[Caja] Error al guardar cambios:', error);
             }
         }
     }
@@ -256,7 +247,6 @@ export class ArqueoComponent implements OnInit {
             (this.cajaData()?.montoInicial || 0) -
             (this.cajaData()?.gastos.reduce((acc, gasto) => acc + gasto.monto, 0) || 0) // gastos
 
-        console.log(`[Caja] Diferencia calculada: ${diferencia}`);
 
         if (diferencia !== 0) {
             this.#dialogo.confirm(
@@ -294,7 +284,6 @@ export class ArqueoComponent implements OnInit {
     }
 
     salir() {
-        console.log('[Caja] Saliendo de la vista de arqueo.');
     }
 }
 
@@ -378,7 +367,7 @@ export class ArqueoComponent implements OnInit {
 
 //     async procesarEstadoCaja(cajaIdEntrante?: string | null) {
 //         if (!cajaIdEntrante || cajaIdEntrante === "todoCerrado") {
-//             console.log('[Caja] Estado: Todo cerrado. Esperando acción del usuario para abrir.');
+//             ;
 //             this.cajaIdActual.set("todoCerrado");
 //             this.cajaData.set(null);
 //             return;
@@ -393,12 +382,12 @@ export class ArqueoComponent implements OnInit {
 //                 this.cajaData.set({ ...cajaEncontrada });
 //                 this.cajaIdActual.set(cajaEncontrada.id);
 //             } else {
-//                 console.warn(`[Caja] No se encontró caja con ID: ${cajaIdEntrante}.`);
+//                 ;
 //                 this.cajaIdActual.set("todoCerrado");
 //                 this.cajaData.set(null);
 //             }
 //         } catch (error) {
-//             console.error('[Caja] Error al cargar la caja:', error);
+//             ;
 //             this.cajaIdActual.set("todoCerrado");
 //             this.cajaData.set(null);
 //         }
@@ -407,7 +396,7 @@ export class ArqueoComponent implements OnInit {
 //     async actualizarMontoInicial(nuevoMonto: number) {
 //         // ✅ Condición ampliada para asegurar que se detecte el estado cerrado
 //         if (this.cajaIdActual() === 'todoCerrado' || !this.cajaIdActual()) {
-//             console.log(`[Caja] Abriendo caja con monto inicial de: ${nuevoMonto}`);
+//             ;
 //             await this.abrirNuevaCaja(nuevoMonto, false);
 //         } else {
 //             const caja = this.cajaData();
@@ -420,12 +409,12 @@ export class ArqueoComponent implements OnInit {
 
 //     async abrirNuevaCaja(montoInicialForzado?: number, navegar: boolean = true) {
 //         try {
-//             console.log('[Caja] Iniciando creación de nueva caja...');
+//             ;
 
 //             // 🎯 OBTENCIÓN DIRECTA: Evita depender de la variable local que podría estar desactualizada
 //             const puntoVentaActual = this._usuarioService.getPuntoVentaActual;
 //             if (!puntoVentaActual) {
-//                 console.error('[Caja] No se puede abrir la caja: Punto de venta no asignado.');
+//                 ;
 //                 return;
 //             }
 
@@ -456,14 +445,14 @@ export class ArqueoComponent implements OnInit {
 //             this.cajaData.set({ ...nuevaCaja });
 //             this.cajaIdActual.set(idString);
 
-//             console.log(`[Caja] Nueva caja creada y abierta exitosamente con ID: ${idString}`);
+//             ;
 
 //             if (navegar) {
 //                 this.#router.navigate(['/caja/listado']);
 //             }
 
 //         } catch (error) {
-//             console.error('[Caja] Error crítico al crear la caja:', error);
+//             ;
 //         }
 //     }
 
@@ -474,7 +463,7 @@ export class ArqueoComponent implements OnInit {
 //                 await firstValueFrom(this.#dbService.update('caja', cajaActual));
 //                 this.#cajaGestor.notificarCambioEnCaja();
 //             } catch (error) {
-//                 console.error('[Caja] Error al guardar cambios:', error);
+//                 ;
 //             }
 //         }
 //     }
@@ -504,7 +493,7 @@ export class ArqueoComponent implements OnInit {
 //     }
 
 //     salir() {
-//         console.log('[Caja] Saliendo de la vista de arqueo.');
+//         ;
 //     }
 // }
 
@@ -605,7 +594,7 @@ export class ArqueoComponent implements OnInit {
 //      */
 //     async procesarEstadoCaja(cajaIdEntrante?: string | null) {
 //         if (!cajaIdEntrante || cajaIdEntrante === "todoCerrado") {
-//             console.log('[Caja] Estado: Todo cerrado. Esperando acción del usuario para abrir.');
+//             ;
 //             this.cajaIdActual.set("todoCerrado");
 //             this.cajaData.set(null);
 //             return;
@@ -620,12 +609,12 @@ export class ArqueoComponent implements OnInit {
 //                 this.cajaData.set({ ...cajaEncontrada });
 //                 this.cajaIdActual.set(cajaEncontrada.id);
 //             } else {
-//                 console.warn(`[Caja] No se encontró caja con ID: ${cajaIdEntrante}.`);
+//                 ;
 //                 this.cajaIdActual.set("todoCerrado");
 //                 this.cajaData.set(null);
 //             }
 //         } catch (error) {
-//             console.error('[Caja] Error al cargar la caja:', error);
+//             ;
 //             this.cajaIdActual.set("todoCerrado");
 //             this.cajaData.set(null);
 //         }
@@ -638,7 +627,7 @@ export class ArqueoComponent implements OnInit {
 //     async actualizarMontoInicial(nuevoMonto: number) {
 //         if (this.cajaIdActual() === 'todoCerrado') {
 //             // ✅ Si está todo cerrado, abrimos la caja y asentamos este monto como inicio
-//             console.log(`[Caja] Abriendo caja con monto inicial de: ${nuevoMonto}`);
+//             ;
 //             await this.abrirNuevaCaja(nuevoMonto, false);
 //         } else {
 //             // ✅ Si ya hay una caja abierta, solo actualizamos el monto en la caja existente
@@ -657,7 +646,7 @@ export class ArqueoComponent implements OnInit {
 //      */
 //     async abrirNuevaCaja(montoInicialForzado?: number, navegar: boolean = true) {
 //         try {
-//             console.log('[Caja] Iniciando creación de nueva caja...');
+//             ;
 
 //             const nuevaCaja = new Cajas();
 
@@ -691,9 +680,9 @@ export class ArqueoComponent implements OnInit {
 //             this.cajaData.set({ ...nuevaCaja });
 //             this.cajaIdActual.set(idString);
 
-//             console.log(`[Caja] Nueva caja creada y abierta exitosamente con ID: ${idString}`);
+//             ;
 
-//             console.log(`[Caja] Monto inicial  ${nuevaCaja}`);
+//             ;
 
 //             // 4. Volver a la pantalla anterior (Listado de Cajas)
 //             if (navegar) {
@@ -701,7 +690,7 @@ export class ArqueoComponent implements OnInit {
 //             }
 
 //         } catch (error) {
-//             console.error('[Caja] Error crítico al crear la caja:', error);
+//             ;
 //         }
 //     }
 
@@ -712,7 +701,7 @@ export class ArqueoComponent implements OnInit {
 //                 await firstValueFrom(this.#dbService.update('caja', cajaActual));
 //                 this.#cajaGestor.notificarCambioEnCaja();
 //             } catch (error) {
-//                 console.error('[Caja] Error al guardar cambios:', error);
+//                 ;
 //             }
 //         }
 //     }
@@ -744,6 +733,6 @@ export class ArqueoComponent implements OnInit {
 
 //     salir() {
 //         // Lógica para volver al listado o cerrar el modal
-//         console.log('[Caja] Saliendo de la vista de arqueo.');
+//         ;
 //     }
 // }

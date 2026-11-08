@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de padron.service dentro de functions/src/factura/arca.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/factura/arca/padron.service.ts
 
 import { createClient } from "soap";
@@ -39,7 +43,6 @@ export class ConsultaPadronA13Service {
   }
 
   async consultar(solicitud: SolicitudConsultaPadronA13): Promise<RespuestaConsultaPadronA13> {
-    console.log(`🔍 Consultando Padrón A13 para ${solicitud.tipoDocumento}-${solicitud.nroDocumento} (Demo: ${this.esDemo})`);
 
     try {
       // 1. Obtener el Token de Autorización (TA) del servicio WSAA ESPECÍFICO para Padrón A13
@@ -63,13 +66,11 @@ export class ConsultaPadronA13Service {
         idPersona: Number(solicitud.nroDocumento),
       };
 
-      console.log("🔧 [Padrón A13] Parámetros de consulta:", JSON.stringify(params, null, 2));
 
       // 4. Llamar al método getPersona del servicio SOAP
       const result = await new Promise<any>((resolve, reject) => {
         client.getPersona(params, (err: any, res: any) => {
           if (err) {
-            console.error("❌ [Padrón A13] Error de conexión SOAP:", err);
 
             // Manejar errores específicos de AFIP
             if (err.root && err.root.Envelope && err.root.Envelope.Body && err.root.Envelope.Body.Fault) {
@@ -112,7 +113,6 @@ export class ConsultaPadronA13Service {
         });
       });
 
-      console.log("📩 Respuesta completa de Padrón A13:", JSON.stringify(result, null, 2));
 
       // 5. Mapear la respuesta SOAP al modelo DatosFiscales
       if (!result || !result.personaReturn || !result.personaReturn.persona) {
@@ -147,7 +147,6 @@ export class ConsultaPadronA13Service {
           new Date(persona.fechaInicioActividades) : undefined,
       };
 
-      console.log(`✅ Datos fiscales obtenidos para CUIT ${datosFiscales.cuit}`);
       return {
         success: true,
         data: datosFiscales,
@@ -156,7 +155,6 @@ export class ConsultaPadronA13Service {
       if (error instanceof ArcaError) {
         throw error;
       }
-      console.error("🚨 Error inesperado consultando Padrón A13:", error);
       throw new ArcaError(
         "Error interno al consultar Padrón A13",
         "INTERNAL_ERROR",

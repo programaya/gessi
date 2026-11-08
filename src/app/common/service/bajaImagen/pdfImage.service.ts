@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdfImage.service dentro de src/app/common/service/bajaImagen.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // services/bajaImagen/pdfImage.service.ts
 
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
@@ -24,9 +28,7 @@ export class PdfImageService {
     private cache = new Map<string, Promise<ImagePDFResponse>>();
 
     constructor(private http: HttpClient) {
-        if (this._demo && isPlatformBrowser(this._platformId)) {
-            console.log('🔧 Modo demo: usando emulador local');
-        }
+
 
         this._functionUrl = this._demo
             ? 'http://localhost:5001/gessi-dips/us-central1'

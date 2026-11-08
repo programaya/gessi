@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de caja-listado.component dentro de src/app/caja/listado.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
@@ -87,7 +91,6 @@ export class CajaListadoComponent implements OnInit {
                 this.cajaData.set(null);
             }
 
-            console.log('caja actual:', this.cajaData());
         });
     }
 
@@ -96,7 +99,6 @@ export class CajaListadoComponent implements OnInit {
             const caja = await firstValueFrom(this.#dbService.getByKey('caja', id));
             this.cajaData.set(caja as Caja);
         } catch (error) {
-            console.error('[Caja] Error al cargar datos de la caja:', error);
             this.cajaData.set(null);
         }
     }

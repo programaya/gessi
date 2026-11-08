@@ -159,7 +159,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         return;
       }
     } catch (error) {
-      console.warn('[GESSI][CTACTE] Pago rechazado antes de emitir');
       this._alertService.danger(error instanceof Error ? error.message : 'No se pudo validar el pago', 'error', 6000);
       return;
       // Manejar el error según corresponda
@@ -291,10 +290,8 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
           this._atencionDialogoRef.afterClosed().subscribe(respuesta => {
 
             if (!respuesta) {
-              console.log("respuesta NO", respuesta)
 
             } else {
-              console.log("respuesta OK", respuesta)
             }
 
             // ante el error cierra sin resetear
@@ -332,7 +329,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
       this._alertService.danger(mensaje, 'error', 6000);
 
-      console.error('Error en emisión:', error);
     }
 
   }
@@ -365,7 +361,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         this._comprobanteEstadoService.setQR(this.datosComprobante);
 
       } else {
-        console.warn('[QR] No se recibió imagen QR, continuando sin él');
       }
 
       // ✅ Salvar Factura
@@ -493,21 +488,12 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
     // Tolerancia mínima por posibles diferencias de floating point
     const tolerancia = 0.01;
-    if (Math.abs(sumaBaseImp - impNeto) > tolerancia) {
-      console.warn('[IVA] Inconsistencia: suma baseImp ≠ impNeto', { sumaBaseImp, impNeto });
-      // Opcional: ajustar impNeto para que coincida con la suma del detalle
-      // impNeto = this._comprobanteEstadoService.redondear(sumaBaseImp);
-    }
-    if (Math.abs(sumaImporteIVA - impIVA) > tolerancia) {
-      console.warn('[IVA] Inconsistencia: suma importe IVA ≠ impIVA', { sumaImporteIVA, impIVA });
-      // impIVA = this._comprobanteEstadoService.redondear(sumaImporteIVA);
-    }
+
+
 
     // Validar que impTotal = impNeto + impIVA + otros conceptos
     const totalCalculado = this._comprobanteEstadoService.redondear(impNeto + impIVA);
-    if (Math.abs(totalCalculado - impTotal) > tolerancia) {
-      console.warn('[TOTAL] Inconsistencia: impNeto + impIVA ≠ impTotal', { totalCalculado, impTotal });
-    }
+
 
     return {
       impNeto,
@@ -579,7 +565,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
           case 'D':
             return facturaM ? TIPOS_COMPROBANTE.NOTA_DEBITO_M : TIPOS_COMPROBANTE.NOTA_DEBITO_A;
           default:
-            console.error("Tipo de comprobante no válido:", tipo);
             return TIPOS_COMPROBANTE.FACTURA_A;
         }
       } else {
@@ -592,7 +577,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
           case 'D':
             return TIPOS_COMPROBANTE.NOTA_DEBITO_B;
           default:
-            console.error("Tipo de comprobante no válido:", tipo);
             return TIPOS_COMPROBANTE.FACTURA_B;
         }
       }
@@ -606,11 +590,9 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         case 'D':
           return TIPOS_COMPROBANTE.NOTA_DEBITO_B;
         default:
-          console.error("Tipo de comprobante no válido:", tipo);
           return TIPOS_COMPROBANTE.FACTURA_B;
       }
     } else {
-      console.error("Tipo de responsable no válido:", this.cuentaDatos.fiscal.iva);
       throw new Error(`Tipo de responsable IVA ${this.cuentaDatos.fiscal.iva} no soportado`);
     }
   }
@@ -642,7 +624,6 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const url = await getDownloadURL(fileRef);
       return url; // Incluye token si el archivo es privado
     } catch (error: any) {
-      console.error('Error al obtener URL de descarga para la ruta:', ruta, error);
 
       if (error.code === 'storage/object-not-found') {
         throw new Error(`El archivo no existe en la ruta: ${ruta}`);

@@ -1,8 +1,10 @@
 /** Análisis de consulta: cartera actual y cantidad de movimientos efectivamente
- * registrados. No infiere mora, antigüedad ni evolución histórica de saldos.
+ * registrados. Permite ordenar la tabla de mayores deudores. No infiere mora, antigüedad ni evolución histórica de saldos.
  */
 import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, PercentPipe } from '@angular/common';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { ordenarConsulta } from '../ctacte-cliente.sort';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,14 +15,24 @@ import { CtacteClienteService, ESTADOS_CUENTA, estadoCuenta } from '../ctacte-cl
 
 @Component({
     selector: 'app-ctacte-analisis', standalone: true,
-    imports: [CurrencyPipe, PercentPipe, FormsModule, MatCardModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule],
+    imports: [MatSortModule, CurrencyPipe, PercentPipe, FormsModule, MatCardModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule],
     templateUrl: './ctacte-analisis.component.html', styleUrl: './ctacte-analisis.component.scss'
 })
 export class CtacteAnalisisComponent {
     readonly estado = inject(CtacteClienteService);
     readonly meses = signal(6);
+    readonly orden = signal<Sort>({ active: 'saldo', direction: 'desc' });
     readonly top = computed(() => this.estado.cuentas().filter(c => Number.isFinite(c.saldo) && c.saldo > 0)
         .sort((a, b) => b.saldo - a.saldo).slice(0, 5));
+    // Primero se eligen los cinco mayores: ordenar la tabla no cambia quién integra el ranking.
+    readonly topOrdenado = computed(() => ordenarConsulta(this.top(), this.orden(), (c, columna) => {
+        switch (columna) {
+            case 'puesto': return this.top().indexOf(c) + 1;
+            case 'nombre': return c.nombre;
+            case 'saldo': case 'porcentaje': return c.saldo;
+            default: return null;
+        }
+    }));
     readonly deudores = computed(() => this.estado.cuentas().filter(c => Number.isFinite(c.saldo) && c.saldo > 0).length);
     readonly colores = ['#5c65e8', '#36a57d', '#45a4d2', '#df6477', '#e1a33b', '#8893a3', '#bbbfc7'];
     readonly distribucion = computed(() => ESTADOS_CUENTA.map((e, i) => ({ ...e,

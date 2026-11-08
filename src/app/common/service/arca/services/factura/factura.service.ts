@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de factura.service dentro de src/app/common/service/arca/services/factura.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -281,7 +285,6 @@ export class ArcaFacturacionService {
             errorMessage = error.message;
         }
 
-        console.error('Error en FacturacionService:', errorMessage, error);
         return throwError(() => new Error(errorMessage));
     }
 

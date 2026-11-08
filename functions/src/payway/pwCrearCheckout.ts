@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pwCrearCheckout dentro de functions/src/payway.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/payway/crearCheckout.ts
 
 import { onCall, HttpsError } from "firebase-functions/v2/https";
@@ -133,7 +137,6 @@ export const crearCheckout = onCall(
         amount: importeTotal,
       };
     } catch (error) {
-      console.error("❌ [Payway] Error al crear checkout:", error);
       if (error instanceof PaywayError) {
         throw new HttpsError("internal", error.message, { code: error.code });
       }

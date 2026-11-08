@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de index dentro de public/antes de mail.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/index.ts
 import { onRequest } from "firebase-functions/v2/https";
 import { TicketService } from "./arca/ticket.Service"
@@ -9,7 +13,6 @@ import { WsfeService } from "./arca/wsfe.service";
 
 
 export const emiteFactura = onRequest({ cors: true }, (req: Request, res: Response) => {
-  console.log("📩 Llamada recibida a emiteFactura");
 
   // Validar método HTTP
   if (req.method !== "POST") {
@@ -21,12 +24,10 @@ export const emiteFactura = onRequest({ cors: true }, (req: Request, res: Respon
 
 
   if (!credenciales || !factura) {
-    console.warn("❌ Faltan datos en el cuerpo");
     res.status(400).json({ error: "Faltan credentials o factura" });
   }
 
   if (!credenciales.certUrl || !credenciales.keyUrl) {
-    console.warn("❌ Faltan certUrl o keyUrl", credenciales);
     res.status(400).json({ error: "credenciales: faltan certUrl o keyUrl" });
   }
 
@@ -44,12 +45,9 @@ export const emiteFactura = onRequest({ cors: true }, (req: Request, res: Respon
       return resultado;
 
     } catch (error: any) {
-      console.error("🔥 Error en emitirFactura:", error.details);
 
       // Errores comunes
-      if (error.code === "ENOENT") {
-        console.error("❌ Archivo no encontrado en Storage");
-      }
+
 
       res.status(500).json({
         success: false,

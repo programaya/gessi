@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de perfil-form.component dentro de src/app/perfil/usuario/perfil-form.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, inject, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser, NgIf, Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -29,7 +33,7 @@ import { EquipoService } from '@base/src/app/DBase/firestore/equipo.service';
         ReactiveFormsModule, 
         FileUploadModule, 
         NgxEditorModule, 
-        
+
         // Material
         MatCardModule, 
         MatMenuModule, 
@@ -75,23 +79,19 @@ export class PerfilUsuarioDatosComponent {
 
         //Traer datos
         this.datoUsuario = this._dipsUsuarioService.getUsuario
-        console.log("DATOS Usuario", this.datoUsuario)
 
         // Lecturas de Datos
         const token = this.datoUsuario?.token;
-        console.log("TOKEN", token)
         if (token) {
 
             this._equipoService.obtenerEquipo(token).subscribe(equipo => {
-                console.log("DATOS Equipo", equipo)
                 if (equipo) {
                     this.datoEquipo = equipo;
                     this.construyeForm();
                 }
             });
-            console.log("DATOS Equipo", this.datoEquipo)
         }  
-        
+
     }
 
   // -----------------------------------------------------------------------------------------------------
@@ -158,7 +158,6 @@ export class PerfilUsuarioDatosComponent {
             busqueda: DipsUtils.buscaNombreMail(datos.nombre, datos.email)
         }
 
-        console.log("DATOS A INGRESAR de Usuario", datosUsuario)
 
         this._dipsUsuarioService.salvaUsuario(datosUsuario)
 
@@ -167,7 +166,7 @@ export class PerfilUsuarioDatosComponent {
             ...this.datoEquipo, // Copia todas las propiedades existentes
             nombre: datos.nombre.trim(),
             email: datos.email.trim(),
-           
+
             direccion: {
                 calle: datos.calle,
                 ciudad: datos.ciudad,
@@ -178,8 +177,7 @@ export class PerfilUsuarioDatosComponent {
             },
 
         }
-        
-        console.log("DATOS A INGRESAR de Equipo", datosEquipo)
+
         this._equipoService.guardarEquipo(datosEquipo)
 
         this._retornaPagAnterior() // volver a pagina anterior

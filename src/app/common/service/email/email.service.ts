@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de email.service dentro de src/app/common/service/email.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
@@ -38,9 +42,7 @@ export class EmailService {
       ? 'http://localhost:4200/invitacion'
       : 'https://gessi-dips.web.app/invitacion';  
 
-    if (this._isDemo && isPlatformBrowser(this._platformId)) {
-      console.log('📧 Modo demo: usando emulador local para enviarEmail');
-    }
+
   }
 
   enviarInvitacion(invitation: EmailInvitation): Observable<{ success: boolean }> {

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pwFactura dentro de functions/src/payway.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/payway/emitirFacturaSuscripcion.ts
 
 import * as admin from "firebase-admin";
@@ -26,7 +30,6 @@ export async function emitirFacturaSuscripcion(
 
   const configDoc = await db.doc(`config/fiscal`).get();
   if (!configDoc.exists) {
-    console.warn("⚠️ No hay configuración fiscal - no se emite factura");
     return null;
   }
   const config = configDoc.data()!;

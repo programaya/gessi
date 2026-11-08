@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de producto-modal.component dentro de src/app/factura/emitir/modal/productos.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // facturas/emitir/modal/productos/producto-modal.component.ts
 
 import { Component, OnInit, ViewChild, Inject } from '@angular/core';
@@ -92,7 +96,6 @@ export class ProductosBusquedaModalComponent implements OnInit {
                 };
             },
             error => {
-                console.error('Error al cargar productos:', error);
             }
         );
     }
@@ -111,7 +114,6 @@ export class ProductosBusquedaModalComponent implements OnInit {
     }
 
     cerrarModal(): void {
-        console.log('Cerrando modal de productos');
         this.dialogRef.close(); // Cierra el modal sin devolver nada
     }
 

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de server dentro de .
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { APP_BASE_HREF } from '@angular/common';
 import { CommonEngine } from '@angular/ssr/node';
 import express from 'express';
@@ -50,7 +54,6 @@ function run(): void {
     // Start up the Node server
     const server = app();
     server.listen(port, () => {
-        console.log(`Node Express server listening on http://localhost:${port}`);
     });
 }
 

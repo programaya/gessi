@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de total-gasto.component dentro de src/app/caja/arqueo/total-gasto.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 
 import { Component, input, output, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
@@ -31,7 +35,6 @@ export class TotalGastoComponent {
         });
 
         dialogRef.afterClosed().subscribe((cajaActualizada: Caja | undefined) => {
-            console.log('Modal cerrado. Caja actualizada:', cajaActualizada);
             if (cajaActualizada) {
                 this.cajaModificada.emit(cajaActualizada);
             }

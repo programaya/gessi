@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de cuit.service dentro de src/app/common/service/arca/cuit.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable } from '@angular/core';
 import { AbstractControl, ValidatorFn } from '@angular/forms';
 
@@ -90,15 +94,15 @@ export class CuitService {
 
       //       // Emitir los datos fiscales para que el componente padre pueda usarlos
       //       //            this.datosFiscalesRecibidos.emit(response.datosFiscales);
-      //       console.log('Datos fiscales recibidos:', response.datosFiscales);
+      //       ;
 
       //     } else {
       //       this._dipsAlertaService.warning(response.error || 'Contribuyente no encontrado');
-      //       console.warn('Consulta no exitosa:', response);
+      //       ;
 
       //       // Aún así emitir el evento para que el padre pueda tomar acción
       //       //            this.datosFiscalesRecibidos.emit(null);
-      //       console.log('Datos fiscales recibidos:', response.datosFiscales);
+      //       ;
 
       //     }
       //   },
@@ -129,10 +133,10 @@ export class CuitService {
       //     this.atencionDialogoRef.afterClosed().subscribe(respuesta => {
 
       //       if (!respuesta) {
-      //         console.log("respuesta NO", respuesta)
+      //
 
       //       } else {
-      //         console.log("respuesta OK", respuesta)
+      //
       //       }
       //     });
 
@@ -144,7 +148,6 @@ export class CuitService {
 
       // });
     } catch (error: any) {
-      console.error('Error al preparar la consulta:', error);
       this._dipsAlertaService.danger(error.message || 'Error al preparar la consulta', '', 5000, false);
       //    this.datosFiscalesRecibidos.emit(null);
     }
@@ -157,7 +160,6 @@ export class CuitService {
       const url = await getDownloadURL(fileRef);
       return url;
     } catch (error: any) {
-      console.error('Error al obtener URL de descarga para la ruta:', ruta, error);
 
       if (error.code === 'storage/object-not-found') {
         throw new Error(`El archivo no existe en la ruta: ${ruta}`);
@@ -229,10 +231,8 @@ export class CuitService {
           this._dipsAlertaService.warning('CUIT incorrecto', '', 5000, true);
         }
       } catch (error) {
-        console.error('Diálogo cancelado o falló:', error);
       }
     } else {
-      console.log('ERROR longitud:', idPersona.length);
       this._dipsAlertaService.warning('Longitud incorrecta de DNI o CUIT', '', 5000, true);
 
     }
@@ -300,7 +300,6 @@ export class CuitService {
     // Limpiar guiones y espacios
     const cuitLimpio = cuitCompleto.replace(/[-\s]/g, '');
 
-    console.log('CUIT validación:', cuitLimpio);
 
     // Validar longitud y formato
     if (!/^\d{11}$/.test(cuitLimpio)) {
@@ -323,7 +322,6 @@ export class CuitService {
         return true;
       }
       // Para empresas (30/33/34), DV=10 es inválido
-      console.log('CUIT inválido: DV=10');
 
       return false;
     }

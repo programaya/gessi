@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdf-depuracion dentro de src/app/common/service/pdf/pdf-crear.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable } from '@angular/core';
 import { PDFPage, rgb, StandardFonts } from 'pdf-lib';
 import { mm2pt, pt2mm } from './utils/page-size';
@@ -55,7 +59,6 @@ export class DepuracionPDFService {
 
     // ✅ Guardia temprana
     if (!page) {
-      console.warn('⚠️ No se puede dibujar reglas: page es undefined');
       return;
     }
 

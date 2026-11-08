@@ -1,6 +1,6 @@
 <div class="tab-content">
     @if (estado.seleccionado(); as c) {
-        <button mat-button (click)="estado.tab.set(0)"><mat-icon>arrow_back</mat-icon> Volver a clientes</button>
+        <button mat-button (click)="estado.tab.set(1)"><mat-icon>arrow_back</mat-icon> Volver a clientes</button>
         <mat-card class="daxa-card border-radius bg-white border-none customer-card">
             <mat-card-content class="customer-summary">
                 <div class="module-title"><span class="module-icon"><mat-icon>person_outline</mat-icon></span><div><h4>{{ c.nombre }}</h4><span class="muted">CUIT: {{ c.cuit || 'Sin informar' }}</span></div></div>
@@ -22,8 +22,8 @@
                         </div>
                     </div>
                     @if (fechaInvalida()) { <p class="notice error" role="alert">La fecha desde no puede ser posterior a la fecha hasta.</p> }
-                    <div class="table-wrap" tabindex="0" role="region" aria-label="Histórico del cliente"><table>
-                        <thead><tr><th>Fecha</th><th>Comprobante / referencia</th><th>Tipo</th><th>Detalle</th><th class="amount">Debe</th><th class="amount">Haber</th><th class="amount">Saldo</th><th>Estado</th><th>Ver</th></tr></thead>
+                    <div class="table-wrap" tabindex="0" role="region" aria-label="Histórico del cliente"><table matSort [matSortActive]="orden().active" [matSortDirection]="orden().direction" (matSortChange)="orden.set($event)">
+                        <thead><tr><th mat-sort-header="fecha">Fecha</th><th mat-sort-header="origen">Comprobante / referencia</th><th mat-sort-header="tipo">Tipo</th><th mat-sort-header="concepto">Detalle</th><th class="amount" mat-sort-header="debe" arrowPosition="before">Debe</th><th class="amount" mat-sort-header="haber" arrowPosition="before">Haber</th><th class="amount" mat-sort-header="saldo" arrowPosition="before">Saldo</th><th mat-sort-header="estado">Estado</th><th>Ver</th></tr></thead>
                         <tbody>@for (m of filas(); track m.id) {
                             <tr><td class="date">{{ m.fecha | date:'dd/MM/yyyy HH:mm' }}</td><td><span class="code" [matTooltip]="m.origenId">{{ m.origenId }}</span></td><td><span class="badge">{{ m.tipo === 'factura' ? 'Factura' : 'Cobro' }}</span></td><td>{{ m.concepto }}</td>
                                 <td class="amount">{{ m.debeCentavos / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td><td class="amount">{{ m.haberCentavos / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td><td class="amount">{{ m.saldoPosteriorCentavos / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td>
@@ -44,10 +44,10 @@
                     <div class="metric"><span>Pagos registrados en histórico</span><strong>{{ totales().haber / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong><small>Incluye pagos al emitir y cobros</small></div>
                     <div class="metric"><span>Facturas</span><strong>{{ totales().facturas }}</strong></div><div class="metric"><span>Cobros</span><strong>{{ totales().cobros }}</strong></div>
                 </div><p class="notice">Este resumen corresponde al nuevo histórico registrado. Puede no incluir el origen del saldo anterior del cliente.</p></mat-tab>
-                <mat-tab label="Gráficos"><div class="empty"><mat-icon>show_chart</mat-icon><h4>Evolución del cliente</h4><p>La evolución del saldo se incorporará cuando se integre el registro continuo de movimientos.</p><button mat-stroked-button (click)="estado.tab.set(2)">Ver análisis de cartera</button></div></mat-tab>
+                <mat-tab label="Gráficos"><div class="empty"><mat-icon>show_chart</mat-icon><h4>Evolución del cliente</h4><p>La evolución del saldo se incorporará cuando se integre el registro continuo de movimientos.</p><button mat-stroked-button (click)="estado.tab.set(3)">Ver análisis de cartera</button></div></mat-tab>
             </mat-tab-group>
         </mat-card-content></mat-card>
     } @else {
-        <mat-card class="daxa-card border-radius bg-white border-none"><mat-card-content><div class="empty"><mat-icon>person_search</mat-icon><h4>Seleccioná un cliente</h4><p>Desde Clientes podés abrir una cuenta para consultar sus movimientos, resumen y gráficos.</p><button mat-flat-button (click)="estado.tab.set(0)">Ir a clientes</button></div></mat-card-content></mat-card>
+        <mat-card class="daxa-card border-radius bg-white border-none"><mat-card-content><div class="empty"><mat-icon>person_search</mat-icon><h4>Seleccioná un cliente</h4><p>Desde Clientes podés abrir una cuenta para consultar sus movimientos, resumen y gráficos.</p><button mat-flat-button (click)="estado.tab.set(1)">Ir a clientes</button></div></mat-card-content></mat-card>
     }
 </div>

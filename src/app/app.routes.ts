@@ -20,11 +20,6 @@ import { ProductosFormComponent } from './stock/productos-form/productos-form.co
 // Gestión de Cta. Cte.
 import { CtacteClienteComponent } from './ctacte-cliente/ctacte-cliente.component';
 
-// CtaCte
-import { CtaCteClienteComponent } from './ctacte VIEJO/cliente/ctacte-cliente.component';
-import { CtaCteDashboardComponent } from './ctacte VIEJO/dashboard/ctacte-dashboard.component';
-import { CtacteComponent } from './ctacte VIEJO/ctacte.component'
-
 // Clientes
 import { ClientesListComponent } from './clientes/clientes-list/clientes-list.component';
 import { ClientesFormComponent } from './clientes/clientes-form/clientes-form.component';
@@ -115,18 +110,9 @@ export const routes: Routes = [
         ]
     },
 
+
     { path: 'ctacte-cliente', component: CtacteClienteComponent, canActivate: [SesionGuard] },
 
-    // CtaCte
-    {
-        path: 'ctacte',
-        canActivate: [SesionGuard],
-        children: [
-            { path: 'listado', component: CtaCteClienteComponent },
-            { path: 'dashboard', component: CtaCteDashboardComponent },
-            { path: 'ctacte', component: CtacteComponent }
-        ]
-    },
 
     //Precios
     {

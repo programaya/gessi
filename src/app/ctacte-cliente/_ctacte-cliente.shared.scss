@@ -57,3 +57,8 @@ td { font-size: 13px; }
     .tab-content { padding-top: 16px; }
 }
 @media (max-width: 420px) { .kpis { grid-template-columns: minmax(0, 1fr); } }
+
+// Material usa un contenedor flex interno: text-align del th no alinea su contenido.
+// Con la flecha antes, row-reverse sitúa el inicio del flex en el borde derecho.
+:host ::ng-deep th.amount .mat-sort-header-container { justify-content: flex-end; }
+:host ::ng-deep th.amount .mat-sort-header-container.mat-sort-header-position-before { justify-content: flex-start; }

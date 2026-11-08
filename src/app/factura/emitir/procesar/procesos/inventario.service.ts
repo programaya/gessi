@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de inventario.service dentro de src/app/factura/emitir/procesar/procesos.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable } from '@angular/core';
 
 import { Observable, throwError, of, from, forkJoin, EMPTY } from 'rxjs';
@@ -35,10 +39,9 @@ export class InventarioService {
 
       return this._productoService.getProductoBySku(item.codSKU).pipe(
         switchMap((producto) => {
-          console.log("producto", producto); // Este log debería aparecer ahora
+           // Este log debería aparecer ahora
 
           if (!producto) {
-            console.warn(`[Stock] Producto no encontrado (SKU: ${item.codSKU})`);
             return EMPTY;
           }
 
@@ -79,7 +82,6 @@ export class InventarioService {
 
           return this.#dbService.update('productos', productoActualizado).pipe(
             tap(() => {
-              console.log(`[Stock] Ajustado ${producto['codSKU']}: ${producto['stock']} → ${nuevoStock}`);
             })
           );
         }),
@@ -93,7 +95,6 @@ export class InventarioService {
               true
             );
           } else {
-            console.error(`[Stock] Error procesando ${item.codSKU}:`, error);
           }
           return of(null);
         })
@@ -103,20 +104,18 @@ export class InventarioService {
     // Ejecutar todos los observables
     forkJoin(ajustes$).subscribe({
       next: (resultados) => {
-        console.log('Todos los ajustes de stock completados:', resultados);
       },
       error: (error) => {
-        console.error('Error en uno de los ajustes de stock:', error);
       }
     });
 
     // const ajustes$ = itemComprobante.map(async item => {
-    //   console.log("item", item)
+    //
     //   return await this._productoService.getProductoBySku(item.codSKU).pipe(
     //     switchMap(async (producto) => {
-    //       console.log("producto", producto)
+    //
     //       if (!producto) {
-    //         console.warn(`[Stock] Producto no encontrado (SKU: ${item.codSKU})`);
+    //         ;
     //         return of(null);
     //       }
 
@@ -168,7 +167,7 @@ export class InventarioService {
 
     //       return await this.#dbService.update('productos', productoActualizado).pipe(
     //         tap(() => {
-    //           console.log(`[Stock] Ajustado ${producto['codSKU']}: ${producto.stock} → ${nuevoStock}`);
+    //           ;
     //         })
     //       );
     //     }),
@@ -184,7 +183,7 @@ export class InventarioService {
     //           true
     //         );
     //       } else {
-    //         console.error(`[Stock] Error procesando ${item.codSKU}:`, error);
+    //         ;
     //       }
     //       return of(null);
     //     })
@@ -201,7 +200,7 @@ export class InventarioService {
     //     }
     //   }),
     //   catchError(error => {
-    //     console.error('[Stock] Error crítico en ajustes:', error);
+    //     ;
     //     return throwError(() => error);
     //   })
     // );

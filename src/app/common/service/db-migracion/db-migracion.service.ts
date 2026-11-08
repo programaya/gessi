@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de db-migracion.service dentro de src/app/common/service/db-migracion.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // src/app/core/db/db-migration.service.ts
 
 //? ATENCION
@@ -55,46 +59,38 @@ export class DbMigrationService {
      */
     async verifyAndMigrateAll(): Promise<void> {
 
-        console.log('1 Iniciando migración de bases de datos...');
         //      const startTime = performance.now();
 
         // Ejecutar todas las verificaciones/migraciones en paralelo
         const promises = this.databases.map(db => this.verifyAndMigrateDb(db));
 
-        console.log(`2 Verificando y migrando ${promises.length} bases de datos...`, promises);
 
         // try {
         //     await Promise.all(promises);
         //     const endTime = performance.now();
-        //     console.log(`✓ Migración completada en ${(endTime - startTime).toFixed(2)}ms`);
+        //     ;
         // } catch (error) {
-        //     console.error('Error durante la migración:', error);
+        //     ;
         //     throw error;
         // }
     }
 
     private async verifyAndMigrateDb(config: DatabaseConfig): Promise<void> {
 
-        console.log(`Verificando base de datos: ${config.name} (v${config.currentVersion})`);
 
         return new Promise((resolve, reject) => {
             const request = indexedDB.open(config.name, config.currentVersion);
 
-            console.log(`Abriendo base de datos: ${config.name} (v${config.currentVersion})`);
 
             request.onupgradeneeded = async (event) => {
                 const db = request.result;
                 const oldVersion = event.oldVersion || 0;
                 const newVersion = event.newVersion || config.currentVersion;
 
-                console.log(`⚡ Migrando ${config.name}: v${oldVersion} → v${newVersion}`);
 
                 try {
-                    console.log(`Migrando ${config.name}...`);
                     await config.migrate(db, oldVersion, newVersion);
-                    console.log(`✓ ${config.name} migrada exitosamente`);
                 } catch (error) {
-                    console.error(`✗ Error migrando ${config.name}:`, error);
                     reject(error);
                 }
             };
@@ -167,7 +163,6 @@ export class DbMigrationService {
     // }
 
     private async migrateFactura(db: IDBDatabase, oldVersion: number, newVersion: number): Promise<void> {
-        console.log(`Migrando factura: v${oldVersion} → v${newVersion}`);
         const transaction = (db as any).transaction;
 
         if (oldVersion < 4) {
@@ -178,7 +173,6 @@ export class DbMigrationService {
 
             const store = transaction.objectStore('factura');
             await this.migrateRecords(store, (record) => {
-                console.log('Migrando registro de factura:', record);
                 if (!record.idCaja) {
                     record.idCaja = 1;
                 }

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de mail.service dentro de src/app/common/service/arca/services/mail.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -73,7 +77,6 @@ export class MailService {
             errorMessage = error.message;
         }
 
-        console.error('Error en MailService:', errorMessage, error);
         return throwError(() => new Error(errorMessage));
     }
 

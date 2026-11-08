@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de comprobante-estado.service dentro de src/app/factura/services.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // app/DBase/Services/factura-estado.service.ts
 import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
@@ -96,7 +100,6 @@ export class ComprobanteEstadoService implements OnDestroy {
     });
 
     this.totalSubscription = this._itemsService.total$.subscribe(total => {
-      console.log('Total actualizado:', total);
     });
 
 

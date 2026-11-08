@@ -42,11 +42,11 @@
 //     // }
 //     async leerArchivo(url: string): Promise<string> {
 //         try {
-//           console.log("📥 Leyendo archivo:", url);
+//           ;
 //           const response = await fetch(url);
 //           return await response.text(); // ⚠️ Asegúrate de que no haya procesamiento adicional
 //         } catch (error: any) {
-//           console.error("❌ Error al leer archivo:", error);
+//           ;
 //           throw new ArcaError(
 //             "No se pudo acceder al certificado o clave privada.",
 //             "FILE_ACCESS_ERROR",
@@ -94,7 +94,7 @@
 //               }
 //             }, async (err: any, client: any) => {
 //               if (err) {
-//                 console.error("❌ Error creando cliente SOAP:", err);
+//                 ;
 //                 return reject(
 //                   new ArcaError(
 //                     "No se pudo conectar con el servicio de autenticación de AFIP (WSAA).",
@@ -139,7 +139,7 @@
 //                 }
 //                 // ✅ Validar que el certificado fue emitido por AFIP
 //                 const issuer = cert.issuer.attributes.map(attr => `${attr.shortName}=${attr.value}`).join(", ");
-//                 console.log("Issuer:", issuer);
+//                 ;
 //                 if (!issuer.includes("O=AFIP") && !issuer.includes("O=ARCA")) {
 //                   return reject(
 //                     new ArcaError(
@@ -184,7 +184,7 @@
 //                 // 📡 Llamar al servicio loginCms
 //                 client["loginCms"]({ in0: base64Cms }, (err: any, result: any) => {
 //                   if (err) {
-//                     console.error("❌ Error en loginCms:", err);
+//                     ;
 //                     return reject(
 //                       new ArcaError(
 //                         "Error de autenticación. No se pudo obtener el ticket de acceso.",
@@ -229,7 +229,7 @@
 //                 });
 //               } catch (signError) {
 //                 const errorMsg = this.getErrorMessage(signError);
-//                 console.error("❌ Error al firmar el CMS:", errorMsg);
+//                 ;
 //                 reject(
 //                   new ArcaError(
 //                     "Error al firmar la solicitud de autenticación. Verifique el certificado y la clave.",
@@ -243,7 +243,7 @@
 //           });
 //         } catch (error) {
 //           const errorMsg = this.getErrorMessage(error);
-//           console.error("❌ Error en getTicketAcceso:", errorMsg);
+//           ;
 //           throw new ArcaError(
 //             "Error inesperado al obtener el ticket de acceso.",
 //             "GET_TICKET_ACCESO_ERROR",
@@ -279,11 +279,11 @@
 //      * @returns Promise con el ticket de acceso válido.
 //      */
 //     private async ensureValidTicket(): Promise<TicketAcceso> {
-//         console.log("Verificando ticket de acceso...");
+//         ;
 //         if (this.isTicketExpired()) {
 //             this.ticketAcceso = await this.getTicketAcceso();
 //         }
-//         console.log("Ticket de acceso válido:", this.ticketAcceso);
+//         ;
 //         return this.ticketAcceso!;
 //     }
 //     /**
@@ -322,8 +322,8 @@
 //                 ...params,
 //                 Auth: auth
 //             };
-//             console.log("✅ auth", auth);
-//             console.log("✅ fullParams", fullParams )
+//             ;
+//
 //             return new Promise((resolve, reject) => {
 //                 client[method](fullParams, (err: any, result: any) => {
 //                     if (err) {
@@ -339,9 +339,9 @@
 //                     } else {
 //                         // ✅ Si fue exitoso, procesa el resultado
 //                         const caeResult = result?.FECAESolicitarResult;
-//                         console.log("✅ caeResult", caeResult);
+//                         ;
 //                         if (caeResult?.Errors) {
-//                           console.log(caeResult.Errors.Err)
+//
 //                             const primerError = caeResult.Errors.Err?.[0];
 //                             const msg = primerError?.Mensaje || "Error desconocido de ARCA";
 //                             return reject(
@@ -355,7 +355,7 @@
 //                         }
 //                         if (caeResult?.ResultGet?.FECAEDetResponse?.[0]?.Observaciones?.Obs) {
 //                             const obs = caeResult.ResultGet.FECAEDetResponse[0].Observaciones.Obs;
-//                             console.warn("Observaciones ARCA:", obs);
+//                             ;
 //                             // Podrías querer lanzar advertencia, o dejar que siga
 //                         }
 //                         resolve({

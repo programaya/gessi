@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de app.component dentro de src/app.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component } from '@angular/core';
 import { CommonModule, NgClass, ViewportScroller } from '@angular/common';
 import { RouterOutlet, Router, Event, NavigationEnd } from '@angular/router';
@@ -48,7 +52,6 @@ export class AppComponent {
         if (this._swUpdate.isEnabled) {
             this._swUpdate.versionUpdates.subscribe(event => {
                 if (event.type === 'VERSION_READY') {
-                    console.log('Nueva versión disponible, actualizando...');
                     window.location.reload();
                 }
             });
@@ -77,13 +80,11 @@ export class AppComponent {
                     // VERIFICAR SI ES RUTA DE INVITACIÓN
                     if (currentRoute === '/invitacion' ||
                         currentRoute.startsWith('/invitacion/')) {
-                        console.log("Ruta de invitación detectada, omitiendo autenticación");
                         return; // NO HACER NADA, PERMITIR ACCESO
                     }
 
                     // VERIFICAR SI ES RUTA ES LEGAL
                     if (currentRoute === '/legal-page') {
-                        console.log("Ruta Legal, omitiendo autenticación");
                         return; // NO HACER NADA, PERMITIR ACCESO
                     }
 

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de comprobante-emite.component dentro de src/app/factura/emitir.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // facturas/emitir/comprobante-emite.component.ts
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -123,7 +127,6 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
       const tipoEnServicio = this.#comprobanteEstado.getTipo() || '';
       const hayDatosPendientes = this.#comprobanteEstado.tieneDatosPendientes();
 
-      console.log(`[Emite] Servicio: "${tipoEnServicio}" | Ruta: "${tipoNuevo}" | Datos: ${hayDatosPendientes}`);
 
       // ─────────────────────────────────────────────────────────────
       // CASO 1: Tipo nuevo sin datos pendientes → Proceder normalmente
@@ -290,7 +293,6 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
 
   private _codigoComprobante(nuevoTipo: string, enServicio: string) {
 
-    console.log("_codigoComprobante", nuevoTipo, enServicio)
 
     // Si el tipo de comprobante cambio
     if (nuevoTipo !== enServicio) {

@@ -18,8 +18,8 @@
             </section>
             <section class="chart-panel"><h5>Saldo por antigüedad</h5><div class="empty chart-empty"><mat-icon>event_note</mat-icon><h4>Antigüedad pendiente de definir</h4><p>Se incorporará cuando esté acordada la fecha de referencia para la deuda.</p></div></section>
             <section class="chart-panel"><h5>Top 5 · Clientes con mayor deuda</h5>
-                <div class="table-wrap" tabindex="0" role="region" aria-label="Clientes con mayor deuda"><table><thead><tr><th>#</th><th>Cliente</th><th class="amount">Saldo</th><th class="amount">% deuda</th></tr></thead><tbody>
-                    @for (c of top(); track c.id; let i = $index) { <tr><td>{{ i + 1 }}</td><td><button class="name-button" (click)="estado.abrirCliente(c.id)">{{ c.nombre }}</button></td><td class="amount">{{ c.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td><td class="amount">{{ c.saldo / estado.deuda() | percent:'1.1-1':'es-AR' }}</td></tr> }
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Clientes con mayor deuda"><table matSort [matSortActive]="orden().active" [matSortDirection]="orden().direction" (matSortChange)="orden.set($event)"><thead><tr><th mat-sort-header="puesto">#</th><th mat-sort-header="nombre">Cliente</th><th class="amount" mat-sort-header="saldo" arrowPosition="before">Saldo</th><th class="amount" mat-sort-header="porcentaje" arrowPosition="before">% deuda</th></tr></thead><tbody>
+                    @for (c of topOrdenado(); track c.id) { <tr><td>{{ top().indexOf(c) + 1 }}</td><td><button class="name-button" (click)="estado.abrirCliente(c.id)">{{ c.nombre }}</button></td><td class="amount">{{ c.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td><td class="amount">{{ c.saldo / estado.deuda() | percent:'1.1-1':'es-AR' }}</td></tr> }
                     @empty { <tr><td colspan="4" class="empty">No hay clientes con deuda registrada.</td></tr> }
                 </tbody></table></div>
             </section>

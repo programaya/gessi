@@ -52,3 +52,5 @@ Thumbs.db
 .firebase
 *-debug.log
 .runtimeconfig.json
+# Fixtures temporales generados manualmente para IndexedDB local
+/public/gessi-demo/

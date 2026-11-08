@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de generaQRFactura dentro de functions/src/imagenes.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/qr/generaQRFactura.ts
 
 import { onRequest } from "firebase-functions/v2/https";
@@ -48,7 +52,6 @@ export const generaQRFactura = onRequest(
     timeoutSeconds: 60,
   },
   async (req: Request, res: Response) => {
-    console.log("📩 Llamada recibida a generaQRFactura");
 
     if (req.method !== "POST") {
       res.status(405).json({ error: "Método no permitido" });
@@ -59,7 +62,6 @@ export const generaQRFactura = onRequest(
 
     // Validar entradas mínimas
     if (!credenciales || !factura) {
-      console.warn("❌ Faltan datos: credenciales o factura");
       res.status(400).json({
         success: false,
         error: "Faltan credenciales o factura",
@@ -77,7 +79,6 @@ export const generaQRFactura = onRequest(
 
     const missingFields = requiredFields.filter((f) => !(f in factura));
     if (missingFields.length > 0) {
-      console.warn("❌ Faltan campos en factura:", missingFields);
       res.status(400).json({
         success: false,
         error: "Campos faltantes en factura",
@@ -104,7 +105,6 @@ export const generaQRFactura = onRequest(
         codAut: factura.cae,
       };
 
-      console.log("[QR] Datos a codificar:", qrData);
 
       // --- PASO 2: Generar string JSON para el QR ---
       const qrString = JSON.stringify(qrData);
@@ -120,7 +120,6 @@ export const generaQRFactura = onRequest(
         errorCorrectionLevel: "M", // Nivel de corrección medio
       });
 
-      console.log("[QR] Imagen generada, longitud base64:", qrBase64.length);
 
       let qrUrl: string | undefined;
 
@@ -149,7 +148,6 @@ export const generaQRFactura = onRequest(
           expires: "03-01-2500",
         });
 
-        console.log("[QR] Imagen guardada en Storage:", qrUrl);
       }
 
       // --- PASO 5: Respuesta exitosa ---
@@ -164,7 +162,6 @@ export const generaQRFactura = onRequest(
       res.status(200).json(response);
       return;
     } catch (error) {
-      console.error("[QR] ❌ Error generando QR:", error);
 
       res.status(500).json({
         success: false,

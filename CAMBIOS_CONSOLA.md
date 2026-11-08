@@ -1,0 +1,128 @@
+# Retiro de trazas — 04/11/2026
+
+Se retiran trazas de consola de la aplicación, servidor, backend, scripts y copias de código existentes. Las trazas futuras se usan temporalmente durante pruebas. Los ejemplos en Markdown se conservan como documentación histórica.
+
+Verificación: build Angular de desarrollo correcto, con advertencias. Backend: error de compatibilidad de TypeScript con @types/node/ffi.d.ts; no se actualizan dependencias.
+
+## Archivos modificados
+
+- `AGENTS.md`: actualiza las instrucciones de depuración.
+- `GESSI_REGLAS_DESARROLLO.md`: actualiza las instrucciones de depuración.
+- `functions/lib/arca/ticket.Service.js`: retira trazas de diagnóstico.
+- `functions/lib/arca/wsfe.service.js`: retira trazas de diagnóstico.
+- `functions/lib/error/errorHandler.js`: retira trazas de diagnóstico.
+- `functions/lib/factura.js`: retira trazas de diagnóstico.
+- `functions/src/factura/arca/padron.service.ts`: retira trazas de diagnóstico.
+- `functions/src/factura/arca/padron13.ts`: retira trazas de diagnóstico.
+- `functions/src/factura/arca/ticket.Service.ts`: retira trazas de diagnóstico.
+- `functions/src/factura/arca/ticketPadron.service.ts`: retira trazas de diagnóstico.
+- `functions/src/factura/arca/wsfe.service.ts`: retira trazas de diagnóstico.
+- `functions/src/factura/emiteFactura.ts`: retira trazas de diagnóstico.
+- `functions/src/imagenes/generaQRFactura.ts`: retira trazas de diagnóstico.
+- `functions/src/imagenes/getImageForPDF.ts`: retira trazas de diagnóstico.
+- `functions/src/mail/enviarMail.ts`: retira trazas de diagnóstico.
+- `functions/src/mail/mailer.ts`: retira trazas de diagnóstico.
+- `functions/src/mp/createCheckout.ts`: retira trazas de diagnóstico.
+- `functions/src/mp/webhook.ts`: retira trazas de diagnóstico.
+- `functions/src/padron/consultaPadron.ts`: retira trazas de diagnóstico.
+- `functions/src/payway/pw.service.ts`: retira trazas de diagnóstico.
+- `functions/src/payway/pwCrearCheckout.ts`: retira trazas de diagnóstico.
+- `functions/src/payway/pwFactura.ts`: retira trazas de diagnóstico.
+- `functions/src/payway/pwWebhook.ts`: retira trazas de diagnóstico.
+- `public/antes de mail/arca/ticket.Service.ts`: retira trazas de diagnóstico.
+- `public/antes de mail/arca/wsfe.service.ts`: retira trazas de diagnóstico.
+- `public/antes de mail/error/errorHandler.ts`: retira trazas de diagnóstico.
+- `public/antes de mail/factura.ts`: retira trazas de diagnóstico.
+- `public/antes de mail/index.ts`: retira trazas de diagnóstico.
+- `scripts/generar-ctacte-demo.mjs`: retira trazas de diagnóstico.
+- `server.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/Modelos/cuenta-datos.service.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/firestore/equipo.service.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/indexedDB/caja.service.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/indexedDB/clientes.service.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/indexedDB/db-migracion.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/indexedDB/factura-saldo.service.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/indexedDB/factura.service.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/indexedDB/producto.service.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/sync/ejemplo.ts`: retira trazas de diagnóstico.
+- `src/app/DBase/sync/sync.service.ts`: retira trazas de diagnóstico.
+- `src/app/app.component.ts`: retira trazas de diagnóstico.
+- `src/app/caja/arqueo/arqueo.component.ts`: retira trazas de diagnóstico.
+- `src/app/caja/arqueo/monto-inicial/monto-inicial.component.ts`: retira trazas de diagnóstico.
+- `src/app/caja/arqueo/total-gasto/total-gasto.component.ts`: retira trazas de diagnóstico.
+- `src/app/caja/listado/caja-listado.component.ts`: retira trazas de diagnóstico.
+- `src/app/caja/listado/grafico-caja/grafico-caja.component.ts`: retira trazas de diagnóstico.
+- `src/app/caja/listado/grafico-caja/grafico-caja.service.ts`: retira trazas de diagnóstico.
+- `src/app/caja/listado/service/gestor-caja.service.ts`: retira trazas de diagnóstico.
+- `src/app/clientes/clientes-form/cliente-busqueda/cliente-busqueda.component.ts`: retira trazas de diagnóstico.
+- `src/app/clientes/clientes-form/clientes-form.component.ts`: retira trazas de diagnóstico.
+- `src/app/clientes/clientes-list/clientes-list.component.ts`: retira trazas de diagnóstico.
+- `src/app/common/flags/flags-cliente.ts`: retira trazas de diagnóstico.
+- `src/app/common/header/header.component.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/arca/cuit/cuit.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/arca/services/arca.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/arca/services/factura/factura.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/arca/services/mail/mail.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/arca/services/padron/padron.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/arca/services/qr.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/bajaImagen/pdfImage.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/db-migracion/db-migracion.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/email/email.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/imagen-modal/imagen-modal.component.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/localStorage/localStorage.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/pdf/dato-PDF/datoPDF.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/pdf/pdf-crear/pdf-depuracion.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/pdf/pdf-crear/pdf-editor.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/pdf/pdf-crear/pdf-elementos.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/pdf/pdf-crear/pdf-tabla.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/pdf/pdf-viewer/pdf-viewer.component.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/pdf/reporte/pdfService.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/sonido/sonido.service.ts`: retira trazas de diagnóstico.
+- `src/app/common/service/usuario/usuario.service.ts`: retira trazas de diagnóstico.
+- `src/app/ctacte VIEJO/ctacte.component.ts`: retira trazas de diagnóstico.
+- `src/app/ctacte-cliente/ctacte-cliente.service.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/comprobante-emite.component.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/detalle/comprobante-detalle.component.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/forma/comprobante-forma.component.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/forma/helpers/comprobante-items.helper.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/modal/cliente/cliente-modal.component.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/modal/productos/producto-modal.component.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/procesar/comprobante-procesar.component.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/procesar/procesos/asiento-caja.service.ts`: retira trazas de diagnóstico.
+- `src/app/factura/emitir/procesar/procesos/inventario.service.ts`: retira trazas de diagnóstico.
+- `src/app/factura/services/comprobante-estado.service.ts`: retira trazas de diagnóstico.
+- `src/app/factura/services/comprobante-items.service.ts`: retira trazas de diagnóstico.
+- `src/app/factura/services/comprobante.service.ts`: retira trazas de diagnóstico.
+- `src/app/factura/services/imprimir.service.ts`: retira trazas de diagnóstico.
+- `src/app/paginas/starter/starter.component.ts`: retira trazas de diagnóstico.
+- `src/app/pdfCrear/estructura/arbol-estructura.component.ts`: retira trazas de diagnóstico.
+- `src/app/pdfCrear/pdfCrear.component.ts`: retira trazas de diagnóstico.
+- `src/app/pdfCrear/service/editar-nodo.service.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/customizer-settings/customizer-settings.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/negocio/negocio-certificado/negocio-certificado.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/negocio/negocio-datos/negocio-datos.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/negocio/negocio-datos/sucursales/sucursales-datos/sucursales-datos.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/negocio/negocio-datos/sucursales/sucursales.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/negocio/negocio-otro/negocio-otro.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/negocio/perfil-negocio.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/negocio/service/certificados.service.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/usuario/perfil-form/perfil-form.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/usuario/perfil.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/usuarios-equipo/equipo/equipo.component.ts`: retira trazas de diagnóstico.
+- `src/app/perfil/usuarios-equipo/usuarios-equipo.component.ts`: retira trazas de diagnóstico.
+- `src/app/pricing-page/planes.service.ts`: retira trazas de diagnóstico.
+- `src/app/pricing-page/pricing-page.component.ts`: retira trazas de diagnóstico.
+- `src/app/sesion/confirm-email/confirm-email.component.ts`: retira trazas de diagnóstico.
+- `src/app/sesion/login/login.component.ts`: retira trazas de diagnóstico.
+- `src/app/sesion/service/sesion-invitado.service.ts`: retira trazas de diagnóstico.
+- `src/app/sesion/service/sesion.service.ts`: retira trazas de diagnóstico.
+- `src/app/stock/productos-form/form-gral/productos-form-gral.component.ts`: retira trazas de diagnóstico.
+- `src/app/stock/productos-form/form-imp/productos-form-imp.component.ts`: retira trazas de diagnóstico.
+- `src/app/stock/productos-form/form-precio/productos-form-precio.component.ts`: retira trazas de diagnóstico.
+- `src/app/stock/productos-form/form-stock/productos-form-stock.component.ts`: retira trazas de diagnóstico.
+- `src/app/stock/productos-form/productos-form.component.ts`: retira trazas de diagnóstico.
+- `src/app/stock/productos-form/productos.form.service.ts`: retira trazas de diagnóstico.
+- `src/app/stock/productos-list/productos-list.component.ts`: retira trazas de diagnóstico.
+- `src/app/stock/share/categoria/categoria-stock-service.ts`: retira trazas de diagnóstico.
+- `src/app/stock/share/tipo/tipo-stock.service.ts`: retira trazas de diagnóstico.
+- `src/main.ts`: retira trazas de diagnóstico.

@@ -1,2 +1,26 @@
 @use '../ctacte-cliente.shared';
-table { min-width: 860px; }
+
+// La cartera conserva la tipografía legible y el encabezado del listado de Clientes.
+table {
+    min-width: 760px;
+    font-size: 16px;
+
+    th, td, .badge, .muted { font-size: inherit; }
+    th {
+        background-color: #e7effd;
+        color: var(--blackColor);
+        font-weight: 500;
+    }
+}
+
+:host-context(.dark-theme) table th {
+    background-color: #2f353d;
+    color: var(--whiteColor);
+}
+
+// Filtros compactos alineados a la derecha; el buscador no absorbe el espacio libre.
+.toolbar { justify-content: flex-end; }
+.toolbar .search { flex: 0 1 300px; width: 300px; }
+@media (max-width: 767px) {
+    .toolbar mat-form-field, .toolbar .search { flex: 1 1 100%; width: 100%; }
+}

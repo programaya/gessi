@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de asiento-caja.service dentro de src/app/factura/emitir/procesar/procesos.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
@@ -53,7 +57,6 @@ export class AsientoCajaService {
           if ((caja.totales as any)[tipo] === undefined) (caja.totales as any)[tipo] = 0;
         }
 
-        console.log(`[Caja] Caja abierta encontrada y reutilizada (ID: ${caja.id})`);
       } else {
         const nuevaCaja = new Cajas();
         nuevaCaja.cerrada = false;
@@ -75,7 +78,6 @@ export class AsientoCajaService {
 
         caja = nuevaCaja;
         esNueva = true;
-        console.log(`[Caja] No se encontró caja abierta, se crea una nueva (ID: ${caja.id}).`);
       }
 
       // 3. Mapa para relacionar el 'tipo' de pago con la clave estricta de 'totales'
@@ -101,7 +103,6 @@ export class AsientoCajaService {
           const valorActual = (caja.totales as any)[claveTotal] || 0;
           (caja.totales as any)[claveTotal] = valorActual + pago.monto;
         } else {
-          console.warn(`[Caja] Tipo de pago no mapeado: '${pago.tipo}'. Monto ${pago.monto} no acumulado.`);
         }
       }
 
@@ -113,18 +114,15 @@ export class AsientoCajaService {
         );
 
         this.#cajaGestor.notificarCambioEnCaja();
-        console.log(`[Caja] Nueva caja creada y guardada exitosamente con ID:`, caja.id);
         return String(caja.id);
 
       } else {
         await firstValueFrom(this.#dbService.update('caja', caja));
         this.#cajaGestor.notificarCambioEnCaja();
-        console.log(`[Caja] Caja existente actualizada con ID: ${caja.id}`);
         return String(caja.id);
       }
 
     } catch (error) {
-      console.error('[Caja] Error crítico al procesar pagos:', error);
       throw error;
     }
   }

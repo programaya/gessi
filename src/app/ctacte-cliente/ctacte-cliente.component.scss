@@ -2,3 +2,10 @@
 mat-tab-group { min-width: 0; }
 mat-icon { vertical-align: middle; }
 :host ::ng-deep .mat-mdc-tab .mdc-tab__content { gap: 8px; }
+
+.module-header .actions { margin-left: auto; justify-content: flex-end; }
+@media (max-width: 767px) {
+    .module-header .actions { width: 100%; }
+    .module-header .actions > button:not(.mat-mdc-icon-button), .module-header .actions > span { flex: 1 1 auto; }
+    .module-header .actions > span > button { width: 100%; }
+}

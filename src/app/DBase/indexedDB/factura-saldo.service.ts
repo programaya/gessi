@@ -121,7 +121,7 @@ export class FacturaSaldoService {
                 } catch (e) { fallo = e instanceof Error ? e : new Error('Factura inválida.'); tx.abort(); }
             });
         } finally { db.close(); }
-        if (isDevMode()) console.debug('[GESSI][CTACTE] Factura y saldo confirmados localmente');
+
         this.sync.notificarCambio();
         return factura;
     }

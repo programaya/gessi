@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de monto-inicial.component dentro de src/app/caja/arqueo/monto-inicial.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, ElementRef, HostListener, model, signal, viewChild, afterRender, input, computed } from '@angular/core'; // <-- Agregado 'computed'
 import { MatCardModule } from '@angular/material/card';
 import { FormsModule } from '@angular/forms';
@@ -59,7 +63,6 @@ export class MontoInicialComponent {
         if (this.puedeEditar()) {
             this.editando.set(true);
         } else {
-            console.warn('No se permite editar el monto inicial en el estado actual de la caja.');
         }
     }
 
@@ -72,7 +75,6 @@ export class MontoInicialComponent {
         // ✅ No se permiten montos negativos. Si es negativo, lo forzamos a 0.
         if (numero < 0) {
             numero = 0;
-            console.warn('No se permiten montos negativos. Se estableció en 0.');
         }
 
 

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de ticketPadron.service dentro de functions/src/factura/arca.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/factura/arca/ticketPadron.service.ts
 
 import { createClient } from "soap";
@@ -39,24 +43,20 @@ export class TicketPadronService {
      */
   async obtener(): Promise<TicketAcceso> {
     try {
-      console.log("📩 VERIFICA CACHE (Padron) ");
       // 1. Verificar en caché en memoria
       // Usamos un identificador único que también incluya el servicio para evitar colisiones con otros tokens (ej. WSFE)
       const cacheKey = `${this.cuit}_padron`;
       const memCached = memoryCache.tickets.get(cacheKey);
       if (memCached && memCached.expiresAt > Date.now()) {
-        console.log("✅ Ticket Padrón encontrado en caché de memoria.");
         return memCached.ticket;
       }
 
-      console.log("📩 COLECCION FIRESTORE (Padron)", this.pathCuenta + "arca-tickets-padron");
       // 2. Verificar en Firestore
       // Usamos una colección diferente para tickets de Padrón A13
       const docRef = db.collection(this.pathCuenta + "arca-tickets-padron").doc(this.cuit.toString());
       const snap = await docRef.get();
 
       if (snap.exists) {
-        console.log("📩 Ticket Padrón EXISTE en Firestore");
         const data = snap.data();
         const expTime = data?.expirationTime.toDate();
 
@@ -73,16 +73,13 @@ export class TicketPadronService {
             expiresAt: expTime.getTime(),
           });
 
-          console.log("✅ Ticket Padrón recuperado de Firestore.");
           return ticket;
         } else {
-          console.log("📩 Ticket Padrón expirado, eliminando de Firestore...");
           // Borrar ticket expirado
           await docRef.delete();
         }
       }
 
-      console.log("🔄 GENERAR NUEVO TICKET PARA PADRÓN A13");
       // 3. Generar nuevo ticket para Padrón A13
       const newTicket = await this.generarNuevoTicket();
 
@@ -99,7 +96,6 @@ export class TicketPadronService {
         expiresAt: newTicket.expirationTime.getTime(),
       });
 
-      console.log("✅ Nuevo ticket Padrón generado y almacenado.");
       return newTicket;
     } catch (error) {
       if (error instanceof ArcaError) throw error;
@@ -140,7 +136,6 @@ export class TicketPadronService {
       }),
     ]);
 
-    console.log("Archivos de certificado y clave para Padrón A13 leídos correctamente");
 
     return new Promise<TicketAcceso>((resolve, reject) => {
       createClient(
@@ -221,7 +216,6 @@ export class TicketPadronService {
           const der = forge.asn1.toDer(p7.toAsn1()).getBytes();
           const cms = forge.util.encode64(der);
 
-          console.log("Invocando loginCms para Padrón A13...");
           client.loginCms({ in0: cms }, (err: any, res: any) => {
             if (err) {
               const msg = err.message || String(err);
@@ -290,7 +284,6 @@ export class TicketPadronService {
               ));
             }
 
-            console.log("✅ Token de acceso para Padrón A13 obtenido exitosamente.");
             resolve({ token, sign, expirationTime: expTime });
           });
         }
@@ -302,7 +295,6 @@ export class TicketPadronService {
      * Lee un archivo desde una URL pública (certificado o clave)
      */
   private async leerArchivo(url: string): Promise<string> {
-    console.log("📥 Leyendo archivo para Padrón A13:", url);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Error al leer archivo ${url}: ${res.status} ${res.statusText}`);
     return await res.text();

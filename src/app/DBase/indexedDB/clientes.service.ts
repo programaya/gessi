@@ -66,7 +66,7 @@ export class ClienteService {
             });
         } finally { db.close(); }
         if (migrado) {
-            if (isDevMode()) console.debug('[GESSI][CLIENTES] Saldo histórico inicializado en cero');
+
             this._syncService.notificarCambio();
         }
         return resultado;
@@ -169,9 +169,7 @@ export class ClienteService {
         const nuevo = !cliente.id;
         const updatedCliente = this._syncService.preparaParaSync(cliente);
 
-        if (nuevo) {
-            // updatedCliente.id = this._syncService.generaId();
-        }
+
 
         return from(
             nuevo
@@ -179,7 +177,6 @@ export class ClienteService {
                 : this.updateCliente(updatedCliente)
         ).pipe(
             catchError(err => {
-                console.error('Error al guardar en IndexedDB:', err);
                 return throwError(() => err);
             })
         );

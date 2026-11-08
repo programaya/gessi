@@ -129,7 +129,7 @@ export class ProductosFormGralComponent implements OnInit, OnDestroy {
       this._productoCambio = this.#formService.producto$
          .pipe(rxjsTakeUntil(this._unsubscribeAll))
          .subscribe(producto => {
-            //     console.log('[HIJO - FormGral] Producto recibido del servicio:', producto);
+            //     ;
 
             // Datos
             if (producto.datos) {

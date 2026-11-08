@@ -158,7 +158,6 @@ export class ComprobanteItemsHelper {
      */
     async nuevoItem(form: FormGroup, productoActual: any | null): Promise<boolean> {
 
-        console.log("nuevoItem")
 
         // Validar primero
         if (!this.validarFormulario(form)) {

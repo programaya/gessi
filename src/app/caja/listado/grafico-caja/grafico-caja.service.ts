@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de grafico-caja.service dentro de src/app/caja/listado/grafico-caja.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import type { ApexOptions } from 'apexcharts';
@@ -54,7 +58,6 @@ export class ProjectsProgressService {
                 labelsData.push(etiquetas[key]);
             });
 
-            console.log('[GraficoCaja] Datos para el gráfico (Porcentajes):', { seriesData, labelsData });
 
             // 3. Configuración dinámica del gráfico
             const options: ApexOptions = {
@@ -117,10 +120,8 @@ export class ProjectsProgressService {
                 this.chartInstance = new ApexCharts(container, options);
                 await this.chartInstance.render();
             } else {
-                console.warn(`[GraficoCaja] Contenedor #${containerId} no encontrado en el DOM.`);
             }
         } catch (error) {
-            console.error('[GraficoCaja] Error al cargar ApexCharts:', error);
         }
     }
 

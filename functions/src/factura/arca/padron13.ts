@@ -57,17 +57,16 @@
 //    * Obtiene un TA vigente desde caché o genera uno nuevo
 //    */
 //   async obtener(): Promise<TicketAcceso> {
-//     console.log("🎫 [TicketPadronService] Obteniendo TA para Padrón A13...");
 
 //     // 1. Intentar obtener TA vigente desde caché
 //     const taCacheado = await this.obtenerDesdeCache();
 //     if (taCacheado) {
-//       console.log("✅ [TicketPadronService] TA vigente encontrado en caché");
+//       ;
 //       return taCacheado;
 //     }
 
 //     // 2. Generar nuevo TA
-//     console.log("🆕 [TicketPadronService] Generando nuevo TA...");
+//     ;
 //     const nuevoTA = await this.generarNuevo();
 
 //     // 3. Guardar en caché
@@ -94,7 +93,7 @@
 //         .get();
 
 //       if (snapshot.empty) {
-//         console.log("📭 [TicketPadronService] No hay TA en caché");
+//         ;
 //         return null;
 //       }
 
@@ -103,19 +102,19 @@
 
 //       // Verificar si el TA está vigente (margen de seguridad: 10 minutos antes de expirar)
 //       if (doc.expirationTime && doc.expirationTime - 600000 > ahora) {
-//         console.log("✅ [TicketPadronService] TA vigente encontrado");
+//         ;
 //         return {
 //           token: doc.token,
 //           sign: doc.sign,
 //           expirationTime: doc.expirationTime
 //         };
 //       } else {
-//         console.log("⏰ [TicketPadronService] TA expirado o por expirar");
+//         ;
 //         await snapshot.docs[0].ref.delete();
 //         return null;
 //       }
 //     } catch (error) {
-//       console.error("❌ [TicketPadronService] Error al obtener TA de caché:", error);
+//       ;
 //       return null;
 //     }
 //   }
@@ -137,9 +136,9 @@
 //         createdAt: admin.firestore.FieldValue.serverTimestamp()
 //       });
 
-//       console.log("💾 [TicketPadronService] TA guardado en caché");
+//       ;
 //     } catch (error) {
-//       console.error("❌ [TicketPadronService] Error al guardar TA en caché:", error);
+//       ;
 //       // No lanzar error - la operación puede continuar sin caché
 //     }
 //   }
@@ -182,13 +181,12 @@
 //    * Descarga archivo desde Firebase Storage
 //    */
 //   private async descargarArchivo(url: string): Promise<Buffer> {
-//     console.log(`📥 [TicketPadronService] Descargando archivo: ${url.substring(0, 80)}...`);
 
 //     try {
 //       const response = await axios.get(url, { responseType: "arraybuffer" });
 //       return Buffer.from(response.data);
 //     } catch (error: any) {
-//       console.error("❌ [TicketPadronService] Error al descargar archivo:", error.message);
+//       ;
 //       throw new ArcaError(
 //         "Error al descargar certificado/clave",
 //         "WSAA_DESCARGA_ARCHIVO_ERROR",
@@ -222,7 +220,7 @@
 //       .ele("service").txt("ws_sr_padron_a13").up() // ⚠️ SERVICIO ESPECÍFICO PARA PADRÓN A13
 //       .end({ pretty: true });
 
-//     console.log("📝 [TicketPadronService] TRA generado para ws_sr_padron_a13");
+//     ;
 //     return tra;
 //   }
 
@@ -263,7 +261,7 @@
 //   private async solicitarTA(firma: string): Promise<TicketAcceso> {
 //     const wsaaUrl = this.esDemo ? this.WSDL_WSAA_HOMO : this.WSDL_WSAA_PROD;
 
-//     console.log(`📡 [TicketPadronService] Solicitando TA a WSAA: ${wsaaUrl}`);
+//     ;
 
 //     try {
 //       // Construir SOAP request para WSAA
@@ -306,7 +304,7 @@
 //       const expMatch = tokenXml.match(/exp_time="(\d+)"/);
 //       const expirationTime = expMatch ? parseInt(expMatch[1]) * 1000 : undefined;
 
-//       console.log("✅ [TicketPadronService] TA obtenido exitosamente");
+//       ;
 
 //       return {
 //         token: tokenMatch[1],
@@ -315,7 +313,7 @@
 //       };
 
 //     } catch (error: any) {
-//       console.error("❌ [TicketPadronService] Error al solicitar TA:", error.message);
+//       ;
 
 //       if (error.response?.data?.includes("Token recibido es para el servicio")) {
 //         throw new ArcaError(
@@ -346,7 +344,7 @@
 //         await unlink(this.clavePath);
 //       }
 //     } catch (error) {
-//       console.warn("⚠️ [TicketPadronService] Error al limpiar temporales:", error);
+//       ;
 //     }
 //   }
 

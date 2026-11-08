@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de negocio-datos.component dentro de src/app/perfil/negocio/negocio-datos.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, inject, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { Location, NgFor, NgIf } from '@angular/common';
 
@@ -96,7 +100,6 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
     ) {
         // Dato original
         this.cuentaDatosOriginal = this._usuarioService.getCuenta
-        console.log("****this.cuentaDatosOriginal", this.cuentaDatosOriginal)
     }
 
     // -----------------------------------------------------------------------------------------------------
@@ -131,7 +134,6 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
                 distinctUntilChanged((prev, curr) => isEqual(prev, curr)) // Solo emite si el valor es diferente
             )
             .subscribe(formData => {
-                console.log('Formulario cambió:', formData);
                 //this._usuarioService.setCuenta(formData);
                 // Actualizar cuentaDatos con los valores del formulario
                 this._actualizarCuentaDesdeForm(formData);
@@ -145,7 +147,7 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
     ngOnDestroy(): void {
 
         this.cuentaDatos.fiscal.cuit = this._limpiaCUIT(this.cuentaDatos.fiscal?.cuit || '')
-        //     console.log('ngOnDestroy - Negocio Datos', this.cuentaDatos.fiscal?.cuit);
+        //     ;
 
         // Datos invalidos
         if (this.datoGroup.invalid) {
@@ -173,9 +175,9 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
         }
 
         // Si hay cambios, salvar
-        // console.log('Comparando datos para salvar - Negocio Datos', this._hayCambios());
+        // ;
         // if (this._hayCambios()) {
-        //     console.log('Hay cambios - Negocio Datos', this.cuentaDatos);
+        //     ;
         this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta
         //        }
 
@@ -316,18 +318,14 @@ export class NegocioDatosComponent implements OnInit, OnDestroy {
             retencion: formData.fiscal?.retencion || '',
         };
 
-        console.log('cuentaDatos actualizado:', this.cuentaDatos);
     }
 
     onIvaChange(event: any) {
-        console.log('IVA seleccionado:', event);
 
     }
 
     // Método para verificar si hay cambios
     private _hayCambios(): boolean {
-        console.log('this.cuentaDatosOriginal', this.cuentaDatosOriginal)
-        console.log('this.cuentaDatos', this.cuentaDatos)
 
         return !isEqual(this.cuentaDatosOriginal, this.cuentaDatos);
     }

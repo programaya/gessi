@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pwWebhook dentro de functions/src/payway.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/payway/webhookPayway.ts
 
 import { onRequest } from "firebase-functions/v2/https";
@@ -25,17 +29,14 @@ export const webhookPayway = onRequest(
     const signature = req.headers["x-signature"] as string;
     const webhookSecret = process.env.PAYWAY_WEBHOOK_SECRET;
     if (webhookSecret && !validarFirma(req, signature, webhookSecret)) {
-      console.warn("⚠️ Firma de webhook inválida");
       res.status(401).json({ error: "Firma inválida" });
       return;
     }
 
     const payload = req.body as PaywayWebhookPayload;
-    console.log("📩 [Payway Webhook] Recibido:", JSON.stringify(payload, null, 2));
 
     // 3. Solo procesar pagos aprobados
     if (payload.status !== "approved") {
-      console.log(`ℹ️ Status ${payload.status} - no se procesa`);
       res.status(200).send("OK");
       return;
     }
@@ -58,7 +59,6 @@ export const webhookPayway = onRequest(
         .get();
 
       if (paymentSnap.empty) {
-        console.warn("⚠️ Pago no encontrado en Firestore para checkout:", payload.id);
         res.status(200).send("OK");
         return;
       }
@@ -68,7 +68,6 @@ export const webhookPayway = onRequest(
 
       // Evitar procesar dos veces (idempotencia)
       if (paymentData.status === "approved") {
-        console.log("ℹ️ Pago ya procesado previamente");
         res.status(200).send("OK");
         return;
       }
@@ -116,11 +115,9 @@ export const webhookPayway = onRequest(
               puntoVenta: facturaEmitida.puntoVenta,
             },
           });
-          console.log(`✅ Factura emitida: CAE ${facturaEmitida.cae}`);
         }
       } catch (facturaError) {
         // No fallar el webhook si la factura falla - se puede reintentar después
-        console.error("❌ Error emitiendo factura (webhook continúa):", facturaError);
         await paymentRef.update({
           facturaError: (facturaError as Error).message,
         });
@@ -138,12 +135,10 @@ export const webhookPayway = onRequest(
           },
         });
       } catch (mailError) {
-        console.error("⚠️ Error enviando email:", mailError);
       }
 
       res.status(200).send("OK");
     } catch (error) {
-      console.error("❌ Error procesando webhook:", error);
       // Devolver 500 para que Payway reintente
       res.status(500).json({ error: "Error interno procesando webhook" });
     }

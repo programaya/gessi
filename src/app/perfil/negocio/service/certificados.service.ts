@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de certificados.service dentro de src/app/perfil/negocio/service.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable } from '@angular/core';
 import * as forge from 'node-forge';
 import { Storage, ref, uploadString, getDownloadURL } from '@angular/fire/storage';
@@ -34,14 +38,13 @@ export class CertificadosService {
 
       try {
 
-        console.log('Generando archivos de certificado...');
 
         // Generar KEY
         const privateKey = this._generaKEY();
 
         // Generar CSR
         const csr = this._generaCSR(privateKey, empresa, certificado, cuit);
-        
+
         // salva archivo KEY
         // const archivokey = `${folderPath}/gessi.key`;
         // await this._salvaKEY(privateKey, archivokey)
@@ -50,7 +53,7 @@ export class CertificadosService {
         const csrFilename = `gessi.csr`;
 
         this._downloadCSR(csr, csrFilename);
-        
+
         return privateKey
 
       } catch (error: any) {
@@ -67,10 +70,10 @@ export class CertificadosService {
 
       // Crear referencias a los archivos en Firebase Storage
       const keyRef = ref(this._storage, `${folderPath}`);
-      
+
       // Subir clave privada
       await uploadString(keyRef, datoKey, 'raw');
-      
+
       return
 
     } catch (error: any) {
@@ -83,14 +86,13 @@ export class CertificadosService {
    */
   private _generaKEY(): string {
     try {
-      console.log('Generando clave privada...');
       // Generar par de claves RSA de 2048 bits
       const keys = forge.pki.rsa.generateKeyPair(2048);
-      
+
       // Convertir a formato PEM tradicional (PKCS#1)
       // -----BEGIN RSA PRIVATE KEY-----
       const privateKeyPem = forge.pki.privateKeyToPem(keys.privateKey);      
-    
+
       return privateKeyPem;
 
     } catch (error: any) {
@@ -112,13 +114,13 @@ export class CertificadosService {
     try {
       // Parsear la clave privada
       const privateKey = forge.pki.privateKeyFromPem(privateKeyPem);
-      
+
       // Obtener la clave pública
       const publicKey = forge.pki.setRsaPublicKey(privateKey.n, privateKey.e);
-      
+
       // Crear CSR
       const csr = forge.pki.createCertificationRequest();
-      
+
       // Establecer el subject
       const subject = [
         { name: 'countryName', value: 'AR' },
@@ -126,18 +128,18 @@ export class CertificadosService {
         { name: 'commonName', value: certificado },
         { name: 'serialNumber', value: `CUIT ${cuit}` }
       ];
-      
+
       csr.setSubject(subject);
-      
+
       // Asignar la clave pública
       csr.publicKey = publicKey;
-      
+
       // Firmar la CSR con la clave privada (SHA-256)
       csr.sign(privateKey, forge.md.sha256.create());
-      
+
       // Convertir a formato PEM
       const csrPem = forge.pki.certificationRequestToPem(csr);
-      
+
       return csrPem;
     } catch (error: any) {
       throw new Error(`Error al generar CSR: ${error.message}`);

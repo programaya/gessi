@@ -3,7 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.handleArcaError = void 0;
 const arcaError_1 = require("./arcaError");
 function handleArcaError(error, res, demo = false) {
-    console.error("🚨 Error manejado en handleArcaError:", error);
     let message = "Ocurrió un error inesperado al procesar la factura.";
     let errorCode = "UNKNOWN_ERROR";
     let details;
