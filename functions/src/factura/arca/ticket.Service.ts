@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de ticket.Service dentro de functions/src/factura/arca.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/factura/arca/ticketService.ts
 
 import { createClient } from "soap";
@@ -9,10 +13,10 @@ import { ArcaError } from "./errores";
 
 // Uso de firestore y storage
 // if (!admin.apps.length){
-//   console.log("no longitud")
+//
 admin.initializeApp();
 // }else {
-//   console.log("longitud", admin.apps.length)
+//
 // admin.app();
 // }
 
@@ -48,20 +52,17 @@ export class TicketService {
    */
   async obtener(): Promise<TicketAcceso> {
     try {
-      console.log("📩 VERIFICA CACHE ");
       // 1. Verificar en caché en memoria
       const memCached = memoryCache.tickets.get(this.cuit.toString());
       if (memCached && memCached.expiresAt > Date.now()) {
         return memCached.ticket;
       }
 
-      console.log("📩 COLECCION FIRESTORE ", this.pathCuenta + "arca-tickets");
       // 2. Verificar en Firestore
       const docRef = db.collection(this.pathCuenta + "arca-tickets").doc(this.cuit.toString());
       const snap = await docRef.get();
 
       if (snap.exists) {
-        console.log("📩 Ticket EXISTE ");
         const data = snap.data();
         const expTime = data?.expirationTime.toDate();
 
@@ -80,13 +81,11 @@ export class TicketService {
 
           return ticket;
         } else {
-          console.log("📩 Ticket expirado eliminando...");
           // Borrar ticket expirado
           await docRef.delete();
         }
       }
 
-      console.log("📩 GENERAR NUEVO TICKET ");
       // 3. Generar nuevo ticket
       const newTicket = await this.generarNuevoTicket();
 
@@ -143,7 +142,6 @@ export class TicketService {
       }),
     ]);
 
-    console.log("Archivos de certificado y clave leídos correctamente");
 
     return new Promise<TicketAcceso>((resolve, reject) => {
       createClient(
@@ -223,7 +221,6 @@ export class TicketService {
           const der = forge.asn1.toDer(p7.toAsn1()).getBytes();
           const cms = forge.util.encode64(der);
 
-          console.log("Invocando loginCms...");
           client.loginCms({ in0: cms }, (err: any, res: any) => {
             if (err) {
               const msg = err.message || String(err);
@@ -303,7 +300,6 @@ export class TicketService {
    * Lee un archivo desde una URL pública (certificado o clave)
    */
   private async leerArchivo(url: string): Promise<string> {
-    console.log("📥 Leyendo archivo:", url);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Error al leer archivo ${url}: ${res.status} ${res.statusText}`);
     return await res.text();

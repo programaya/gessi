@@ -41,9 +41,8 @@ export class ClientesFormComponent implements OnInit {
             if (!cliente) throw new Error('Cliente no encontrado.');
             this.formService.cargar(cliente);
             this.tituloVentana = this.nuevo ? 'Ingresando Cliente' : 'Editando Cliente';
-            if (isDevMode()) console.debug('[GESSI][CLIENTES] Formulario cargado');
+
         } catch {
-            console.error('[GESSI][CLIENTES] No se pudo cargar el formulario');
             this.alerta.info('No se pudo cargar el cliente.', '', 5000, true);
         } finally { this.cargando = false; }
     }
@@ -59,10 +58,9 @@ export class ClientesFormComponent implements OnInit {
         try {
             await this.db.guardarFormulario(this.formService.cliente, this.nuevo,
                 vigente => this.formService.prepararGuardado(vigente));
-            if (isDevMode()) console.debug('[GESSI][CLIENTES] Guardado local confirmado');
+
             this.location.back();
         } catch (error) {
-            console.warn('[GESSI][CLIENTES] Guardado rechazado o fallido');
             this.alerta.info(error instanceof Error ? error.message : 'No se pudo guardar el cliente.', '', 5000, true);
         } finally { this.guardando = false; }
     }

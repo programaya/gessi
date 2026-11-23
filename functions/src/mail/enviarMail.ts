@@ -1,11 +1,14 @@
+/**
+ * Responsabilidad: implementación de enviarMail dentro de functions/src/mail.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/mail/enviarMail.ts
 
 import { onRequest } from "firebase-functions/v2/https";
 import { Request, Response } from "express";
 import { sendEmail } from "./mailer";
 
-export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: Response) => {
-  console.log("📧 Llamada recibida a enviarEmail");
+export const enviarEmail = onRequest({ cors: true, secrets: ["MAIL_USER", "MAIL_PASSWORD"] }, async (req: Request, res: Response) => {
 
   // Solo permitimos POST
   if (req.method !== "POST") {
@@ -15,10 +18,8 @@ export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: R
 
   const { destinatario, nombreUsuario, nombreEmpresa, enlace } = req.body;
 
-  console.log("📧 Datos recibidos:", { destinatario, nombreUsuario, nombreEmpresa, enlace });
 
   if (!destinatario || !nombreUsuario || !nombreEmpresa || !enlace) {
-    console.warn("❌ Datos incompletos:", { destinatario, nombreUsuario, nombreEmpresa, enlace });
     res.status(400).json({
       success: false,
       error: "Faltan campos requeridos: destinatario, nombreUsuario, nombreEmpresa, enlace",
@@ -67,15 +68,12 @@ export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: R
 </html>
     `;
 
-    console.log("📧 Enviando correo a:", destinatario);
 
     // Envía el correo
     await sendEmail(destinatario, `Invitación de ${nombreEmpresa}`, html);
 
-    console.log("✅ Correo enviado con éxito a:", destinatario);
     res.status(200).json({ success: true }); // ✅ Sin `return`
   } catch (error: unknown) {
-    console.error("🔥 Error al enviar correo:", error);
 
     // Validamos que sea un objeto Error antes de acceder a .message
     const message = error instanceof Error ? error.message : "Error desconocido";

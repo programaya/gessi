@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de clientes-list.component dentro de src/app/clientes/clientes-list.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { AfterViewInit, Component, Inject, inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { isPlatformBrowser, NgIf } from '@angular/common';
@@ -129,7 +133,6 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
                 this.cargandoDatos = false
             },
             error => {
-                console.error('Error al cargar productos:', error);
                 this.cargandoDatos = false
             }
         );
@@ -185,7 +188,6 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
                 this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Clientes', 'lista-clientes.pdf');
 
             } catch (error) {
-                console.error('Error generando PDF:', error);
             }
         }
     }
@@ -194,11 +196,11 @@ export class ClientesListComponent implements OnInit, AfterViewInit {
 
     // Search Filter
     applyFilter(event: Event) {
-        // console.log("evento", event)
+        //
 
         const filterValue = (event.target as HTMLInputElement).value;
 
-        //  console.log("filterValue", filterValue)
+        //
         this.dataSource.filter = filterValue.trim().toLowerCase();
     }
 

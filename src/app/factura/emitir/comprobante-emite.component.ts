@@ -1,7 +1,11 @@
+/**
+ * Responsabilidad: implementación de comprobante-emite.component dentro de src/app/factura/emitir.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // facturas/emitir/comprobante-emite.component.ts
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FileUploadModule } from '@iplab/ngx-file-upload';
 import { NgxEditorModule } from 'ngx-editor';
 import { NgIf } from '@angular/common';
@@ -43,6 +47,7 @@ import { getTipoComprobante } from '@serv/arca/afip.interfase';
   imports: [
     RouterLink,
     ReactiveFormsModule,
+    FormsModule,
     FileUploadModule,
     NgxEditorModule,
     NgIf,
@@ -78,6 +83,28 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
   #subscriptions = new Subscription();
 
   comprobante: string = '';
+  esNotaPorProductos = false;
+  periodoDesde = '';
+  periodoHasta = '';
+
+  /** Usa fecha civil local para evitar cambios de día por conversión a UTC. */
+  get hoy(): string {
+    const fecha = new Date();
+    return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
+  }
+
+  /** Explica las restricciones del período previo a una futura emisión. */
+  get errorPeriodo(): string {
+    if (!this.periodoDesde || !this.periodoHasta) return 'Completá ambas fechas del período asociado.';
+    if (this.periodoDesde > this.periodoHasta) return 'La fecha desde no puede ser posterior a la fecha hasta.';
+    if (this.periodoHasta > this.hoy) return 'La fecha hasta no puede superar la fecha de emisión.';
+    return '';
+  }
+
+  /** Mantiene el período en el estado compartido durante la confección. */
+  guardarPeriodo(): void {
+    this.#comprobanteEstado.setPeriodoAsociado(this.periodoDesde, this.periodoHasta);
+  }
 
   private _tipoAnterior: string | null = null;
   private _yaPregunto: boolean = false; // Evita doble diálogo en cambios rápidos
@@ -119,11 +146,14 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const routeSub = this.#route.paramMap.subscribe((params) => {
 
-      const tipoNuevo = params.get('tipo') || '';
+      this.esNotaPorProductos = this.#route.snapshot.data['tipo'] === 'C';
+      const tipoNuevo = params.get('tipo') || this.#route.snapshot.data['tipo'] || '';
+      const periodo = this.#comprobanteEstado.getComprobanteActual().periodoAsociado;
+      this.periodoDesde = periodo?.desde || '';
+      this.periodoHasta = periodo?.hasta || '';
       const tipoEnServicio = this.#comprobanteEstado.getTipo() || '';
       const hayDatosPendientes = this.#comprobanteEstado.tieneDatosPendientes();
 
-      console.log(`[Emite] Servicio: "${tipoEnServicio}" | Ruta: "${tipoNuevo}" | Datos: ${hayDatosPendientes}`);
 
       // ─────────────────────────────────────────────────────────────
       // CASO 1: Tipo nuevo sin datos pendientes → Proceder normalmente
@@ -290,7 +320,6 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
 
   private _codigoComprobante(nuevoTipo: string, enServicio: string) {
 
-    console.log("_codigoComprobante", nuevoTipo, enServicio)
 
     // Si el tipo de comprobante cambio
     if (nuevoTipo !== enServicio) {

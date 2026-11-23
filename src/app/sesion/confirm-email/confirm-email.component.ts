@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de confirm-email.component dentro de src/app/sesion/confirm-email.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -19,37 +23,33 @@ export class ConfirmaInvitacionComponent {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _sesionInvitadoService = inject(SesionInvitadoService);
-  
+
     constructor(
         public themeService: CustomizerSettingsService,
-        
+
     ) {
         // Cierra sesiones previas
         this._sesionInvitadoService.userFinSesion()
-        
+
         // Leer parametros
         this._getParametros();
     }   
-    
+
     private async _getParametros() {
       const params = await firstValueFrom(this._route.paramMap);
       this.idCuenta = params.get('idCuenta');
       this.token = params.get('token');
-      
-      console.log('ID Cuenta:', this.idCuenta);
-      console.log('Token:', this.token);
+
     }
 
     async btnInicio(): Promise<void> {
 
-        console.log("btnInicio")
 
         try {
             const result: AuthResult = await this._sesionInvitadoService.loginConGoogle(this.idCuenta!, this.token!)
-                       
+
             if (result.success) {
-              console.log('¡Inicio de sesión exitoso!', result.user);
-              
+
               this._router.navigate(['/']);
 
             } else {
@@ -63,9 +63,8 @@ export class ConfirmaInvitacionComponent {
 
     private _handleAuthError(result: AuthResult): void {
 
-        console.log("navega el error")
 
         this._router.navigate(['/']);
-      
+
     }
 }

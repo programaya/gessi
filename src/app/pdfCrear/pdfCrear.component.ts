@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdfCrear.component dentro de src/app/pdfCrear.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // pdfCrear.component.ts
 
 import { Component, inject, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
@@ -69,7 +73,6 @@ export class PDFCrearComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.#editarNodo.estructura$.subscribe(async (nuevaEstructura) => {
-            console.log('Nueva estructura recibida:', nuevaEstructura);
             if (nuevaEstructura) {
                 await this.generarVistaPrevia(nuevaEstructura, this.modoDepuracion);
             }
@@ -101,7 +104,6 @@ export class PDFCrearComponent implements OnInit, OnDestroy {
             this.nombreArchivoActual = estructura.general?.nombre || 'Sin nombre';
 
         } catch (err) {
-            console.error('Error generando vista previa:', err);
             this.error = 'Error al generar la vista previa: ' + (err as Error).message;
             this.pdfSrc = null;
         } finally {
@@ -155,10 +157,8 @@ export class PDFCrearComponent implements OnInit, OnDestroy {
                     // Aquí usamos el método setEstructura del servicio
                     this.#editarNodo.setEstructura(jsonData);
                     this.nombreArchivoActual = file.name.replace('.json', '');
-                    console.log('Archivo JSON cargado y estructura actualizada:', jsonData);
                 })
                 .catch((error) => {
-                    console.error('Error al leer el archivo JSON:', error);
                     alert('Error al leer el archivo JSON.');
                 });
         } else {

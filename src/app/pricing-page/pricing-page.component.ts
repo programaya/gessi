@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pricing-page.component dentro de src/app/pricing-page.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -41,13 +45,11 @@ export class PricingPageComponent implements OnInit {
         this._planesService.getPlanes().subscribe({
           next: (data: Plan[]) => {
             this.planes = data;
-            console.log('Planes cargados:', data); // Para debugging
+             // Para debugging
             // Ordenar por el campo 'orden'
             this.planes.sort((a, b) => a.orden! - b.orden!);
-            console.log('Planes ordenados:', this.planes); 
           },
           error: (error) => {
-            console.error('Error al cargar planes:', error);
           }
         });
     }

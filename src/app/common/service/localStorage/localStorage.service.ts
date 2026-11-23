@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de localStorage.service dentro de src/app/common/service/localStorage.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import * as CryptoJS from 'crypto-js';
 import { isPlatformBrowser } from '@angular/common';
@@ -47,13 +51,12 @@ export class StorageService {
       const decryptedValue = this._decrypt(encryptedValue);
       return JSON.parse(decryptedValue);
     } catch (e) {
-      console.error('Error al desencriptar o parsear el dato:', e);
       return null;
     }
-    
+
   }
 
-  
+
   /**
    * Actualiza solo 1 campo
    * @param key 
@@ -124,7 +127,7 @@ export interface Local {
     usuario:  string
     email:    string
     foto:     string
-    
+
 }
 
            /**

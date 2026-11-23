@@ -22,7 +22,7 @@
 - Documentar el porqué de las validaciones, dependencias relevantes, efectos secundarios y restricciones.
 - Mantener un registro de cambios de arquitectura y reglas en GESSI_REGLAS_DESARROLLO.md; añadir fecha, archivos afectados, decisiones y tareas pendientes.
 - No duplicar historiales extensos en cada archivo.
-- En código que se esté desarrollando o depurando, agregar trazas útiles con prefijos consistentes:
+- Solo durante pruebas o depuración puntual, agregar trazas temporales con prefijos consistentes y retirarlas al finalizar:
   - [GESSI][CLIENTES]
   - [GESSI][CTACTE]
   - [GESSI][STOCK]

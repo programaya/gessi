@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdf-elementos dentro de src/app/common/service/pdf/pdf-crear.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable } from '@angular/core';
 import { PDFPage, rgb, StandardFonts, Color, PDFDocument } from 'pdf-lib';
 import { mm2pt, pt2mm, NAMED_COLORS } from './utils/page-size';
@@ -125,7 +129,6 @@ export class ElementosPDFService {
     const y = height - mm2pt(yElemento)
 
     if (!dato || dato.trim() === '') {
-      console.warn('El contenido del texto está vacío. No se dibujará nada.');
       return;
     }
 
@@ -135,7 +138,6 @@ export class ElementosPDFService {
     if (dataPDF) {    // en produccion
       textoAjustado = this.reemplazarMarcadores(dato, dataPDF, fila);
 
-      console.log("Texto reemplazado:", textoAjustado)
 
       if (elemento.longitud && elemento.longitud > 0) {
 
@@ -191,7 +193,6 @@ export class ElementosPDFService {
         dato = parseFloat(match[1]); // Usar parseFloat para manejar decimales
       } else {
         // Si no se encuentra un número en la cadena, usar 0 como fallback
-        console.warn("No se pudo extraer un valor numérico de:", textoFinal, "Usando 0.");
         dato = 0;
       }
     }
@@ -542,7 +543,6 @@ export class ElementosPDFService {
           g = parseInt(rgbHex.slice(2, 4), 16) / 255;
           b = parseInt(rgbHex.slice(4, 6), 16) / 255;
         } else {
-          console.warn(`Parte RGB inválida en hex: "${str}" → usando negro`);
         }
       }
       // Caso: rgb(...) o rgba(...)
@@ -553,7 +553,6 @@ export class ElementosPDFService {
           g = Math.min(255, Math.max(0, parseInt(match[2], 10))) / 255;
           b = Math.min(255, Math.max(0, parseInt(match[3], 10))) / 255;
         } else {
-          console.warn(`Formato rgb(a) no válido: "${str}" → usando negro`);
         }
       }
       // Caso: nombre de color (básico)
@@ -563,7 +562,6 @@ export class ElementosPDFService {
         if (named) {
           [r, g, b] = named.map(v => v / 255);
         } else {
-          console.warn(`Color desconocido: "${str}" → usando negro`);
         }
         // Nota: hsl() se omite porque pdf-lib no lo usa directamente y requiere conversión
         // Si lo necesitas, puedo añadir una función de conversión hsl→rgb.
@@ -585,10 +583,8 @@ export class ElementosPDFService {
           b = Math.min(1, Math.max(0, b0));
         }
       } else {
-        console.warn('Array de color con valores no numéricos → usando negro:', color);
       }
     } else {
-      console.warn('Tipo de color no soportado → usando negro:', typeof color, color);
     }
 
     // 5. Garantizar rango [0,1] y devolver

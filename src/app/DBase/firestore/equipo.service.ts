@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de equipo.service dentro de src/app/DBase/firestore.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // src/app/services/equipo.service.ts
 import { inject, Injectable } from '@angular/core';
 import { collection, collectionData, doc, docData, Firestore, orderBy, query, where, deleteDoc, setDoc, updateDoc } from '@angular/fire/firestore';
@@ -21,7 +25,7 @@ export class EquipoService {
 
     // Calculamos la colección de forma reactiva o bajo demanda
     private get _coleccion() {
-        
+
         if (!this._cuenta?.uid) {
         throw new Error('Usuario no autenticado o cuenta no disponible');
         }
@@ -49,7 +53,7 @@ export class EquipoService {
         return collectionData(q, { idField: 'id' }).pipe(
             map((docs: any[]) => docs.map(d => new Equipo(d))));
     }
-    
+
     // Listar todo el equipo
     ListarTodo(): Observable<Equipo[]> {
       return this.listarEquipo(); // sin filtros → todos, ordenados por nombre
@@ -67,9 +71,6 @@ export class EquipoService {
 
   // Crear o actualizar equipo
   guardarEquipo(equipo: Equipo): Promise<void> {
-    console.log('Guardando equipo:', equipo);
-    console.log('Ruta Firestore:', this._ruta);
-    console.log('ID del equipo:', equipo.id);
 
     const equipoDoc = doc(this._firestore, `${this._ruta}/${equipo.id}`);
 

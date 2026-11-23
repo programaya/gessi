@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de sesion-invitado.service dentro de src/app/sesion/service.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable } from '@angular/core';
 import {
   Auth,
@@ -86,7 +90,6 @@ export class SesionInvitadoService {
             errorCode: 'access-error'
           };
         } else {
-          console.log('¡Inicio de sesión exitoso!')
 
           return {
             success: true,
@@ -104,7 +107,6 @@ export class SesionInvitadoService {
       };
 
     } catch (error: any) {
-      console.error('Error en autenticación:', error);
       this.#alertasService.danger('Error en autenticación', '', 5000, true);
 
       return {
@@ -139,7 +141,6 @@ export class SesionInvitadoService {
       // 3 Analisis de estado
       this._datosEquipo = verificaEquipo.data() as Equipo;
 
-      console.log("equipo existente", this._datosEquipo.estado)
 
       if (this._datosEquipo.estado !== 'invitado') {  // No es un Invitado
 
@@ -298,7 +299,6 @@ export class SesionInvitadoService {
 
     } else { // ya existe dispositivo
 
-      console.log("dispositivo existe")
 
       //* 2 actualiza sesion
       this._local.updateField('gessi', 'sesion', datos.sesion)

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de imagen-modal.component dentro de src/app/common/service/imagen-modal.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // src/app/shared/components/image-resizer-modal/image-resizer-modal.component.ts
 import { Component, Input, Output, EventEmitter, inject, OnDestroy } from '@angular/core';
 import { FileDragDropComponent } from '@serv/file-drag-drop/file-drag-drop.component';
@@ -68,9 +72,8 @@ export class ImagenModalComponent implements OnDestroy {
 
       this.resizedFile = resizedFile;
       this.previewUrl = URL.createObjectURL(blob);
-      
+
     } catch (err) {
-      console.error('Error al redimensionar la imagen:', err);
       this.errorMessage = 'No se pudo procesar la imagen. Verifica que sea un archivo válido.';
     } finally {
       this.processing = false;

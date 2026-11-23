@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de padron.service dentro de src/app/common/service/arca/services/padron.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError, from, Subscription } from 'rxjs';
@@ -123,7 +127,6 @@ export class PadronService implements OnDestroy {
                 this.pathCertificado = `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/certificados/`;
                 this.puntoVenta = this._usuarioService.getPuntoVentaActual;
             } else {
-                console.warn('Datos de cuenta incompletos o sin CUIT fiscal');
             }
         });
     }
@@ -193,14 +196,12 @@ export class PadronService implements OnDestroy {
     private consultar(solicitud: SolicitudConsultaPadron): Observable<DatosFiscales> {
         return from(this._obtenerCredenciales()).pipe(
             switchMap(credenciales => {
-                console.log('Preparando solicitud para Padrón A13:', credenciales);
                 const body = {
                     credenciales,
                     solicitud,
                     demo: !environment.production
                 };
 
-                console.log('Enviando solicitud al servicio Padrón A13:', body);
 
                 return this._http.post<RespuestaConsultaPadronA13>(
                     this.URL_OBTIENE_DATOS_FISCALES.trim(),
@@ -243,7 +244,6 @@ export class PadronService implements OnDestroy {
                 pathCuenta: `${this._usuarioService.coleccionCuentas}/${this.cuentaDatos.uid}/`
             };
 
-            console.log('Credenciales obtenidas:', credenciales);
             return credenciales;
 
         } catch (error) {
@@ -259,7 +259,6 @@ export class PadronService implements OnDestroy {
             const url = await getDownloadURL(fileRef);
             return url;
         } catch (error: any) {
-            console.error('Error al obtener URL de descarga para la ruta:', ruta, error);
 
             if (error.code === 'storage/object-not-found') {
                 throw new Error(`El archivo no existe en la ruta: ${ruta}`);
@@ -310,7 +309,6 @@ export class PadronService implements OnDestroy {
             errorMessage = error.message;
         }
 
-        console.error('Error en PadronService:', errorMessage, error);
         return throwError(() => new Error(errorMessage));
     }
 

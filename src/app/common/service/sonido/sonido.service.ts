@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de sonido.service dentro de src/app/common/service/sonido.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
@@ -19,19 +23,16 @@ export class DipsSonidoService {
       reproducirSonido(rutaSonido: string): void {
         // Solo ejecutar en el navegador
         if (!this.isBrowser) {
-          console.warn('Reproducción ignorada: no disponible en SSR');
           return;
         }
-    
+
         try {
           this.audio = new Audio();
           this.audio.src = rutaSonido
           this.audio.load(); 
           this.audio.play().catch(error => {
-            console.warn('No se pudo reproducir el sonido:', error);
           });
         } catch (err) {
-          console.error('Error al intentar reproducir sonido', err);
         }
       }
 

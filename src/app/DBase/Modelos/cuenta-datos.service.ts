@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de cuenta-datos.service dentro de src/app/DBase/Modelos.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // src/app/shared/services/flags-handler.service.ts
 import { Injectable } from '@angular/core';
 import { datosCuenta, datosCuentaKey, datosCuentaValue } from './cuenta.model';
@@ -44,8 +48,6 @@ export class CuentaDatosService {
      * @returns El nuevo valor con el flag invertido.
      */
     toggleFlag(value: number, flag: datosCuentaValue): number {
-        console.log('toggleFlag - valor actual: ', value, 'flag:', flag);
-        console.log('toggleFlag - ', value ^ flag);
         return value ^ flag; // Operador XOR bit a bit
     }
 }

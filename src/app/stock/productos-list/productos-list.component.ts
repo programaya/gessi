@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de productos-list.component dentro de src/app/stock/productos-list.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { AfterViewInit, Component, Inject, inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { isPlatformBrowser, NgIf } from '@angular/common';
@@ -117,11 +121,9 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
     ) {
 
         // this.dbService.getAllProductos().subscribe( datos => {
-        //    // console.log(datos)
         //     datos.forEach(dato => {
-        //        // console.log(dato)
         //     this.dataSource.data.push(dato)
-        //     console.log(this.dataSource.data.length)
+        //
         //     })
         //     //this.filas = datos
         //     //this.dataSource.data = datos
@@ -140,7 +142,7 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
 
         this.#dbService.getAll<Producto>('productos').subscribe(
             (productos) => {
-                //  console.log("listado", productos)
+                //
                 this.dataSource.data = productos; // Asigna los datos al MatTableDataSource
                 this.dataSource.paginator = this.paginator; // Asigna el paginador
                 this.dataSource.sort = this.sort;       // Asigna el ordenamiento
@@ -162,7 +164,6 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
                 this.cargandoDatos = false
             },
             error => {
-                console.error('Error al cargar productos:', error);
                 this.cargandoDatos = false
             }
         );
@@ -218,7 +219,6 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
                 this._pdfModalService.showPdfModal(pdfBlob, 'Lista de Precios', 'lista-precios.pdf');
 
             } catch (error) {
-                console.error('Error generando PDF:', error);
             }
         }
     }
@@ -227,11 +227,11 @@ export class ProductosListComponent implements OnInit, AfterViewInit {
 
     // Search Filter
     applyFilter(event: Event) {
-        // console.log("evento", event)
+        //
 
         const filterValue = (event.target as HTMLInputElement).value;
 
-        //  console.log("filterValue", filterValue)
+        //
         this.dataSource.filter = filterValue.trim().toLowerCase();
     }
 

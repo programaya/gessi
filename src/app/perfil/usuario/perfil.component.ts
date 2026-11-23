@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de perfil.component dentro de src/app/perfil/usuario.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, OnDestroy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -29,7 +33,7 @@ export class PerfilUsuarioComponent implements OnDestroy{
     usuarioDatos: any
 
     private _unsubscribeAll = new Subject<void>();
-    
+
     constructor(
         private _usuarioService: DipsUsuarioService,
         public themeService: CustomizerSettingsService
@@ -41,7 +45,6 @@ export class PerfilUsuarioComponent implements OnDestroy{
                 .subscribe((usuario) => {
                     this.usuarioDatos = usuario
 
-                    console.log(" USUARIO en perfil ", this.usuarioDatos)
                 })
 
         // Datos de cuenta

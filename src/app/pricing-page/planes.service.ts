@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de planes.service dentro de src/app/pricing-page.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // data.service.ts
 import { Injectable } from '@angular/core';
 import { collectionData, collection, updateDoc, getDoc } from '@angular/fire/firestore';
@@ -85,7 +89,6 @@ export class PlanesService {
 
     if (environment.beta == true) { return } // Si esta en beta no verifica vencimiento
 
-    console.log("1 verificarVencimientos")
 
     // lectura de la cuenta
     this.datosCuenta = cuenta;
@@ -98,14 +101,11 @@ export class PlanesService {
 
     const fechaActual = this._soloFecha(new Date()); // fecha de hoy
 
-    console.log("2 fechaActual", fechaActual)
 
     if (this._estaVencido(fechaActual)) {
-      console.log("3A PLAN VENCIDO")
       this._degradarAPlanGratis();
 
     } else if (this._estaEnPeriodoGracia(fechaActual)) {
-      console.log("3B Periodo de gracia")
       this._actualizarEstadoAGracia();
     }
 
@@ -114,7 +114,6 @@ export class PlanesService {
 
   private _estaVencido(fechaActual: Date): boolean {
 
-    console.log(" 3 estaVencido")
 
     if (this.datosCuenta.plan?.id === 'gratis') return false;
 
@@ -126,7 +125,6 @@ export class PlanesService {
 
   private _estaEnPeriodoGracia(fechaActual: Date): boolean {
 
-    console.log("estaEnPeriodoGracia")
 
     if (this.datosCuenta.plan?.id === 'gratis') return false;
 
@@ -140,10 +138,8 @@ export class PlanesService {
 
   private async _actualizarEstadoAGracia() {
 
-    console.log("5 actualizarEstadoAGracia")
 
     if (!this.datosCuenta.uid) {
-      console.error('UID no disponible para crear la referencia del documento');
       return; // o maneja el caso según tu lógica
     }
 
@@ -169,7 +165,6 @@ export class PlanesService {
 
     try {
       await updateDoc(documentoRef, gracia);
-      console.log('Documento actualizado correctamente');
 
       // fuerza a la lectura de la cuenta
       const snapshot = await getDoc(documentoRef);
@@ -183,17 +178,14 @@ export class PlanesService {
       this._alertaService.warning(`El plan ${this.datosCuenta.plan?.nombre} está vencido`, 'ri-close-circle-line', 6000, true)
 
     } catch (error) {
-      console.error('Error al actualizar el documento:', error);
     }
   }
 
   private async _degradarAPlanGratis() {
 
-    console.log("4 degradarAPlanGratis")
 
 
     if (!this.datosCuenta.uid) {
-      console.error('UID no disponible para crear la referencia del documento');
       return; // o maneja el caso según tu lógica
     }
 
@@ -218,7 +210,6 @@ export class PlanesService {
 
     try {
       await updateDoc(documentoRef, datos);
-      console.log('Documento actualizado correctamente');
 
       // fuerza a la lectura de la cuenta
       const snapshot = await getDoc(documentoRef);
@@ -231,7 +222,6 @@ export class PlanesService {
       this._alertaService.info("Plan Vencido. Ahora sigue con plan Gratis.", 'ri-hand-coin-line', 6000, true)
 
     } catch (error) {
-      console.error('Error al actualizar el documento:', error);
     }
 
   }

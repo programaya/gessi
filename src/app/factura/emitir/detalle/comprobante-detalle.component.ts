@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de comprobante-detalle.component dentro de src/app/factura/emitir/detalle.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // app/factura/emitir/detalle/comprobante-detalle.component.ts
 import { Component, OnInit } from '@angular/core';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -35,32 +39,27 @@ export class ComprobanteDetalleComponent implements OnInit {
   constructor(private itemsService: CompItemsService) { } // Asegúrate de inyectar FactItemsService
 
   ngOnInit(): void {
-    console.log('FacturaDetalleComponent iniciado');
     this.dataSource.data = [];
 
     this.itemsService.getItems().subscribe(items => {
-      console.log('Items recibidos en detalle:', items);
       this.dataSource.data = [...items];
     });
   }
 
   eliminarItem(index: number): void {
-    console.log('Eliminando item en índice:', index);
     this.itemsService.borraItem(index);
   }
 
   // Nueva función para editar un item
   editarItem(index: number): void {
-    console.log('Editando item en índice:', index);
     const items = this.itemsService.getItemsArray(); // Obtenemos el array actual
     if (index >= 0 && index < items.length) {
       const item = { ...items[index] }; // Copiamos el item para no mutar directamente el del servicio
-      console.log('Item a editar emitido:', item, 'en índice:', index); // Log para verificar
+       // Log para verificar
       // Notificamos al componente de forma que debe editar este item
       // Pasamos el índice también para poder actualizarlo posteriormente
       this.itemsService.editarItemSubject.next({ item, index }); // Usamos el Subject del servicio
     } else {
-      console.error('Índice de item fuera de rango para editar:', index);
     }
   }
 }

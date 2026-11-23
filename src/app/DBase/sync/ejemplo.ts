@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de ejemplo dentro de src/app/DBase/sync.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, OnInit } from '@angular/core';
 import {
   ImprovedSyncService,
@@ -21,7 +25,6 @@ export class SyncExampleComponent implements OnInit {
 
   ngOnInit(): void {
     // Opcional: Cargar datos iniciales si es necesario
-    console.log('Componente listo para sincronizar');
   }
 
   // ===================================================================
@@ -59,7 +62,6 @@ export class SyncExampleComponent implements OnInit {
     const collectionName = 'orders';
     this.syncService.getConflictedItems(collectionName).subscribe(items => {
       this.conflictedItems = items;
-      console.log('⚠️ Elementos en conflicto:', this.conflictedItems);
     });
   }
 
@@ -76,7 +78,6 @@ export class SyncExampleComponent implements OnInit {
 
     this.syncService.resolveConflictManually(itemId, resolvedData as SyncItem, collectionName)
       .subscribe(() => {
-        console.log(`✅ Conflicto resuelto para item ${itemId}`);
         this.loadConflictedItems(); // Actualizar lista de conflictos
       });
   }
@@ -90,7 +91,6 @@ export class SyncExampleComponent implements OnInit {
     this.syncService.performFullSync(collectionName, options).subscribe(result => {
       this.syncResult = result;
       this.isSyncing = false;
-      console.log('📊 Resultado de sincronización:', result);
       this.loadConflictedItems();
     });
   }

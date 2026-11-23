@@ -21,6 +21,8 @@ module.exports = {
   ignorePatterns: [
     "/lib/**/*",
     "/generated/**/*",
+    "/src/mp/**/*",
+    "/src/payway/**/*",
   ],
   plugins: [
     "@typescript-eslint",

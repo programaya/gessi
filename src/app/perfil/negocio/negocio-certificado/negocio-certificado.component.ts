@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de negocio-certificado.component dentro de src/app/perfil/negocio/negocio-certificado.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, Input, OnInit } from '@angular/core';
 //import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgIf } from '@angular/common'
@@ -140,7 +144,6 @@ export class NegocioCertificadoComponent implements OnInit {
 
     } catch (error: any) {
       this.error = error.message;
-      console.error('Error:', error);
 
     } finally {
       this.isGenerating = false;
@@ -174,7 +177,6 @@ export class NegocioCertificadoComponent implements OnInit {
 
   async onFilesSelected(files: File[]) {
     this.uploadedFiles = files;
-    console.log("this.uploadedFiles", this.uploadedFiles[0])
 
     try {
 
@@ -198,18 +200,15 @@ export class NegocioCertificadoComponent implements OnInit {
 
 
     } catch (error) {
-      console.error('Error al procesar o subir los archivos:', error);
       alert('Hubo un error al procesar los archivos.');
     }
 
   }
 
   onFileRemoved(file: File) {
-    console.log('Archivo eliminado:', file);
   }
 
   onError(error: string) {
-    console.error('Error:', error);
   }
 
   clearAllFiles() {

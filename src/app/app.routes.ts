@@ -1,3 +1,4 @@
+/** Rutas de Gessi: conserva módulos existentes y añade la gestión de Cta. Cte. con sesión requerida. */
 import { Routes } from '@angular/router';
 
 // Guards
@@ -16,10 +17,8 @@ import { StockPageComponent } from './stock/stock-page.component';
 import { ProductosListComponent } from './stock/productos-list/productos-list.component';
 import { ProductosFormComponent } from './stock/productos-form/productos-form.component';
 
-// CtaCte
-import { CtaCteClienteComponent } from './ctacte/cliente/ctacte-cliente.component';
-import { CtaCteDashboardComponent } from './ctacte/dashboard/ctacte-dashboard.component';
-import { CtacteComponent } from './ctacte/ctacte.component'
+// Gestión de Cta. Cte.
+import { CtacteClienteComponent } from './ctacte-cliente/ctacte-cliente.component';
 
 // Clientes
 import { ClientesListComponent } from './clientes/clientes-list/clientes-list.component';
@@ -96,6 +95,8 @@ export const routes: Routes = [
         component: FacturaPageComponent,
         canActivate: [SesionGuard],
         children: [
+            { path: 'nota-credito', redirectTo: 'emitir/C', pathMatch: 'full' },
+            { path: 'nota-credito/productos', redirectTo: 'emitir/C', pathMatch: 'full' },
             { path: 'emitir/:tipo', component: ComprobanteEmiteComponent },
         ]
     },
@@ -111,16 +112,9 @@ export const routes: Routes = [
         ]
     },
 
-    // CtaCte
-    {
-        path: 'ctacte',
-        canActivate: [SesionGuard],
-        children: [
-            { path: 'listado', component: CtaCteClienteComponent },
-            { path: 'dashboard', component: CtaCteDashboardComponent },
-            { path: 'ctacte', component: CtacteComponent }
-        ]
-    },
+
+    { path: 'ctacte-cliente', component: CtacteClienteComponent, canActivate: [SesionGuard] },
+
 
     //Precios
     {

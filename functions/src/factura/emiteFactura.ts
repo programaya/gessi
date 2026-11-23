@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de emiteFactura dentro de functions/src/factura.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { onRequest } from "firebase-functions/v2/https";
 import { TicketService } from "./arca/ticket.Service";
 import { Request, Response } from "express";
@@ -62,7 +66,6 @@ export const emiteFactura = onRequest(
     // memory: '2GiB', // Ajustar según consumo
   },
   async (req: Request, res: Response) => {
-    console.log("📩 Llamada recibida a emiteFactura");
 
     // Validar método HTTP
     if (req.method !== "POST") {
@@ -74,13 +77,11 @@ export const emiteFactura = onRequest(
 
     // Validar entradas
     if (!credenciales || !facturaSinNumero) {
-      console.warn("❌ Faltan datos en el cuerpo");
       res.status(400).json({ error: "Faltan credenciales o factura" });
       return;
     }
 
     if (!credenciales.certUrl || !credenciales.keyUrl) {
-      console.warn("❌ Faltan certUrl o keyUrl", credenciales);
       res.status(400).json({ error: "credenciales: faltan certUrl o keyUrl" });
       return;
     }
@@ -88,14 +89,12 @@ export const emiteFactura = onRequest(
     const { puntoVenta: ptoVta, tipoComprobante: cbteTipo } = facturaSinNumero;
 
     // --- PASO 1: Obtener el último número de AFIP ---
-    console.log(`[AFIP] Consultando último comprobante autorizado para PtoVta ${ptoVta}, Tipo ${cbteTipo}...`);
     let ticketService: TicketService;
     let wsfeService: WsfeService;
     try {
       ticketService = new TicketService(credenciales, demo);
       wsfeService = new WsfeService(ticketService, demo);
     } catch (error) {
-      console.error("[Inicialización] Error al crear servicios de AFIP:", error);
       res.status(500).json({
         success: false,
         error: "Error Inicialización Servicios",
@@ -108,9 +107,7 @@ export const emiteFactura = onRequest(
     let ultimoAfip: number;
     try {
       ultimoAfip = await wsfeService.consultarUltimoComprobante(ptoVta, cbteTipo);
-      console.log(`[AFIP] Último número obtenido de AFIP para PtoVta ${ptoVta}, Tipo ${cbteTipo}: ${ultimoAfip}`);
     } catch (afipError) {
-      console.error(`[AFIP] Error al consultar último comprobante en AFIP para PtoVta ${ptoVta}, Tipo ${cbteTipo}:`, afipError);
       res.status(500).json({
         success: false,
         error: "Error AFIP Consulta",
@@ -122,11 +119,11 @@ export const emiteFactura = onRequest(
 
     // ! paso 2 anulado por problemas con firestore si un comprobante no se emitia
     // --- PASO 2: Incrementar la secuencia en Firestore de forma atómica ---
-    // console.log(`[Firestore] Intentando reservar el próximo número para PtoVta ${ptoVta}, Tipo ${cbteTipo}...`);
+    // ;
 
     // Referencia al documento de secuencia específico para este punto de venta y tipo de comprobante
     // const docSecuenciaPath = `${credenciales.pathCuenta}arca-numero/${ptoVta}-${cbteTipo}`;
-    // console.log(`[Firestore] Referencia al documento de secuencia: ${docSecuenciaPath}`);
+    // ;
     // const docSecuenciaRef = db.doc(docSecuenciaPath);
 
 
@@ -140,9 +137,9 @@ export const emiteFactura = onRequest(
     //     let docData: SecuenciaDocumento | null = null;
     //     if (docSnapshot.exists) {
     //       docData = docSnapshot.data() as SecuenciaDocumento;
-    //       console.log(`[Firestore-Tx] Documento de secuencia encontrado para ${ptoVta}-${cbteTipo}. Valor actual: ${docData.numero}`);
+    //       ;
     //     } else {
-    //       console.log(`[Firestore-Tx] Documento de secuencia no existe para ${ptoVta}-${cbteTipo}. Se creará con valor inicial 0.`);
+    //       ;
     //       docData = { numero: 0 };
 
     //       // Inicializamos el documento si no existe
@@ -166,8 +163,7 @@ export const emiteFactura = onRequest(
     //     numero_comprobante = siguienteNumeroCalculado; // Asignamos el valor calculado dentro de la transacción
     //   });
     // } catch (firestoreError) {
-    //   console.error(`[Firestore] Error al reservar el número en la transacción para PtoVta ${ptoVta},
-    //          Tipo ${cbteTipo}:`, firestoreError);
+    //   ;
     //   res.status(500).json({
     //     success: false,
     //     error: "Error Firestore Reserva",
@@ -179,7 +175,7 @@ export const emiteFactura = onRequest(
 
     // --- PASO 3: Emitir la factura con el número reservado ---
     // Esta parte ahora está garantizada a ejecutarse solo si numero_comprobante fue asignado correctamente
-    //    console.log(`[Emisión] Número reservado: ${numero_comprobante}. Preparando factura para emisión.`);
+    //    ;
 
     const facturaCompleta: FacturaConNumero = {
       ...facturaSinNumero,
@@ -191,7 +187,6 @@ export const emiteFactura = onRequest(
     try {
       resultado_emision = await wsfeService.emitir(facturaCompleta);
 
-      console.log("[Emisión] Detalles de emisión:", resultado_emision);
       // Opcional: Aquí podrías realizar tareas posteriores a la emisión exitosa,
       // como actualizar registros en otras colecciones, enviar notificaciones, etc.
       // La actualización del número en Firestore YA SE HIZO EN EL PASO 2.
@@ -199,7 +194,6 @@ export const emiteFactura = onRequest(
       res.status(200).json(resultado_emision);
       return; // Terminamos acá en caso de éxito
     } catch (emisionError) {
-      console.error(`[Emisión] ❌ Error al emitir la factura ${cbteTipo} ${ptoVta}-${numero_comprobante}:`, emisionError);
 
       // Manejo de error post-emisión
       // El número YA FUE RESERVADO en Firestore. Si la emisión falla, hay un desfasaje temporal.
@@ -220,7 +214,7 @@ export const emiteFactura = onRequest(
       //         puntoVenta: ptoVta
       //     });
       // } catch (logError) {
-      //     console.error(`[Historial] Advertencia: No se pudo registrar el error de emisión en Firestore:`, logError);
+      //     ;
       //     // No es crítico, la emisión ya falló.
       // }
 

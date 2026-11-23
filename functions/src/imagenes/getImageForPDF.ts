@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de getImageForPDF dentro de functions/src/imagenes.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/imagenes/getImageForPDF.ts
 
 import { onRequest } from "firebase-functions/v2/https";
@@ -11,7 +15,6 @@ if (!admin.apps.length) {
 const bucket = admin.storage().bucket();
 
 export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res: Response) => {
-  console.log("🖼️ Llamada recibida a getImageForPDF");
 
   // Solo permitimos POST
   if (req.method !== "POST") {
@@ -21,7 +24,6 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
 
   const { imageUrl, uid } = req.body;
 
-  console.log("🖼️ Datos recibidos:", { imageUrl, uid });
 
   // Validaciones básicas
   if (!imageUrl) {
@@ -32,23 +34,24 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
     return;
   }
 
-  // 🔒 Validación de autenticación (opcional pero recomendado)
-  if (uid) {
-    try {
-      await admin.auth().verifyIdToken(uid);
-    } catch {
-      res.status(401).json({
-        success: false,
-        error: "Token de autenticación inválido",
-      });
-      return;
-    }
+  let usuario: admin.auth.DecodedIdToken;
+  try {
+    if (typeof uid !== "string" || !uid) throw new Error("Sin token");
+    usuario = await admin.auth().verifyIdToken(uid, true);
+  } catch {
+    res.status(401).json({ success: false, error: "Se requiere una sesión válida." });
+    return;
   }
 
   try {
     // Extraer el path del archivo desde la URL de Firebase Storage
     // Formato: https://firebasestorage.googleapis.com/v0/b/BUCKET/o/PATH?alt=media
     const urlObj = new URL(imageUrl);
+    if (urlObj.protocol !== "https:" || urlObj.hostname !== "firebasestorage.googleapis.com" ||
+        !urlObj.pathname.startsWith(`/v0/b/${bucket.name}/o/`)) {
+      res.status(400).json({ success: false, error: "URL de imagen inválida." });
+      return;
+    }
     const pathMatch = urlObj.pathname.match(/\/o\/(.+?)(?:\?|$)/);
 
     if (!pathMatch) {
@@ -56,7 +59,19 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
     }
 
     const filePath = decodeURIComponent(pathMatch[1]);
-    console.log(`📁 Descargando archivo: ${filePath}`);
+
+    // Solo imágenes de la cuenta del usuario; nunca certificados u otros objetos.
+    const partes = filePath.split("/");
+    if (partes.length < 4 || !["cuentas", "zTest-cuentas"].includes(partes[0]) || partes[2] !== "imagenes") {
+      res.status(403).json({ success: false, error: "Acceso a la imagen denegado." });
+      return;
+    }
+    const usuarios = partes[0] === "cuentas" ? "usuarios" : "zTest-usuarios";
+    const perfil = await admin.firestore().collection(usuarios).doc(usuario.uid).get();
+    if (!perfil.exists || perfil.data()?.idCuenta !== partes[1] || perfil.data()?.estado !== "Activo") {
+      res.status(403).json({ success: false, error: "Acceso a la imagen denegado." });
+      return;
+    }
 
     // Descargar el archivo desde el bucket
     const file = bucket.file(filePath);
@@ -80,7 +95,6 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
     // Convertir a Base64
     const base64 = contents.toString("base64");
 
-    console.log(`✅ Imagen procesada: ${contents.length} bytes`);
 
     res.status(200).json({
       success: true,
@@ -89,7 +103,6 @@ export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res
       size: contents.length,
     });
   } catch (error: unknown) {
-    console.error("🔥 Error en getImageForPDF:", error);
     const message = error instanceof Error ? error.message : "Error desconocido";
 
     res.status(500).json({

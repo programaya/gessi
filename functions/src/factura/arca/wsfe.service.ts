@@ -1,9 +1,14 @@
+/**
+ * Responsabilidad: implementación de wsfe.service dentro de functions/src/factura/arca.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/factura/arca/wsfe.service.ts
 
 import { createClient } from "soap";
 import { FacturaElectronica, ArcaResponse } from "./modelos";
 import { ArcaError } from "./errores";
 import { TicketService } from "./ticket.Service";
+import { prepararComprobantesAsociados } from "./comprobantes-asociados";
 
 // import * as admin from 'firebase-admin'; // Asumiendo que ya estás usando admin SDK
 
@@ -122,7 +127,7 @@ export class WsfeService {
 
 
             // Campos opcionales (solo si tienen valor)
-            CbtesAsoc: factura.cbtesAsoc?.length ? factura.cbtesAsoc : [],
+            CbtesAsoc: prepararComprobantesAsociados(factura.cbtesAsoc),
             Tributos: factura.tributos?.length ? factura.tributos : [],
             Opcionales: factura.opcionales?.length ? factura.opcionales : [],
             Compradores: factura.compradores?.length ? factura.compradores : [],
@@ -133,16 +138,11 @@ export class WsfeService {
       };
 
       // 🔍 Logs útiles para debugging
-      console.log("🔧 [WSFE] Auth:",
-        JSON.stringify(auth, null, 2));
-      console.log("🔧 [WSFE] FeCAEReq:",
-        JSON.stringify(feCAEReq, null, 2));
 
       // 6. Llamar al método FECAESolicitar del servicio SOAP
       const result = await new Promise<any>((resolve, reject) => {
         client.FECAESolicitar({ Auth: auth, FeCAEReq: feCAEReq }, (err: any, res: any) => {
           if (err) {
-            console.error("❌ [WSFE] Error de conexión SOAP:", err);
             return reject(new ArcaError(
               "Error de conexión con WSFE",
               "WSFE_SOAP_ERROR",
@@ -176,7 +176,6 @@ export class WsfeService {
 
       // 7. Extraer la respuesta del primer comprobante
       //     const caeResponse = result?.FeDetResp?.FECAEDetResponse?.[0];
-      console.log("📩 Respuesta completa de AFIP:", JSON.stringify(result, null, 2));
 
       // === MANEJO DE LA RESPUESTA ===
       //     const cabecera = result.FeCabResp;
@@ -253,7 +252,6 @@ export class WsfeService {
           const vtoParcial = this.parseAFIPDate(detalle.CAEFchVto);
           const cbteNumParcial = detalle.CbteDesde;
 
-          console.warn("⚠️ Factura aprobada con observaciones:", observaciones);
 
           return {
             success: true,
@@ -280,7 +278,6 @@ export class WsfeService {
       if (error instanceof ArcaError) throw error;
 
       // Registrar error inesperado
-      console.error("🚨 [WSFE] Error inesperado en emitir():", error);
       throw new ArcaError(
         "Error interno al emitir factura",
         "INTERNAL_ERROR",
@@ -331,13 +328,10 @@ export class WsfeService {
         CbteTipo: cbteTipo,
       };
 
-      console.log("🔧 [WSFE] Consultando último autorizado - Auth:", JSON.stringify(auth));
-      console.log("🔧 [WSFE] Consultando último autorizado - Request:", JSON.stringify(request));
 
       const result = await new Promise<any>((resolve, reject) => {
         client.FECompUltimoAutorizado(request, (err: any, res: any) => {
           if (err) {
-            console.error("❌ [WSFE] Error consultando último autorizado:", err);
             return reject(new ArcaError(
               "Error de conexión consultando último comprobante",
               "WSFE_CONSULTA_ERROR",
@@ -367,7 +361,6 @@ export class WsfeService {
         });
       });
 
-      console.log("📩 Respuesta de FECompUltimoAutorizado de AFIP:", JSON.stringify(result, null, 2));
 
       // Manejo de errores globales en la respuesta
       if (result.Errors && result.Errors.Err) {
@@ -383,11 +376,9 @@ export class WsfeService {
       // El número del último comprobante autorizado
       // El campo CbteNro puede no existir si no hay comprobantes registrados aún -> devuelve 0
       const ultimoNro = result.CbteNro || 0;
-      console.log(`✅ Último comprobante autorizado para PtoVta ${ptoVta}, Tipo ${cbteTipo}: ${ultimoNro}`);
       return ultimoNro;
     } catch (error) {
       if (error instanceof ArcaError) throw error;
-      console.error("🚨 [WSFE] Error inesperado en consultarUltimoComprobante():", error);
       throw new ArcaError(
         "Error interno consultando último comprobante",
         "INTERNAL_ERROR",

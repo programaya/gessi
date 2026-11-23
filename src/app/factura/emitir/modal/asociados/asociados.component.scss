@@ -1,0 +1,10 @@
+.busqueda { width: min(100%, 360px); }
+mat-dialog-content { overflow-wrap: anywhere; }
+.fila { display: grid; grid-template-columns: 90px 1fr 1fr 1fr 1fr 1fr; align-items: center; gap: 0.5rem; padding: 0.5rem; }
+.encabezado { font-weight: 600; }
+.comprobante { border-top: 1px solid var(--borderColor, #ddd); }
+@media (max-width: 600px) {
+  .fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .encabezado { gap: 0.75rem; }
+  .comprobante span::before { content: attr(data-label) ': '; font-weight: 600; }
+}

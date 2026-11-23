@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdf-tabla dentro de src/app/common/service/pdf/pdf-crear.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable } from '@angular/core';
 import {
     PDFPage,
@@ -67,16 +71,12 @@ export class TablaPDFService {
         const tabla = estructura.tabla;
         const columnas = tabla.columnas;
 
-        console.log("dibujaTabla")
         await this._dibujaTabla(tabla, page)
 
-        console.log("armaTabla")
         await this._armaTabla(estructura)
 
-        console.log("dibujaColumnas")
         await this._dibujaColumnas(estructura, page)
 
-        console.log('dibujaCeldas')
         await this._dibujaCeldas(estructura, page, pdfDoc, dataPDF) // Aquí se dibujan los elementos de las columnas
 
 
@@ -123,15 +123,6 @@ export class TablaPDFService {
         })
 
         // 4. Dibuja borde Inferior
-        console.log("bonde Interior", {
-            x: tabla.x,
-            y: tabla.y + largoTabla - tabla.alturaCabecera,
-            x2: tabla.x + tabla.ancho,
-            y2: tabla.y + largoTabla - tabla.alturaCabecera,
-            grosor: 5,
-            color: tabla.headerColor,
-            opacity: 0.5
-        })
 
         await this.#elementos.renderizarLinea(page, {
             x: tabla.x,

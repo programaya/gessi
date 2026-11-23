@@ -1,5 +1,5 @@
 "use strict";
-// functions/src/index.ts
+/** Exporta las funciones activas; las integraciones de pago quedan aplazadas. */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.generaQRFactura = exports.getImageForPDF = exports.obtieneDatosFiscales = exports.enviarEmail = exports.emiteFactura = void 0;
 var emiteFactura_1 = require("./factura/emiteFactura");

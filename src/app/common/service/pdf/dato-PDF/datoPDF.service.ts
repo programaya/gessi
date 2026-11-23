@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de datoPDF.service dentro de src/app/common/service/pdf/dato-PDF.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 //  common/pdf/dato-PDF/datoPDF.service.ts
 import { Injectable } from '@angular/core';
 import { Observable, forkJoin, of } from 'rxjs';
@@ -46,7 +50,6 @@ export class DatoPDFService {
                 return combinedData;
             }),
             catchError(error => {
-                console.error('Error combinando datos para PDF:', error);
                 return of({});
             })
         );

@@ -1,0 +1,16 @@
+.selection-card { padding: 20px; }
+.search-panel { padding: 16px; background: var(--whiteColor); border-radius: 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: 16px; }
+.filters mat-form-field { width: 180px; }
+.filters .search-mode { width: 160px; }
+.filters .search-text { width: 300px; margin-left: auto; }
+.table-wrap { overflow-x: auto; }
+tbody { background: var(--whiteColor); }
+:host-context(.dark-theme) .search-panel { background: #2f353d; }
+:host-context(.dark-theme) tbody { background: #1c222c; }
+table { width: 100%; min-width: 750px; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--borderColor, #e5e7eb); }
+.amount { text-align: right; }
+.motivo { font-size: 0.8rem; max-width: 230px; }
+.detail { margin: 16px 0; }
+@media (max-width: 767px) { .selection-card { padding: 8px; } .filters { flex-direction: column; gap: 0; } .filters mat-form-field, .filters .search-mode, .filters .search-text { width: 100%; margin-left: 0; } }

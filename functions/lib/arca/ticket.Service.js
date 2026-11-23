@@ -8,10 +8,10 @@ const forge = require("node-forge");
 const errores_1 = require("./errores");
 // Uso de firestore y storage
 // if (!admin.apps.length){
-//   console.log("no longitud")
+//
 admin.initializeApp();
 // }else {
-//   console.log("longitud", admin.apps.length)
+//
 //admin.app();
 // } 
 const db = admin.firestore();
@@ -40,18 +40,15 @@ class TicketService {
      */
     async obtener() {
         try {
-            console.log("📩 VERIFICA CACHE ");
             // 1. Verificar en caché en memoria
             const memCached = memoryCache.tickets.get(this.cuit.toString());
             if (memCached && memCached.expiresAt > Date.now()) {
                 return memCached.ticket;
             }
-            console.log("📩 COLECCION FIRESTORE ", this.pathCuenta + "arca-tickets");
             // 2. Verificar en Firestore
             const docRef = db.collection(this.pathCuenta + "arca-tickets").doc(this.cuit.toString());
             const snap = await docRef.get();
             if (snap.exists) {
-                console.log("📩 Ticket EXISTE ");
                 const data = snap.data();
                 const expTime = data?.expirationTime.toDate();
                 if (expTime > new Date()) {
@@ -68,12 +65,10 @@ class TicketService {
                     return ticket;
                 }
                 else {
-                    console.log("📩 Ticket expirado eliminando...");
                     // Borrar ticket expirado
                     await docRef.delete();
                 }
             }
-            console.log("📩 GENERAR NUEVO TICKET ");
             // 3. Generar nuevo ticket
             const newTicket = await this.generarNuevoTicket();
             // 4. Guardar en Firestore
@@ -110,7 +105,6 @@ class TicketService {
                 throw new errores_1.ArcaError("No se pudo leer el certificado o clave privada.", "FILE_READ_ERROR", `URL: ${this.keyUrl}`, err);
             })
         ]);
-        console.log("Archivos de certificado y clave leídos correctamente");
         return new Promise((resolve, reject) => {
             (0, soap_1.createClient)(this.wsdlLoginUrl, { wsdl_options: { rejectUnauthorized: false } }, (err, client) => {
                 if (err) {
@@ -162,7 +156,6 @@ class TicketService {
                 }
                 const der = forge.asn1.toDer(p7.toAsn1()).getBytes();
                 const cms = forge.util.encode64(der);
-                console.log("Invocando loginCms...");
                 client.loginCms({ in0: cms }, (err, res) => {
                     if (err) {
                         const msg = err.message || String(err);
@@ -202,7 +195,6 @@ class TicketService {
      * Lee un archivo desde una URL pública (certificado o clave)
      */
     async leerArchivo(url) {
-        console.log("📥 Leyendo archivo:", url);
         const res = await fetch(url);
         if (!res.ok)
             throw new Error(`Error al leer archivo ${url}: ${res.status} ${res.statusText}`);

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de cliente-modal.component dentro de src/app/factura/emitir/modal/cliente.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // factura/emitir/modal/cliente/cliente-modal.component.ts
 
 import { Component, Inject, OnInit } from '@angular/core';
@@ -127,7 +131,6 @@ export class ClienteModalComponent implements OnInit {
             this.esEmpresa = esEmpresa;
         } else {
             this.esEmpresa = false;
-            console.warn('Cliente sin CUIT/CUIL definido');
         }
 
         this.clienteForm.patchValue({
@@ -153,7 +156,6 @@ export class ClienteModalComponent implements OnInit {
      * Maneja el CUIT formateado desde el componente de búsqueda
      */
     onCuitFormateado(cuitFormateado: string): void {
-        console.log('CUIT formateado recibido:', cuitFormateado);
 
         // Actualizar el campo CUIT del formulario
         this.clienteForm.get('cuit')?.setValue(cuitFormateado, { emitEvent: true });
@@ -199,7 +201,6 @@ export class ClienteModalComponent implements OnInit {
             }
 
         } catch (error) {
-            console.error('Error al obtener datos del cliente duplicado:', error);
             this.alertaService.danger('Error al cargar datos del cliente existente', '', 5000, true);
         } finally {
             this.cargandoClienteDuplicado = false;
@@ -278,7 +279,6 @@ export class ClienteModalComponent implements OnInit {
         // Obtener valores del formulario
         const formValue = this.clienteForm.getRawValue();
 
-        console.log('++++++Datos del formulario antes de guardar:', formValue);
 
         // Nombre Empresa o Persona
         const esEmpresa = this.cuitService.esCuitEmpresa(formValue.cuit);

@@ -80,7 +80,7 @@ export class SucursalesDatosComponent  implements OnInit, OnDestroy{
     constructor(
         public dialogRef: MatDialogRef<SucursalesDatosComponent>,
         @Inject(MAT_DIALOG_DATA) private _dato: any,
-         
+
         //public themeService: CustomizerSettingsService,
 //        private _usuarioService: DipsUsuarioService,
         private _formBuilder: FormBuilder,
@@ -135,7 +135,7 @@ export class SucursalesDatosComponent  implements OnInit, OnDestroy{
 
         // Si hay cambios, salvar
         // if (this._hayCambios()) {
-        //     console.log('Hay cambios - Negocio Datos', this.cuentaDatos);
+        //     ;
         //     this._usuarioService.salvaCuenta(this.cuentaDatos) // salvaCuenta    
         // }
 

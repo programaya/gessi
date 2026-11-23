@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de comprobante-forma.component dentro de src/app/factura/emitir/forma.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // facturas/emitir/forma/comprobante-forma.component.ts
 import { Component, ElementRef, inject, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -347,9 +351,7 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     if (!this._itemsHelper.isEditing()) {
       if (!this.flagLectorBarra && !this.buscandoProducto) {
         const codigo = this.comprobanteForm.get('codigo')?.value;
-        if (codigo && codigo.trim()) {
-          // Búsqueda opcional en blur
-        }
+
       }
     }
   }
@@ -400,7 +402,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
         // ❌ Caso de error en la búsqueda (red, servidor, etc.)
         error: (error) => {
           // Registrar error técnico para diagnóstico (no visible al usuario)
-          console.error('Error buscando producto:', error);
 
           // Notificar al usuario con mensaje genérico y limpiar campo para reintentar
           this._alertService.info('Producto no encontrado', undefined, 5000);
@@ -435,7 +436,6 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           this.buscandoProducto = false;
-          console.error('Error buscando producto:', error);
           this.comprobanteForm.patchValue({
             codigo: codigo,
             unitario: 0

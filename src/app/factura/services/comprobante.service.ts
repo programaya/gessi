@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de comprobante.service dentro de src/app/factura/services.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // app/services/facturacion.service.ts
 import { Injectable } from '@angular/core';
 import { CompItemsService, ItemComprobante } from './comprobante-items.service';
@@ -46,7 +50,6 @@ export class ComprobanteService {
         esBalanza: boolean = false
     ): ItemComprobante {
 
-        console.log('1 - crearItemDesdeProducto', producto, cantidad);
 
         // 💰 Paso 1: Obtener precio unitario aplicando reglas de negocio
         // (descuentos por cantidad, listas de precio, flags de balanza, etc.)

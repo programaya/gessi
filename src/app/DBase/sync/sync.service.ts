@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de sync.service dentro de src/app/DBase/sync.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 /*
 Este servicio permite:
     - Sincronización bidireccional (local ↔ remoto).
@@ -123,14 +127,11 @@ export class SyncService {
     // private _firestore: any
   ) {
 
-    console.log("Sincronizacion Service inicio")
 
     this._localSubscripcion = this._local.cambio$.subscribe(() => {
-      console.log('Cambio en dato Local ...');
 
       const datoLocal = this._local.getItem<Local>('gessi')
 
-      console.log("DATOS LOCALES ---------------", datoLocal)
 
       if (datoLocal != null) {        // es nulo
 
@@ -188,11 +189,11 @@ export class SyncService {
    */
   // public performFullSync(collectionName: string, options: SyncOptions = {}): Observable<SyncResult> {
 
-  //   console.log('en performFullSync', collectionName, options)
+  //
   //   if (this._syncEnProceso) return EMPTY;
 
   //   this._syncEnProceso = true;
-  //   console.log(`🔄 Iniciando sincronización para "${collectionName}"`);
+  //   ;
 
   //   const startTime = new Date().toISOString();
   //   let result: SyncResult = {
@@ -204,11 +205,11 @@ export class SyncService {
   //     lastSyncTime: startTime
   //   };
 
-  //   console.log("Resultado ", result)
+  //
 
   //   const collectionRef = this._getCollectionReference(collectionName, options);
 
-  //   console.log("Referencia firestore", collectionRef)
+  //
 
   //   //return EMPTY
   //   return forkJoin({
@@ -225,11 +226,11 @@ export class SyncService {
   //       return result;
   //     }),
   //     tap(() => {
-  //       console.log('✅ Sincronización completada:', result);
+  //       ;
   //       localStorage.setItem(`lastSync_${collectionName}`, result.lastSyncTime);
   //     }),
   //     catchError(error => {
-  //       console.error('❌ Error en sincronización:', error);
+  //       ;
   //       result.errors.push(error.message);
   //       return of(result);
   //     }),
@@ -242,12 +243,10 @@ export class SyncService {
 
     // Verifica solo para esta colección
     if (this._syncEnProceso.get(collectionName)) {
-      console.log(`⏭️ Sincronización de "${collectionName}" ya en progreso`);
       return EMPTY;
     }
 
     this._syncEnProceso.set(collectionName, true);
-    console.log(`🔄 Iniciando sincronización para "${collectionName}"`);
 
     const startTime = new Date().toISOString();
     let result: SyncResult = {
@@ -261,7 +260,6 @@ export class SyncService {
 
     const collectionRef = this._getCollectionReference(collectionName, options);
 
-    console.log(" Referencia firestore", collectionName)
 
     return forkJoin({
       upload: this._syncFromIndexedDBToFirestore(collectionName, collectionRef, options),
@@ -276,20 +274,16 @@ export class SyncService {
         return result;
       }),
       tap(() => {
-        console.log('✅ Sincronización completada:', result);
         localStorage.setItem(`lastSync_${collectionName}`, result.lastSyncTime);
       }),
       catchError(error => {
 
         // 🔥 LOG IMPORTANTE 🔥
-        //        console.error(`❌ Error CRUDO al subir ${item.id}:`, error);
-        console.error(`❌ Mensaje del error:`, error.message); // <-- ESTE ES CLAVE
-        console.error(`❌ Código del error (si existe):`, error.code);
-        console.error(`❌ Detalles del error (si existen):`, error.details);
-        //        console.error(`❌ Payload enviado a Firestore:`, itemToUpload); // <-- Ver qué se envió exactamente
+        //        ;
+         // <-- ESTE ES CLAVE
+        //        ; // <-- Ver qué se envió exactamente
         // Fin LOG
 
-        console.error('❌ Error en sincronización:', error);
         result.errors.push(error.message);
         return of(result);
       }),
@@ -297,7 +291,6 @@ export class SyncService {
       // ✅ Libera SOLO esta colección, incluso si hay error
       finalize(() => {
         this._syncEnProceso.delete(collectionName);
-        console.log(`🔓 Liberado lock para "${collectionName}"`);
       })
     );
   }
@@ -335,16 +328,13 @@ export class SyncService {
     options: SyncOptions
   ): Observable<{ uploaded: number; conflicts: number; errors: string[] }> {
 
-    console.log('📤 Sincronizando cambios locales a Firestore...');
     return defer(() => this._indexeDB.getAll(collectionName)).pipe(
       map(items => items as SyncItem[]),
       switchMap(items => {
         const pendingItems = items.filter(item => item._pendingSync);
         if (pendingItems.length === 0) {
-          console.log('✨ No hay cambios pendientes');
           return of({ uploaded: 0, conflicts: 0, errors: [] });
         }
-        console.log(`📦 Subiendo ${pendingItems.length} elementos`);
         const uploads = pendingItems.map(item => this._uploadSingleItem(item, collectionName, collectionRef, options));
         return forkJoin(uploads).pipe(
           map(results => ({
@@ -395,7 +385,6 @@ export class SyncService {
         return this._performUpload(item, collectionName, collectionRef, options);
       }),
       catchError(err => {
-        console.error(`❌ Error subiendo ${item.id}:`, err);
         return of({ status: 'error', error: err.message });
       })
     );
@@ -424,7 +413,6 @@ export class SyncService {
 
     const docRef = doc(collectionRef, item.id);
 
-    console.log("SETDOC", itemToUpload)
 
     return defer(() => setDoc(docRef, itemToUpload, { merge: true })).pipe(
       switchMap(() => {
@@ -440,7 +428,6 @@ export class SyncService {
       }),
       map(() => ({ status: 'success' })),
       catchError(err => {
-        console.error(`❌ Error al subir ${item.id}:`, err);
         return of({ status: 'error', error: err.message });
       })
     );
@@ -504,7 +491,7 @@ export class SyncService {
     };
     //return defer(() => this._indexeDB.update(collectionName, conflictedItem));
     return defer(() => this._indexeDB.update(collectionName, conflictedItem)).pipe(
-      map(() => void 0))
+      map(() => {}))
   }
 
   /**
@@ -516,7 +503,6 @@ export class SyncService {
     collectionName: string,
     collectionRef: any
   ): Observable<{ status: string; error?: string }> {
-    console.log(`⚠️ Conflicto detectado para ${localItem.id}`);
     const resolvedItem = this._resolveConflict(localItem, remoteItem);
     if (resolvedItem === null) {
       return this._markAsConflicted(localItem, remoteItem, collectionName).pipe(
@@ -540,7 +526,6 @@ export class SyncService {
       switchMap(() => this._indexeDB.delete(collectionName, item.id)),
       map(() => ({ status: 'success' })),
       catchError(err => {
-        console.error(`❌ Error eliminando ${item.id}:`, err);
         return of({ status: 'error', error: err.message });
       })
     );
@@ -558,7 +543,6 @@ export class SyncService {
     collectionRef: any,
     options: SyncOptions
   ): Observable<{ downloaded: number; conflicts: number; errors: string[] }> {
-    console.log('📥 Sincronizando cambios remotos desde Firestore...');
     const lastSyncTime = localStorage.getItem(`lastSync_${collectionName}`);
     let q = query(collectionRef);
     if (lastSyncTime) {
@@ -576,10 +560,8 @@ export class SyncService {
         });
 
         if (remoteItems.length === 0) {
-          console.log('✨ No hay cambios remotos nuevos');
           return of({ downloaded: 0, conflicts: 0, errors: [] });
         }
-        console.log(`📦 Descargando ${remoteItems.length} elementos...`);
         const downloads = remoteItems.map(item => this._downloadSingleItem(item, collectionName));
         return forkJoin(downloads).pipe(
           map(results => ({
@@ -626,7 +608,6 @@ export class SyncService {
         }),
 
         catchError(err => {
-          console.error(`❌ Error descargando ${remoteItem.id}:`, err);
           return of({ status: 'error', error: err.message });
         })
       );

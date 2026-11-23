@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdf-editor.service dentro de src/app/common/service/pdf/pdf-crear.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable, Inject, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PDFDocument, PDFPage, rgb, StandardFonts } from 'pdf-lib';
@@ -47,7 +51,6 @@ export class PdfGeneratorService {
       const data = await firstValueFrom(this._http.get(url));
       return data;
     } catch (error) {
-      console.error('Error al cargar el archivo JSON desde la URL:', url, error);
       throw error; // Lanza el error para que pueda ser manejado por el llamador
     }
   }
@@ -64,11 +67,6 @@ export class PdfGeneratorService {
       this.#elementos.itemsPorPagina = estructuraJson.tabla?.maxRowsPerPage || 10;
       this.#elementos.totalPaginas = Math.max(1, Math.ceil(this.#elementos.totalItems / this.#elementos.itemsPorPagina));
 
-      console.log('Paginación configurada:', {
-        totalItems: this.#elementos.totalItems,
-        itemsPorPagina: this.#elementos.itemsPorPagina,
-        totalPaginas: this.#elementos.totalPaginas
-      });
 
       this.#elementos.esTicket = (estructuraJson.general.tipoDocumento === 'ticket'); // Configura el tipo de documento en ElementosPDFService
 
@@ -80,7 +78,6 @@ export class PdfGeneratorService {
       return pdfBlob;
 
     } catch (error) {
-      console.error('Error en imprimirPDF:', error);
       // Maneja el error adecuadamente (mostrar mensaje al usuario, etc.)
       throw error; // Re-lanzar el error para que el componente pueda manejarlo
     }
@@ -112,7 +109,6 @@ export class PdfGeneratorService {
     // ———————————————————————————————————————————————————————
 
     if (this.modoDepuracion) {
-      console.log('🛠️ Modo depuración activado: dibujando reglas y cuadrícula');
       await this.#regla.depuracion(estructura, this.page);
     }
 
@@ -256,14 +252,6 @@ export class PdfGeneratorService {
     this.#elementos.ticketPieReferencia = alturaEncabezado + (10 * alturaFila); // Configura la altura del pie en para 10 Items
     this.#elementos.ticketPie = alturaEncabezado + alturaTabla; // Configura la altura del pie justo después de la tabla
 
-    console.log('📏 Altura calculada para ticket:', {
-      alturaEncabezado,
-      alturaTabla,
-      alturaPie,
-      alturaFila,
-      totalItems,
-      alturaTicket
-    });
 
     return alturaTicket;
   }
@@ -291,7 +279,6 @@ export class PdfGeneratorService {
 
       this.#tabla.setLargoTicket(altoPuntos);
 
-      console.log(`🎫 Creando página de ticket: ${anchoMm}mm x ${altoPuntos.toFixed(2)}mm`);
 
     } else {
       // 📄 MODO STANDARD: Usar tamaños predefinidos (A4, Letter, etc.)
@@ -304,7 +291,6 @@ export class PdfGeneratorService {
       anchoPuntos = sizePapel[0];
       altoPuntos = sizePapel[1];
 
-      console.log(`📄 Creando página standard: ${tamanoPapel} (${anchoPuntos}pt x ${altoPuntos}pt)`);
     }
 
     // Crear la página con las dimensiones calculadas

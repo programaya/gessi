@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de imprimir.service dentro de src/app/factura/services.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 
@@ -30,6 +34,7 @@ export class ImprimirComprobanteService {
     private _letrasService: NumerosALetrasService
 
   ) { }
+  /** Genera y abre el PDF; informa errores para no simular una impresión exitosa. */
   async imprimirComprobante(comprobante: any, cuenta: any) {
 
     await this.datosParaPDF(comprobante, cuenta)
@@ -54,11 +59,6 @@ export class ImprimirComprobanteService {
 
         break;
 
-      case 'CA':
-        jsonFile = 'pdf/factura/facturaA.json';
-        nombrePDF = 'Factura A';
-        filePDF = 'facturaA.pdf';
-        break;
       case 'CA':
         jsonFile = 'pdf/factura/notacreditoA.json';
         nombrePDF = 'Nota de Crédito A';
@@ -105,8 +105,7 @@ export class ImprimirComprobanteService {
         filePDF = 'presupuesto.pdf';
         break;
       default:
-        console.error('Tipo de comprobante no válido:', comprobante.docTipo);
-        return;
+        throw new Error(`No hay plantilla de impresión para el tipo ${comprobante.docTipo}.`);
     }
 
     const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)
@@ -157,9 +156,7 @@ export class ImprimirComprobanteService {
     };
 
     const plantilla = plantillas[docTipo];
-    if (!plantilla) {
-      console.error('Tipo de comprobante no válido:', docTipo);
-    }
+
     return plantilla || null;
   }
 

@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de qr.service dentro de src/app/common/service/arca/services.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // src/app/services/qr.service.ts
 import { Injectable } from '@angular/core';
 import * as QRCode from 'qrcode';
@@ -58,7 +62,6 @@ export class QrService {
             });
             return qrImageData;
         } catch (error) {
-            console.error('Error generando QR:', error);
             throw new Error('No se pudo generar el código QR');
         }
     }

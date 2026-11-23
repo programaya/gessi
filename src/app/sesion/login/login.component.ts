@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de login.component dentro de src/app/sesion/login.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
@@ -39,10 +43,9 @@ export class LoginComponent {
 
         try {
             const result: AuthResult = await this._sesionService.loginConGoogle()
-                       
+
             if (result.success) {
-              console.log('¡Inicio de sesión exitoso!', result.user);
-              
+
               // Redirigir al dashboard o página principal
               // this.router.navigate(['/dashboard']);
               this._router.navigate(['/']);
@@ -59,14 +62,14 @@ export class LoginComponent {
     private _handleAuthError(result: AuthResult): void {
         // if (result.errorCode === 'popup-closed' || result.errorCode === 'popup-cancelled') {
         //   // No mostrar error si el usuario canceló intencionalmente
-        //   console.log('Usuario canceló el inicio de sesión');
+        //   ;
         //   return;
         // }
-        
+
         this.showError = true;
         this.errorMessage = result.error || 'Error desconocido';
 
         this._router.navigate(['/']);
-      
+
     }
 }

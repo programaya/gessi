@@ -131,7 +131,7 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
       this._productoCambio = this.#formService.producto$
          .pipe(rxjsTakeUntil(this._unsubscribeAll))
          .subscribe(producto => {
-            //    console.log('[HIJO - PRECIO] Producto recibido del servicio:', producto);
+            //    ;
 
             this.datosProducto = producto;
 
@@ -235,8 +235,8 @@ export class ProductosFormPrecioComponent implements OnInit, OnDestroy {
          const control = this.datoGroup.get(nombreCampo);
 
          //! ANALIZAR
-         // console.log(`Configuración para ${nombreCampo}:`, config);
-         // console.log(`Control para ${nombreCampo}:`, control)
+         // ;
+         //
 
          if (control) {
             if (config && config.disable === true) {

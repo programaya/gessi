@@ -130,7 +130,7 @@ export class ProductosFormImpComponent implements OnInit, OnDestroy {
       this._productoCambio = this.#formService.producto$
          .pipe(rxjsTakeUntil(this._unsubscribeAll))
          .subscribe(producto => {
-            //   console.log('[HIJO - PRECIO] Producto recibido del servicio:', producto);
+            //   ;
 
             this.datosProducto = producto;
 

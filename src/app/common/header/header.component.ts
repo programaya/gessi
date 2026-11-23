@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de header.component dentro de src/app/common/header.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { NgClass } from '@angular/common';
 import { MatMenuModule } from '@angular/material/menu';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
@@ -129,12 +133,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
                 onSnapshot(userRef, (async (datoUser: any) => {
                     this.usuarioDatos = datoUser.data()
-                    console.log(" USUARIO ", this.usuarioDatos)
 
                     if (this.usuarioDatos) {
                         this._dipsUsuarioService.setUsuario(this.usuarioDatos);
                     } else {
-                        console.warn('usuarioDatos es undefined, no se actualizará el usuario');
                     }
 
                     this._cambioUsuario()
@@ -183,7 +185,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this._dipsUsuarioService.cuenta$.subscribe((cuenta) => {
             this.cuentaDatos = cuenta
 
-            console.log(" CUENTA Header ", this.cuentaDatos)
 
             // solo cuando se accede a los datos de la cuenta
             if (this.cuentaDatos?.uid != '' && this.cuentaDatos?.uid != null) {
@@ -222,7 +223,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
 
     get fotoLimpia(): string {
-        console.log(" FOTO ", (this.usuarioDatos?.foto || 'images/admin.png').trim())
         return (this.usuarioDatos?.foto || 'images/admin.png').trim();
     }
 
@@ -237,25 +237,21 @@ export class HeaderComponent implements OnInit, OnDestroy {
         if (this.cuentaDatos?.plan?.permisos !== undefined &&
             this._permisoService.tienePermiso(this.cuentaDatos.plan.permisos, 16)) {
 
-            console.log('Iniciando subscripción a cambios de sincronización...');
             this._syncSubscripcion = this._syncService.cambio$.pipe(
                 takeUntil(this.destroy$)
             )
                 .subscribe(() => {
-                    console.log('Cambio detectado → Sincronizando...');
                     this.syncTodo()
                     //   this._syncService.performFullSync('items').subscribe(result => {
-                    //     console.log('Sincronización terminada:', result);
+                    //     ;
                     //     // Aquí podemos mostrar un mensaje de éxito/error
                     //   });
                 });
 
 
         } else {            // Si no tiene permiso de sincronizacion
-            console.log('El usuario no tiene permiso de sincronización o no hay datos de cuenta disponibles.');
             if (this._syncSubscripcion != undefined) {
                 this._syncSubscripcion.unsubscribe();
-                console.log('Se ha detenido la subscripción a cambios de sincronización.');
             }
         }
 
@@ -268,7 +264,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this._estaSincronizando = true;
 
         this._syncTodasColecciones().subscribe(result => {
-            console.log("syncTodo", result)
             this._syncResults = result.results.map(r => ({
                 collectionName: r.collectionName,
                 lastSyncTime: r.lastSyncTime,
@@ -280,7 +275,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
             this._errorMessages = result.errors;
             this._estaSincronizando = false;
 
-            console.log('✅ Sincronización masiva completada:', result);
         });
     }
 
@@ -296,7 +290,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     //       }));
     //       this.errorMessages = result.errors;
     //       this.isSyncing = false;
-    //       console.log('✅ Solo colecciones globales sincronizadas:', result);
+    //       ;
     //     });
     // }
 
@@ -312,7 +306,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     //       }));
     //       this.errorMessages = result.errors;
     //       this.isSyncing = false;
-    //       console.log('✅ Solo colecciones locales sincronizadas:', result);
+    //       ;
     //     });
     // }
 
@@ -325,7 +319,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
      */
     private _syncTodasColecciones(): Observable<{ results: SyncResult[], errors: string[] }> {
 
-        console.log("+++++++++++++++++++++++++++++++++++++++ sincro")
         const observables = SYNC_COLLECTIONS.map(config =>
 
             this._syncService.performFullSync(config.name, config.options)//.pipe(
@@ -513,7 +506,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
             if (!respuesta) {
 
-                console.log("respuesta NO", respuesta)
 
                 // const dato = {
                 //     idCuenta: this.usuarioDatos?.uid,
@@ -525,7 +517,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
             } else {
 
-                console.log("respuesta OK", respuesta)
                 // this.saleApp();
             }
 

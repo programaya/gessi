@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>Comprobantes asociados</h2>
+<mat-dialog-content>
+  <p>Seleccioná uno o más comprobantes del mismo cliente y letra.</p>
+  <mat-form-field appearance="outline" class="busqueda">
+    <mat-label>Buscar por número de comprobante</mat-label>
+    <input matInput [(ngModel)]="busqueda" inputmode="numeric" autocomplete="off">
+  </mat-form-field>
+  <p *ngIf="cargando">Cargando comprobantes…</p>
+  <p *ngIf="error" role="alert">{{ error }}</p>
+  <p *ngIf="!cargando && !error && !comprobantes.length">No se encontraron comprobantes disponibles.</p>
+  <p *ngIf="!cargando && !error && comprobantes.length && !comprobantesVisibles.length">No hay comprobantes para ese número.</p>
+  <div class="lista" matSort [matSortActive]="orden.active" [matSortDirection]="orden.direction" matSortDisableClear (matSortChange)="ordenar($event)">
+    <div class="fila encabezado">
+      <span>Seleccionar</span>
+      <span mat-sort-header="tipo">Tipo</span>
+      <span mat-sort-header="puntoVenta">Punto de venta</span>
+      <span mat-sort-header="numero">Número</span>
+      <span mat-sort-header="fecha">Fecha</span>
+      <span mat-sort-header="total">Importe</span>
+    </div>
+    <div class="fila comprobante" *ngFor="let comprobante of comprobantesVisibles">
+      <mat-checkbox [checked]="seleccionados.has(comprobante.id)" (change)="cambiar(comprobante.id, $event.checked)"
+        [attr.aria-label]="'Seleccionar comprobante ' + comprobante.puntoVenta + '-' + comprobante.numero"></mat-checkbox>
+      <span data-label="Tipo">{{ comprobante.docTipo }}</span>
+      <span data-label="Punto de venta">{{ comprobante.puntoVenta }}</span>
+      <span data-label="Número">{{ comprobante.numero }}</span>
+      <span data-label="Fecha">{{ comprobante.fecha | date:'dd/MM/yyyy' }}</span>
+      <span data-label="Importe">{{ comprobante.totales?.total | currency:'ARS':'$' }}</span>
+    </div>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button mat-flat-button [disabled]="!seleccionados.size || cargando" (click)="confirmar()">Continuar</button>
+</mat-dialog-actions>

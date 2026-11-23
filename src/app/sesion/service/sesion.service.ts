@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de sesion.service dentro de src/app/sesion/service.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { inject, Injectable } from '@angular/core';
 import {
   Auth,
@@ -51,7 +55,6 @@ export class SesionService {
 
       const result = await signInWithPopup(this._auth, new GoogleAuthProvider());
 
-      console.log('¡Inicio de sesión exitoso!', result.user)
 
       if (result.user) {
         //Salva uid
@@ -100,7 +103,6 @@ export class SesionService {
     const verificaUsuario = await getDoc(usuarioRef)
 
     if (!verificaUsuario.exists()) {    // Si es un usuario nuevo
-      console.log('Usuario nuevo - creando registro');
 
       const token = DipsUtils.generateGUID()
       datos = {
@@ -156,7 +158,6 @@ export class SesionService {
       await setDoc(usuarioRef, datos);
 
     } catch (e) {
-      console.error('Error al guardar usuario en Firestore', e);
 
       this.#alertaService.danger('No se pudo guardar la sesión', '', 5000, true);
       throw new Error('No se pudo guardar la sesión');
@@ -194,7 +195,6 @@ export class SesionService {
 
         // Verificar si el plan No existe
         if (!leeplan.exists()) {
-          console.error('Documento de plan no encontrado');
           return;
         }
 
@@ -278,7 +278,6 @@ export class SesionService {
 
     }
 
-    console.log(" CUENTA en session", datos)
     this._usuarioService.setCuenta(datos) // salva cuenta nueva o actualizada
 
   }
@@ -300,7 +299,6 @@ export class SesionService {
 
     } else { // ya existe dispositivo
 
-      console.log("dispositivo existe")
 
       //* 2 actualiza sesion
       this._local.updateField('gessi', 'sesion', datos.sesion)
@@ -323,7 +321,6 @@ export class SesionService {
     const verificaEquipo = await getDoc(equipoRef)
 
     if (!verificaEquipo.exists()) {    // Si es un usuario nuevo en el equipo
-      console.log('Usuario nuevo en el equipo - creando registro');
 
       datosEquipo = {
         id: datos.token,
@@ -365,7 +362,6 @@ export class SesionService {
     try {
       await setDoc(equipoRef, datosEquipo);
     } catch (e) {
-      console.error('Error al guardar usuario en Firestore', e);
       throw new Error('No se pudo guardar la sesión');
     }
 

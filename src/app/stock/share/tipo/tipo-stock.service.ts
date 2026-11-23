@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de tipo-stock.service dentro de src/app/stock/share/tipo.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // src/app/path/to/service/tipo-stock-service.ts
 import { Injectable } from '@angular/core';
 import { AbstractControl, FormGroup, Validators } from '@angular/forms';
@@ -31,7 +35,6 @@ export class TipoService {
   tieneDatoPorNombre(datoNumber: number, datoNombre: keyof DatosTipoProducto): boolean {
     const flagValue = FlagsTipoProducto[datoNombre as keyof typeof FlagsTipoProducto];
     if (flagValue === undefined) {
-      console.warn(`Dato desconocido: ${datoNombre}`);
       return false;
     }
     return TipoProductoUtils.estaActivo(datoNumber, flagValue);
@@ -67,12 +70,11 @@ export class TipoService {
   ): void {
 
     if (!formGroup) {
-      console.warn('[TipoService] FormGroup es undefined. No se puede aplicar configuración.');
       return;
     }
 
-    // console.log("Aplicando configuración a FormGroup:", formGroup);
-    // console.log("Plantilla recibida:", plantilla);
+    // ;
+    // ;
 
     const { pestañas, campos: camposPlantilla } = plantilla;
 
@@ -84,30 +86,29 @@ export class TipoService {
 
     Object.keys(tabsToProcess).forEach(currentTabName => {
 
-  //    console.log("pestaña", nombrePestana)
-      
+  //
+
       // chequea si la pestana es visible. Si no es así, y no lo estamos tratando explícitamente, omítalo.
       if (nombrePestana === undefined && !pestañas[currentTabName]) {
-   //     console.log(`[TipoService] Pestaña '${currentTabName}' no visible en la plantilla, saltando.`);
+   //     ;
         return;
       }
 
       const fieldsInTab = camposPlantilla[currentTabName];
       if (!fieldsInTab) {
-        console.warn(`No se encontraron campos para la pestaña: ${currentTabName} en la plantilla.`);
         return;
       }
 
-//console.log(`Procesando campos para pestaña: ${currentTabName}`, fieldsInTab);
+//;
 
       Object.keys(fieldsInTab).forEach(fieldName => {
         allFieldNamesInTemplate.add(fieldName);
         const control = formGroup.get(fieldName);
-//console.log(`Campo: ${fieldName}, Control encontrado: ${!!control}`);
+//;
 
         if (control) {
           const fieldConfig = fieldsInTab[fieldName];
-      //    console.log(`Configuración para ${fieldName}:`, fieldConfig);
+      //    ;
 
           //1. Gestionar la visibilidad (aunque esto normalmente se maneja en la plantilla mediante `esVisible`).
           //Si un campo no es visible, debe deshabilitarse y, potencialmente, restablecerse.
@@ -126,16 +127,16 @@ export class TipoService {
             // Prioridad 2: Si el campo ES visible y la plantilla especifica un valor, se asume que la plantilla tiene precedencia.
             shouldOverride = true;
             overrideValue = fieldConfig.valorPredeterminado;
- 
+
           }
 
           if (shouldOverride && control.value !== overrideValue) {
-        //    console.log(`Campo '${fieldName}' forzado por plantilla a:`, overrideValue, `(era: ${control.value})`);
+        //    ;
             control.setValue(overrideValue, { emitEvent: true });
-          
+
           // Caso 3: Fallback a datos iniciales si el campo está vacío y no se aplicó ningún valor de plantilla.
           } else if (!shouldOverride && datosIniciales && datosIniciales[fieldName] !== undefined && (control.value === null || control.value === undefined || control.value === '')) {
-        //    console.log(`Aplicando valor inicial para ${fieldName}:`, datosIniciales[fieldName]);
+        //    ;
             control.setValue(datosIniciales[fieldName], { emitEvent: true });
           }
 
@@ -150,12 +151,12 @@ export class TipoService {
 
           if (shouldBeDisabled) {
             if (control.enabled) {
-           //   console.log(`Deshabilitando campo ${fieldName}`);
+           //   ;
               control.disable({ emitEvent: false });
             }
           } else {
             if (control.disabled) {
-           //   console.log(`Habilitando campo ${fieldName}`);
+           //   ;
               control.enable({ emitEvent: false });
             }
           }
@@ -165,10 +166,10 @@ export class TipoService {
           let newValidators = currentValidators.filter(v => v !== Validators.required); // Remove existing required validator
 
           if (fieldConfig.obligatorio === true) {
-         //   console.log(`Haciendo ${fieldName} obligatorio.`);
+         //   ;
             newValidators.push(Validators.required);
           } else {
-         //   console.log(`Haciendo ${fieldName} opcional.`);
+         //   ;
           }
 
           // Re-compone validadores y actualiza
@@ -178,7 +179,6 @@ export class TipoService {
             control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
           }
         } else {
-          console.warn(`Control no encontrado en el FormGroup para el campo: ${fieldName}`);
         }
       });
     });

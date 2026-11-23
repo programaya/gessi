@@ -1,11 +1,26 @@
+/**
+ * Responsabilidad: implementación de db-migracion dentro de src/app/DBase/indexedDB.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 export function Migracion() {
     return {
         // Rutinas que se ejecutan SÓLO si el usuario viene de una versión anterior y sube a la v4
         4: (db: IDBDatabase, transaction: IDBTransaction) => {
             migrar3a4(db, transaction);
         },
+        6: (db: IDBDatabase, transaction: IDBTransaction) => {
+            migrarNumeroFactura(db, transaction);
+        },
 
     };
+}
+
+/** Conserva registros y consultas por número, permitiendo series fiscales distintas. */
+export function migrarNumeroFactura(db: IDBDatabase, transaction: IDBTransaction): void {
+    if (!db.objectStoreNames.contains('factura')) return;
+    const store = transaction.objectStore('factura');
+    if (store.indexNames.contains('numeroIndex')) store.deleteIndex('numeroIndex');
+    store.createIndex('numeroIndex', 'numero', { unique: false });
 }
 
 function migrar3a4(db: IDBDatabase, transaction: IDBTransaction): void {
@@ -75,6 +90,5 @@ function migrateRecords(
     };
 
     cursorRequest.onerror = () => {
-        console.error('Error migrando registros:', cursorRequest.error);
     };
 }

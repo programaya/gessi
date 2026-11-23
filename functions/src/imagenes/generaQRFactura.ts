@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de generaQRFactura dentro de functions/src/imagenes.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // functions/src/qr/generaQRFactura.ts
 
 import { onRequest } from "firebase-functions/v2/https";
@@ -6,6 +10,7 @@ import { onRequest } from "firebase-functions/v2/https";
 import { Request, Response } from "express";
 import * as admin from "firebase-admin";
 import QRCode from "qrcode";
+import { fechaQrArca, urlQrArca } from "./qr-arca";
 
 // const db = admin.firestore();
 
@@ -25,7 +30,7 @@ interface ArcaQRData {
     tipoDocRec: number; // Tipo de documento del receptor
     nroDocRec: number; // Número de documento del receptor
     tipoCodAut: string; // Tipo de código de autorización (E=CAE, A=CAI)
-    codAut: string; // Código de autorización (CAE/CAI)
+    codAut: number; // Código de autorización (CAE/CAI)
 }
 
 /**
@@ -48,7 +53,6 @@ export const generaQRFactura = onRequest(
     timeoutSeconds: 60,
   },
   async (req: Request, res: Response) => {
-    console.log("📩 Llamada recibida a generaQRFactura");
 
     if (req.method !== "POST") {
       res.status(405).json({ error: "Método no permitido" });
@@ -59,7 +63,6 @@ export const generaQRFactura = onRequest(
 
     // Validar entradas mínimas
     if (!credenciales || !factura) {
-      console.warn("❌ Faltan datos: credenciales o factura");
       res.status(400).json({
         success: false,
         error: "Faltan credenciales o factura",
@@ -77,7 +80,6 @@ export const generaQRFactura = onRequest(
 
     const missingFields = requiredFields.filter((f) => !(f in factura));
     if (missingFields.length > 0) {
-      console.warn("❌ Faltan campos en factura:", missingFields);
       res.status(400).json({
         success: false,
         error: "Campos faltantes en factura",
@@ -87,10 +89,11 @@ export const generaQRFactura = onRequest(
     }
 
     try {
+      if (!/^\d{14}$/.test(String(factura.cae))) throw new Error("CAE inválido para el QR.");
       // --- PASO 1: Construir datos del QR según normativa ARCA ---
       const qrData: ArcaQRData = {
         ver: 1,
-        fecha: factura.fecha, // AAAAMMDD
+        fecha: fechaQrArca(factura.fecha),
         cuit: factura.cuilEmisor,
         ptoVta: factura.puntoVenta,
         tipoCmp: factura.tipoComprobante,
@@ -101,13 +104,12 @@ export const generaQRFactura = onRequest(
         tipoDocRec: factura.tipoDocumentoReceptor,
         nroDocRec: factura.numeroDocumentoReceptor,
         tipoCodAut: "E", // E = CAE
-        codAut: factura.cae,
+        codAut: Number(factura.cae),
       };
 
-      console.log("[QR] Datos a codificar:", qrData);
 
       // --- PASO 2: Generar string JSON para el QR ---
-      const qrString = JSON.stringify(qrData);
+      const qrString = urlQrArca(qrData);
 
       // --- PASO 3: Generar imagen QR en base64 ---
       const qrBase64 = await QRCode.toDataURL(qrString, {
@@ -120,7 +122,6 @@ export const generaQRFactura = onRequest(
         errorCorrectionLevel: "M", // Nivel de corrección medio
       });
 
-      console.log("[QR] Imagen generada, longitud base64:", qrBase64.length);
 
       let qrUrl: string | undefined;
 
@@ -149,7 +150,6 @@ export const generaQRFactura = onRequest(
           expires: "03-01-2500",
         });
 
-        console.log("[QR] Imagen guardada en Storage:", qrUrl);
       }
 
       // --- PASO 5: Respuesta exitosa ---
@@ -164,7 +164,6 @@ export const generaQRFactura = onRequest(
       res.status(200).json(response);
       return;
     } catch (error) {
-      console.error("[QR] ❌ Error generando QR:", error);
 
       res.status(500).json({
         success: false,

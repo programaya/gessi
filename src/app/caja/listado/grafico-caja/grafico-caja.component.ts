@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de grafico-caja.component dentro de src/app/caja/listado/grafico-caja.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, effect, input, OnDestroy, afterNextRender, Injector, inject, computed } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -39,7 +43,6 @@ export class GraficoCajaComponent implements OnDestroy {
             // 2️⃣ Una vez que el DOM está listo, activamos el efecto reactivo para escuchar el input
             effect(() => {
                 const cajaActual = this.moneda();
-                console.log('DOM listo. Procesando totales para el gráfico:', cajaActual?.totales);
 
                 if (cajaActual && cajaActual.totales) {
                     this._chartService.renderTotalesChart(cajaActual.totales, this.totalVentas(), 'grafico-caja-chart');

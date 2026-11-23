@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de wsfe.service dentro de public/antes de mail/arca.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { createClient } from "soap";
 import { FacturaElectronica, ArcaResponse } from "./modelos";
 import { ArcaError } from "./errores";
@@ -118,14 +122,11 @@ export class WsfeService {
       };
 
       // 🔍 Logs útiles para debugging
-      console.log("🔧 [WSFE] Auth:", JSON.stringify(auth, null, 2));
-      console.log("🔧 [WSFE] FeCAEReq:", JSON.stringify(feCAEReq, null, 2));
 
       // 6. Llamar al método FECAESolicitar del servicio SOAP
       const result = await new Promise<any>((resolve, reject) => {
         client.FECAESolicitar({ Auth: auth, FeCAEReq: feCAEReq }, (err: any, res: any) => {
           if (err) {
-            console.error("❌ [WSFE] Error de conexión SOAP:", err);
             return reject(new ArcaError(
               "Error de conexión con WSFE",
               "WSFE_SOAP_ERROR",
@@ -159,7 +160,6 @@ export class WsfeService {
 
       // 7. Extraer la respuesta del primer comprobante
       //     const caeResponse = result?.FeDetResp?.FECAEDetResponse?.[0];
-      console.log("📩 Respuesta completa de AFIP:", JSON.stringify(result, null, 2));
 
       // === MANEJO DE LA RESPUESTA ===
       //     const cabecera = result.FeCabResp;
@@ -260,7 +260,6 @@ export class WsfeService {
           const vtoParcial = this.parseAFIPDate(detalle.CAEFchVto);
           const cbteNumParcial = detalle.CbteDesde;
 
-          console.warn("⚠️ Factura aprobada con observaciones:", observaciones);
 
           return {
             success: true,
@@ -299,15 +298,15 @@ export class WsfeService {
       //   const code = firstObs?.Code || firstObs?.CodObs || "N/A";
       //   const detail = firstObs?.Detalle || "Sin detalle";
 
-      //   console.error("caeResponse", caeResponse)
-      //   console.error("Resultado", caeResponse.Resultado)
-      //   console.error("Observaciones", caeResponse.Observaciones)
-      //   console.error("Obs", caeResponse.Observaciones.Obs)
-      //   console.error("Obs[0]", caeResponse.Observaciones.Obs[0])
-      //   console.error("Obs[0].Code", caeResponse.Observaciones.Obs[0].Code)
-      //   console.error("Obs[0].Detalle", caeResponse.Observaciones.Obs[0].Detalle)
-      //   console.error("Obs[0].CodObs", caeResponse.Observaciones.Obs[0].CodObs)
-      //   console.error("detail", detail)
+      //
+      //
+      //
+      //
+      //
+      //
+      //
+      //
+      //
 
 
 
@@ -338,7 +337,6 @@ export class WsfeService {
       if (error instanceof ArcaError) throw error;
 
       // Registrar error inesperado
-      console.error("🚨 [WSFE] Error inesperado en emitir():", error);
       throw new ArcaError(
         "Error interno al emitir factura",
         "INTERNAL_ERROR",

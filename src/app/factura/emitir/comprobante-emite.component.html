@@ -19,6 +19,17 @@
     </ol>
 </div>
 
+<mat-card *ngIf="esNotaPorProductos" class="periodo-card mb-25">
+    <mat-card-content>
+        <h5>Período de comprobantes asociados</h5>
+        <p>Indicá el período al que corresponde esta nota de crédito.</p>
+        <div class="periodo-campos">
+            <mat-form-field appearance="outline"><mat-label>Fecha desde</mat-label><input matInput type="date" [(ngModel)]="periodoDesde" (ngModelChange)="guardarPeriodo()" required></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Fecha hasta</mat-label><input matInput type="date" [(ngModel)]="periodoHasta" (ngModelChange)="guardarPeriodo()" [max]="hoy" required></mat-form-field>
+        </div>
+        <p *ngIf="errorPeriodo" role="alert">{{ errorPeriodo }}</p>
+    </mat-card-content>
+</mat-card>
 <app-comprobante-forma />
 
 

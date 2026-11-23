@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de gestor-caja.service dentro de src/app/caja/listado/service.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Injectable, inject } from '@angular/core';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { DipsUsuarioService } from '@serv/usuario/usuario.service';
@@ -28,7 +32,6 @@ export class CajaGestorService {
             const puntoVenta = this.#usuarioService.getPuntoVentaActual;
 
             if (!puntoVenta) {
-                console.warn('[CajaGestor] No hay punto de venta asignado.');
                 return "todoCerrado";
             }
 
@@ -54,7 +57,6 @@ export class CajaGestorService {
 
             // 🛡️ Manejo de inconsistencias: Si hay más de una abierta, cerramos las antiguas
             if (cajasAbiertas.length > 1) {
-                console.warn(`[CajaGestor] Inconsistencia: ${cajasAbiertas.length} cajas abiertas en PV ${puntoVenta}. Cerrando antiguas...`);
 
                 // Ordenar por fecha de apertura descendente (la más reciente primero)
                 cajasAbiertas.sort((a, b) => new Date(b.fechaApertura).getTime() - new Date(a.fechaApertura).getTime());
@@ -72,7 +74,6 @@ export class CajaGestorService {
             return cajasAbiertas[0]?.id || "todoCerrado";
 
         } catch (error) {
-            console.error('[CajaGestor] Error al buscar caja abierta:', error);
             return "todoCerrado";
         }
     }
@@ -126,7 +127,7 @@ export class CajaGestorService {
 //             const puntoVenta = this.#usuarioService.getPuntoVentaActual;
 
 //             if (!puntoVenta) {
-//                 console.warn('[CajaGestor] No hay punto de venta asignado.');
+//                 ;
 //                 return "todoCerrado";
 //             }
 
@@ -150,7 +151,7 @@ export class CajaGestorService {
 
 //             // 🛡️ Manejo de inconsistencias (por si acaso quedó más de una abierta por error)
 //             if (cajasAbiertas.length > 1) {
-//                 console.warn(`[CajaGestor] Inconsistencia: ${cajasAbiertas.length} cajas abiertas en PV ${puntoVenta}. Cerrando antiguas...`);
+//                 ;
 //                 const cajasParaCerrar = cajasAbiertas.slice(0, -1);
 
 //                 for (const caja of cajasParaCerrar) {
@@ -164,7 +165,7 @@ export class CajaGestorService {
 //             return cajaAbierta?.id || "todoCerrado";
 
 //         } catch (error) {
-//             console.error('[CajaGestor] Error al buscar caja abierta con índice compuesto:', error);
+//             ;
 //             return "todoCerrado";
 //         }
 //     }

@@ -1,0 +1,53 @@
+<div class="tab-content">
+    @if (estado.seleccionado(); as c) {
+        <button mat-button (click)="estado.tab.set(1)"><mat-icon>arrow_back</mat-icon> Volver a clientes</button>
+        <mat-card class="daxa-card border-radius bg-white border-none customer-card">
+            <mat-card-content class="customer-summary">
+                <div class="module-title"><span class="module-icon"><mat-icon>person_outline</mat-icon></span><div><h4>{{ c.nombre }}</h4><span class="muted">CUIT: {{ c.cuit || 'Sin informar' }}</span></div></div>
+                <div><span class="muted">Saldo actual</span><strong class="balance">{{ estado.saldoValido(c) ? (c.saldo | currency:'ARS':'symbol':'1.2-2':'es-AR') : 'Sin informar' }}</strong></div>
+                <div><span class="muted">Límite de crédito</span><strong>{{ c.limiteCredito === 0 ? 'Sin límite' : (c.limiteCredito | currency:'ARS':'symbol':'1.2-2':'es-AR') }}</strong></div>
+                <div><span class="muted">Estado</span><span class="badge" [attr.data-state]="clasificar(c)">{{ estado.estadoTexto(c) }}</span></div>
+            </mat-card-content>
+        </mat-card>
+        <mat-card class="daxa-card border-radius bg-white border-none"><mat-card-content>
+            <mat-tab-group animationDuration="100ms">
+                <mat-tab label="Movimientos">
+                    <div class="toolbar inner-toolbar">
+                        <mat-form-field class="search" appearance="outline"><mat-label>Buscar movimiento</mat-label><mat-icon matPrefix>search</mat-icon><input matInput [ngModel]="texto()" (ngModelChange)="texto.set($event)"></mat-form-field>
+                        <mat-form-field appearance="outline"><mat-label>Tipo</mat-label><mat-select [ngModel]="tipo()" (ngModelChange)="tipo.set($event)"><mat-option value="todos">Todos</mat-option><mat-option value="factura">Factura</mat-option><mat-option value="cobro">Cobro</mat-option></mat-select></mat-form-field>
+                        <mat-form-field appearance="outline"><mat-label>Desde</mat-label><input matInput type="date" [ngModel]="desde()" (ngModelChange)="desde.set($event)"></mat-form-field>
+                        <mat-form-field appearance="outline"><mat-label>Hasta</mat-label><input matInput type="date" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)"></mat-form-field>
+                        <div class="actions"><span matTooltip="Registro de pagos pendiente de integración."><button mat-flat-button disabled><mat-icon>add</mat-icon> Pago</button></span><span matTooltip="Ajustes administrativos pendientes de implementación."><button mat-stroked-button disabled><mat-icon>tune</mat-icon> Ajuste</button></span>
+                            <button mat-icon-button aria-label="Exportar movimientos filtrados" matTooltip="Exportar movimientos" (click)="exportar()" [disabled]="!filas().length || !!estado.error()"><mat-icon>file_download</mat-icon></button>
+                        </div>
+                    </div>
+                    @if (fechaInvalida()) { <p class="notice error" role="alert">La fecha desde no puede ser posterior a la fecha hasta.</p> }
+                    <div class="table-wrap" tabindex="0" role="region" aria-label="Histórico del cliente"><table matSort [matSortActive]="orden().active" [matSortDirection]="orden().direction" (matSortChange)="orden.set($event)">
+                        <thead><tr><th mat-sort-header="fecha">Fecha</th><th mat-sort-header="origen">Comprobante / referencia</th><th mat-sort-header="tipo">Tipo</th><th mat-sort-header="concepto">Detalle</th><th class="amount" mat-sort-header="debe" arrowPosition="before">Debe</th><th class="amount" mat-sort-header="haber" arrowPosition="before">Haber</th><th class="amount" mat-sort-header="saldo" arrowPosition="before">Saldo</th><th mat-sort-header="estado">Estado</th><th>Ver</th></tr></thead>
+                        <tbody>@for (m of filas(); track m.id) {
+                            <tr><td class="date">{{ m.fecha | date:'dd/MM/yyyy HH:mm' }}</td><td><span class="code" [matTooltip]="m.origenId">{{ m.origenId }}</span></td><td><span class="badge">{{ m.tipo === 'factura' ? 'Factura' : 'Cobro' }}</span></td><td>{{ m.concepto }}</td>
+                                <td class="amount">{{ m.debeCentavos / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td><td class="amount">{{ m.haberCentavos / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td><td class="amount">{{ m.saldoPosteriorCentavos / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</td>
+                                <td><span class="badge" [attr.data-state]="m.tipo === 'factura' ? m.estado : 'cobro'">{{ estadoMovimiento(m) }}</span></td><td><button mat-icon-button (click)="detalle.set(m)" aria-label="Ver detalle del movimiento"><mat-icon>visibility</mat-icon></button></td>
+                            </tr>
+                        } @empty { <tr><td colspan="9"><div class="empty"><mat-icon>receipt_long</mat-icon><h4>{{ estado.error() ? 'Histórico no disponible' : 'Sin movimientos para mostrar' }}</h4><p>{{ estado.error() ? 'Reintentá la carga para consultar los movimientos.' : 'No hay movimientos registrados en el nuevo histórico que coincidan con los filtros. El saldo actual se conserva de forma independiente.' }}</p></div></td></tr> }</tbody>
+                    </table></div>
+                    @if (detalle(); as m) { @if (m.clienteId === c.id) {
+                        <section class="notice" aria-label="Detalle del movimiento"><div class="section-heading"><h5>Detalle · {{ m.tipo === 'factura' ? 'Factura' : 'Cobro' }}</h5><button mat-icon-button (click)="detalle.set(null)" aria-label="Cerrar detalle"><mat-icon>close</mat-icon></button></div>
+                            <p>{{ m.concepto }}</p><p class="reference">Referencia: {{ m.origenId }} · Operario: {{ m.operarioId || 'Sin informar' }}</p>
+                            @if (m.tipo === 'factura') { <p>Pendiente: <strong>{{ m.pendienteCentavos / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></p> @for (p of m.pagosInmediatos; track $index) { <p>{{ p.tipo }}: {{ p.montoCentavos / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</p> } }
+                            @else { <p>Medio: {{ m.medio }} · Referencia del cobro: {{ m.referencia || 'Sin informar' }}</p> }
+                        </section>
+                    } }
+                </mat-tab>
+                <mat-tab label="Resumen"><div class="inner-toolbar kpis">
+                    <div class="metric"><span>Total facturado en histórico</span><strong>{{ totales().debe / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong></div>
+                    <div class="metric"><span>Pagos registrados en histórico</span><strong>{{ totales().haber / 100 | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</strong><small>Incluye pagos al emitir y cobros</small></div>
+                    <div class="metric"><span>Facturas</span><strong>{{ totales().facturas }}</strong></div><div class="metric"><span>Cobros</span><strong>{{ totales().cobros }}</strong></div>
+                </div><p class="notice">Este resumen corresponde al nuevo histórico registrado. Puede no incluir el origen del saldo anterior del cliente.</p></mat-tab>
+                <mat-tab label="Gráficos"><div class="empty"><mat-icon>show_chart</mat-icon><h4>Evolución del cliente</h4><p>La evolución del saldo se incorporará cuando se integre el registro continuo de movimientos.</p><button mat-stroked-button (click)="estado.tab.set(3)">Ver análisis de cartera</button></div></mat-tab>
+            </mat-tab-group>
+        </mat-card-content></mat-card>
+    } @else {
+        <mat-card class="daxa-card border-radius bg-white border-none"><mat-card-content><div class="empty"><mat-icon>person_search</mat-icon><h4>Seleccioná un cliente</h4><p>Desde Clientes podés abrir una cuenta para consultar sus movimientos, resumen y gráficos.</p><button mat-flat-button (click)="estado.tab.set(1)">Ir a clientes</button></div></mat-card-content></mat-card>
+    }
+</div>

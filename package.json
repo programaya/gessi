@@ -1,9 +1,9 @@
 {
   "name": "gessi",
-  "version": "19.7.00",
+  "version": "19.8.00",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "BROWSER=google-chrome ng serve --open",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

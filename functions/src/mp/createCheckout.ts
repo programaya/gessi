@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de createCheckout dentro de functions/src/mp.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { onRequest } from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import { Request, Response } from "express";
@@ -11,7 +15,6 @@ export const createCheckout = onRequest(
         secrets: ["MP_ACCESS_TOKEN", "MP_WEBHOOK_SECRET"],
     },
     async (req: Request, res: Response) => {
-        console.log("📩 Llamada recibida a createCheckout");
 
         if (req.method !== "POST") {
             res.status(405).json({ error: "Método no permitido" });
@@ -22,7 +25,6 @@ export const createCheckout = onRequest(
 
         // Validar entradas
         if (!accountId || !planId || !period) {
-            console.warn("❌ Faltan datos en el cuerpo");
             res.status(400).json({ error: "Faltan datos obligatorios" });
             return;
         }
@@ -101,14 +103,12 @@ export const createCheckout = onRequest(
                 pendingSubscriptionId: subRef.id,
             });
 
-            console.log(`✅ Checkout creado: ${subRef.id}`);
             res.status(200).json({
                 success: true,
                 initPoint,
                 subscriptionId: subRef.id,
             });
         } catch (error) {
-            console.error("❌ Error en createCheckout:", error);
 
             if (error instanceof MpError) {
                 res.status(500).json({

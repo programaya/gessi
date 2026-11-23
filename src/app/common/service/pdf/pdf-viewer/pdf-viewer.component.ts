@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdf-viewer.component dentro de src/app/common/service/pdf/pdf-viewer.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // pdf-viewer.component.ts
 import { Component, Input, OnInit, AfterViewInit, ViewChild, ElementRef, PLATFORM_ID, Inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
@@ -74,7 +78,6 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
         pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.worker.min.mjs`;
         await this.loadPdf();
       } catch (error) {
-        console.error('Error al cargar PDF.js:', error);
         this.errorMessage = 'Error al inicializar el visor de PDF.';
       }
     }
@@ -89,11 +92,9 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
 
       this.totalPages = this.pdf.numPages;
 
-      console.log('PDF cargado. Número de páginas:', this.totalPages);
 
       await this.renderPage(this.pageNum);
     } catch (error) {
-      console.error('Error al cargar el PDF:', error);
       this.errorMessage = 'No se pudo cargar el PDF. Revisa la consola.';
     }
   }
@@ -114,9 +115,7 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
       const renderContext = { canvasContext: context, viewport: viewport };
       await page.render(renderContext).promise;
 
-      console.log(`Página ${pageNum} renderizada.`);
     } catch (error) {
-      console.error(`Error al renderizar la página ${pageNum}:`, error);
       this.errorMessage = `No se pudo renderizar la página ${pageNum}.`;
     }
   }
@@ -150,7 +149,6 @@ export class PdfViewerComponent implements OnInit, AfterViewInit {
           modalMessage: 'Generando vista de impresión...'
         });
       }).catch(error => {
-        console.error('Error al cargar print-js:', error);
         alert('No se pudo cargar la funcionalidad de impresión.');
       });
     }

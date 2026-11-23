@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de arca.service dentro de src/app/common/service/arca/services.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // arca.service.ts
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
@@ -33,9 +37,7 @@ export class ArcaService {
   constructor(private _http: HttpClient) {
     this._demo = !environment.production;
 
-    if (this._demo && isPlatformBrowser(this._platformId)) {
-      console.log('🔧 Modo demo: usando emulador local');
-    }
+
 
     this._functionUrl = this._demo
       ? 'http://localhost:5001/gessi-dips/us-central1'
@@ -114,11 +116,6 @@ export class ArcaService {
         throw new Error(qrResult.message || 'Error al generar QR');
       }
 
-      console.log('[QR] Generado exitosamente:', {
-        cae: qrResult.cae,
-        hasBase64: !!qrResult.qrBase64,
-        hasUrl: !!qrResult.qrUrl
-      });
 
       return {
         qrBase64: qrResult.qrBase64,
@@ -126,7 +123,6 @@ export class ArcaService {
       };
 
     } catch (error) {
-      console.error('[QR] Error generando código QR:', error);
       // Retornamos vacío para no bloquear el flujo de impresión
       return { qrBase64: undefined, qrUrl: undefined };
     }

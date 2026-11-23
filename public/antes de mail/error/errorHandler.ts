@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de errorHandler dentro de public/antes de mail/error.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // utils/handleArcaError.ts
 import { Response } from "express";
 import { ArcaError } from "./arcaError";
@@ -17,7 +21,6 @@ export function handleArcaError(
   demo: boolean = false
 ): Response<ArcaErrorResponse> {
 
-  console.error("🚨 Error manejado en handleArcaError:", error);
 
   let message = "Ocurrió un error inesperado al procesar la factura.";
   let errorCode = "UNKNOWN_ERROR";

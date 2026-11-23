@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de producto.service dentro de src/app/DBase/indexedDB.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // app/DBase/servicios/producto.service.ts
 import { Injectable } from '@angular/core';
 import { Observable, catchError, defer, from, throwError, of } from 'rxjs';
@@ -57,18 +61,14 @@ export class ProductoService {
   }
 
   async addProducto(producto: Producto): Promise<any> {
-    console.log("add", producto);
     const res = await this._dbService.add<Producto>('productos', producto);
-    console.log("respuesta", res);
   }
 
   salvaProducto(producto: Producto): Observable<any> {
     const nuevo = !producto.id;
     const updatedProducto = this._syncService.preparaParaSync(producto);
 
-    if (nuevo) {
-      // updatedProducto.id = this._syncService.generaId();
-    }
+
 
     return from(
       nuevo
@@ -76,7 +76,6 @@ export class ProductoService {
         : this.updateProducto(updatedProducto)
     ).pipe(
       catchError(err => {
-        console.error('Error al guardar en IndexedDB:', err);
         return throwError(() => err);
       })
     );

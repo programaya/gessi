@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdfImage.service dentro de src/app/common/service/bajaImagen.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // services/bajaImagen/pdfImage.service.ts
 
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
@@ -5,6 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, finalize } from 'rxjs'; // 👈 Agregar finalize
 import { environment } from '@envs/environment';
 import { isPlatformBrowser } from '@angular/common';
+import { Auth } from '@angular/fire/auth';
 
 export interface ImagePDFResponse {
     success: boolean;
@@ -22,11 +27,10 @@ export class PdfImageService {
     private _functionUrl: string = '';
     private _platformId = inject(PLATFORM_ID);
     private cache = new Map<string, Promise<ImagePDFResponse>>();
+    private auth = inject(Auth);
 
     constructor(private http: HttpClient) {
-        if (this._demo && isPlatformBrowser(this._platformId)) {
-            console.log('🔧 Modo demo: usando emulador local');
-        }
+
 
         this._functionUrl = this._demo
             ? 'http://localhost:5001/gessi-dips/us-central1'
@@ -36,7 +40,9 @@ export class PdfImageService {
     }
 
     async getImageForPDF(imageUrl: string, userToken?: string): Promise<Uint8Array> {
-        const cacheKey = `${imageUrl}_${userToken || 'anon'}`;
+        const token = userToken || await this.auth.currentUser?.getIdToken();
+        if (!token) throw new Error('Se requiere una sesión para obtener la imagen.');
+        const cacheKey = `${imageUrl}_${this.auth.currentUser?.uid || 'sesion'}`;
 
         // 1. Si ya existe en cache, reutilizar la Promise pendiente
         const cached = this.cache.get(cacheKey);
@@ -48,7 +54,7 @@ export class PdfImageService {
         // 2. Crear nueva petición HTTP (Observable)
         const request$ = this.http.post<ImagePDFResponse>(
             this._functionUrl,
-            { imageUrl, uid: userToken },
+            { imageUrl, uid: token },
             { headers: { 'Content-Type': 'application/json' } }
         );
 

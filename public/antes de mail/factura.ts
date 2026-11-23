@@ -39,7 +39,7 @@
 //         this.credenciales = credenciales;
 //         this.demo = demo;
 //         this.bucket = admin.storage().bucket();
-  
+
 //     }
 
 //     // async leerArchivo(url: string): Promise<string> {
@@ -50,14 +50,14 @@
 //     async leerArchivo(url: string): Promise<string> {
 
 //         try {
-//           console.log("📥 Leyendo archivo:", url);
+//           ;
 //           const response = await fetch(url);
 //           return await response.text(); // ⚠️ Asegúrate de que no haya procesamiento adicional
-  
+
 
 //         } catch (error: any) {
-//           console.error("❌ Error al leer archivo:", error);
-          
+//           ;
+
 //           throw new ArcaError(
 //             "No se pudo acceder al certificado o clave privada.",
 //             "FILE_ACCESS_ERROR",
@@ -99,7 +99,7 @@
 //           // Leer certificado y clave desde URLs (Firebase Storage)
 //           const certPem = await this.leerArchivo(this.credenciales.certUrl);
 //           const keyPem = await this.leerArchivo(this.credenciales.keyUrl);
-      
+
 //           return new Promise<TicketAcceso>((resolve, reject) => {
 //             const loginUrl = this.demo ? this.WSDL_LOGIN_URL_HOMO : this.WSDL_LOGIN_URL_PROD;
 
@@ -110,7 +110,7 @@
 //             }, async (err: any, client: any) => {
 
 //               if (err) {
-//                 console.error("❌ Error creando cliente SOAP:", err);
+//                 ;
 //                 return reject(
 //                   new ArcaError(
 //                     "No se pudo conectar con el servicio de autenticación de AFIP (WSAA).",
@@ -120,13 +120,13 @@
 //                   )
 //                 );
 //               }
-      
+
 //               try {
 //                 // ⏰ Fechas del ticket
 //                 const uniqueId = Math.floor(Date.now() / 1000);
 //                 const generationTime = new Date(Date.now() - 60 * 1000).toISOString();
 //                 const expirationTime = new Date(Date.now() + 12 * 60 * 60 * 1000); // +12h
-      
+
 //                 // 📄 XML del ticket
 //                 const xml = `
 //       <?xml version="1.0" encoding="UTF-8"?>
@@ -139,11 +139,11 @@
 //         <service>wsfe</service>
 //       </loginTicketRequest>
 //                 `.trim();
-      
+
 //                 // 🔐 Cargar certificado y clave con Forge
 //                 let cert: forge.pki.Certificate;
 //                 let key: forge.pki.PrivateKey;
-      
+
 //                 try {
 //                   cert = forge.pki.certificateFromPem(certPem);
 //                   key = forge.pki.privateKeyFromPem(keyPem);
@@ -157,12 +157,12 @@
 //                     )
 //                   );
 //                 }
-      
+
 //                 // ✅ Validar que el certificado fue emitido por AFIP
 //                 const issuer = cert.issuer.attributes.map(attr => `${attr.shortName}=${attr.value}`).join(", ");
 
-//                 console.log("Issuer:", issuer);
- 
+//                 ;
+
 //                 if (!issuer.includes("O=AFIP") && !issuer.includes("O=ARCA")) {
 //                   return reject(
 //                     new ArcaError(
@@ -173,12 +173,12 @@
 //                     )
 //                   );
 //                 }
-      
+
 //                 // 🛡️ Crear PKCS#7 firmado
 //                 const p7 = forge.pkcs7.createSignedData();
 //                 p7.content = forge.util.createBuffer(xml, "utf8");
 //                 p7.addCertificate(cert);
-      
+
 //                 p7.addSigner({
 //                   key: key,
 //                   certificate: cert,
@@ -201,18 +201,18 @@
 //                     }
 //                   ]
 //                 });
-      
+
 //                 // Firmar (sin detached)
 //                 p7.sign({ detached: false });
-      
+
 //                 // ✅ Convertir a DER y luego a Base64 usando forge (seguro)
 //                 const derBytes = forge.asn1.toDer(p7.toAsn1()).getBytes();
 //                 const base64Cms = forge.util.encode64(derBytes); // ✅ Evita problemas con Buffer
-      
+
 //                 // 📡 Llamar al servicio loginCms
 //                 client["loginCms"]({ in0: base64Cms }, (err: any, result: any) => {
 //                   if (err) {
-//                     console.error("❌ Error en loginCms:", err);
+//                     ;
 //                     return reject(
 //                       new ArcaError(
 //                         "Error de autenticación. No se pudo obtener el ticket de acceso.",
@@ -222,16 +222,16 @@
 //                       )
 //                     );
 //                   }
-      
+
 //                   try {
 //                     const taXml = result.loginCmsReturn;
-      
+
 //                     const tokenMatch = taXml.match(/<token>([\s\S]*?)<\/token>/);
 //                     const signMatch = taXml.match(/<sign>([\s\S]*?)<\/sign>/);
-      
+
 //                     const token = tokenMatch ? tokenMatch[1].trim() : null;
 //                     const sign = signMatch ? signMatch[1].trim() : null;
-      
+
 //                     if (!token || !sign) {
 //                       return reject(
 //                         new ArcaError(
@@ -242,7 +242,7 @@
 //                         )
 //                       );
 //                     }
-      
+
 //                     resolve({
 //                       token,
 //                       sign,
@@ -262,7 +262,7 @@
 //                 });
 //               } catch (signError) {
 //                 const errorMsg = this.getErrorMessage(signError);
-//                 console.error("❌ Error al firmar el CMS:", errorMsg);
+//                 ;
 //                 reject(
 //                   new ArcaError(
 //                     "Error al firmar la solicitud de autenticación. Verifique el certificado y la clave.",
@@ -276,7 +276,7 @@
 //           });
 //         } catch (error) {
 //           const errorMsg = this.getErrorMessage(error);
-//           console.error("❌ Error en getTicketAcceso:", errorMsg);
+//           ;
 //           throw new ArcaError(
 //             "Error inesperado al obtener el ticket de acceso.",
 //             "GET_TICKET_ACCESO_ERROR",
@@ -316,12 +316,11 @@
 //      * @returns Promise con el ticket de acceso válido.
 //      */
 //     private async ensureValidTicket(): Promise<TicketAcceso> {
-//         console.log("Verificando ticket de acceso...");
 //         if (this.isTicketExpired()) {
 //             this.ticketAcceso = await this.getTicketAcceso();
 //         }
 
-//         console.log("Ticket de acceso válido:", this.ticketAcceso);
+//         ;
 //         return this.ticketAcceso!;
 //     }
 
@@ -364,8 +363,8 @@
 //                 Auth: auth
 //             };
 
-//             console.log("✅ auth", auth);
-//             console.log("✅ fullParams", fullParams )
+//             ;
+//
 
 //             return new Promise((resolve, reject) => {
 //                 client[method](fullParams, (err: any, result: any) => {
@@ -382,10 +381,10 @@
 //                     } else {
 //                         // ✅ Si fue exitoso, procesa el resultado
 //                         const caeResult = result?.FECAESolicitarResult;
-//                         console.log("✅ caeResult", caeResult);
+//                         ;
 
 //                         if (caeResult?.Errors) {
-//                           console.log(caeResult.Errors.Err)
+//
 //                             const primerError = caeResult.Errors.Err?.[0];
 //                             const msg = primerError?.Mensaje || "Error desconocido de ARCA";
 //                             return reject(
@@ -400,7 +399,7 @@
 
 //                         if (caeResult?.ResultGet?.FECAEDetResponse?.[0]?.Observaciones?.Obs) {
 //                             const obs = caeResult.ResultGet.FECAEDetResponse[0].Observaciones.Obs;
-//                             console.warn("Observaciones ARCA:", obs);
+//                             ;
 //                             // Podrías querer lanzar advertencia, o dejar que siga
 //                         }
 

@@ -14,7 +14,6 @@ export class ClienteFlagsUtils {
   /** Deshabilita cuenta corriente únicamente cuando el saldo es cero. */
   static deshabilitar(datos: number, saldo: number): number {
     if (!Number.isFinite(saldo) || saldo !== 0) {
-      console.warn('[GESSI][CTACTE] No se deshabilita: saldo distinto de cero');
       throw new Error('Para deshabilitar la cuenta corriente, el saldo debe ser cero.');
     }
     return FlagsUtils.desactivar(datos, FlagsCliente.CtaCte | FlagsCliente.CtaCteBloqueada);

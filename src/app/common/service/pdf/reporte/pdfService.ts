@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de pdfService dentro de src/app/common/service/pdf/reporte.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 // pdf.service.ts
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
@@ -22,7 +26,6 @@ export class PdfService {
    */
   async generarPdfDesdeVista(templateId: string, tipo: string) {
     if (!isPlatformBrowser(this.platformId)) {
-      console.warn('PDF no generado: no disponible en SSR.');
       return;
     }
 
@@ -72,7 +75,6 @@ export class PdfService {
       // Abrir en nueva pestaña o descargar
       pdf.output('dataurlnewwindow');
     } catch (error) {
-      console.error('Error al generar el PDF:', error);
     }
   }
 

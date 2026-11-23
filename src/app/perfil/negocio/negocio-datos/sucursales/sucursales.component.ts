@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de sucursales.component dentro de src/app/perfil/negocio/negocio-datos/sucursales.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { Component, inject, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -79,10 +83,8 @@ export class PerfilSucursalesComponent implements OnInit {
         this.sucursalDialogoRef.afterClosed().subscribe(respuesta => {
 
             if (!respuesta) {
-                console.log("respuesta NO", respuesta)
 
             } else {
-                console.log("respuesta OK", respuesta)
 
                 if (this._esNumeroValido(respuesta.puntoVenta)) {
                     // Actualizamos el array en la posición correcta

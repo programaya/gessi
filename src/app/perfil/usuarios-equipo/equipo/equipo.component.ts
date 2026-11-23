@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de equipo.component dentro de src/app/perfil/usuarios-equipo/equipo.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { NgIf } from '@angular/common';
 import { Component, inject, OnInit, ViewChild } from '@angular/core';
 
@@ -114,10 +118,8 @@ export class EquipoComponent implements OnInit{
         this.invitacionDialogoRef.afterClosed().subscribe(respuesta => {
 
             if ( !respuesta ) {
-                console.log("respuesta NO", respuesta)
 
             } else {
-                console.log("respuesta OK", respuesta)
 
                 const token = DipsUtils.generateGUID();
 
@@ -133,7 +135,6 @@ export class EquipoComponent implements OnInit{
                     // Enviar invitacion
                     this._enviarEmail(respuesta.email, respuesta.nombre, token);
                 }).catch(error => {
-                    console.error('❌ Error guardando equipo en Firestore:', error);
                     this._alertaService.danger('Error al guardar el nuevo usuario.','', 5000, true);
 
                 });    

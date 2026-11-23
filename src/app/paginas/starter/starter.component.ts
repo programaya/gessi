@@ -1,3 +1,7 @@
+/**
+ * Responsabilidad: implementación de starter.component dentro de src/app/paginas/starter.
+ * Las trazas de diagnóstico se agregan temporalmente durante pruebas.
+ */
 import { NgxWebTourModule, TourService } from '@abbasmgz/ngx-web-tour';
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,7 +29,6 @@ export class StarterComponent {
 
     constructor() {
         this.usuario = this._dipsUsuarioService.getUsuario;
-        console.log('Usuario en starter: ', this.usuario.nombre);
 
         // Tutorial
         if (this._dipsUsuarioService.tutorialInicial) {
