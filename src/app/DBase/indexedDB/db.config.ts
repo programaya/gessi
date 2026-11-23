@@ -1,4 +1,4 @@
-/** Configura IndexedDB. v5 añade el histórico vacío sin transformar datos existentes. */
+/** Configura IndexedDB. v6 permite números repetidos entre comprobantes fiscales. */
 import { ctacteHistoricoEsquemas } from '../Modelos/ctacte-historico.model';
 import { DBConfig } from 'ngx-indexed-db';
 import { environment } from '@envs/environment';
@@ -14,7 +14,7 @@ import { ctacteEsquema } from '@base/src/app/DBase/Modelos/ctacte.model'
 // Extendemos DBConfig para que acepte la propiedad requerida por ngx-indexed-db
 export const DB_CONFIG: DBConfig & { migrationFactory?: Function } = {
   name: environment.DBNombre,
-  version: 5,
+  version: 6,
   objectStoresMeta: [
     // Esquemas
     productoEsquema,

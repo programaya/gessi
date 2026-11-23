@@ -36,6 +36,7 @@ import { CajaService } from '@base/src/app/DBase/indexedDB/caja.service';
 import { AsientoCajaService } from './procesos/asiento-caja.service';
 import { FacturaSaldoService } from '@base/src/app/DBase/indexedDB/factura-saldo.service';
 import { FacturaService } from '@base/src/app/DBase/indexedDB/factura.service';
+import { AsociadosComponent } from '../modal/asociados/asociados.component';
 
 
 @Component({
@@ -124,9 +125,35 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
   }
 
-  /** Recoge pagos y valida crédito antes de invocar la emisión fiscal. */
+  /** Solicita asociados para notas o pagos para facturas antes de emitir en ARCA. */
   async procesar(): Promise<void> {
 
+    if (this.estaProcesando) return;
+    if (this._comprobanteEstadoService.getComprobanteActual().estado === 'emitida') {
+      this._alertService.warning('Este comprobante ya fue autorizado. No vuelva a emitirlo.', 'warning');
+      return;
+    }
+    const tipo = this._comprobanteEstadoService.getTipo();
+    if (tipo === 'C' || tipo === 'D') {
+      try {
+        this.comprobanteActual = this._comprobanteEstadoService.getComprobanteActual();
+        const codigo = await this._tipoComprobante();
+        const letra = [1, 2, 3].includes(codigo) ? 'A' : [6, 7, 8].includes(codigo) ? 'B' : [11, 12, 13].includes(codigo) ? 'C' : [51, 52, 53].includes(codigo) ? 'M' : '';
+        if (!letra) throw new Error('No se pudo determinar la letra fiscal de la nota.');
+        const seleccion = await lastValueFrom(this._matDialog.open(AsociadosComponent, {
+          width: '800px', maxWidth: '95vw', disableClose: true, data: {
+            clienteId: this.comprobanteActual.cliente?.id || '', letra,
+            seleccion: this.comprobanteActual.comprobantesAsociados || []
+          }
+        }).afterClosed());
+        if (!seleccion?.length) return;
+        this._comprobanteEstadoService.setComprobantesAsociados(seleccion);
+        this._comprobanteEstadoService.setPagos([]);
+      } catch (error) {
+        this._alertService.danger(error instanceof Error ? error.message : 'No se pudieron seleccionar comprobantes.', 'Aviso', 6000);
+        return;
+      }
+    } else {
     // ✅  INGRESO DE PAGO
     const montoTotal = this.datosComprobante.totales.total;
 
@@ -163,6 +190,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       return;
       // Manejar el error según corresponda
     }
+    }
 
     // Lógica para procesar el comprobante
     // Prevenir múltiples emisiones
@@ -172,15 +200,17 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     // ✅ Procesar el comprobante adecuado según el tipo
     this.tipoProceso = this._comprobanteEstadoService.getTipo() || 'F';
 
-    if (this.tipoProceso === 'F' || this.tipoProceso === 'C' || this.tipoProceso === 'D') {
-      this.credenciales = await this.credencialesArca();
-      await this.emiteFactura();
-
-    } else {
-      await this.emiteNoFiscal();
+    try {
+      if (this.tipoProceso === 'F' || this.tipoProceso === 'C' || this.tipoProceso === 'D') {
+        this.credenciales = await this.credencialesArca();
+        await this.emiteFactura();
+      } else {
+        await this.emiteNoFiscal();
+      }
+    } catch (error) {
+      this._alertService.danger(error instanceof Error ? error.message : 'No se pudo iniciar la emisión.', 'error', 6000);
+      this.estaProcesando = false;
     }
-
-    this.estaProcesando = false;
 
   }
 
@@ -238,6 +268,13 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         monId: 'PES',  // Moneda local
         monCotiz: 1,    // Cotización de la moneda
         iva: ivaAgrupado,
+        cbtesAsoc: this.comprobanteActual.comprobantesAsociados?.map((asociado: import('@dbTabla/factura.model').ComprobanteAsociado) => ({
+          tipo: asociado.docCod,
+          ptoVta: asociado.puntoVenta,
+          nro: asociado.numero,
+          ...(asociado.cuitEmisor ? { Cuit: asociado.cuitEmisor } : {}),
+          ...(asociado.fecha ? { CbteFch: asociado.fecha } : {})
+        })),
 
         // ✅ Fechas de servicio: se incluyen si el concepto es Servicios (2) o Productos y Servicios (3)
         ...(
@@ -252,83 +289,24 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         CondIVAReceptorId: this.datosComprobante.cliente.ivaCod
       };
 
-      await this._arcaService.enviarFactura(this.credenciales, this.facturaARCA).subscribe({
-        next: (response) => {
-
-          if (response.success) {
-            this._comprobanteEstadoService.setFacturaEmitida(response);
-
-            // ✅ Pasamos response para que _terminarComprobante tenga acceso a cae/numero
-            this._terminarComprobante(response);
-          }
-
-        },
-        error: (err) => {
-
-          const msg = err.error?.message || 'Error desconocido';
-          const msg2 = err.error?.details.split(':') || err.error?.details;
-
-          // arma mensaje
-          this._atencionDialogoRef = this._matDialog.open(DipsDialogo, {
-            width: '250px',
-            enterAnimationDuration: '3000ms',
-            exitAnimationDuration: '1500ms',
-
-            data: {
-              titulo: 'ARCA Informa',
-              linea1: msg,
-              linea2: msg2.length == 1 ? msg2[0] : msg2[2],
-              linea3: msg2.length == 1 ? '' : msg2[1],
-              btnAceptar: 'Entendido',
-              btnCancela: '',
-              unBoton: true
-            }
-
-          });
-
-          // cuando cierra mensaje
-          this._atencionDialogoRef.afterClosed().subscribe(respuesta => {
-
-            if (!respuesta) {
-
-            } else {
-            }
-
-            // ante el error cierra sin resetear
-            this.estaProcesando = false;
-            this._alertService.cerrar();
-          });
-        },
-        complete: () => {
-          this.estaProcesando = false;
-          this._alertService.cerrar();
-
-        }
-      });
+      const response = await lastValueFrom(this._arcaService.enviarFactura(this.credenciales, this.facturaARCA));
+      if (!response.success || !response.cae || !response.numero) {
+        throw new Error(response.message || 'ARCA no confirmó la autorización del comprobante.');
+      }
+      this._comprobanteEstadoService.setFacturaEmitida(response);
+      await this._terminarComprobante(response);
 
     } catch (error) {
-      this.estaProcesando = false;
       this._alertService.cerrar();
-
-      let mensaje = 'Error inesperado al emitir comprobante';
-
-      if (error instanceof Error) {
-        mensaje = error.message;
-      } else if (typeof error === 'string') {
-        mensaje = error;
-      }
-
-      // Errores específicos de validación
-      if (mensaje.includes('CUIT')) {
-        mensaje = 'El CUIT/DNI del cliente es inválido.';
-      } else if (mensaje.includes('Punto de venta')) {
-        mensaje = 'El punto de venta debe ser un número entre 1 y 9999.';
-      } else if (mensaje.includes('ítem')) {
-        mensaje = 'El comprobante debe tener al menos un producto o servicio.';
-      }
-
-      this._alertService.danger(mensaje, 'error', 6000);
-
+      const autorizado = this._comprobanteEstadoService.getComprobanteActual().estado === 'emitida';
+      const detalle = error as any;
+      const mensaje = detalle?.error?.details || detalle?.error?.message || detalle?.message || 'Error inesperado al emitir el comprobante.';
+      const aviso = autorizado
+        ? `ARCA autorizó el comprobante, pero no se completó su registro o impresión. No vuelva a emitirlo. Detalle: ${mensaje}`
+        : `No se pudo confirmar la emisión. Verifique en ARCA antes de reintentar. Detalle: ${mensaje}`;
+      this._alertService.danger(aviso, 'error');
+    } finally {
+      this.estaProcesando = false;
     }
 
   }
@@ -374,16 +352,12 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       // ✅ Procesa Factura
       await this._procesarFactura(facturaGuardada);
 
-    } catch (qrError) {
-      this.#alertaService.danger('No se completó el registro del comprobante. Verifique la factura autorizada antes de volver a emitir.', '', 5000, true);
-      throw qrError;
-
     } finally {
       this._alertService.cerrar(); // Cerrar loading de QR
     }
 
     // ✅ Imprimir comprobante (con o sin QR)
-    this._imprimirService.imprimirComprobante(this.datosComprobante, this.cuentaDatos);
+    await this._imprimirService.imprimirComprobante(this.datosComprobante, this.cuentaDatos);
 
     // ✅ Cierre y limpieza
     this._cierreComprobante();
@@ -401,8 +375,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
 
 
     } else {
-      // otros Comprobantes: salir del flujo de emision
-      this._alertService.success('Salir', 'check', 5000)
+      // La nota queda visible como emitida para evitar una segunda autorización.
     }
 
   }

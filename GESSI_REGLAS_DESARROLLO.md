@@ -2,6 +2,153 @@
 
 Actualizado: 01/11/2026
 
+## 22/11/2026 — Resultado y vista previa de notas fiscales
+
+- Archivos: `src/app/factura/emitir/procesar/comprobante-procesar.component.ts`, `src/app/factura/services/imprimir.service.ts`, `public/pdf/factura/notacreditoA.json`, `notacreditoB.json`, `notadebitoA.json`, `notadebitoB.json` y este documento.
+- Se espera la respuesta fiscal, el guardado y la apertura del PDF en orden; se elimina el aviso «Salir» y se evita que el cierre del indicador cierre el visor. Ante un fallo se distingue una autorización confirmada y se indica no volver a emitir; una nota autorizada permanece marcada en pantalla para impedir una nueva solicitud.
+- Se crean plantillas A y B a partir de las facturas existentes, con nombre y código fiscal de la nota. La vista requiere comprobación visual y fiscal con un comprobante de homologación; no se realizó emisión de prueba. La recuperación ante respuesta fiscal incierta y los movimientos financieros de notas siguen pendientes.
+
+## 22/11/2026 — Envío de notas a ARCA solicitado por el usuario
+
+- Archivos: `src/app/factura/emitir/procesar/comprobante-procesar.component.ts` y `src/app/factura/emitir/comprobante-emite.component.html`. Tras seleccionar asociados, las notas C y D continúan hacia la solicitud fiscal, sin abrir el modal de pagos; se eliminan los avisos anteriores. La cancelación del selector sigue interrumpiendo la operación.
+- El usuario solicita expresamente habilitar el envío. Los movimientos financieros de notas no están integrados: el flujo guarda pagos vacíos, no actualiza saldo ni registra la restitución o ingreso en efectivo. El ajuste de stock existente no es transaccional ni garantiza esperar sus escrituras; falta recuperación segura ante fallos e idempotencia. No se ha verificado la emisión en homologación ni desplegado Functions. Estas limitaciones siguen pendientes y requieren conciliación si se utiliza el circuito.
+
+## 22/11/2026 — Migración de numeración de comprobantes
+
+- Archivos: `src/app/DBase/Modelos/factura.model.ts`, `src/app/DBase/indexedDB/db.config.ts`, `src/app/DBase/indexedDB/db-migracion.ts`, `src/app/DBase/indexedDB/db-migracion.spec.ts` y este documento. En v6 el índice por número pasa a ser no único: se recrea durante la actualización sin modificar registros, y las bases nuevas usan la misma configuración.
+- Permitir números repetidos no garantiza por sí solo la unicidad fiscal: falta validar tipo, punto de venta y número durante emisión y sincronización. La nota permanece bloqueada mientras faltan los efectos transaccionales y recuperación ante autorización incierta. No se han modificado datos reales ni comprobado sincronización entre dispositivos.
+- Prueba automatizada preparada, no ejecutada: la compilación global de tests falla en los specs existentes de padrón y sonido. La migración requiere verificarse antes de usarse en bases con datos.
+
+## 22/11/2026 — Consulta por número ante futuras numeraciones repetidas
+
+- Archivo: `src/app/DBase/indexedDB/factura.service.ts`. La consulta por número devuelve el único resultado o informa un error si hay varios; no elige arbitrariamente entre tipos o puntos de venta. No tiene consumidores activos encontrados en el código.
+- Esta protección prepara la migración, pero no cambia el índice ni el esquema y no habilita la emisión de notas. Siguen pendientes una búsqueda por identidad fiscal completa, migración y pruebas con bases existentes, efectos transaccionales y recuperación fiscal.
+
+## 22/11/2026 — Distribución de notas por destino
+
+- Archivos: `src/app/factura/emitir/procesar/procesos/imputacion-nota.ts` y `.spec.ts`, y este documento. Se incorpora un cálculo aislado en centavos: crédito a cuenta habilitada incluso bloqueada; débito hasta el límite disponible y excedente en efectivo; sin cuenta aplicable, efectivo. Saldo acreedor amplía disponibilidad y límite cero significa ilimitado.
+- Este cálculo todavía no efectúa movimientos ni está conectado a la emisión. Permanecen pendientes transacción, concurrencia, recuperación, pruebas de integración y homologación; las notas siguen bloqueadas. El índice local único por número, compartido por tipos y puntos de venta, debe revisarse con una migración compatible antes de guardar notas con numeración fiscal independiente.
+
+### Plan de migración y homologación — 22/11/2026
+
+- El usuario confirma disponer de certificado y punto de venta de homologación configurados. El entorno de desarrollo usa el emulador local de Functions y la base `Gessi-prueba`; no se ha comprobado en esta sesión la configuración efectiva ni se ha emitido un comprobante.
+- Antes de habilitar notas: crear y ensayar una migración que conserve los comprobantes existentes y permita números coincidentes entre tipos y puntos de venta, revisando el contrato de `getFacturaByNumero`. No modificar ni eliminar registros históricos. Probar actualización desde bases existentes y creación nueva antes de aplicar cualquier cambio de versión.
+- El guardado de la nota y sus efectos locales debe ser transaccional e idempotente, con una recuperación que distinga emisión fiscal incierta de autorización confirmada y evite reemitir. Deben probarse fallos y concurrencia antes de homologar. Las salidas de caja por crédito y los ingresos por débito deben respetar la distribución documentada.
+- El índice único actual por número, las escrituras de stock no esperadas y la ausencia de una consulta de recuperación fiscal impiden afirmar que el circuito es seguro. La emisión permanece bloqueada; no se ejecutaron cambios de esquema ni pruebas fiscales.
+
+## 22/11/2026 — Preparación fiscal de comprobantes asociados
+
+- Archivos: `functions/src/factura/arca/comprobantes-asociados.ts`, `functions/src/factura/arca/wsfe.service.ts` y este documento. El adaptador transforma referencias al contenedor `CbtesAsoc/CbteAsoc` de WSFEv1 y rechaza datos inválidos y referencias fiscales repetidas.
+- `src/app/factura/emitir/procesar/comprobante-procesar.component.ts` incluye las referencias en el objeto fiscal preparado. Las notas siguen bloqueadas antes de ese paso mientras se implementan y comprueban los efectos de caja, saldo y stock, la recuperación y la autorización en homologación. No se desplegó la Cloud Function.
+
+## 22/11/2026 — Integraciones de pago aplazadas
+
+- Decisión del usuario: dejar Mercado Pago y Payway desactivados para incorporarlos más adelante. Se conservan sus archivos y dependencias sin modificar datos ni suscripciones.
+- Archivos: `functions/src/index.ts`, `functions/tsconfig.json`, `functions/.eslintrc.js` y este documento. Se retiran las cuatro funciones de pago de las exportaciones y se excluyen sus carpetas de la compilación y el lint del backend mientras estén aplazadas.
+- No se desplegó ni eliminó ninguna función remota: si existe una versión publicada, continúa activa hasta gestionarla expresamente. Antes de reactivar se requieren revisión de seguridad, idempotencia, contratos, pruebas y homologación por proveedor. Los pagos comerciales registrados en caja o cuenta corriente no dependen de estas exportaciones.
+
+## 22/11/2026 — Revisión inicial de Cloud Functions
+
+- Compilación: `functions/package.json` y `functions/package-lock.json` fijan `@types/node` 22.9.0 para el runtime Node 22 y TypeScript 4.9. La comprobación deja de fallar en `ffi.d.ts`; persisten errores propios de las integraciones de Mercado Pago y Payway, por lo que Functions aún no compila por completo.
+
+- Archivos: `functions/src/mail/mailer.ts`, `functions/src/mail/enviarMail.ts`, `functions/src/imagenes/getImageForPDF.ts`, `functions/src/imagenes/generaQRFactura.ts`, `functions/src/imagenes/qr-arca.ts`, `src/app/common/service/bajaImagen/pdfImage.service.ts` y este documento.
+- Se retira la credencial SMTP del código fuente y se requiere configurar `MAIL_USER` y `MAIL_PASSWORD` como secretos de la función. La rotación en el proveedor, la eliminación de secretos del historial y la configuración y despliegue en Firebase siguen pendientes.
+- La descarga de imágenes para PDF requiere sesión verificada y restringe el objeto a la carpeta de imágenes de la cuenta indicada en el perfil. Las reglas locales de Firestore permiten modificar perfiles y cuentas a cualquier usuario autenticado: esta validación no garantiza aislamiento entre cuentas hasta corregir y verificar dichas reglas y el modelo de autorización.
+- El QR usa la URL de ARCA con JSON en Base64, fecha civil y CAE numérico. Pendiente probar la función desplegada y escanear un comprobante de homologación.
+- Pendientes: endurecer permisos de Firestore/Storage y demás endpoints, recuperación de emisión fiscal, compilación y pruebas separadas de las integraciones de pago. No se desplegaron cambios.
+
+## 22/11/2026 — Emisión de notas de crédito y débito: reglas solicitadas
+
+- Decisión del usuario, pendiente de implementación: al emitir cualquiera de las dos notas se selecciona obligatoriamente uno o varios comprobantes asociados en una ventana modal, en lugar de solicitar medios de pago. La selección debe conservarse en el arreglo previsto y transmitirse para la autorización fiscal.
+- Para una cuenta corriente aplicable, las notas de débito incrementan la deuda hasta el límite disponible y el excedente se registra como efectivo; las notas de crédito tienen efecto inverso. Las condiciones de habilitación y bloqueo y el destino sin cuenta aplicable requieren aclaración antes de implementar.
+- La emisión debe obtener credenciales, validar al menos un comprobante asociado, solicitar autorización y generar QR. Tras la autorización, el débito descuenta existencias como una factura y el crédito las restituye.
+- Pendientes: definir elegibilidad de comprobantes y tratamiento de cuentas bloqueadas o deshabilitadas; verificar el contrato fiscal de asociaciones, concurrencia, idempotencia y recuperación posterior a la autorización. Estas reglas no están implementadas por esta anotación.
+
+### Aclaraciones del usuario — 22/11/2026
+
+- Una nota de débito para un cliente con cuenta corriente bloqueada o deshabilitada se imputa íntegramente a efectivo.
+- Una nota de crédito se acredita en cuenta corriente aunque esté bloqueada; si no está habilitada, corresponde efectivo. Esta aclaración reemplaza la decisión anterior que exigía cuenta desbloqueada para acreditar una nota de crédito.
+- Se pueden asociar facturas y notas anteriores del mismo cliente y letra fiscal. Queda pendiente definir cómo identificar al mismo cliente en comprobantes de consumidor final sin cliente registrado.
+- Resta confirmar el signo del movimiento de efectivo en caja. La selección, los movimientos y la integración fiscal de estas reglas aún no están implementados.
+
+### Selección obligatoria de asociados — 22/11/2026
+
+- Aclaraciones del usuario: se permite asociar comprobantes sin cliente identificado; el efectivo de una nota de crédito sale de caja y el de una nota de débito ingresa, independientemente del pago original.
+- Archivos: `src/app/factura/emitir/modal/asociados/`, `src/app/factura/emitir/procesar/comprobante-procesar.component.ts`, `src/app/factura/services/comprobante-estado.service.ts` y este documento. Ambas notas abren un modal con facturas y notas autorizadas de la misma letra y cliente; para cliente sin identificación se admiten comprobantes igualmente sin identificación. Exige al menos una selección y conserva las referencias en memoria.
+- La emisión de ambas notas queda bloqueada tras la selección hasta implementar y validar transmisión fiscal y movimientos de cuenta corriente, caja y stock. No hay persistencia de la selección hasta que exista guardado del comprobante; no se han implementado aún los efectos solicitados.
+
+### Ajustes del modal de asociados — 22/11/2026
+
+- Archivos: `src/app/factura/emitir/modal/asociados/asociados.component.ts`, `.html`, `.scss`, `src/app/factura/emitir/procesar/comprobante-procesar.component.ts` y este documento. El modal no se cierra al pulsar fuera; ofrece búsqueda por número y encabezados ordenables, y muestra importes con `$`. La selección se conserva al filtrar u ordenar.
+- No se modifica el bloqueo de emisión ni se implementan los efectos fiscales o financieros pendientes. Pendiente revisión visual autenticada en móvil y escritorio.
+
+## 22/11/2026 — Acceso anterior a notas de crédito
+
+- Decisión del usuario: dejar sin efecto la primera versión del selector y volver a abrir el formulario de emisión con tipo `C` desde el menú, como ocurre con las notas de débito.
+- Archivos: `src/app/common/sidebar/sidebar.component.html`, `src/app/app.routes.ts` y este documento. Las direcciones del selector y de productos redirigen al formulario anterior; se conservan los archivos y datos existentes.
+- El bloqueo de emisión fiscal permanece vigente: esta modificación restablece el acceso al formulario y no implementa ni valida las integraciones fiscales, de stock o financieras pendientes descritas a continuación.
+
+## 21/11/2026 — Destino de la restitución por nota de crédito
+
+- Decisión del usuario: la mercadería incluida en la nota de crédito vuelve a ingresar al stock.
+- Si el cliente tiene cuenta corriente, el importe total de la nota se acredita en ella, independientemente de los medios de pago del comprobante original. El crédito reduce la deuda y puede generar saldo a favor; no se distribuye según los pagos originales.
+- Si el cliente no tiene cuenta corriente, el importe total se restituye en efectivo mediante caja, independientemente de los medios de pago originales.
+- Estas decisiones están pendientes de implementación. La emisión continúa bloqueada; resta definir el alcance de la devolución y verificar la integración fiscal, los movimientos y la recuperación ante fallos.
+
+### Dos modalidades solicitadas — 21/11/2026
+
+- Decisión del usuario: por comprobantes se devuelve el total de una o varias facturas sin editar sus conceptos; por productos se confecciona una nota editable con período asociado obligatorio. Ambas deben confirmar stock y destino financiero solo tras la autorización y prevenir duplicaciones.
+- Aclaración posterior del usuario: para elegir cuenta corriente como destino de la nota debe estar habilitada y desbloqueada; en los demás casos corresponde efectivo. Esta decisión específica para notas de crédito prevalece sobre la regla anterior de permitir acreditar notas en cuentas bloqueadas. Los pagos y la consulta del historial siguen permitidos con bloqueo.
+- Avance parcial en `src/app/factura/asociar/comprobante-asociar.component.ts` y `.html`: el buscador muestra únicamente códigos de factura conocidos y presenta punto de venta y estado. No valida todavía la elegibilidad fiscal ni las devoluciones anteriores; la continuación permanece deshabilitada.
+- Pendiente implementar ambas modalidades, selección elegible y control de duplicados, integración de asociaciones o período con WSFEv1, confirmación, movimientos trazables e idempotentes y recuperación ante fallos posteriores a la autorización. El adaptador actual usa arreglos para `PeriodoAsoc` y `CbtesAsoc`; su forma SOAP debe verificarse antes de utilizarla. No hay emisión habilitada ni homologada.
+
+### Confección por productos — 21/11/2026
+
+- Archivos: `src/app/app.routes.ts`, `src/app/factura/asociar/comprobante-asociar.component.ts` y `.html`, `src/app/factura/emitir/comprobante-emite.component.ts`, `.html` y `.scss`, `src/app/factura/services/comprobante-estado.service.ts`, `src/app/DBase/Modelos/factura.model.ts` y este documento.
+- Se agrega acceso al formulario existente y un período de fechas obligatorio, conservado en memoria durante la confección y compatible con comprobantes anteriores. La vista informa fechas vacías, invertidas y posteriores al día actual. No se guarda un borrador persistente.
+- Continúa bloqueada toda emisión de notas de crédito. La interfaz todavía no transmite ni valida el período al emitir; faltan la confirmación, integración fiscal, movimientos financieros y de stock idempotentes y recuperación. No se considera terminada esta modalidad.
+
+### Revisión de facturas seleccionadas — 21/11/2026
+
+- Archivos: `src/app/factura/asociar/comprobante-asociar.component.ts`, `.html` y `.scss`; este documento. Se muestra el detalle original de cada factura y el total seleccionado sin controles de edición.
+- Se impide seleccionar registros sin CAE, número, artículos o total válido, anulados, o con una referencia local en una nota de crédito autorizada. Una referencia previa puede ser parcial: se exige conciliación en vez de suponer que corresponde otra devolución total. Esto solo revisa referencias disponibles localmente y no garantiza que no existan notas históricas, por período o emitidas en otros dispositivos.
+- La RG 4540, artículo 3, exige identificar individualmente la factura en determinados ajustes por diferencias de precio o cantidad; la modalidad por período necesita una validación del motivo antes de habilitar la emisión. Fuente: https://biblioteca.arca.gob.ar/search/query/norma.aspx?p=t%3ARAG%7Cn%3A4540%7Co%3A3%7Ca%3A2019%7Cf%3A31%2F07%2F2019.
+- El servicio existente de stock inicia las escrituras mediante una suscripción interna, no espera el resultado ni asegura idempotencia. Las modalidades siguen bloqueadas hasta resolver los efectos y la conciliación fiscal/local.
+
+## 19/11/2026 — Referencias de comprobantes asociados
+
+- Decisión del usuario: permitir seleccionar varios comprobantes de todas las clases, pertenecientes a un solo cliente.
+- Archivo: `src/app/DBase/Modelos/factura.model.ts`. Se agrega la referencia opcional `comprobantesAsociados`, compatible con registros anteriores; conserva identificador local y datos fiscales del documento asociado.
+- Esta etapa solo define el contrato: no implementa selección, persistencia efectiva, emisión, migración de índices ni efectos en caja, stock o cuenta corriente. Quedan pendientes la validación fiscal, homologación y las definiciones sobre devolución y distribución del crédito.
+
+### Primera vista del selector — 19/11/2026
+
+- Archivos: `src/app/factura/asociar/comprobante-asociar.component.ts`, `.html`, `.scss` (nuevos), `src/app/app.routes.ts`, `src/app/common/sidebar/sidebar.component.html` y `src/app/factura/emitir/procesar/comprobante-procesar.component.ts`.
+- El acceso Nota de Crédito abre un buscador local con filtros, orden y selección múltiple limitada al mismo cliente identificado. La selección permanece en memoria mientras se muestra la pantalla. La ruta anterior redirige al buscador y el procesamiento Angular rechaza notas de crédito; el botón de continuación está deshabilitado. Esto no modifica ni bloquea la Cloud Function para llamadas externas.
+- Sin cambios de esquema, sincronización o datos. Se consultan todos los registros locales y el filtro de letra reconoce los códigos fiscales A, B, C y M de factura, débito y crédito. La opción permanece visible solo fuera de producción, como antes.
+- Pendientes: revisión visual autenticada en móvil/escritorio; selección persistente, reglas fiscales, homologación y efectos en caja, stock y cuenta corriente. No se debe considerar habilitada la emisión de notas de crédito.
+
+### Punto de venta automático del selector — 19/11/2026
+
+- Decisión del usuario: el dispositivo utiliza un único punto de venta; el selector debe asumirlo y no ofrecer un filtro manual de punto de venta.
+- Archivos: `src/app/factura/asociar/comprobante-asociar.component.ts` y `.html`; este documento. El selector observa el punto de venta de `DipsUsuarioService` antes de consultar y conserva solo los comprobantes correspondientes. Si cambia, limpia la selección y vuelve a cargar. Como no existe índice por punto de venta en la tabla, la restricción se aplica en memoria tras la lectura, sin alterar el esquema.
+- El servicio compartido existente asigna punto de venta 1 si no encuentra sucursal activa; este comportamiento preexistente también afecta al selector y requiere revisión separada si no representa la configuración deseada. La emisión continúa bloqueada en la aplicación.
+
+### Modalidades de búsqueda de comprobantes — 19/11/2026
+
+- Ajuste solicitado: al buscar por comprobante se puede seleccionar uno sin cliente registrado, incluidos comprobantes a consumidor final. La selección múltiple por cliente sigue requiriendo identificador y letra fiscal comunes. Archivos: `src/app/factura/asociar/comprobante-asociar.component.ts` y `.html`. La emisión continúa pendiente.
+- Decisión del usuario: buscar por comprobante permite una sola selección; buscar por cliente permite varias del mismo cliente y letra. En esta última modalidad no se muestra filtro de letra. El tipo se presenta como factura, nota de crédito o nota de débito, sin confundirlo con la letra.
+- Archivos: `src/app/factura/asociar/comprobante-asociar.component.ts`, `.html` y este documento. Se retira la columna de punto de venta, que continúa aplicándose automáticamente. Al cambiar de modalidad se limpia la selección. En selección múltiple, códigos sin letra fiscal conocida quedan sin seleccionar para evitar mezclas no verificadas; se muestran como otros en la lista.
+- La vista sigue siendo de revisión, sin emisión ni persistencia. Quedan pendientes la validación fiscal, la revisión visual y las definiciones de efectos comerciales.
+
+### Colores del selector — 19/11/2026
+
+- Archivo: `src/app/factura/asociar/comprobante-asociar.component.scss`. Se distinguen con fondos el área de filtros y el listado, con variantes para tema claro y oscuro y conservación del desplazamiento horizontal en móvil. Sin cambios de datos ni comportamiento. Pendiente revisión visual autenticada.
+- Ajuste solicitado: filtros, encabezado y listado usan el celeste existente del tema (`--whiteColor`); se conservan las variantes oscuras. Pendiente revisión visual.
+- Ajuste posterior: el primer fondo incluye el texto introductorio y los filtros; el segundo cubre únicamente las filas del listado y deja libre el encabezado de columnas. Se mantiene el comportamiento responsive y el tema oscuro.
+- Ajuste de filtros: se compacta «Buscar por», se elimina el filtro de tipo y se alinea a la derecha la búsqueda por número o cliente; en móvil los controles ocupan el ancho disponible. Archivos `.ts`, `.html` y `.scss` del selector. Sin cambios en persistencia ni emisión.
+- Se retira también el filtro de letra fiscal; la letra sigue visible en la tabla y se mantiene la validación de letra común en la selección múltiple por cliente.
+
 ## 08/11/2026 — Dashboard de cuenta corriente de clientes
 
 - Archivos: `src/app/ctacte-cliente/dashboard/ctacte-dashboard.component.ts`, `.html`, `.scss` (nuevos); `src/app/ctacte-cliente/ctacte-cliente.component.ts`, `.html`; este documento.

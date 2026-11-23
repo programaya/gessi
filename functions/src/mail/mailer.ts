@@ -12,24 +12,16 @@ import * as nodemailer from "nodemailer";
 // }
 
 
-// Configurar el transporter de nodemailer
-const transporter = nodemailer.createTransport({
-  host: "mail.programaya.com",
-  port: 465,
-  secure: true,
-  // auth: {
-  //   user: process.env.MAIL_USER || 'noreply@programaya.com',
-  //   pass: process.env.MAIL_PASSWORD,
-  // },
-  auth: {
-    user: "noreply@programaya.com",
-    pass: "Dani#1505",
-  },
-});
-
+/** Obtiene credenciales del entorno en cada invocación, sin persistirlas en código. */
 export const sendEmail = async (to: string, subject: string, html: string) => {
+  const user = process.env.MAIL_USER;
+  const password = process.env.MAIL_PASSWORD;
+  if (!user || !password) throw new Error("Falta configurar las credenciales de correo.");
+  const transporter = nodemailer.createTransport({
+    host: "mail.programaya.com", port: 465, secure: true, auth: { user, pass: password },
+  });
   const mailOptions = {
-    from: process.env.MAIL_USER || "noreply@programaya.com",
+    from: user,
     to,
     subject,
     html,

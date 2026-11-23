@@ -34,6 +34,7 @@ export class ImprimirComprobanteService {
     private _letrasService: NumerosALetrasService
 
   ) { }
+  /** Genera y abre el PDF; informa errores para no simular una impresión exitosa. */
   async imprimirComprobante(comprobante: any, cuenta: any) {
 
     await this.datosParaPDF(comprobante, cuenta)
@@ -58,11 +59,6 @@ export class ImprimirComprobanteService {
 
         break;
 
-      case 'CA':
-        jsonFile = 'pdf/factura/facturaA.json';
-        nombrePDF = 'Factura A';
-        filePDF = 'facturaA.pdf';
-        break;
       case 'CA':
         jsonFile = 'pdf/factura/notacreditoA.json';
         nombrePDF = 'Nota de Crédito A';
@@ -109,7 +105,7 @@ export class ImprimirComprobanteService {
         filePDF = 'presupuesto.pdf';
         break;
       default:
-        return;
+        throw new Error(`No hay plantilla de impresión para el tipo ${comprobante.docTipo}.`);
     }
 
     const pdfBlob = await this._pdfService.imprimirPDF(jsonFile, this._datosPDF)

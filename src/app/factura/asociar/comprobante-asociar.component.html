@@ -1,0 +1,43 @@
+<div class="breadcrumb-card mb-25">
+  <h5 class="mb-0">Nota de crédito · Comprobantes asociados</h5>
+</div>
+<mat-card class="daxa-card selection-card">
+  <mat-card-content>
+    <p>También podés confeccionar una nota por productos con un período asociado.</p>
+    <a mat-stroked-button routerLink="/factura/nota-credito/productos">Nota de crédito por productos</a>
+    <div class="search-panel">
+      <p>Elegí cómo buscar los comprobantes para la nota de crédito.</p>
+      <div class="filters">
+      <mat-form-field class="search-mode" appearance="outline"><mat-label>Buscar por</mat-label><mat-select [(ngModel)]="modalidad" (selectionChange)="cambiarModalidad()"><mat-option value="comprobante">Comprobante</mat-option><mat-option value="cliente">Cliente</mat-option></mat-select></mat-form-field>
+      <mat-form-field class="search-text" appearance="outline"><mat-label>{{ modalidad === 'cliente' ? 'Buscar cliente' : 'Número de comprobante' }}</mat-label><input matInput [(ngModel)]="busqueda"></mat-form-field>
+      </div>
+    </div>
+    <p *ngIf="cargando" role="status">Cargando comprobantes…</p>
+    <p *ngIf="error" role="alert">{{ error }}</p>
+    <p *ngIf="!cargando && !error && !filtrados.length">No hay comprobantes para los filtros seleccionados.</p>
+    <div class="table-wrap" *ngIf="!cargando && !error && filtrados.length">
+      <table matSort (matSortChange)="orden = $event">
+        <thead><tr><th>Seleccionar</th><th mat-sort-header="tipo">Tipo</th><th mat-sort-header="letra">Letra</th><th>Punto de venta</th><th mat-sort-header="numero">Número</th><th mat-sort-header="fecha">Fecha</th><th mat-sort-header="cliente">Cliente</th><th>Estado</th><th mat-sort-header="importe" class="amount">Importe</th></tr></thead>
+        <tbody><tr *ngFor="let c of filtrados">
+          <td><mat-checkbox [checked]="seleccionados.has(c.id)" [disabled]="!puedeSeleccionar(c)" (change)="cambiarSeleccion(c, $event.checked)" [attr.aria-label]="'Seleccionar comprobante ' + c.numero"></mat-checkbox></td>
+          <td>{{ nombreTipo(c) }}</td><td>{{ letraFiscal(c.docCod) || 'Sin informar' }}</td><td>{{ c.puntoVenta }}</td><td>{{ c.numero }}</td>
+          <td>{{ c.fecha | date:'dd/MM/yyyy' }}</td><td>{{ c.cliente?.nombre || c.cliente?.empresa || 'Sin informar' }}</td><td>{{ c.estado || 'Sin informar' }}<div *ngIf="motivoNoDisponible(c)" class="motivo">{{ motivoNoDisponible(c) }}</div></td><td class="amount">{{ c.totales?.total | currency:'ARS':'$ ':'1.2-2' }}</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <p>{{ seleccionados.size }} comprobante(s) seleccionado(s). {{ modalidad === 'cliente' ? 'La selección múltiple requiere el mismo cliente identificado y letra fiscal reconocida.' : 'Por comprobante se selecciona uno solo, incluso si no tiene cliente registrado.' }}</p>
+    <div *ngIf="seleccionados.size" aria-label="Comprobantes seleccionados">
+      <strong>Selección actual</strong>
+      <ul><li *ngFor="let c of seleccionados.values()">{{ nombreTipo(c) }} · {{ c.numero }} · {{ c.cliente?.nombre || c.cliente?.empresa || 'Sin informar' }} <button mat-button type="button" (click)="cambiarSeleccion(c, false)" [attr.aria-label]="'Quitar comprobante ' + c.numero">Quitar</button></li></ul>
+      <div *ngFor="let c of seleccionados.values()" class="detail">
+        <h6>Factura {{ letraFiscal(c.docCod) }} · {{ c.puntoVenta }}-{{ c.numero }}</h6>
+        <div class="table-wrap"><table><thead><tr><th>Producto o concepto</th><th class="amount">Cantidad</th><th class="amount">Precio</th><th class="amount">Descuento</th><th class="amount">IVA</th><th class="amount">Importe</th></tr></thead>
+          <tbody><tr *ngFor="let item of c.items"><td>{{ item.descripcion }}</td><td class="amount">{{ item.cantidad }}</td><td class="amount">{{ item.unitario | currency:'ARS':'$ ':'1.2-2' }}</td><td class="amount">{{ item.descuento | currency:'ARS':'$ ':'1.2-2' }}</td><td class="amount">{{ item.ivaImp | currency:'ARS':'$ ':'1.2-2' }}</td><td class="amount">{{ item.total | currency:'ARS':'$ ':'1.2-2' }}</td></tr></tbody></table></div>
+        <p>Importe original: {{ c.totales.total | currency:'ARS':'$ ':'1.2-2' }}</p>
+      </div>
+      <p><strong>Total seleccionado: {{ totalSeleccionado | currency:'ARS':'$ ':'1.2-2' }}</strong></p>
+    </div>
+    <p role="status">La emisión está bloqueada en esta etapa. La selección es temporal y se pierde al salir de esta pantalla.</p>
+    <button mat-flat-button disabled>Continuar a emisión</button>
+  </mat-card-content>
+</mat-card>

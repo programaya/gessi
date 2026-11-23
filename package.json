@@ -1,6 +1,6 @@
 {
   "name": "gessi",
-  "version": "19.7.00",
+  "version": "19.8.00",
   "scripts": {
     "ng": "ng",
     "start": "BROWSER=google-chrome ng serve --open",

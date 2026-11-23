@@ -5,7 +5,7 @@
 // app/DBase/Services/factura-estado.service.ts
 import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { Factura, ClienteFactura } from '@dbTabla/factura.model';
+import { Factura, ClienteFactura, ComprobanteAsociado } from '@dbTabla/factura.model';
 import { DatosFiscales } from '@serv/arca/services/padron/padron.service';
 import { CompItemsService, ItemComprobante } from './comprobante-items.service'
 import { resolverIVA } from '@serv/arca/afip.interfase';
@@ -147,6 +147,16 @@ export class ComprobanteEstadoService implements OnDestroy {
   // === SETTERS GENERALES ===
   setFacturaCompleta(factura: Partial<Factura>): void {
     this.facturaSource.next({ ...this.facturaInicial, ...factura });
+  }
+
+  /** Conserva las referencias seleccionadas durante la confección de la nota. */
+  setComprobantesAsociados(comprobantes: ComprobanteAsociado[]): void {
+    this.facturaSource.next({ ...this.facturaSource.getValue(), comprobantesAsociados: comprobantes });
+  }
+
+  /** Conserva el período durante la confección; se limpia al reiniciar el comprobante. */
+  setPeriodoAsociado(desde: string, hasta: string): void {
+    this.facturaSource.next({ ...this.facturaSource.getValue(), periodoAsociado: { desde, hasta } });
   }
 
   resetFactura(): void {

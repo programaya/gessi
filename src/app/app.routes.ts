@@ -95,6 +95,8 @@ export const routes: Routes = [
         component: FacturaPageComponent,
         canActivate: [SesionGuard],
         children: [
+            { path: 'nota-credito', redirectTo: 'emitir/C', pathMatch: 'full' },
+            { path: 'nota-credito/productos', redirectTo: 'emitir/C', pathMatch: 'full' },
             { path: 'emitir/:tipo', component: ComprobanteEmiteComponent },
         ]
     },

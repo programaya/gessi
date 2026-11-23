@@ -8,8 +8,19 @@ export function Migracion() {
         4: (db: IDBDatabase, transaction: IDBTransaction) => {
             migrar3a4(db, transaction);
         },
+        6: (db: IDBDatabase, transaction: IDBTransaction) => {
+            migrarNumeroFactura(db, transaction);
+        },
 
     };
+}
+
+/** Conserva registros y consultas por número, permitiendo series fiscales distintas. */
+export function migrarNumeroFactura(db: IDBDatabase, transaction: IDBTransaction): void {
+    if (!db.objectStoreNames.contains('factura')) return;
+    const store = transaction.objectStore('factura');
+    if (store.indexNames.contains('numeroIndex')) store.deleteIndex('numeroIndex');
+    store.createIndex('numeroIndex', 'numero', { unique: false });
 }
 
 function migrar3a4(db: IDBDatabase, transaction: IDBTransaction): void {

@@ -8,7 +8,7 @@ import { onRequest } from "firebase-functions/v2/https";
 import { Request, Response } from "express";
 import { sendEmail } from "./mailer";
 
-export const enviarEmail = onRequest({ cors: true }, async (req: Request, res: Response) => {
+export const enviarEmail = onRequest({ cors: true, secrets: ["MAIL_USER", "MAIL_PASSWORD"] }, async (req: Request, res: Response) => {
 
   // Solo permitimos POST
   if (req.method !== "POST") {

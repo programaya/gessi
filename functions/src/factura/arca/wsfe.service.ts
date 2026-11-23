@@ -8,6 +8,7 @@ import { createClient } from "soap";
 import { FacturaElectronica, ArcaResponse } from "./modelos";
 import { ArcaError } from "./errores";
 import { TicketService } from "./ticket.Service";
+import { prepararComprobantesAsociados } from "./comprobantes-asociados";
 
 // import * as admin from 'firebase-admin'; // Asumiendo que ya estás usando admin SDK
 
@@ -126,7 +127,7 @@ export class WsfeService {
 
 
             // Campos opcionales (solo si tienen valor)
-            CbtesAsoc: factura.cbtesAsoc?.length ? factura.cbtesAsoc : [],
+            CbtesAsoc: prepararComprobantesAsociados(factura.cbtesAsoc),
             Tributos: factura.tributos?.length ? factura.tributos : [],
             Opcionales: factura.opcionales?.length ? factura.opcionales : [],
             Compradores: factura.compradores?.length ? factura.compradores : [],

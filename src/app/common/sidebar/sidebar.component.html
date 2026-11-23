@@ -51,13 +51,13 @@
                                     Emitir Facturas
                                 </a>
                             </li>
-                            <li *ngIf="!enProduccion" class="sidemenu-item">
+                            <li class="sidemenu-item">
                                 <a routerLink="/factura/emitir/C" routerLinkActive="active"
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     Nota de Crédito
                                 </a>
                             </li>
-                            <li *ngIf="!enProduccion" class="sidemenu-item">
+                            <li class="sidemenu-item">
                                 <a routerLink="/factura/emitir/D" routerLinkActive="active"
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link">
                                     Nota de Débito
@@ -155,7 +155,7 @@
                         </mat-expansion-panel-header>
                         <ul class="sidebar-sub-menu">
 
-                            <li class="sidemenu-item">
+                            <li *ngIf="!enProduccion" class="sidemenu-item">
                                 <a routerLink="/ctacte-cliente" routerLinkActive="active"
                                     [routerLinkActiveOptions]="{exact: true}" class="sidemenu-link link-destacado">
                                     Clientes

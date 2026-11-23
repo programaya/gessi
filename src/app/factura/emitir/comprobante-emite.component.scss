@@ -2,6 +2,9 @@
 // Estilos mínimos para el componente principal
 // Solo aplica al breadcrumb y contenedor
 
+.periodo-campos { display: flex; flex-wrap: wrap; gap: 16px; }
+.periodo-campos mat-form-field { flex: 1 1 200px; }
+
 :host {
 
   // Espaciado vertical (usado: mb-25)

@@ -34,11 +34,20 @@ export class FacturaService {
         return from(this._dbService.getByKey<Factura>('factura', id));
     }
 
-    // Nuevo método: Buscar factura por numero
+    /**
+     * Busca por número cuando identifica un único comprobante local.
+     * Al permitir numeraciones por tipo y punto de venta, escoger el primer
+     * resultado podría asociar o modificar un comprobante equivocado.
+     */
     getFacturaByNumero(numero: number): Observable<Factura | undefined> {
         return from(this._dbService.getAllByIndex<Factura>('factura', 'numeroIndex', IDBKeyRange.only(numero)))
             .pipe(
-                map(result => result && result.length > 0 ? result[0] : undefined)
+                map(result => {
+                    if (result.length > 1) {
+                        throw new Error('El número corresponde a varios comprobantes; indique el tipo y punto de venta.');
+                    }
+                    return result[0];
+                })
             );
     }
 

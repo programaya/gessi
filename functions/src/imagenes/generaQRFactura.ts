@@ -10,6 +10,7 @@ import { onRequest } from "firebase-functions/v2/https";
 import { Request, Response } from "express";
 import * as admin from "firebase-admin";
 import QRCode from "qrcode";
+import { fechaQrArca, urlQrArca } from "./qr-arca";
 
 // const db = admin.firestore();
 
@@ -29,7 +30,7 @@ interface ArcaQRData {
     tipoDocRec: number; // Tipo de documento del receptor
     nroDocRec: number; // Número de documento del receptor
     tipoCodAut: string; // Tipo de código de autorización (E=CAE, A=CAI)
-    codAut: string; // Código de autorización (CAE/CAI)
+    codAut: number; // Código de autorización (CAE/CAI)
 }
 
 /**
@@ -88,10 +89,11 @@ export const generaQRFactura = onRequest(
     }
 
     try {
+      if (!/^\d{14}$/.test(String(factura.cae))) throw new Error("CAE inválido para el QR.");
       // --- PASO 1: Construir datos del QR según normativa ARCA ---
       const qrData: ArcaQRData = {
         ver: 1,
-        fecha: factura.fecha, // AAAAMMDD
+        fecha: fechaQrArca(factura.fecha),
         cuit: factura.cuilEmisor,
         ptoVta: factura.puntoVenta,
         tipoCmp: factura.tipoComprobante,
@@ -102,12 +104,12 @@ export const generaQRFactura = onRequest(
         tipoDocRec: factura.tipoDocumentoReceptor,
         nroDocRec: factura.numeroDocumentoReceptor,
         tipoCodAut: "E", // E = CAE
-        codAut: factura.cae,
+        codAut: Number(factura.cae),
       };
 
 
       // --- PASO 2: Generar string JSON para el QR ---
-      const qrString = JSON.stringify(qrData);
+      const qrString = urlQrArca(qrData);
 
       // --- PASO 3: Generar imagen QR en base64 ---
       const qrBase64 = await QRCode.toDataURL(qrString, {

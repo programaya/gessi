@@ -1,5 +1,17 @@
-// app/DBase/Modelos/factura.model.ts
+/** Modelo de comprobantes y esquema de su almacén local IndexedDB. */
 import { SyncItem, EsquemaSyncVersion, EsquemaSyncPendiente, EsquemaSyncConflicto, EsquemaSyncBranch } from '@dbSync/sync.interface'
+
+/** Referencia fiscal conservada junto al comprobante que la utiliza. */
+export interface ComprobanteAsociado {
+  /** Identificador del comprobante en Gessi, si está disponible localmente. */
+  facturaId?: string;
+  docCod: number;
+  puntoVenta: number;
+  numero: number;
+  cuitEmisor?: string;
+  /** Fecha fiscal AAAAMMDD cuando corresponda informarla. */
+  fecha?: string;
+}
 
 // Modelo
 export interface Factura extends SyncItem {
@@ -12,6 +24,10 @@ export interface Factura extends SyncItem {
   docTipo: string         // Fac A, B, Nota de credito A B, etc.
   docCod: number          // Codigo documento ARCA
   observaciones: string   // Texto opcional
+  /** Opcional para conservar compatibilidad con comprobantes anteriores. */
+  comprobantesAsociados?: ComprobanteAsociado[];
+  /** Período local de la nota por productos, en fechas civiles AAAA-MM-DD. */
+  periodoAsociado?: { desde: string; hasta: string };
 
   // === Cliente ===
   cliente: {
@@ -107,7 +123,7 @@ export let facturaEsquema = {
     {
       name: 'numeroIndex',
       keypath: 'numero',
-      options: { unique: true }
+      options: { unique: false }
     },
     {
       name: 'nombreIndex',
