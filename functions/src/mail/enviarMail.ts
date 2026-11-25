@@ -9,7 +9,6 @@ import { Request, Response } from "express";
 import { sendEmail } from "./mailer";
 
 export const enviarEmail = onRequest({ cors: true, secrets: ["MAIL_USER", "MAIL_PASSWORD"] }, async (req: Request, res: Response) => {
-
   // Solo permitimos POST
   if (req.method !== "POST") {
     res.status(405).json({ error: "Método no permitido. Solo POST." });
@@ -74,7 +73,6 @@ export const enviarEmail = onRequest({ cors: true, secrets: ["MAIL_USER", "MAIL_
 
     res.status(200).json({ success: true }); // ✅ Sin `return`
   } catch (error: unknown) {
-
     // Validamos que sea un objeto Error antes de acceder a .message
     const message = error instanceof Error ? error.message : "Error desconocido";
 

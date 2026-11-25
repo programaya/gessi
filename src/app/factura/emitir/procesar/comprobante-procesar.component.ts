@@ -8,6 +8,7 @@ import { DipsUsuarioService } from '@serv/usuario/usuario.service';
 import { CustomizerSettingsService } from '@base/src/app/perfil/customizer-settings/customizer-settings.service';
 import { ComprobanteEstadoService } from '../../services/comprobante-estado.service';
 import { TIPOS_COMPROBANTE, TIPOS_CONCEPTO } from '@serv/arca/services/factura/factura.service';
+import { codigoComprobanteMonotributo, importesClaseC } from './clase-c';
 import { lastValueFrom, Subscription } from 'rxjs';
 
 import { CompItemsService, ItemComprobante } from '../../services/comprobante-items.service';
@@ -250,8 +251,14 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
       const { fchServDesde, fchServHasta, fchVtoPago } = this._fechasServicio();
 
       // 5. Construir objeto FacturaElectronica
+      const tipoComprobante = await this._tipoComprobante();
+      const esClaseC = [11, 12, 13].includes(tipoComprobante);
+      const importesC = esClaseC ? importesClaseC(impTotal) : null;
+      // La identidad guardada e impresa debe coincidir con la solicitada a ARCA.
+      const prefijo = ({ 11: 'FC', 12: 'DC', 13: 'CC' } as Record<number, string>)[tipoComprobante];
+      if (prefijo) this._comprobanteEstadoService.setTipoDocumento(prefijo, tipoComprobante);
       this.facturaARCA = {
-        tipoComprobante: await this._tipoComprobante(),
+        tipoComprobante,
         puntoVenta: this.puntoVenta,
         concepto: concepto,
         tipoDocumento: tipoDocumento,
@@ -261,13 +268,13 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         cbteFecha: fechaStr,
         impTotal: impTotal,
         impTotConc: impTotConc,
-        impNeto: impNeto,
+        impNeto: importesC?.impNeto ?? impNeto,
         impOpEx: impOpEx,
         impTrib: impTrib,
-        impIVA: impIVA,
+        impIVA: importesC?.impIVA ?? impIVA,
         monId: 'PES',  // Moneda local
         monCotiz: 1,    // Cotización de la moneda
-        iva: ivaAgrupado,
+        iva: importesC?.iva ?? ivaAgrupado,
         cbtesAsoc: this.comprobanteActual.comprobantesAsociados?.map((asociado: import('@dbTabla/factura.model').ComprobanteAsociado) => ({
           tipo: asociado.docCod,
           ptoVta: asociado.puntoVenta,
@@ -517,6 +524,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
     };
   }
 
+  /** Determina el tipo fiscal y evita enviar comprobantes incompatibles con el emisor. */
   private async _tipoComprobante(): Promise<number> {
 
     // Obtener datos de la factura actual
@@ -554,17 +562,7 @@ export class ComprobanteProcesarComponent implements OnInit, OnDestroy {
         }
       }
     } else if (this.cuentaDatos.fiscal.iva === 6) {  // Monotributista
-      // Para Monotributista siempre emite tipo B
-      switch (letra) {
-        case 'F':
-          return TIPOS_COMPROBANTE.FACTURA_B;
-        case 'C':
-          return TIPOS_COMPROBANTE.NOTA_CREDITO_B;
-        case 'D':
-          return TIPOS_COMPROBANTE.NOTA_DEBITO_B;
-        default:
-          return TIPOS_COMPROBANTE.FACTURA_B;
-      }
+      return codigoComprobanteMonotributo(letra);
     } else {
       throw new Error(`Tipo de responsable IVA ${this.cuentaDatos.fiscal.iva} no soportado`);
     }

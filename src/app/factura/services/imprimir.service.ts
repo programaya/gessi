@@ -94,6 +94,21 @@ export class ImprimirComprobanteService {
         filePDF = 'notadebitoB.pdf';
         break;
 
+      case 'FC':
+        jsonFile = 'pdf/factura/facturaC.json';
+        nombrePDF = 'Factura C';
+        filePDF = 'facturaC.pdf';
+        break;
+      case 'CC':
+        jsonFile = 'pdf/factura/notacreditoC.json';
+        nombrePDF = 'Nota de Crédito C';
+        filePDF = 'notacreditoC.pdf';
+        break;
+      case 'DC':
+        jsonFile = 'pdf/factura/notadebitoC.json';
+        nombrePDF = 'Nota de Débito C';
+        filePDF = 'notadebitoC.pdf';
+        break;
       case 'O':
         jsonFile = 'pdf/factura/orden.json';
         nombrePDF = 'Orden';

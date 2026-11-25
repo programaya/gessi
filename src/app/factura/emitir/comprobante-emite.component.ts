@@ -325,7 +325,7 @@ export class ComprobanteEmiteComponent implements OnInit, OnDestroy {
     if (nuevoTipo !== enServicio) {
 
       const comprobanteActual = this.#comprobanteEstado.getComprobanteActual();
-      const letraActual = comprobanteActual["docTipo"]?.charAt(1).toUpperCase() || 'F'; // Default a 'F' si no hay docTipo
+      const letraActual = this.#comprobanteEstado.cuentaDatos?.fiscal?.iva === 6 ? 'C' : comprobanteActual["docTipo"]?.charAt(1).toUpperCase() || 'B';
       const tipoLetra = nuevoTipo.charAt(0).toUpperCase() + letraActual
 
       const documento = getTipoComprobante(tipoLetra);

@@ -53,7 +53,6 @@ export const generaQRFactura = onRequest(
     timeoutSeconds: 60,
   },
   async (req: Request, res: Response) => {
-
     if (req.method !== "POST") {
       res.status(405).json({ error: "Método no permitido" });
       return;
@@ -149,7 +148,6 @@ export const generaQRFactura = onRequest(
           action: "read",
           expires: "03-01-2500",
         });
-
       }
 
       // --- PASO 5: Respuesta exitosa ---
@@ -164,7 +162,6 @@ export const generaQRFactura = onRequest(
       res.status(200).json(response);
       return;
     } catch (error) {
-
       res.status(500).json({
         success: false,
         error: "Error Generación QR",

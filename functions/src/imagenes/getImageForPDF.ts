@@ -15,7 +15,6 @@ if (!admin.apps.length) {
 const bucket = admin.storage().bucket();
 
 export const getImageForPDF = onRequest({ cors: true }, async (req: Request, res: Response) => {
-
   // Solo permitimos POST
   if (req.method !== "POST") {
     res.status(405).json({ error: "Método no permitido. Solo POST." });

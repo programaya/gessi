@@ -43,7 +43,6 @@ export class ConsultaPadronA13Service {
   }
 
   async consultar(solicitud: SolicitudConsultaPadronA13): Promise<RespuestaConsultaPadronA13> {
-
     try {
       // 1. Obtener el Token de Autorización (TA) del servicio WSAA ESPECÍFICO para Padrón A13
       const ta: TicketAcceso = await this.ticketPadronService.obtener(); // Llama al nuevo servicio
@@ -71,7 +70,6 @@ export class ConsultaPadronA13Service {
       const result = await new Promise<any>((resolve, reject) => {
         client.getPersona(params, (err: any, res: any) => {
           if (err) {
-
             // Manejar errores específicos de AFIP
             if (err.root && err.root.Envelope && err.root.Envelope.Body && err.root.Envelope.Body.Fault) {
               const fault = err.root.Envelope.Body.Fault;

@@ -550,7 +550,7 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
 
         this._comprobanteEstadoService.resetCliente();
 
-        const letra = 'B';  // Por defecto para consumidor final
+        const letra = this._letraComprobante({});
         const tipoComprobante = getTipoComprobante(this.comprobanteActual.docTipo[0] + letra);
 
         this._comprobanteEstadoService.setTipoDocumento(tipoComprobante!.letra, tipoComprobante!.cod);
@@ -571,11 +571,14 @@ export class ComprobanteFormaComponent implements OnInit, OnDestroy {
     // Ya se actualiza automáticamente a través del servicio
   }
 
+  /** La clase C depende del emisor monotributista, no de la condición del cliente. */
   private _letraComprobante(cliente: any): string {
     const ivaEmisor = this.cuentaDato.fiscal.iva;
     const ivaCliente = cliente.iva;
 
-    if (ivaEmisor === 1 && ivaCliente === 1) {
+    if (ivaEmisor === 6) {
+      return 'C';
+    } else if (ivaEmisor === 1 && ivaCliente === 1) {
       return 'A';
     } else {
       return 'B';

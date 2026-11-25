@@ -105,7 +105,8 @@ export class ComprobanteEstadoService implements OnDestroy {
 
     // Datos de cuenta
     this._usuarioService.cuenta$.subscribe((cuenta) => {
-      this.cuentaDatos = cuenta
+      this.cuentaDatos = cuenta;
+      if (this.facturaSource.getValue().estado !== 'emitida') this.aplicarClaseMonotributo();
     })
 
   }
@@ -162,10 +163,20 @@ export class ComprobanteEstadoService implements OnDestroy {
   resetFactura(): void {
     this._itemsService.resetItems();
     this.facturaSource.next(JSON.parse(JSON.stringify(this.facturaInicial)));
+    this.aplicarClaseMonotributo();
   }
 
   setTipo(value: string): void {
     this.tipoSubject.next(value);
+    this.aplicarClaseMonotributo();
+  }
+
+  /** Mantiene la identidad fiscal del borrador al cambiar de tipo o reiniciarlo. */
+  private aplicarClaseMonotributo(): void {
+    if (this.cuentaDatos?.fiscal?.iva !== 6) return;
+    const tipos: Record<string, [string, number]> = { F: ['FC', 11], C: ['CC', 13], D: ['DC', 12] };
+    const elegido = tipos[this.tipoSubject.getValue() || 'F'];
+    if (elegido) this.setTipoDocumento(elegido[0], elegido[1]);
   }
 
   setDatosGenerales(datos: {

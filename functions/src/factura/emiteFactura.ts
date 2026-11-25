@@ -66,7 +66,6 @@ export const emiteFactura = onRequest(
     // memory: '2GiB', // Ajustar según consumo
   },
   async (req: Request, res: Response) => {
-
     // Validar método HTTP
     if (req.method !== "POST") {
       res.status(405).json({ error: "Método no permitido" });
@@ -194,7 +193,6 @@ export const emiteFactura = onRequest(
       res.status(200).json(resultado_emision);
       return; // Terminamos acá en caso de éxito
     } catch (emisionError) {
-
       // Manejo de error post-emisión
       // El número YA FUE RESERVADO en Firestore. Si la emisión falla, hay un desfasaje temporal.
       // En esta estrategia, *aceptamos* que el número quedó "reservado" (y potencialmente "huérfano" si AFIP no lo reconoció).

@@ -2,6 +2,17 @@
 
 Actualizado: 01/11/2026
 
+## 25/11/2026 — Corrección del predeploy de Functions
+
+- Archivos: `functions/tsconfig.dev.json`, `functions/.eslintrc.js`, `functions/src/factura/arca/padron.service.ts`, `functions/src/factura/emiteFactura.ts`, `functions/src/imagenes/generaQRFactura.ts`, `functions/src/imagenes/getImageForPDF.ts`, `functions/src/mail/enviarMail.ts` y `functions/src/padron/consultaPadron.ts`.
+- Se quitan líneas en blanco que incumplían ESLint y se incorpora el análisis de las pruebas JavaScript CommonJS al proyecto de desarrollo, permitiendo `require` solo en esas pruebas. No se modifican contratos ni lógica de las funciones.
+
+## 25/11/2026 — Comprobantes de monotributistas
+
+- Decisión del usuario: cuando el emisor es monotributista, las facturas y las notas de crédito y débito locales son clase C, cualquiera sea la condición del receptor. Fuente: https://www.arca.gob.ar/monotributo/ayuda/facturacion.asp.
+- Archivos: `src/app/factura/emitir/procesar/comprobante-procesar.component.ts`, `clase-c.ts`, `clase-c.spec.ts`, `src/app/factura/emitir/forma/comprobante-forma.component.ts`, `src/app/factura/emitir/comprobante-emite.component.ts`, `src/app/factura/services/comprobante-estado.service.ts`, `src/app/factura/services/imprimir.service.ts`, `public/pdf/factura/facturaC.json`, `notacreditoC.json`, `notadebitoC.json` y este documento. Se usa código 11, 12 o 13, subtotal igual al total e IVA cero sin alícuotas en WSFE; el total comercial existente no cambia. La identidad fiscal y plantillas corresponden a clase C.
+- Pendientes: homologar la emisión y verificar visual y fiscalmente las plantillas; el formato de ticket C usa por ahora hoja completa. Persisten las limitaciones documentadas de notas en caja, saldo, stock y recuperación de resultados inciertos. Verificar en ARCA cualquier solicitud previa incierta antes de reintentar.
+
 ## 22/11/2026 — Resultado y vista previa de notas fiscales
 
 - Archivos: `src/app/factura/emitir/procesar/comprobante-procesar.component.ts`, `src/app/factura/services/imprimir.service.ts`, `public/pdf/factura/notacreditoA.json`, `notacreditoB.json`, `notadebitoA.json`, `notadebitoB.json` y este documento.

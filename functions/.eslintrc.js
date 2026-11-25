@@ -28,6 +28,10 @@ module.exports = {
     "@typescript-eslint",
     "import",
   ],
+  overrides: [{
+    files: ["test/**/*.js"],
+    rules: { "@typescript-eslint/no-var-requires": "off" },
+  }],
   rules: {
     "quotes": ["error", "double"],
     "import/no-unresolved": 0,

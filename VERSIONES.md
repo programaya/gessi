@@ -11,6 +11,7 @@
 
 ## Version
 
+- 19.08.00  25/11/26    comprobante C
 - 19.07.00  23/11/26    nota de credito y debito
 - 19.06.01  20/09/26    Tour de caja
 - 19.06.00  18/09/26    caja

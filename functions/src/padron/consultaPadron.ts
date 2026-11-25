@@ -14,7 +14,6 @@ import { ArcaError } from "../factura/arca/errores";
 
 export const obtieneDatosFiscales = onRequest({ cors: true },
   async (req: Request, res: Response) => {
-
     if (req.method !== "POST") {
       res.status(405).json({ error: "Método no permitido" });
       return;
@@ -81,7 +80,6 @@ export const obtieneDatosFiscales = onRequest({ cors: true },
         });
       }
     } catch (error) {
-
       // Manejar ArcaError de forma específica
       if (error instanceof ArcaError) {
         res.status(500).json({
