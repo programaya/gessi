@@ -1,0 +1,26 @@
+@if (!tipoImportacion) {
+        <section class="importacion" aria-labelledby="importacion-titulo">
+            <h3 id="importacion-titulo">Importar datos</h3>
+            <p>Seleccione la información que desea importar a Gessi.</p>
+            <div class="paneles">
+                <article class="panel">
+                    <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                    <h4>Productos</h4>
+                    <p>Artículos y precios</p>
+                    <button mat-stroked-button type="button" (click)="tipoImportacion = 'productos'">Importar
+                        CSV</button>
+                </article>
+                <article class="panel">
+                    <mat-icon aria-hidden="true">group</mat-icon>
+                    <h4>Clientes</h4>
+                    <p>Datos comerciales</p>
+                    <button mat-stroked-button type="button" (click)="tipoImportacion = 'clientes'">Importar
+                        CSV</button>
+                </article>
+            </div>
+        </section>
+} @else if (tipoImportacion === 'productos') {
+    <app-importar-productos (regresar)="tipoImportacion = null"></app-importar-productos>
+} @else {
+    <app-importar-clientes (regresar)="tipoImportacion = null"></app-importar-clientes>
+}

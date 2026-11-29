@@ -136,6 +136,10 @@
     }
 }
 
+:host ::ng-deep .numeric-header .mat-sort-header-container {
+    justify-content: flex-end;
+}
+
 ::ng-deep {
     .mat-mdc-card {
         &.daxa-card {

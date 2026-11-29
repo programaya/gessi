@@ -1,0 +1,49 @@
+.cover-image {
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--daxaColor);
+
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+.profile-content {
+    padding: 0 20px;
+}
+
+.nav-links {
+    margin-top: 35px;
+
+    li { margin: 0 13px; }
+    li:first-child { margin-left: 0; }
+    li:last-child { margin-right: 0; }
+
+    a {
+        color: var(--blackColor);
+        padding: 0 20px 14px;
+
+        &::before {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            content: '';
+            background: var(--daxaColor);
+        }
+    }
+}
+
+:host ::ng-deep .component-dark-theme .nav-links a { color: var(--whiteColor); }
+
+@media (max-width: 767px) {
+    .nav-links {
+        margin-top: 20px;
+        li { margin: 0 2px; }
+        a { padding: 0 12px 8px; }
+    }
+}

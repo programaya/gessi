@@ -2,6 +2,172 @@
 
 Actualizado: 01/11/2026
 
+## 29/11/2026 — Rechazo de SKU duplicados al avanzar
+
+- Archivos: `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.spec.ts` y este documento. Al pulsar Siguiente en Columnas se comprueba el CSV completo; si hay SKU repetidos se descarta el archivo, se vuelve al paso Archivo y se muestra un aviso modal. La comparación conserva el criterio previo: coincidencia exacta tras quitar espacios exteriores; los vacíos se revisan en la validación posterior.
+- Un error de lectura impide avanzar y permite corregir el archivo. No se modifican las reglas del paso 3 ni se implementa la importación. Pendiente revisión visual autenticada.
+
+## 28/11/2026 — SKU duplicados y tratamientos por tipo de alta
+
+- Decisiones del usuario: comprobar SKU duplicados una vez asignada la columna en el paso 2, mostrar un modal y no permitir continuar si existen; preparar la presentación diferenciada para productos nuevos y existentes, con opciones aún pendientes. En importes y cantidades se considerará decimal el último separador; un valor numérico inválido debe detener toda la importación.
+- Archivos: `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.scss` y este documento. Se comprueba el SKU del CSV completo al asignarlo, por coincidencia exacta tras quitar espacios exteriores; los vacíos no se consideran duplicados. Un error de lectura también impide avanzar. Los espacios de tratamientos son informativos, sin opciones funcionales.
+- La interpretación numérica, validación completa, tratamientos, importación y sincronización siguen sin implementar. El criterio de separadores todavía requiere precisar la validación de formatos con separadores de miles y signos antes de escribir. Pendiente revisión visual y funcional autenticada.
+
+## 28/11/2026 — Criterios adicionales para importar productos
+
+- Decisiones del usuario: en productos existentes, un campo asignado cuyo valor CSV esté vacío conserva el valor actual. Los SKU repetidos dentro del archivo deben provocar un aviso modal y el rechazo del archivo; el usuario solicita detectarlos en el paso 1. Los archivos pueden utilizar coma o punto decimal.
+- El usuario propone definir por separado en el paso 2 el tratamiento de cada campo para productos nuevos y existentes. Quedan pendientes las opciones concretas para cada campo y el comportamiento con filas numéricas inválidas.
+- La identificación del SKU en el paso 1 requiere una decisión, pues la correspondencia de columnas se hace actualmente en el paso 2. También falta resolver los números ambiguos con un solo separador, como `1.234`. Ninguna de estas reglas se ha implementado ni habilita todavía la escritura.
+
+## 28/11/2026 — Campos asignados al actualizar productos
+
+- Decisión del usuario: al importar un producto existente se actualizan solo los campos con una columna del CSV asignada; los campos sin asignar conservan sus valores. La regla todavía no se aplica porque la importación no está implementada.
+- Quedan por definir el tratamiento de valores vacíos en columnas asignadas, formato numérico, SKU repetidos, filas inválidas y efecto de importar stock y precio. Antes de escribir se requieren diseño y pruebas de concurrencia, sincronización y resultados.
+
+## 28/11/2026 — Vista preliminar del resultado de importación
+
+- Archivos: `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.scss` y este documento. Se incorpora el botón Procesar importación, un aviso destacado y una vista preliminar del paso 5 con cuatro paneles. Solo se cuenta como dato real la selección excluida en validación; el resto queda sin resultado porque no se procesan filas.
+- No se habilita la modificación de la base: faltan decisiones sobre actualización de existentes, campos vacíos, precios, duplicados y errores, además de diseño y pruebas de escritura y sincronización. El aviso y la vista indican explícitamente que son preliminares y no se ha importado. Pendiente revisión visual autenticada.
+
+## 28/11/2026 — Búsqueda en confirmación de productos
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.html`, `.spec.ts` y este documento. El paso 4 incorpora un buscador que filtra fila, SKU, nombre, precio y resultado antes de paginar; combina el indicador seleccionado e ignora mayúsculas y tildes. No modifica datos ni cambia los totales de los indicadores.
+- Pendiente revisión visual autenticada en escritorio y móvil.
+
+## 28/11/2026 — Acción de consulta en confirmación
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.html` y este documento. Se retira el icono de consulta de la tabla del paso 3; permanece disponible en el paso 4. No cambia la selección ni se implementa edición o importación.
+
+## 28/11/2026 — Confirmación de productos y tipo predeterminado
+
+- Decisión del usuario: para altas sin tipo especificado, el tipo previsto es `producto`. El asistente actual no asigna tipo desde el CSV; esta decisión todavía no crea productos ni modifica existentes.
+- Archivos: `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.html` y este documento. Se habilita el paso Confirmación para productos con la misma tabla y consulta, sin la columna No importar y excluyendo las filas marcadas en Validación. Anterior conserva esas exclusiones al regresar; volver desde Columnas inicia una nueva selección.
+- Ambos pasos vuelven a consultar el CSV y el catálogo al entrar. La confirmación es informativa y no garantiza que los datos no cambien antes de una futura importación. La escritura, la validación completa y el resultado permanecen pendientes. Revisar navegación y diseño en sesión autenticada y móvil.
+
+## 28/11/2026 — Consulta de filas de productos
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.html`, `.scss`, `.spec.ts` y este documento. Se retiran los tres paneles inferiores de decisiones y se agrega una acción para consultar cada fila en un diálogo organizado por secciones.
+- La consulta conserva el texto original del CSV y compara por separado los datos actuales cuando el SKU coincide. Es de solo lectura: no modifica filas ni productos, no determina valores predeterminados ni aplica reglas de importación. La edición, los flags y la comparación completa de opciones del formulario manual quedan pendientes de diseño; las reglas de importación siguen sin implementarse.
+- Pendiente verificar visualmente el diálogo y la tabla en móvil y escritorio con sesión autenticada.
+
+## 27/11/2026 — Productos existentes con filas para revisar
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.spec.ts` y este documento. El panel Productos existentes cuenta y filtra también las filas con SKU coincidente que muestran Revisar por una cantidad incorrecta de columnas; conserva el estado de revisión en el listado.
+- La coincidencia sigue siendo exacta por SKU y no se identifican como existentes las filas sin SKU. La validación completa y la importación siguen pendientes.
+
+## 27/11/2026 — Elección de filas para importar
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.html` y este documento. El panel Para importar cuenta y filtra todas las filas salvo las marcadas por el operario en No importar; inicialmente ninguna está marcada. La casilla ocupa el lugar de Observación.
+- La elección permanece solo durante esta vista y se pierde al salir del paso; la importación aún no existe y deberá respetar las exclusiones. Las filas con datos incompletos siguen identificadas como Revisar; seleccionar filas no equivale a validarlas.
+
+## 27/11/2026 — Selección múltiple en validación de productos
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.html` y este documento. Cada fila dispone de una casilla independiente; la selección se conserva al ordenar, filtrar y paginar dentro de la vista.
+- La selección es temporal y se pierde al salir del paso, que vuelve a analizar el archivo al entrar. Aún no ejecuta acciones ni define qué filas se importarán; esa conducta requiere definición posterior.
+
+## 27/11/2026 — Retiro de selección de filas
+
+- Por solicitud del usuario se revierte el último cambio de exclusión de filas y se recupera la vista anterior. La selección de filas queda pendiente de una nueva definición.
+
+## 27/11/2026 — Indicadores por columna requerida
+
+- Archivos: `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.scss` y este documento. Cuando un encabezado coincide con SKU o nombre, se muestra bajo ese encabezado el aviso rojo del campo requerido mientras no esté asignado; al asignarlo, el aviso desaparece y el título conserva su color.
+- Los encabezados de otros proveedores pueden tener nombres diferentes: no se supone una correspondencia automáticamente ni se identifica una fila para el aviso hasta conocer su destino. Las condiciones para avanzar no cambian.
+
+## 27/11/2026 — Orden y paginación de la validación de productos
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/` y este documento. Las columnas se ordenan antes de paginar; los filtros reinician la página y el paginador permite elegir el tamaño. Se retira el aviso superior a pedido del usuario.
+- El precio importado se ordena como texto natural, pues todavía no está definido cómo interpretar sus separadores decimales; no se altera el valor original. Pendiente revisión visual en escritorio y móvil.
+
+## 27/11/2026 — Comparación informativa de SKU en CSV de productos
+
+- Archivos: `src/app/herramientas/importacion/csv.service.ts`, `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.html`, `src/app/herramientas/importacion/productos/validacion/` y este documento. El paso 3 lee las filas del archivo seleccionado y consulta el catálogo local; clasifica cada fila con SKU por coincidencia exacta, después de quitar espacios en los extremos del SKU importado. Las filas con SKU vacío o cantidad incorrecta de columnas quedan para revisar.
+- Los paneles muestran y filtran filas, no productos únicos; los SKU repetidos se cuentan por fila, sin resolver duplicados. Una falla de lectura o de IndexedDB impide mostrar resultados. El análisis se repite al regresar al paso 3 y no escribe datos. Las reglas de importación y validación completa siguen pendientes; requiere revisión visual autenticada.
+
+## 27/11/2026 — Correspondencia obligatoria de productos
+
+- Archivos: `src/app/herramientas/importacion/productos/importar-productos.component.ts`, `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.html` y este documento. Para avanzar desde el paso 2 se exige asignar SKU y nombre; ambos se señalan mientras faltan. Precio de venta deja de ser obligatorio en esta etapa.
+- Esta decisión no define el valor de un precio omitido ni las reglas para crear o modificar productos; la validación de filas y la importación permanecen pendientes.
+
+## 27/11/2026 — Vista propuesta para validación de productos
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/`, `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html` y este documento. Se presenta una maqueta responsive inspirada en la referencia, con resumen, detalle y áreas de decisión; el botón Anterior permite volver a la correspondencia.
+- Los indicadores no muestran resultados inventados y los filtros están deshabilitados: el análisis de filas, las reglas de decisión y la importación siguen pendientes. La vista de clientes conserva su estado anterior. Pendiente revisión visual autenticada en escritorio y móvil.
+
+## 27/11/2026 — Separación de herramientas e importaciones
+
+- Archivos: `src/app/herramientas/herramientas.component.*`, `src/app/herramientas/importacion/` y este documento. Herramientas contiene Importación; esta coordina los componentes de productos y clientes, que utilizan un asistente CSV compartido y definen sus propios campos. `csv.service.ts` lee encabezados UTF-8 y respeta el separador elegido.
+- Se mantiene la correspondencia existente y no se implementan procesamiento de filas ni escritura. Los campos obligatorios de clientes y las reglas de validación e importación siguen pendientes. Revisar visual y funcionalmente con sesión autenticada en escritorio y móvil.
+
+## 27/11/2026 — Retiro de propuesta de validación
+
+- Por solicitud del usuario se revierte la propuesta del paso 3 y el cambio que permitía avanzar asignando solo SKU; se recupera la condición anterior y queda pendiente redefinir la validación.
+
+## 27/11/2026 — Campos y valores previstos para importar productos
+
+- Archivos: `src/app/herramientas/herramientas.component.ts`, `.html`, `.scss` y este documento. La correspondencia exige asignar SKU, nombre y precio público para avanzar; los señala con un asterisco en el selector y muestra `* Código (SKU)` mientras falta asignarlo. Los campos obligatorios para clientes siguen pendientes de definición.
+- Para futuras altas, cuando no se suministren, el usuario establece: estado activo, moneda pesos, cambio de precio con compra y gestión de stock habilitados, existencia negativa deshabilitada e IVA 21 %. Otros datos no especificados se plantean en cero; queda por precisar cuáles corresponde inicializar así sin afectar campos no numéricos o restricciones del modelo.
+- Los valores predeterminados aplican a altas, no a modificaciones. Su aplicación, la representación y validación de los datos suministrados, y la importación permanecen pendientes; el modelo guarda estas opciones como flags y el IVA 21 % con código 5. No se escriben productos en esta etapa.
+
+## 27/11/2026 — Estado visual del botón Siguiente
+
+- Archivos: `src/app/herramientas/herramientas.component.html`, `.scss` y este documento. El botón Siguiente del asistente distingue su estado habilitado con fondo violeta y texto blanco, y el deshabilitado con tonos grises; las acciones se adaptan al ancho disponible.
+- Se conserva la condición existente: se habilita después de leer las columnas. Pendiente revisión visual autenticada en escritorio y móvil.
+
+## 26/11/2026 — Criterios planteados para importar productos
+
+- El usuario plantea distinguir productos nuevos y existentes por código: el asistente deberá contemplar la incorporación cuando no exista y la modificación cuando exista.
+- En modificaciones deben contemplarse opciones como conservar la existencia y actualizar el precio de compra recalculando el precio de venta. Quedan por definir el alcance, los valores iniciales de esas opciones y la fórmula aplicable; no implica que ya estén implementadas.
+- El formulario actual calcula el precio público a partir de `costoTotal` y `margenPublico`; queda pendiente precisar cómo se obtiene el costo total desde el costo importado y qué margen corresponde usar, además de las reglas para clientes, campos vacíos, validación, concurrencia y sincronización.
+
+## 26/11/2026 — Correspondencia de columnas CSV
+
+- Archivos: `src/app/herramientas/herramientas.component.ts`, `.html`, `.scss` y este documento. El asistente usa el stepper de Angular Material con estilos Daxa; lee localmente el encabezado UTF-8 con separador elegido y permite vincular columnas a campos existentes de productos o clientes sin asignaciones duplicadas.
+- La correspondencia permanece en memoria y no importa ni modifica datos. Validación, confirmación, resultado, reglas para coincidencias y campos vacíos, y escritura sincronizada quedan pendientes de definición. Requiere revisión visual autenticada en escritorio y móvil.
+
+## 26/11/2026 — Primera etapa de importación CSV
+
+- Archivos: `src/app/herramientas/herramientas.component.ts`, `.html`, `.scss` y este documento. Productos y Clientes abren el asistente con las cinco etapas de referencia y permiten seleccionar o arrastrar un único archivo `.csv`; la selección se mantiene solo en memoria y puede descartarse al volver.
+- La extensión no valida el contenido. Columnas, validación, confirmación, resultado y plantilla están pendientes de definición; no se lee ni se importa el archivo, ni se modifican datos. Pendiente revisión visual y funcional autenticada en escritorio y móvil.
+
+## 26/11/2026 — Opciones de importación
+
+- Archivos: `src/app/herramientas/herramientas.component.html` y este documento. Por solicitud del usuario se retiran los paneles de Proveedores y Categorías; permanecen Productos y Clientes.
+- La pantalla que abrirán sus botones está pendiente de los detalles del usuario. Las importaciones siguen deshabilitadas.
+
+## 26/11/2026 — Ubicación de pestañas de Herramientas
+
+- Archivos: `src/app/herramientas/herramientas.component.ts`, `.html`, `.scss` y este documento. La navegación se ubica en la franja del encabezado, con el estilo de Administración, y el contenido queda en una tarjeta independiente. Se conserva Importación como única sección y sus acciones pendientes.
+- Pendiente revisión visual autenticada en escritorio y móvil.
+
+## 26/11/2026 — Pestaña de importación en Herramientas
+
+- Archivos: `src/app/herramientas/herramientas.component.ts`, `.html`, `.scss` y este documento. Se incorpora la primera pestaña, Importación, con paneles para productos, clientes, proveedores y categorías, adaptados a móvil.
+- Los botones permanecen deshabilitados: todavía no existe un proceso de importación ni se han definido los contratos y validaciones necesarios para escribir datos. No se muestra un historial ficticio. Pendiente diseñar e implementar cada importación y verificar visualmente la pantalla autenticada.
+
+## 26/11/2026 — Pantalla de Herramientas
+
+- La entrada del menú se ubica entre Usuarios y Tema y abre `/herramientas`, con diseño Daxa inspirado en Administración y contenido inicial sin funciones de importación.
+- El menú y la nueva ruta se restringen a administradores: el guard consulta `tipoAdmin` en el documento de usuario de la sesión y deniega el acceso si no puede comprobarlo. La autorización efectiva de datos depende también de las reglas del servidor.
+- Archivos: `src/app/common/header/header.component.html`, `src/app/app.routes.ts`, `src/app/herramientas/` y este documento. Pendiente diseñar e implementar las herramientas y verificar visualmente la pantalla y el acceso con distintos usuarios.
+
+## 26/11/2026 — Retiro de la vista previa de CSV
+
+- Por decisión del usuario se retira el análisis de CSV del listado de productos y sus componentes; la nueva herramienta de importación queda pendiente de diseño e implementación.
+- Archivos: `src/app/stock/productos-list/productos-list.component.ts` y `.html`, `src/app/common/header/header.component.html` y este documento; se eliminan los archivos de `src/app/stock/importar-csv/`.
+- El menú del encabezado muestra «Herramientas» solo a administradores, antes de cerrar sesión, como opción aún sin acción ni ruta. La entrada histórica siguiente describe la versión retirada y no implica que continúe disponible.
+
+## 25/11/2026 — Vista previa de CSV de artículos
+
+- Decisión del usuario: los CSV pueden provenir de distintos proveedores o programas; SKU de Gessi es la clave principal de búsqueda, con código de barras como alternativa.
+- Archivos: `src/app/stock/importar-csv/`, `src/app/stock/productos-list/productos-list.component.ts`, `.html` y este documento. Se incorpora un análisis local UTF-8 con mapeo de SKU, barras y nombre, búsqueda exacta y aviso de duplicados y conflictos. No crea ni modifica artículos.
+- Pendientes: decidir identidad entre fuentes y cambios de SKU, tratamiento de campos vacíos, precios, impuestos, stock y proveedor; diseñar validaciones, confirmación, concurrencia, sincronización y recuperación antes de implementar escritura. La coincidencia por barras es una sugerencia para revisión.
+
+## 25/11/2026 — Ordenamiento del listado de arqueos
+
+- Archivos: `src/app/caja/listado/arqueos-list/arqueos-list.component.ts`, `.html`, `.scss` y este documento. Apertura, cierre, ventas y gastos se ordenan con Angular Material antes de paginar; el orden inicial sigue siendo apertura descendente. Los importes se comparan por los mismos totales mostrados y las fechas por su valor temporal.
+- Se conserva la consulta de cajas cerradas y el desplazamiento responsive existente. Pendiente revisión visual autenticada en móvil y escritorio.
+
 ## 25/11/2026 — Corrección del predeploy de Functions
 
 - Archivos: `functions/tsconfig.dev.json`, `functions/.eslintrc.js`, `functions/src/factura/arca/padron.service.ts`, `functions/src/factura/emiteFactura.ts`, `functions/src/imagenes/generaQRFactura.ts`, `functions/src/imagenes/getImageForPDF.ts`, `functions/src/mail/enviarMail.ts` y `functions/src/padron/consultaPadron.ts`.
@@ -1176,3 +1342,36 @@ El flujo existente continúa utilizando sus tablas actuales.
 - Archivo: `src/app/common/sidebar/sidebar.component.html`.
 - La opción Cta. Cte. utiliza el símbolo Material `account_balance_wallet` para representar la cuenta con saldo, en lugar del carrito de compras. Se conservan clases, rutas y comportamiento responsive.
 - Verificación: cambio localizado del nombre del icono y `git diff --check` sin errores. Sin nueva compilación por tratarse de texto de una ligadura de icono; comprobación visual pendiente.
+# 29/11/2026 — Búsqueda en confirmación de productos
+
+- Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, su prueba y este documento. La búsqueda del paso 4 incluye los valores originales de todas las columnas del CSV, además de los datos visibles de la fila; conserva los filtros, el orden y la paginación. No modifica datos ni implementa la importación.
+
+## 29/11/2026 — Retiro del buscador de confirmación
+
+- A pedido del usuario se retira el buscador del paso 4 y su lógica, estilos y prueba específica. Se mantienen los filtros por indicador, el orden y la paginación. Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.html`, `.scss`, `.spec.ts` y este documento.
+
+## 29/11/2026 — Modalidad de importación de productos
+
+- Se incorporan en el paso 4 paneles para seleccionar todos, solo nuevos o solo existentes; la selección permanece en memoria. Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.html`, `.scss`, `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html` y este documento.
+- La selección todavía no ejecuta ni filtra una importación: siguen pendientes las reglas numéricas, de precio y stock, la escritura segura y el resultado real comparativo del paso 5. En existentes, los campos no asignados y las celdas vacías conservan el valor anterior según las decisiones registradas.
+
+## 29/11/2026 — Procesamiento de importación de productos
+
+- Decisiones del usuario: en existentes solo se reemplazan los campos asignados con datos, sin recalcular precio, costo ni stock; los vacíos conservan el valor anterior. El último punto o coma es decimal, incluso con tres cifras posteriores.
+- Archivos: `src/app/herramientas/importacion/productos/importacion-productos.service.ts`, `.spec.ts`, `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.scss`, `.spec.ts`, `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.html` y este documento.
+- El asistente confirma la modalidad, valida el archivo completo incluido y guarda el lote en una transacción IndexedDB; una fila inválida cancela el lote. Se relee el catálogo en la transacción, se respetan las exclusiones, se rechazan SKU ausentes o duplicados y códigos de barras duplicados, y se marcan los productos para sincronizar. Los grupos previos al separador decimal deben contener tres dígitos. Las altas usan el modelo existente, tipo producto, gestión de stock y actualización de precio habilitadas, y sus valores predeterminados.
+- El paso 5 compara los campos admitidos antes y después de la escritura local. La selección y el resultado permanecen en memoria; una recarga pierde el informe. La sincronización remota sigue el protocolo existente y sus conflictos no quedan resueltos por esta importación. Pendiente verificación funcional autenticada con datos de prueba y sincronización.
+
+## 29/11/2026 — Confirmación desde los paneles de importación
+
+- A pedido del usuario cada panel del paso 4 abre una confirmación específica para importar todos, solo nuevos o solo existentes; al aceptar se ejecuta esa modalidad. Se elimina el botón separado «Procesar importación». Los paneles se deshabilitan durante la carga, el procesamiento y después de completar la importación.
+- Archivos: `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.ts`, `.html`, `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.spec.ts` y este documento. Se conserva el resultado actual del paso 5 hasta recibir su nueva definición. Pendiente verificación visual y funcional autenticada.
+
+## 29/11/2026 — Reversión del resumen de importación
+
+- A pedido del usuario se revierte la última modificación de los cuatro paneles del paso 5, después de informar un problema en el paso 4. Se restaura el resultado comparativo y el contrato anterior del servicio. Archivos: `src/app/herramientas/importacion/productos/importacion-productos.service.ts`, `.spec.ts`, `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.spec.ts` y este documento. La causa del problema informado no se ha confirmado.
+
+## 29/11/2026 — Comprobación del listado de confirmación
+
+- El código existente mantiene en el paso 4 el listado de filas incluidas y la consulta mediante lápiz, con valores CSV y valores actuales. Se agrega una prueba de renderizado y apertura real del diálogo en `src/app/herramientas/importacion/productos/validacion/validacion-productos.component.spec.ts`. La prueba confirma que no se muestran las filas excluidas ni casillas de exclusión en confirmación.
+- La prueba aislada pasa en Chrome Headless. Sigue pendiente identificar por qué el usuario no ve el comportamiento esperado en su pantalla; no se afirma que el problema esté resuelto sin reproducirlo.

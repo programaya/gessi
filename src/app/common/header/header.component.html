@@ -95,6 +95,13 @@
                                 Usuarios
                                 <a routerLink="/usuarios" class="link-btn d-block position-absolute"></a>
                             </li>
+                            <li *ngIf="esAdministrador" class="position-relative transition fw-medium">
+                                <i class="material-symbols-outlined">
+                                    build
+                                </i>
+                                Herramientas
+                                <a routerLink="/herramientas" class="link-btn d-block position-absolute" aria-label="Herramientas"></a>
+                            </li>
                             <mat-divider *ngIf="esAdministrador"></mat-divider>
                             <li class="position-relative transition fw-medium">
                                 <i class="material-symbols-outlined">

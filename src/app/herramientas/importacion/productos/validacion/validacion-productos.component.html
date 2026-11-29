@@ -1,0 +1,58 @@
+<section class="validacion" aria-labelledby="validacion-titulo">
+    <div class="encabezado">
+        <span class="icono-principal"><mat-icon aria-hidden="true">fact_check</mat-icon></span>
+        <div><h4 id="validacion-titulo">{{ confirmacion ? 'Confirmación de productos' : 'Validación de productos' }}</h4>
+            <p>{{ confirmacion ? 'Revisá las filas incluidas antes de importar.' : 'Revisá el contenido del archivo antes de importar.' }}</p></div>
+    </div>
+    @if (cargando) { <p role="status">Analizando archivo y consultando productos…</p> }
+    @if (error) { <p class="error" role="alert">{{ error }}</p> }
+    <div class="resumen" aria-label="Resumen de validación">
+        <button type="button" class="indicador archivo" [disabled]="cargando || !!error" [class.seleccionado]="filtro === 'todos'" [attr.aria-pressed]="filtro === 'todos'" (click)="seleccionarFiltro('todos')"><mat-icon aria-hidden="true">description</mat-icon><span><span class="titulo-indicador">Filas del archivo</span><strong>{{ cargando || error ? '—' : filas.length }}</strong></span></button>
+        <button type="button" class="indicador nuevos" [disabled]="cargando || !!error" [class.seleccionado]="filtro === 'nuevo'" [attr.aria-pressed]="filtro === 'nuevo'" (click)="seleccionarFiltro('nuevo')"><mat-icon aria-hidden="true">add_circle_outline</mat-icon><span><span class="titulo-indicador">Productos nuevos</span><strong>{{ cargando || error ? '—' : contar('nuevo') }}</strong></span></button>
+        <button type="button" class="indicador existentes" [disabled]="cargando || !!error" [class.seleccionado]="filtro === 'existente'" [attr.aria-pressed]="filtro === 'existente'" (click)="seleccionarFiltro('existente')"><mat-icon aria-hidden="true">layers</mat-icon><span><span class="titulo-indicador">Productos existentes</span><strong>{{ cargando || error ? '—' : contar('existente') }}</strong></span></button>
+        <button type="button" class="indicador revisar" [disabled]="cargando || !!error" [class.seleccionado]="filtro === 'paraImportar'" [attr.aria-pressed]="filtro === 'paraImportar'" (click)="seleccionarFiltro('paraImportar')"><mat-icon aria-hidden="true">inventory_2</mat-icon><span><span class="titulo-indicador">Para importar</span><strong>{{ cargando || error ? '—' : confirmacion ? filas.length : filas.length - filasSeleccionadas.size }}</strong></span></button>
+    </div>
+    <section class="detalle" aria-labelledby="detalle-titulo">
+        <div class="detalle-cabecera"><h5 id="detalle-titulo"><mat-icon aria-hidden="true">format_list_bulleted</mat-icon> Detalle de filas</h5></div>
+        <div class="tabla-contenedor"><table matSort matSortActive="linea" matSortDirection="asc" (matSortChange)="cambiarOrden($event)"><thead><tr><th scope="col" mat-sort-header="linea">Fila</th><th scope="col" mat-sort-header="sku">SKU</th><th scope="col" mat-sort-header="nombre">Nombre</th><th scope="col" mat-sort-header="precio">Precio público</th><th scope="col" mat-sort-header="estado">Resultado</th>@if (!confirmacion) { <th scope="col">No importar</th> }@if (confirmacion) { <th scope="col">Ver</th> }</tr></thead>
+            <tbody>
+                @for (fila of filasVisibles; track $index) {
+                <tr><td>{{ fila.linea }}</td><td>{{ fila.sku || '—' }}</td><td>{{ fila.nombre || '—' }}</td><td>{{ fila.precio || '—' }}</td><td>{{ fila.estado === 'nuevo' ? 'Nuevo' : fila.estado === 'existente' ? 'Existente' : 'Revisar' }}</td>@if (!confirmacion) { <td><input #selector type="checkbox" [checked]="filasSeleccionadas.has(fila.linea)" (change)="seleccionarFila(fila.linea, selector.checked)" [attr.aria-label]="'No importar fila ' + fila.linea"></td> }@if (confirmacion) { <td><button mat-icon-button type="button" (click)="revisarFila(fila)" [attr.aria-label]="'Ver datos de la fila ' + fila.linea"><mat-icon>edit</mat-icon></button></td> }</tr>
+                } @empty {
+                <tr><td colspan="6">{{ cargando ? 'Analizando…' : error ? 'No hay resultados disponibles.' : 'No hay filas para mostrar.' }}</td></tr>
+                }
+            </tbody></table></div>
+        <mat-paginator [length]="filasFiltradas.length" [pageIndex]="pagina" [pageSize]="tamanioPagina" [pageSizeOptions]="[5, 10, 25, 50, 100]" [disabled]="cargando || !!error" (page)="cambiarPagina($event)" showFirstLastButtons aria-label="Paginación del detalle de productos"></mat-paginator>
+    </section>
+    @if (confirmacion) {
+    <section class="decision" aria-labelledby="modalidad-titulo">
+        <h5 id="modalidad-titulo">Importar productos</h5>
+        <p>Elegí qué productos importar; se solicitará confirmación antes de guardar.</p>
+        <div class="modalidades">
+            <button type="button" class="indicador archivo" [disabled]="cargando || !!error || importacionDeshabilitada" (click)="importar.emit('todos')"><mat-icon aria-hidden="true">inventory_2</mat-icon><span>Importar todos</span></button>
+            <button type="button" class="indicador nuevos" [disabled]="cargando || !!error || importacionDeshabilitada" (click)="importar.emit('nuevos')"><mat-icon aria-hidden="true">add_circle_outline</mat-icon><span>Importar solo nuevos</span></button>
+            <button type="button" class="indicador existentes" [disabled]="cargando || !!error || importacionDeshabilitada" (click)="importar.emit('existentes')"><mat-icon aria-hidden="true">layers</mat-icon><span>Importar solo existentes</span></button>
+        </div>
+    </section>
+    }
+</section>
+
+<ng-template #revision>
+    <h2 mat-dialog-title>Revisar fila {{ filaRevision?.linea }}</h2>
+    <mat-dialog-content>
+        <p>Valores originales del CSV. {{ filaRevision?.skuExistente ? 'Se muestran también los datos actuales del producto.' : 'Producto sin coincidencia en el catálogo.' }}</p>
+        @if (filaRevision?.observacion) { <p class="error">{{ filaRevision?.observacion }}</p> }
+        <p>Para las filas nuevas, el tipo previsto es Producto. Esta vista es solo de consulta.</p>
+        @for (seccion of secciones; track seccion.nombre) {
+        <section class="revision-seccion">
+            <h3>{{ seccion.nombre }}</h3>
+            <div class="tabla-contenedor"><table><thead><tr><th>Campo</th><th>CSV</th><th>{{ filaRevision?.skuExistente ? 'Producto actual' : 'Valor previsto' }}</th></tr></thead>
+                <tbody>@for (campo of seccion.campos; track campo) {
+                    <tr><td>{{ nombres[campo] }}</td><td>{{ valorCsv(campo) || 'Vacío' }}</td><td>{{ valorActual(campo) }}</td></tr>
+                }</tbody>
+            </table></div>
+        </section>
+        }
+    </mat-dialog-content>
+    <mat-dialog-actions align="end"><button mat-button mat-dialog-close type="button">Cerrar</button></mat-dialog-actions>
+</ng-template>

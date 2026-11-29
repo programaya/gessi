@@ -1,3 +1,4 @@
+/** Presenta y ordena los arqueos cerrados sin modificar los datos persistidos. */
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, ViewChild, OnInit, AfterViewInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -49,6 +50,19 @@ export class ArqueosListComponent implements OnInit, AfterViewInit {
     ) { }
 
     ngOnInit(): void {
+        // Las columnas calculadas deben ordenarse por el mismo importe que se muestra.
+        this.dataSource.sortingDataAccessor = (caja, columna) => {
+            switch (columna) {
+                case 'fechaApertura':
+                case 'fechaCierre': {
+                    const fecha = caja[columna] ? new Date(caja[columna]).getTime() : 0;
+                    return Number.isFinite(fecha) ? fecha : 0;
+                }
+                case 'totales': return this.calcularTotalTotales(caja.totales);
+                case 'gastos': return this.calcularTotalGastos(caja.gastos);
+                default: return '';
+            }
+        };
         this.#dbService.getAll<Caja>('caja').subscribe(
             (cajas) => {
                 // 1. Filtramos únicamente las cajas cerradas
@@ -64,15 +78,6 @@ export class ArqueosListComponent implements OnInit, AfterViewInit {
                 // 3. Asignamos el array filtrado y ordenado a la tabla
                 this.dataSource.data = cajasCerradas;
 
-                // 4. Vinculamos paginación y ordenamiento
-                this.dataSource.paginator = this.paginator;
-                this.dataSource.sort = this.sort;
-
-                // 5. Sincronizamos el estado visual del MatSort con el ordenamiento aplicado
-                if (this.sort) {
-                    this.sort.active = 'fechaApertura';
-                    this.sort.direction = 'desc';
-                }
             }
         );
     }

@@ -1,9 +1,11 @@
-/** Rutas de Gessi: conserva módulos existentes y añade la gestión de Cta. Cte. con sesión requerida. */
+/** Rutas de Gessi y controles de acceso a las pantallas de la aplicación. */
 import { Routes } from '@angular/router';
 
 // Guards
 import { SesionGuard } from '@sesion/guard/sesion.guard';
 import { PerfilCredencialGuard } from '@serv/guard/perfil-credencial.guard';
+import { AdministradorGuard } from './herramientas/administrador.guard';
+import { HerramientasComponent } from './herramientas/herramientas.component';
 
 //Comun
 import { NotFoundComponent } from '@comun/not-found/not-found.component';
@@ -65,6 +67,7 @@ export const routes: Routes = [
     { path: '', component: StarterComponent, canActivate: [SesionGuard] },
     { path: 'coming-soon', component: ComingSoonPageComponent },
     { path: 'tema', component: CustomizerSettingsComponent, canActivate: [SesionGuard] },
+    { path: 'herramientas', component: HerramientasComponent, canActivate: [SesionGuard, AdministradorGuard] },
     { path: 'invitacion/:idCuenta/:token', component: ConfirmaInvitacionComponent },  // Invitado
     //    {path: 'invitacion', component: ConfirmaInvitacionComponent},  // Invitado
 

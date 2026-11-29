@@ -1,0 +1,125 @@
+        <section class="asistente" aria-labelledby="asistente-titulo">
+            <button mat-button type="button" (click)="volver()"><mat-icon>arrow_back</mat-icon> Volver</button>
+            <h3 id="asistente-titulo">Importar {{ tipoImportacion }}</h3>
+            <mat-stepper linear class="asistente-stepper" #stepper (selectionChange)="cambiarPaso($event)">
+                <mat-step label="Archivo" [completed]="columnas.length > 0">
+                    <div class="zona-archivo" [class.arrastrando]="arrastrando" (dragover)="alArrastrar($event)"
+                        (dragleave)="arrastrando = false" (drop)="alSoltar($event)">
+                        <mat-icon aria-hidden="true">upload_file</mat-icon>
+                        <h4>Arrastre aquí su archivo CSV</h4>
+                        <p>O seleccione un archivo de su computadora</p>
+                        <input #selectorArchivo type="file" accept=".csv,text/csv" hidden
+                            (change)="seleccionarArchivo($event)">
+                        <button mat-flat-button type="button" (click)="selectorArchivo.click()">Seleccionar
+                            archivo</button>
+                    </div>
+                    @if (archivo) {
+                    <p class="estado-archivo" role="status">Archivo seleccionado: {{ archivo.name }}</p>
+                    <mat-form-field appearance="outline" class="separador">
+                        <mat-label>Separador de columnas</mat-label>
+                        <mat-select [(ngModel)]="separador" [disabled]="leyendo" (selectionChange)="columnas = []; reiniciarVerificacionSku()">
+                            <mat-option value=";">Punto y coma (;)</mat-option>
+                            <mat-option value=",">Coma (,)</mat-option>
+                            <mat-option value="&#9;">Tabulación</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                    <p>La primera fila debe contener los nombres de las columnas. Use un archivo UTF-8.</p>
+                    <div class="acciones-archivo">
+                        <button mat-flat-button type="button" [disabled]="leyendo" (click)="leerColumnas()">{{ leyendo ?
+                            'Leyendo…' : 'Leer columnas' }}</button>
+                        <button mat-flat-button class="boton-siguiente" type="button" [disabled]="!columnas.length"
+                            matStepperNext>Siguiente</button>
+                    </div>
+                    }
+                    @if (errorArchivo) { <p class="error-archivo" role="alert">{{ errorArchivo }}</p> }
+                </mat-step>
+                <mat-step label="Columnas" [completed]="correspondenciaCompleta && (tipoImportacion !== 'productos' || skuValido)">
+                    <h4>Correspondencia de campos</h4>
+                    <p>Seleccione el campo de Gessi para cada columna o indique que desea ignorarla.</p>
+                    <div class="correspondencias">
+                        @for (columna of columnas; track $index; let i = $index) {
+                        <div class="correspondencia">
+                            <div>
+                                <span [id]="'columna-' + i">{{ columna.nombre }}</span>
+                                @if (campoRequeridoFaltante(columna); as campoFaltante) {
+                                <div class="campo-requerido" role="status">* {{ campoFaltante === 'sku' ? 'SKU' : columna.nombre }} requerido</div>
+                                }
+                            </div>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Campo en Gessi</mat-label>
+                                <mat-select [(ngModel)]="columna.campo" (ngModelChange)="reiniciarVerificacionSku()" [attr.aria-labelledby]="'columna-' + i">
+                                    <mat-option value="">No importar</mat-option>
+                                    @for (campo of campos;
+                                    track campo.valor) {
+                                    <mat-option [value]="campo.valor" [disabled]="campoOcupado(campo.valor, i)">{{
+                                        campo.nombre }}{{ requeridos.includes(campo.valor) ? ' *' : '' }}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                        }
+                    </div>
+                    @if (tipoImportacion === 'productos') {
+                    <div class="tratamientos" aria-label="Tratamiento de productos">
+                        <section><h5>Productos nuevos</h5><p>Se aplican los valores asignados y los valores iniciales del producto.</p></section>
+                        <section><h5>Productos existentes</h5><p>Solo se reemplazan los campos asignados con datos; los demás conservan su valor.</p></section>
+                    </div>
+                    @if (verificandoSku) { <p role="status">Comprobando SKU del archivo…</p> }
+                    @if (errorSku) { <p class="error-archivo" role="alert">{{ errorSku }}</p> }
+                    }
+                    @if (tipoImportacion === 'clientes') {
+                    <p>Los campos obligatorios para clientes aún están pendientes de definición.</p>
+                    }
+                    @if (tipoImportacion === 'productos') { <p>Antes de guardar se validan las filas incluidas y los valores numéricos.</p> }
+                    <div class="acciones-archivo">
+                        <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+                        <button mat-flat-button class="boton-siguiente" type="button"
+                            [disabled]="!correspondenciaCompleta || verificandoSku" (click)="avanzarColumnas()">Siguiente</button>
+                    </div>
+                </mat-step>
+                <mat-step label="Validación" [completed]="tipoImportacion === 'productos' && validacionLista">
+                    @if (tipoImportacion === 'productos') {
+                    @if (stepper.selectedIndex === 2 && archivo) {
+                    <app-validacion-productos [archivo]="archivo" [separador]="separador" [columnas]="columnas" [filasSeleccionadas]="filasExcluidas" (analisisListo)="validacionLista = $event"></app-validacion-productos>
+                    }
+                    } @else {
+                    <p>Etapa pendiente de definición.</p>
+                    }
+                    <div class="acciones-archivo"><button mat-stroked-button type="button" matStepperPrevious>Anterior</button><button mat-flat-button class="boton-siguiente" type="button" [disabled]="tipoImportacion !== 'productos' || !validacionLista" matStepperNext>Siguiente</button></div>
+                </mat-step>
+                <mat-step label="Confirmación" [completed]="vistaResultadoHabilitada">
+                    @if (tipoImportacion === 'productos' && stepper.selectedIndex === 3 && archivo) {
+                    <app-validacion-productos [archivo]="archivo" [separador]="separador" [columnas]="columnas" [filasSeleccionadas]="filasExcluidas" [confirmacion]="true" [importacionDeshabilitada]="!confirmacionLista || procesando || procesado" (importar)="abrirAvisoProceso($event)" (analisisListo)="confirmacionLista = $event"></app-validacion-productos>
+                    }
+                    @if (errorProceso) { <p class="error-archivo" role="alert">{{ errorProceso }}</p> }
+                    @if (procesando) { <p role="status">Procesando importación…</p> }
+                    <div class="acciones-archivo"><button mat-stroked-button type="button" matStepperPrevious [disabled]="procesando">Anterior</button></div>
+                </mat-step>
+                <mat-step label="Resultado" [completed]="false">
+                    <section class="resultado" aria-labelledby="resultado-titulo">
+                        <h4 id="resultado-titulo">Resultado de la importación</h4>
+                        <p>{{ resultados.length }} productos procesados. Los datos anteriores y guardados corresponden a la transacción local.</p>
+                        <div class="resultado-tabla"><table><thead><tr><th>Fila</th><th>SKU</th><th>Campo</th><th>Antes</th><th>Después</th></tr></thead><tbody>
+                            @for (resultado of resultados; track resultado.linea) {
+                                @for (campo of campos; track campo.valor) {
+                                    <tr><td>{{ resultado.linea }}</td><td>{{ resultado.posterior.sku }}</td><td>{{ campo.nombre }}</td><td>{{ valorResultado(resultado.anterior, campo.valor) }}</td><td>{{ valorResultado(resultado.posterior, campo.valor) }}</td></tr>
+                                }
+                            } @empty { <tr><td colspan="5">No había productos para la modalidad seleccionada.</td></tr> }
+                        </tbody></table></div>
+                    </section>
+                    <div class="acciones-archivo"><button mat-stroked-button type="button" matStepperPrevious>Anterior</button></div>
+                </mat-step>
+            </mat-stepper>
+        </section>
+
+<ng-template #avisoProceso>
+    <h2 mat-dialog-title class="aviso-titulo"><mat-icon aria-hidden="true">warning_amber</mat-icon> Procesar importación</h2>
+    <mat-dialog-content><p>¿Estás seguro de que deseás importar {{ modalidadImportacion === 'todos' ? 'todos los productos incluidos' : modalidadImportacion === 'nuevos' ? 'solo los productos nuevos' : 'solo los productos existentes' }}?</p><p>Se guardarán los productos y quedarán pendientes de sincronización. Los campos no asignados o vacíos conservarán su valor en productos existentes.</p></mat-dialog-content>
+    <mat-dialog-actions align="end"><button mat-button mat-dialog-close type="button">Cancelar</button><button mat-flat-button class="boton-siguiente" type="button" (click)="procesarImportacion()">Importar</button></mat-dialog-actions>
+</ng-template>
+
+<ng-template #avisoSkuDuplicado>
+    <h2 mat-dialog-title class="aviso-titulo"><mat-icon aria-hidden="true">warning_amber</mat-icon> SKU duplicados</h2>
+    <mat-dialog-content><p>El archivo contiene códigos SKU repetidos. Corregí el archivo y volvé a cargarlo para continuar.</p></mat-dialog-content>
+    <mat-dialog-actions align="end"><button mat-button mat-dialog-close type="button">Entendido</button></mat-dialog-actions>
+</ng-template>

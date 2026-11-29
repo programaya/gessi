@@ -1,0 +1,39 @@
+.importacion {
+    min-width: 0;
+
+    h3 { margin: 0 0 8px; }
+    > p { margin: 0 0 20px; }
+}
+
+.paneles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #dae0ec;
+    border-radius: 8px;
+
+    mat-icon { color: var(--daxaColor); margin-bottom: 14px; }
+    h4 { margin: 0 0 8px; }
+    p { margin: 0 0 18px; }
+    button { width: 100%; margin-top: auto; }
+}
+
+.importacion .aviso { margin: 20px 0 0; }
+
+@media (max-width: 767px) {
+    .nav-links {
+        margin-top: 20px;
+        li { margin: 0 2px; }
+        a { padding: 0 12px 8px; }
+    }
+    .paneles { grid-template-columns: 1fr; }
+}
+

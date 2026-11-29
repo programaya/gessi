@@ -1,0 +1,31 @@
+<div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-between">
+    <h5 class="mb-0">Herramientas</h5>
+    <ol class="breadcrumb list-unstyled mt-0 mb-0 pl-0">
+        <li class="breadcrumb-item position-relative">
+            <a routerLink="/" class="d-inline-block position-relative"><i class="ri-home-8-line"></i> Inicio</a>
+        </li>
+        <li class="breadcrumb-item position-relative">Herramientas</li>
+    </ol>
+</div>
+
+<mat-card class="daxa-card herramientas-card mb-25 p-0 border-radius bg-white border-none d-block">
+    <mat-card-content>
+        <div class="cover-image border-top-radius">
+            <img src="images/herramientas.svg" alt="">
+        </div>
+        <nav class="profile-content" aria-label="Secciones de herramientas">
+            <ul class="nav-links text-center pl-0 mb-0 list-unstyled">
+                <li class="d-inline-block">
+                    <a routerLink="/herramientas" class="d-block position-relative active"
+                        aria-current="page">Importación</a>
+                </li>
+            </ul>
+        </nav>
+    </mat-card-content>
+</mat-card>
+
+<mat-card class="daxa-card mb-25 border-radius bg-white border-none d-block">
+    <mat-card-content>
+        <app-importacion></app-importacion>
+    </mat-card-content>
+</mat-card>

@@ -1,0 +1,7 @@
+sku,nombre,descripcion,ean,precioPublico,costoProducto,stock,categoria
+1,Producto
+DEMO-001,Cuaderno A4,Cuaderno rayado de 80 hojas,7790000000015,4500.00,3000.00,25,Librería
+DEMO-002,Lapicera azul,Lapicera de tinta azul,7790000000022,950.00,600.00,100,Librería
+DEMO-003,Resma A4,Papel blanco de 500 hojas,7790000000039,8900.00,6500.00,12,Papelería
+DEMO-004,Carpeta oficio,Carpeta con elástico,7790000000046,3200.00,2100.00,18,Papelería
+DEMO-005,Marcador negro,Marcador permanente punta fina,7790000000053,1800.00,1200.00,40,Librería
