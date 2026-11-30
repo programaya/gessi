@@ -45,21 +45,7 @@ export class ImportacionProductosService {
         const numericos = new Set(['precioPublico', 'costoProducto', 'stock']);
         const indiceSku = columnas.findIndex(c => c.campo === 'sku');
         if (!registros.length || indiceSku < 0 || columnas.some(c => c.campo && !permitidos.has(c.campo))) throw new Error('Correspondencia de columnas inválida.');
-        const vistos = new Set<string>();
-        const filas: Fila[] = registros.slice(1).filter(r => !excluidas.has(r.linea)).map(registro => {
-            if (registro.valores.length !== columnas.length) throw new Error(`La fila ${registro.linea} tiene una cantidad incorrecta de columnas.`);
-            const sku = registro.valores[indiceSku].trim();
-            if (!sku || vistos.has(sku)) throw new Error(`SKU vacío o repetido en la fila ${registro.linea}.`);
-            vistos.add(sku);
-            const cambios: Record<string, string | number> = {};
-            columnas.forEach((columna, i) => {
-                const valor = registro.valores[i].trim();
-                if (!columna.campo || !valor) return;
-                try { cambios[columna.campo] = numericos.has(columna.campo) ? numeroCsv(valor) : valor; }
-                catch { throw new Error(`Valor numérico inválido en la fila ${registro.linea}, columna ${i + 1}.`); }
-            });
-            return { linea: registro.linea, sku, cambios };
-        });
+        const filas = registros.slice(1).filter(r => !excluidas.has(r.linea));
         await firstValueFrom(this.db.getDatabaseVersion());
         const db = await new Promise<IDBDatabase>((resolve, reject) => {
             const solicitud = indexedDB.open(environment.DBNombre);
@@ -79,9 +65,22 @@ export class ImportacionProductosService {
                     try {
                         const productos = consulta.result as Producto[];
                         const porSku = new Map(productos.map(p => [p.sku, p]));
-                        for (const fila of filas) {
-                            const anterior = porSku.get(fila.sku);
+                        const vistos = new Set<string>();
+                        for (const registro of filas) {
+                            const sku = (registro.valores[indiceSku] ?? '').trim();
+                            if (!sku || vistos.has(sku)) throw new Error(`SKU vacío o repetido en la fila ${registro.linea}.`);
+                            vistos.add(sku);
+                            const anterior = porSku.get(sku);
                             if ((modalidad === 'nuevos' && anterior) || (modalidad === 'existentes' && !anterior)) continue;
+                            if (registro.valores.length !== columnas.length) throw new Error(`La fila ${registro.linea} tiene una cantidad incorrecta de columnas.`);
+                            const cambios: Record<string, string | number> = {};
+                            columnas.forEach ( (columna, i) => {
+                                const valor = registro.valores[i].trim();
+                                if (!columna.campo || !valor) return;
+                                try { cambios[columna.campo] = numericos.has(columna.campo) ? numeroCsv(valor) : valor; }
+                                catch { throw new Error(`Valor numérico inválido en la fila ${registro.linea}, columna ${i + 1}.`); }
+                            });
+                            const fila: Fila = { linea: registro.linea, sku, cambios };
                             if (!anterior && !fila.cambios['nombre']) throw new Error(`Falta el nombre del producto nuevo en la fila ${fila.linea}.`);
                             const base = anterior ? { ...anterior } : { ...new Productos(), tipo: 'producto' as const, datos: FlagsTipoProducto.gestionaStock | FlagsTipoProducto.actualizaPrecio };
                             const posterior = { ...base, ...fila.cambios, sku: fila.sku, fechaModificacion: new Date().toISOString() } as Producto;

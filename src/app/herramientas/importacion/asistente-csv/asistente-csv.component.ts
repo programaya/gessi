@@ -33,6 +33,7 @@ export class AsistenteCsvComponent {
     confirmacionLista = false;
     modalidadImportacion: ModalidadImportacion = 'todos';
     resultados: ResultadoProducto[] = [];
+    totalFilas = 0;
     procesando = false;
     procesado = false;
     errorProceso = '';
@@ -52,6 +53,8 @@ export class AsistenteCsvComponent {
         this.procesando = true;
         this.errorProceso = '';
         try {
+            const filas = await this.csvService.leerFilas(this.archivo, this.separador);
+            this.totalFilas = Math.max(0, filas.length - 1);
             this.resultados = await this.importacion.importar(this.archivo, this.separador, this.columnas, this.filasExcluidas, this.modalidadImportacion);
             this.procesado = true;
             this.vistaResultadoHabilitada = true;
@@ -68,6 +71,10 @@ export class AsistenteCsvComponent {
         const valor = producto[campo];
         return valor == null || valor === '' ? '—' : String(valor);
     }
+    /** Resume únicamente las escrituras confirmadas y las filas que quedaron fuera. */
+    get nuevosImportados(): number { return this.resultados.filter(resultado => !resultado.anterior).length; }
+    get existentesImportados(): number { return this.resultados.length - this.nuevosImportados; }
+    get noImportados(): number { return this.totalFilas - this.resultados.length; }
     filasExcluidas = new Set<number>();
     validacionLista = false;
 

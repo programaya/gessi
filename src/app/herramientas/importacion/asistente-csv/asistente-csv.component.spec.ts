@@ -10,7 +10,7 @@ describe('AsistenteCsvComponent', () => {
     it('abre la confirmación de la modalidad elegida sin importar hasta aceptar', async () => {
         const dialogo = { open: jasmine.createSpy('open'), closeAll: jasmine.createSpy('closeAll') } as unknown as MatDialog;
         const importar = jasmine.createSpy('importar').and.resolveTo([]);
-        const componente = new AsistenteCsvComponent({} as CsvService, dialogo, { detectChanges: () => {} } as ChangeDetectorRef, { importar } as unknown as ImportacionProductosService);
+        const componente = new AsistenteCsvComponent({ leerFilas: async () => [{ linea: 1, valores: [] }] } as unknown as CsvService, dialogo, { detectChanges: () => {} } as ChangeDetectorRef, { importar } as unknown as ImportacionProductosService);
         componente.archivo = new File([''], 'productos.csv');
         componente.confirmacionLista = true;
         componente.stepper = { next: jasmine.createSpy('next') } as unknown as MatStepper;

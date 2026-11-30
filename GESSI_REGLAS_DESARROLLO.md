@@ -2,6 +2,11 @@
 
 Actualizado: 01/11/2026
 
+## 29/11/2026 — Resultado real y selección de importación
+
+- Archivos: `src/app/herramientas/importacion/productos/importacion-productos.service.ts`, su prueba, `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.spec.ts` y este documento. Cada modalidad conserva su confirmación y guarda el lote elegido; la validación de los valores se limita a filas de esa modalidad. Se mantiene la comprobación de SKU necesaria para clasificarlas.
+- El resultado presenta filas procesadas, productos nuevos, actualizados y no importados; estos últimos incluyen exclusiones y filas fuera de la modalidad. Los valores proceden de la transacción local y el detalle comparativo se conserva. La sincronización remota sigue el mecanismo existente. Pendiente verificación visual y funcional autenticada.
+
 ## 29/11/2026 — Rechazo de SKU duplicados al avanzar
 
 - Archivos: `src/app/herramientas/importacion/asistente-csv/asistente-csv.component.ts`, `.html`, `.spec.ts` y este documento. Al pulsar Siguiente en Columnas se comprueba el CSV completo; si hay SKU repetidos se descarta el archivo, se vuelve al paso Archivo y se muestra un aviso modal. La comparación conserva el criterio previo: coincidencia exacta tras quitar espacios exteriores; los vacíos se revisan en la validación posterior.

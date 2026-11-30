@@ -98,7 +98,14 @@
                 <mat-step label="Resultado" [completed]="false">
                     <section class="resultado" aria-labelledby="resultado-titulo">
                         <h4 id="resultado-titulo">Resultado de la importación</h4>
-                        <p>{{ resultados.length }} productos procesados. Los datos anteriores y guardados corresponden a la transacción local.</p>
+                        <p>Importación guardada localmente. Los productos quedan pendientes de sincronización.</p>
+                        <div class="resultado-paneles" aria-label="Resumen de importación">
+                            <div class="resultado-panel procesadas"><mat-icon>list_alt</mat-icon><div><strong>{{ resultados.length }}</strong><span>Filas procesadas</span></div></div>
+                            <div class="resultado-panel nuevos"><mat-icon>add_circle_outline</mat-icon><div><strong>{{ nuevosImportados }}</strong><span>Productos nuevos</span></div></div>
+                            <div class="resultado-panel actualizados"><mat-icon>sync</mat-icon><div><strong>{{ existentesImportados }}</strong><span>Productos actualizados</span></div></div>
+                            <div class="resultado-panel excluidos"><mat-icon>warning_amber</mat-icon><div><strong>{{ noImportados }}</strong><span>No importados</span></div></div>
+                        </div>
+                        <p>Los no importados incluyen filas excluidas y filas fuera de la modalidad elegida. El detalle compara los valores anteriores y guardados.</p>
                         <div class="resultado-tabla"><table><thead><tr><th>Fila</th><th>SKU</th><th>Campo</th><th>Antes</th><th>Después</th></tr></thead><tbody>
                             @for (resultado of resultados; track resultado.linea) {
                                 @for (campo of campos; track campo.valor) {

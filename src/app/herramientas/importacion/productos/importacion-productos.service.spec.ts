@@ -89,6 +89,19 @@ describe('ImportacionProductosService', () => {
         expect(resultado[0].anterior).toBeNull();
     });
 
+    it('omite la validación de valores en filas ajenas a la modalidad', async () => {
+        const tx = db.transaction('productos', 'readwrite');
+        tx.objectStore('productos').add({ id: '1', sku: 'A', nombre: 'Existente' });
+        await new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onabort = () => reject(tx.error); });
+        registros = [
+            { linea: 1, valores: ['sku', 'nombre', 'precio'] },
+            { linea: 2, valores: ['A', 'Existente', 'inválido'] },
+            { linea: 3, valores: ['B', 'Nuevo', '20'] }
+        ];
+        const resultado = await servicio.importar(archivo, ',', columnas, new Set(), 'nuevos');
+        expect(resultado.map(fila => fila.posterior.sku)).toEqual(['B']);
+    });
+
     it('no guarda ninguna fila cuando hay un número inválido', async () => {
         registros = [
             { linea: 1, valores: ['sku', 'nombre', 'precio'] },
